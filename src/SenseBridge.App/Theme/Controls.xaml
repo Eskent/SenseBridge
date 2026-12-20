@@ -668,6 +668,8 @@
     </Style>
 
     <Style x:Key="ChipItem" TargetType="ListBoxItem">
+        <!-- Chip items are view models with a Name; without this, screen readers hear the class name. -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Accent}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
