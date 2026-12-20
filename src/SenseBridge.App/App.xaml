@@ -1,0 +1,25 @@
+<Application x:Class="SenseBridge.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:SenseBridge.App.Controls">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+                <ResourceDictionary Source="Theme/Tokens.xaml" />
+                <ResourceDictionary Source="Theme/Brand.xaml" />
+                <ResourceDictionary Source="Theme/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <controls:InverseBoolToVisibilityConverter x:Key="NotBoolToVis" />
+            <controls:NotNullToVisibilityConverter x:Key="NotNullToVis" />
+            <controls:StepToVisibilityConverter x:Key="StepToVis" />
+            <controls:BoolToOpacityConverter x:Key="BoolToOpacity" />
+            <controls:FractionToWidthConverter x:Key="FractionToWidth" />
+            <controls:InverseBoolConverter x:Key="InverseBool" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

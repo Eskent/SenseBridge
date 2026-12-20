@@ -1,0 +1,28 @@
+<!--
+    Light theme colour tokens (SPEC §8.3: "laid out in tokens, done later"). Same keys as Tokens.xaml; only colours
+    differ. Not wired into the app yet. Checked for WCAG AA by DesignTokenTests like the dark set.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="Color.Bg.Base">#F4F5F8</Color>
+    <Color x:Key="Color.Surface.1">#FFFFFF</Color>
+    <Color x:Key="Color.Surface.2">#F3F4F7</Color>
+    <Color x:Key="Color.Surface.3">#E9EBF1</Color>
+    <Color x:Key="Color.Stroke.Subtle">#14000000</Color>
+    <Color x:Key="Color.Stroke.Strong">#24000000</Color>
+    <Color x:Key="Color.Rim">#FFFFFFFF</Color>
+
+    <Color x:Key="Color.Text.Primary">#151820</Color>
+    <Color x:Key="Color.Text.Secondary">#454C5C</Color>
+    <Color x:Key="Color.Text.Tertiary">#5D6475</Color>
+    <Color x:Key="Color.Text.OnAccent">#FFFFFF</Color>
+
+    <Color x:Key="Color.Accent.Default">#2A5BD6</Color>
+    <Color x:Key="Color.Accent.Secondary">#7A3FD6</Color>
+    <Color x:Key="Color.Brand.GradientStart">#4F8BFF</Color>
+    <Color x:Key="Color.Brand.GradientEnd">#A66BFF</Color>
+
+    <Color x:Key="Color.Status.Success">#13804C</Color>
+    <Color x:Key="Color.Status.Warning">#9A5B00</Color>
+    <Color x:Key="Color.Status.Danger">#C4283A</Color>
+</ResourceDictionary>

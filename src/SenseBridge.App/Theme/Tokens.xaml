@@ -1,0 +1,100 @@
+<!--
+    SenseBridge design tokens, dark theme (SPEC §8.3). Every colour, size and duration in the UI comes from here.
+    Text/background pairs are checked for WCAG AA by tests/SenseBridge.Tests/DesignTokenTests.cs.
+    text/tertiary is #8A92A4 instead of the spec's #7C8496: the original measured 4.39:1 on surface/2 and
+    3.92:1 on surface/3 (below AA 4.5:1); see docs/BRAND.md.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ── Colour ─────────────────────────────────────────────────────── -->
+    <Color x:Key="Color.Bg.Base">#0B0D12</Color>
+    <Color x:Key="Color.Surface.1">#14171F</Color>
+    <Color x:Key="Color.Surface.2">#1B1F29</Color>
+    <Color x:Key="Color.Surface.3">#232836</Color>
+    <Color x:Key="Color.Stroke.Subtle">#12FFFFFF</Color>
+    <Color x:Key="Color.Stroke.Strong">#1FFFFFFF</Color>
+    <Color x:Key="Color.Rim">#14FFFFFF</Color>
+
+    <Color x:Key="Color.Text.Primary">#F2F4F8</Color>
+    <Color x:Key="Color.Text.Secondary">#A9B0C0</Color>
+    <Color x:Key="Color.Text.Tertiary">#8A92A4</Color>
+    <Color x:Key="Color.Text.OnAccent">#0B0D12</Color>
+
+    <Color x:Key="Color.Accent.Default">#5B8CFF</Color>
+    <Color x:Key="Color.Accent.Secondary">#A66BFF</Color>
+    <Color x:Key="Color.Brand.GradientStart">#4F8BFF</Color>
+    <Color x:Key="Color.Brand.GradientEnd">#A66BFF</Color>
+
+    <Color x:Key="Color.Status.Success">#3DD68C</Color>
+    <Color x:Key="Color.Status.Warning">#FFB547</Color>
+    <Color x:Key="Color.Status.Danger">#FF5C6C</Color>
+
+    <SolidColorBrush x:Key="Brush.Bg.Base" Color="{StaticResource Color.Bg.Base}" />
+    <SolidColorBrush x:Key="Brush.Surface.1" Color="{StaticResource Color.Surface.1}" />
+    <SolidColorBrush x:Key="Brush.Surface.2" Color="{StaticResource Color.Surface.2}" />
+    <SolidColorBrush x:Key="Brush.Surface.3" Color="{StaticResource Color.Surface.3}" />
+    <SolidColorBrush x:Key="Brush.Stroke.Subtle" Color="{StaticResource Color.Stroke.Subtle}" />
+    <SolidColorBrush x:Key="Brush.Stroke.Strong" Color="{StaticResource Color.Stroke.Strong}" />
+    <SolidColorBrush x:Key="Brush.Rim" Color="{StaticResource Color.Rim}" />
+    <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}" />
+    <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}" />
+    <SolidColorBrush x:Key="Brush.Text.Tertiary" Color="{StaticResource Color.Text.Tertiary}" />
+    <SolidColorBrush x:Key="Brush.Status.Success" Color="{StaticResource Color.Status.Success}" />
+    <SolidColorBrush x:Key="Brush.Status.Warning" Color="{StaticResource Color.Status.Warning}" />
+    <SolidColorBrush x:Key="Brush.Status.Danger" Color="{StaticResource Color.Status.Danger}" />
+    <LinearGradientBrush x:Key="Brush.Brand.Gradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="{StaticResource Color.Brand.GradientStart}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Brand.GradientEnd}" />
+    </LinearGradientBrush>
+    <!-- Brand defaults. Theme/AccentService puts animated copies of these three into the window's resources, which
+         shadow these for everything inside the window (dynamic accent, SPEC §8.4). -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent.Default}" />
+    <SolidColorBrush x:Key="Brush.Accent.Soft" Color="#335B8CFF" />
+    <SolidColorBrush x:Key="Brush.Text.OnAccent" Color="{StaticResource Color.Text.OnAccent}" />
+
+    <!-- ── Type (SPEC §8.3: 12/16, 14/20, 20/28, 28/36, 40/52) ────────── -->
+    <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Text">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Mono">pack://application:,,,/Assets/Fonts/#Cascadia Mono</FontFamily>
+
+    <sys:Double x:Key="Type.Caption.Size">12</sys:Double>
+    <sys:Double x:Key="Type.Caption.Line">16</sys:Double>
+    <sys:Double x:Key="Type.Body.Size">14</sys:Double>
+    <sys:Double x:Key="Type.Body.Line">20</sys:Double>
+    <sys:Double x:Key="Type.Subtitle.Size">20</sys:Double>
+    <sys:Double x:Key="Type.Subtitle.Line">28</sys:Double>
+    <sys:Double x:Key="Type.Title.Size">28</sys:Double>
+    <sys:Double x:Key="Type.Title.Line">36</sys:Double>
+    <sys:Double x:Key="Type.Display.Size">40</sys:Double>
+    <sys:Double x:Key="Type.Display.Line">52</sys:Double>
+
+    <!-- ── Space (4-pt grid) and radius ───────────────────────────────── -->
+    <sys:Double x:Key="Space.4">4</sys:Double>
+    <sys:Double x:Key="Space.8">8</sys:Double>
+    <sys:Double x:Key="Space.12">12</sys:Double>
+    <sys:Double x:Key="Space.16">16</sys:Double>
+    <sys:Double x:Key="Space.24">24</sys:Double>
+    <sys:Double x:Key="Space.32">32</sys:Double>
+    <Thickness x:Key="Pad.Card">16</Thickness>
+    <Thickness x:Key="Pad.Panel">24</Thickness>
+    <Thickness x:Key="Pad.Page">32,8,32,32</Thickness>
+    <Thickness x:Key="Gap.Below.8">0,0,0,8</Thickness>
+    <Thickness x:Key="Gap.Below.16">0,0,0,16</Thickness>
+    <Thickness x:Key="Gap.Below.24">0,0,0,24</Thickness>
+
+    <CornerRadius x:Key="Radius.Small">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Card">12</CornerRadius>
+    <CornerRadius x:Key="Radius.Panel">16</CornerRadius>
+
+    <!-- ── Motion (SPEC §8.6) ─────────────────────────────────────────── -->
+    <Duration x:Key="Duration.Fast">0:0:0.1</Duration>
+    <Duration x:Key="Duration.Base">0:0:0.18</Duration>
+    <Duration x:Key="Duration.Emphasis">0:0:0.26</Duration>
+    <Duration x:Key="Duration.Slow">0:0:0.4</Duration>
+    <KeySpline x:Key="Ease.Enter" ControlPoint1="0,0" ControlPoint2="0,1" />
+    <KeySpline x:Key="Ease.Exit" ControlPoint1="1,0" ControlPoint2="1,1" />
+    <KeySpline x:Key="Ease.Move" ControlPoint1="0.55,0.55" ControlPoint2="0,1" />
+</ResourceDictionary>

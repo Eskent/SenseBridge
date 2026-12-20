@@ -1,0 +1,398 @@
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Runtime;
+using SenseBridge.Devices;
+using SenseBridge.Diagnostics;
+using SenseBridge.Ipc;
+using SenseBridge.Lighting;
+using SenseBridge.Logging;
+using SenseBridge.Protocol;
+using SenseBridge.Recovery;
+using SenseBridge.Settings;
+using SenseBridge.Threading;
+using Serilog;
+
+namespace SenseBridge.Host;
+
+/// <summary>
+/// The background process (ARCHITECTURE.md "Two processes"): owns devices, real-time threads, recording,
+/// diagnostics and the rollback journal, and serves one UI client over a named pipe.
+/// Steady-state work allocates nothing, so the GC never stalls the real-time threads.
+/// </summary>
+internal sealed class HostService : IDisposable
+{
+    private const double SendPeriodMs = 1000.0 / 60;
+    private const int StatsEveryTicks = 6;   // 10 Hz
+    private const int PerfEveryTicks = 30;   // 2 Hz
+
+    private readonly DeviceManager _manager;
+    private readonly LightingService _lighting;
+    private readonly SystemJournal _journal;
+    private readonly SettingsStore _settings;
+    private readonly ProcessMetrics _metrics = new();
+    private readonly FrameWriter _eventWriter = new();
+    private readonly Lock _eventLock = new();
+    private readonly byte[] _hex = new byte[ReportRing.SlotSize];
+    private readonly CancellationTokenSource _cts = new();
+    private readonly Dictionary<int, int> _sentVersions = [];
+    private readonly Dictionary<int, int> _sentOutputVersions = [];
+    private Thread? _serverThread;
+    private Thread? _senderThread;
+    private volatile IpcConnection? _client;
+    private SessionRecorder? _recorder;
+    private RealtimeTicker? _probe;
+
+    public HostService(SettingsStore settings, SystemJournal journal, string? demoFile, bool crashed, int rolledBack)
+    {
+        _settings = settings;
+        _journal = journal;
+        DemoFile = demoFile;
+        Crashed = crashed;
+        RolledBack = rolledBack;
+        _lighting = new LightingService(settings.Current.Lighting.ToParams());
+        _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
+        _manager.Connected += OnConnected;
+        _manager.Disconnected += OnDisconnected;
+        _manager.OpenFailed += (info, msg) => SendNotice(NoticeKind.Error,
+            $"Cannot open {SonyIds.KindOf(info.ProductId)} ({info.BusType})", msg, null);
+    }
+
+    public string? DemoFile { get; }
+    public bool Crashed { get; }
+    public int RolledBack { get; }
+    public bool HasClient => _client is not null;
+
+    /// <summary>Raised when the UI asked the whole app to quit.</summary>
+    public event Action? QuitRequested;
+
+    public IReadOnlyList<ControllerSession> Sessions => _manager.Sessions;
+
+    public void Start()
+    {
+        _manager.Start();
+        _serverThread = new Thread(ServeLoop) { IsBackground = true, Name = "SB ipc server" };
+        _serverThread.Start();
+        _senderThread = new Thread(SendLoop) { IsBackground = true, Name = "SB ipc sender", Priority = ThreadPriority.AboveNormal };
+        _senderThread.Start();
+    }
+
+    /// <summary>Asks a connected window to come to the front. Returns false if no window is connected.</summary>
+    public bool ActivateClient() => SendEvent(w => w.Begin(MessageType.Activate));
+
+    public (int Reverted, int Failed) PanicRestore() => _journal.RevertAll("panic restore");
+
+    // ── Pipe server ────────────────────────────────────────────────────────
+
+    private void ServeLoop()
+    {
+        var payload = new byte[IpcProtocol.MaxFrame];
+        while (!_cts.IsCancellationRequested)
+        {
+            NamedPipeServerStream? pipe = null;
+            try
+            {
+                pipe = new NamedPipeServerStream(IpcProtocol.PipeName, PipeDirection.InOut, 1,
+                    PipeTransmissionMode.Byte, PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
+                pipe.WaitForConnection();
+            }
+            catch (IOException ex)
+            {
+                pipe?.Dispose();
+                Log.Warning(ex, "Pipe server could not start; retrying");
+                Thread.Sleep(1000);
+                continue;
+            }
+
+            using var conn = new IpcConnection(pipe);
+            Log.Information("UI connected");
+            lock (_sentVersions)
+            {
+                _sentVersions.Clear();
+                _sentOutputVersions.Clear();
+            }
+            _client = conn;
+            SendWelcome();
+
+            while (conn.Receive(payload, out var type, out var length))
+            {
+                try
+                {
+                    Handle(type, payload.AsSpan(0, length));
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Command {Type} failed", type);
+                }
+            }
+
+            _client = null;
+            Log.Information("UI disconnected");
+            if (_probe is not null) SetProbe(false);
+        }
+    }
+
+    private void SendWelcome()
+    {
+        SendEvent(w => w.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
+            .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
+            .Str(AppInfo.Version));
+        foreach (var s in _manager.Sessions) SendDevice(s);
+        SendBluetooth();
+    }
+
+    private void Handle(MessageType type, ReadOnlySpan<byte> payload)
+    {
+        var r = new FrameReader(payload);
+        switch (type)
+        {
+            case MessageType.SetOutput:
+                {
+                    var id = r.I32();
+                    var output = r.Struct<OutputState>();
+                    var s = Find(id);
+                    if (s is not null) _lighting.SetRequested(s, output);
+                    break;
+                }
+            case MessageType.StartRecording:
+                {
+                    var s = Find(r.I32());
+                    if (s is not null && _recorder is null) _recorder = new SessionRecorder(s);
+                    break;
+                }
+            case MessageType.StopRecording:
+                StopRecording();
+                break;
+            case MessageType.SaveDiagnostics:
+                {
+                    var path = r.Str()!;
+                    var extra = r.Str();
+                    DiagnosticsBundle.Create(path, new DiagnosticsInput(_manager.Sessions, _settings.FilePath, extra + "\n" + PerfText(), "host"));
+                    SendNotice(NoticeKind.Saved, "diagnostics", null, path);
+                    break;
+                }
+            case MessageType.RefreshBluetooth:
+                SendBluetooth();
+                break;
+            case MessageType.PanicRestore:
+                {
+                    var (reverted, failed) = PanicRestore();
+                    SendNotice(failed == 0 ? NoticeKind.Info : NoticeKind.Error, "panic-restore", $"{reverted}/{failed}", null);
+                    break;
+                }
+            case MessageType.SetPerfProbe:
+                SetProbe(r.Bool());
+                break;
+            case MessageType.ReloadSettings:
+                _settings.Load();
+                AppLog.Masker.Enabled = _settings.Current.Privacy.MaskPersonalData;
+                _lighting.SetParameters(_settings.Current.Lighting.ToParams());
+                break;
+            case MessageType.SetLighting:
+                _lighting.SetParameters(r.Struct<LightingParams>());
+                break;
+            case MessageType.Quit:
+                QuitRequested?.Invoke();
+                break;
+        }
+    }
+
+    private ControllerSession? Find(int id)
+    {
+        foreach (var s in _manager.Sessions)
+            if (s.Id == id) return s;
+        return null;
+    }
+
+    // ── Streaming (allocation-free) ────────────────────────────────────────
+
+    private void SendLoop()
+    {
+        var w = new FrameWriter();
+        using var timer = new HighResolutionTimer();
+        var start = Stopwatch.GetTimestamp();
+        long tick = 0;
+        while (!_cts.IsCancellationRequested)
+        {
+            tick++;
+            var due = tick * SendPeriodMs - Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            if (due > 0) timer.Wait(due);
+
+            var conn = _client;
+            if (conn is null) continue;
+
+            var sessions = _manager.Sessions; // small array copy at 60 Hz; see note in ARCHITECTURE.md
+            foreach (var s in sessions)
+            {
+                var version = s.StateVersion;
+                bool changed;
+                lock (_sentVersions)
+                {
+                    changed = !_sentVersions.TryGetValue(s.Id, out var sent) || sent != version;
+                    if (changed) _sentVersions[s.Id] = version;
+                }
+                if (changed)
+                {
+                    var st = s.GetState();
+                    conn.Send(w.Begin(MessageType.State).I32(s.Id).I64(Stopwatch.GetTimestamp()).Struct(ref st).Frame);
+                }
+
+                // What the controller really shows (lighting scenes animate here), so the window draws the same.
+                var outputVersion = s.OutputVersion;
+                lock (_sentVersions)
+                {
+                    changed = !_sentOutputVersions.TryGetValue(s.Id, out var sent) || sent != outputVersion;
+                    if (changed) _sentOutputVersions[s.Id] = outputVersion;
+                }
+                if (changed)
+                {
+                    var o = s.GetOutput();
+                    conn.Send(w.Begin(MessageType.Output).I32(s.Id).Struct(ref o).Frame);
+                }
+                if (tick % StatsEveryTicks == 0) SendStats(conn, w, s);
+            }
+
+            if (tick % StatsEveryTicks == 0 && _recorder is { } rec)
+                conn.Send(w.Begin(MessageType.Recording).Bool(true).Str(null).I64(rec.ReportsWritten).Frame);
+            if (tick % PerfEveryTicks == 0 && _probe is not null) SendPerf(conn, w);
+        }
+    }
+
+    private void SendStats(IpcConnection conn, FrameWriter w, ControllerSession s)
+    {
+        var rate = s.InputRate.Snapshot();
+        var lat = s.ProcessingLatency.Snapshot();
+        w.Begin(MessageType.Stats).I32(s.Id)
+            .F64(rate.Hz).F64(rate.AvgIntervalMs).F64(rate.MinIntervalMs).F64(rate.MaxIntervalMs).I64(rate.Total).I64(rate.Lost)
+            .I64(s.OutputRate.Snapshot().Total)
+            .I64(lat.Count).F64(lat.P50Ms).F64(lat.P99Ms).F64(lat.MaxMs)
+            .I64(s.ReaderAllocatedBytes);
+        var n = s.Reports.CopyLatest(ReportDirection.In, _hex);
+        w.Bytes(_hex.AsSpan(0, n));
+        n = s.Reports.CopyLatest(ReportDirection.Out, _hex);
+        w.Bytes(_hex.AsSpan(0, n));
+        conn.Send(w.Frame);
+    }
+
+    private void SendPerf(IpcConnection conn, FrameWriter w)
+    {
+        var p = _metrics.Sample();
+        var probe = _probe;
+        var t = probe?.Lateness.Snapshot() ?? default;
+        conn.Send(w.Begin(MessageType.HostPerf).F64(p.CpuPercent).F64(p.WorkingSetMb).I32(p.Gen0).I32(p.Gen1).I32(p.Gen2)
+            .F64(p.TotalGcPauseMs).F64(p.AllocatedMbPerSecond).Bool(probe is not null).I64(probe?.Ticks ?? 0)
+            .F64(t.P50Ms).F64(t.P99Ms).F64(t.MaxMs).Frame);
+    }
+
+    private string PerfText()
+    {
+        var p = _metrics.Sample();
+        var text = "Host: " + ProcessMetrics.Format(p);
+        if (_probe is not null)
+        {
+            var t = _probe.Lateness.Snapshot();
+            text += System.FormattableString.Invariant($"\nHost RT probe 10.67 ms: p50 {t.P50Ms:0.000} p99 {t.P99Ms:0.000} max {t.MaxMs:0.000} ms over {_probe.Ticks} ticks");
+        }
+        return text;
+    }
+
+    // ── Events ─────────────────────────────────────────────────────────────
+
+    private void OnConnected(ControllerSession s)
+    {
+        // Real-time sessions: no blocking gen2 collections while a controller is connected (SPEC §7.2).
+        GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
+        _lighting.Attach(s);
+        SendDevice(s);
+    }
+
+    private void OnDisconnected(ControllerSession s, string reason)
+    {
+        if (_recorder is not null) StopRecording();
+        _lighting.Detach(s);
+        lock (_sentVersions)
+        {
+            _sentVersions.Remove(s.Id);
+            _sentOutputVersions.Remove(s.Id);
+        }
+        SendEvent(w => w.Begin(MessageType.DeviceRemoved).I32(s.Id).Str(reason));
+        if (_manager.Sessions.Count == 0) GCSettings.LatencyMode = GCLatencyMode.Interactive;
+    }
+
+    private void SendDevice(ControllerSession s)
+    {
+        var info = s.Info;
+        SendEvent(w => w.Begin(MessageType.DeviceAdded).I32(s.Id).U8((byte)s.Kind).U8((byte)s.Transport).Bool(s.IsSimulated)
+            .Str(info.MacAddress).Str(info.FirmwareVersion).Str(info.HardwareVersion).Bool(info.CalibrationOk));
+        var output = s.GetOutput();
+        SendEvent(w => w.Begin(MessageType.Output).I32(s.Id).Struct(ref output));
+    }
+
+    private void SendBluetooth()
+    {
+        BluetoothReport r;
+        try
+        {
+            r = BluetoothCheck.Run();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Bluetooth check failed");
+            return;
+        }
+        SendEvent(w =>
+        {
+            w.Begin(MessageType.Bluetooth).U8((byte)r.Verdict).I32(r.Radios.Count);
+            foreach (var radio in r.Radios) w.Str(radio.Name).Str(radio.Manufacturer).Str(radio.VersionText);
+            w.I32(r.GamingAdapters.Count);
+            foreach (var g in r.GamingAdapters) w.Str(g.Vendor).Str(g.Product);
+            w.I32(r.ControllersOnBluetooth);
+            return w;
+        });
+    }
+
+    private void StopRecording()
+    {
+        var rec = Interlocked.Exchange(ref _recorder, null);
+        if (rec is null) return;
+        var path = rec.FilePath;
+        var count = rec.ReportsWritten;
+        rec.Dispose();
+        SendEvent(w => w.Begin(MessageType.Recording).Bool(false).Str(path).I64(count));
+        SendNotice(NoticeKind.Saved, "session", count.ToString(System.Globalization.CultureInfo.InvariantCulture), path);
+    }
+
+    private void SetProbe(bool on)
+    {
+        if (on && _probe is null)
+        {
+            _probe = new RealtimeTicker(64 * 1000.0 / 6000); // haptics cadence, PROTOCOL.md §8
+            _probe.Start();
+        }
+        else if (!on && _probe is not null)
+        {
+            _probe.Dispose();
+            _probe = null;
+        }
+    }
+
+    private void SendNotice(NoticeKind kind, string title, string? text, string? path) =>
+        SendEvent(w => w.Begin(MessageType.Notice).U8((byte)kind).Str(title).Str(text).Str(path));
+
+    private bool SendEvent(Func<FrameWriter, FrameWriter> build)
+    {
+        var conn = _client;
+        if (conn is null) return false;
+        lock (_eventLock) return conn.Send(build(_eventWriter).Frame);
+    }
+
+    public void Dispose()
+    {
+        SendEvent(w => w.Begin(MessageType.HostExiting));
+        _cts.Cancel();
+        StopRecording();
+        _probe?.Dispose();
+        _client?.Dispose();
+        _lighting.Dispose(); // stop animating before the sessions close
+        _manager.Dispose(); // sessions send a neutral report (no rumble, triggers off)
+    }
+}

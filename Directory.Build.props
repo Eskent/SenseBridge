@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier Condition="'$(OutputType)' != 'Library'">win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <!-- One output folder per configuration, however the build is started (solution maps some projects to x64,
+         `dotnet run` uses AnyCPU). Without this the host and the window landed in different folders. -->
+    <AppendPlatformToOutputPath>false</AppendPlatformToOutputPath>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591: XML docs are welcome but not required on every public member. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <Company>SenseBridge contributors</Company>
+    <Product>SenseBridge</Product>
+    <Version>0.1.0-preview.1</Version>
+  </PropertyGroup>
+</Project>

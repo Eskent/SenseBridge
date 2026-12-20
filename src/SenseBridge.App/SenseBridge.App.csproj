@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SenseBridge.Core\SenseBridge.Core.csproj" />
+    <!--
+      The window starts SenseBridge.Host from its own folder (ARCHITECTURE.md "Two processes"). Referencing the host
+      lets the SDK copy everything it needs to run next to the window: SenseBridge.Host.dll plus, because it is an
+      executable, its apphost (.exe), .runtimeconfig.json and .deps.json — for build and publish alike.
+      (ReferenceOutputAssembly="false" kept the exe but dropped the dll, and the host could not start.)
+    -->
+    <ProjectReference Include="..\SenseBridge.Host\SenseBridge.Host.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\brand\app.ico</ApplicationIcon>
+    <!-- SPEC §7.2: precompiled native code for faster cold start in published builds. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\CascadiaMono-Regular.ttf" />
+    <Resource Include="..\..\assets\brand\app.ico" Link="Assets\app.ico" />
+    <!-- The host is started from this folder, so its tray icons live here too. -->
+    <None Include="..\..\assets\brand\tray\*.ico" Link="tray\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\demo\dualsense-usb-demo.txt" Link="demo\dualsense-usb-demo.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

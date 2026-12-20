@@ -1,0 +1,286 @@
+<UserControl x:Class="SenseBridge.App.Views.LabPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:SenseBridge.App.Controls"
+             xmlns:vm="clr-namespace:SenseBridge.App.ViewModels">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type vm:TriggerEditorViewModel}">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Subtitle}" VerticalAlignment="Center" />
+                    <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Parameters}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:TriggerParamViewModel}">
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="40" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}"
+                                        IsSnapToTickEnabled="True" TickFrequency="1" AutomationProperties.Name="{Binding Name}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Value, StringFormat=0}" Style="{StaticResource Text.Body}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding BytesText}" Style="{StaticResource Text.Mono}" Margin="0,8,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+
+        <Style x:Key="StatTile" TargetType="Border" BasedOn="{StaticResource Card.Compact}">
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="MinWidth" Value="128" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="1240" Margin="{StaticResource Pad.Page}">
+            <!-- Friendly header; technical details live in the info popover (SPEC §8.2 item 2) -->
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,4">
+                <TextBlock Text="Lab" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{Binding DeviceTitle}" Style="{StaticResource Text.Title}" Foreground="{StaticResource Brush.Text.Tertiary}" Margin="12,0,0,0" />
+                <ToggleButton x:Name="InfoButton" Style="{StaticResource Button.Icon}" Margin="8,4,0,0" VerticalAlignment="Center" ToolTip="About this controller"
+                              AutomationProperties.Name="About this controller" IsEnabled="{Binding HasDevice}">
+                    <ui:SymbolIcon Symbol="Info24" FontSize="18" Foreground="{StaticResource Brush.Text.Secondary}" />
+                </ToggleButton>
+                <Popup PlacementTarget="{Binding ElementName=InfoButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" VerticalOffset="6"
+                       IsOpen="{Binding IsChecked, ElementName=InfoButton, Mode=TwoWay}">
+                    <Border Style="{StaticResource Card.Compact}" Background="{StaticResource Brush.Surface.2}" MinWidth="320">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.ColumnSpan="2" Text="About this controller" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,10" />
+                            <TextBlock Grid.Row="1" Text="Connection" Style="{StaticResource Text.Caption}" Margin="0,0,24,6" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DeviceSummary}" Style="{StaticResource Text.Body}" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="2" Text="MAC" Style="{StaticResource Text.Caption}" Margin="0,0,24,6" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding MacText}" Style="{StaticResource Text.Body}" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="3" Text="Firmware" Style="{StaticResource Text.Caption}" Margin="0,0,24,6" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding FirmwareText}" Style="{StaticResource Text.Body}" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="4" Text="Hardware" Style="{StaticResource Text.Caption}" Margin="0,0,24,0" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HardwareText}" Style="{StaticResource Text.Body}" />
+                        </Grid>
+                    </Border>
+                </Popup>
+            </StackPanel>
+            <TextBlock Text="Everything the controller sends and receives, live. For testing and support." Style="{StaticResource Text.Secondary}" Margin="0,0,0,20" />
+
+            <StackPanel IsEnabled="{Binding HasDevice}">
+                <!-- Stat tiles: tabular numerals, rate sparkline (SPEC §8.2 item 3) -->
+                <WrapPanel Margin="0,0,0,16">
+                    <Border Style="{StaticResource StatTile}" MinWidth="200">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Input rate" Style="{StaticResource Text.Caption}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding InputRateText}" Style="{StaticResource Text.Stat}" />
+                                    <TextBlock Text="Hz" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                                </StackPanel>
+                            </StackPanel>
+                            <controls:Sparkline x:Name="RateLine" Width="72" Height="28" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatTile}">
+                        <StackPanel>
+                            <TextBlock Text="Interval" Style="{StaticResource Text.Caption}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding JitterText}" Style="{StaticResource Text.Stat}" />
+                                <TextBlock Text="ms" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatTile}">
+                        <StackPanel>
+                            <TextBlock Text="Lost reports" Style="{StaticResource Text.Caption}" />
+                            <TextBlock Text="{Binding LostText}" Style="{StaticResource Text.Stat}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatTile}">
+                        <StackPanel>
+                            <TextBlock Text="Output reports" Style="{StaticResource Text.Caption}" />
+                            <TextBlock Text="{Binding OutputText}" Style="{StaticResource Text.Stat}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatTile}">
+                        <StackPanel>
+                            <TextBlock Text="Battery" Style="{StaticResource Text.Caption}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding BatteryText}" Style="{StaticResource Text.Stat}" />
+                                <TextBlock Text="%" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <Border Style="{StaticResource Notice}" Margin="0,0,0,12" Visibility="{Binding IsSimpleMode, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Style="{StaticResource Text.Caption}"
+                               Text="Bluetooth simple mode: the controller still sends the reduced report. Full mode starts after calibration is read." />
+                </Border>
+
+                <!-- Input + motion -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Input" Style="{StaticResource Text.BodyStrong}" />
+                            <controls:GamepadView x:Name="Pad" Margin="0,8,0,8" MaxHeight="330" />
+                            <TextBlock Text="{Binding PressedText}" Style="{StaticResource Text.Caption}" />
+                            <TextBlock Text="{Binding SticksText}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="2">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="Motion" Style="{StaticResource Text.BodyStrong}" />
+                                    <ui:SymbolIcon Symbol="Info24" FontSize="14" Margin="6,0,0,0" Foreground="{StaticResource Brush.Text.Tertiary}"
+                                                   ToolTip="{Binding CalibrationText}" />
+                                </StackPanel>
+                                <controls:MotionView x:Name="Motion" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Touchpad" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,10" />
+                                <controls:TouchpadView x:Name="Touch" />
+                                <Grid Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding Touch1Text, StringFormat=1  {0}}" Style="{StaticResource Text.Caption}" />
+                                    <TextBlock Text="{Binding Touch2Text, StringFormat=2  {0}}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Lights + rumble -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Lightbar" Style="{StaticResource Text.BodyStrong}" />
+                                <TextBlock Text="{Binding LightbarText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                            </Grid>
+                            <ContentControl x:Name="LightbarPreview" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,8"
+                                            Focusable="False" IsTabStop="False" />
+                            <Grid>
+                                <TextBlock Text="Lights come from the scene on the Lighting page, so they look the same everywhere." Style="{StaticResource Text.Caption}"
+                                           VerticalAlignment="Center" Margin="0,0,160,0" />
+                                <Button Content="Open Lighting" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right" Click="OpenLighting_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Rumble" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,10" />
+                            <TextBlock Text="Left motor · strong, low frequency" Style="{StaticResource Text.Caption}" />
+                            <Grid Margin="0,2,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="40" />
+                                </Grid.ColumnDefinitions>
+                                <Slider Style="{StaticResource Slider}" Maximum="255" Value="{Binding RumbleLeft}" AutomationProperties.Name="Left motor" />
+                                <TextBlock Grid.Column="1" Text="{Binding RumbleLeft, StringFormat=0}" Style="{StaticResource Text.Body}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <!-- Live motor level (SPEC §8.2 item 8): what is being sent right now -->
+                            <Border Height="4" CornerRadius="2" Background="{StaticResource Brush.Surface.3}" Margin="0,0,40,10" HorizontalAlignment="Stretch" x:Name="MotorLeftTrack">
+                                <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Brush.Status.Warning}" x:Name="MotorLeftBar" Width="0" />
+                            </Border>
+                            <TextBlock Text="Right motor · weak, high frequency" Style="{StaticResource Text.Caption}" />
+                            <Grid Margin="0,2,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="40" />
+                                </Grid.ColumnDefinitions>
+                                <Slider Style="{StaticResource Slider}" Maximum="255" Value="{Binding RumbleRight}" AutomationProperties.Name="Right motor" />
+                                <TextBlock Grid.Column="1" Text="{Binding RumbleRight, StringFormat=0}" Style="{StaticResource Text.Body}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Border Height="4" CornerRadius="2" Background="{StaticResource Brush.Surface.3}" Margin="0,0,40,14" x:Name="MotorRightTrack">
+                                <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Brush.Status.Warning}" x:Name="MotorRightBar" Width="0" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Pulse 0.5 s" Style="{StaticResource Button.Primary}" Command="{Binding PulseRumbleCommand}" />
+                                <Button Content="Stop" Style="{StaticResource Button.Secondary}" Margin="8,0,0,0" Command="{Binding StopRumbleCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Adaptive triggers -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Adaptive triggers" Style="{StaticResource Text.BodyStrong}" />
+                            <Button Content="Release both" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Command="{Binding ReleaseTriggersCommand}" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,16"
+                                   Text="Changes apply at once. Positions 0–9 run from released to fully pressed. The full editor comes with the Triggers page (Phase 6)." />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Grid.Column="0" Content="{Binding LeftTrigger}" Focusable="False" />
+                            <ContentControl Grid.Column="2" Content="{Binding RightTrigger}" Focusable="False" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Raw reports -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Raw reports" Style="{StaticResource Text.BodyStrong}" />
+                            <CheckBox Style="{StaticResource Switch}" Content="Record session log" HorizontalAlignment="Right" IsChecked="{Binding IsRecording}" />
+                        </Grid>
+                        <TextBlock Text="{Binding RecordText}" Style="{StaticResource Text.Caption}" Margin="0,2,0,12" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding InHeader}" Style="{StaticResource Text.Caption}" Margin="0,0,0,6" />
+                                <Border Style="{StaticResource Panel.Inset}">
+                                    <TextBlock Text="{Binding InHex}" Style="{StaticResource Text.Mono}" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding OutHeader}" Style="{StaticResource Text.Caption}" Margin="0,0,0,6" />
+                                <Border Style="{StaticResource Panel.Inset}">
+                                    <TextBlock Text="{Binding OutHex}" Style="{StaticResource Text.Mono}" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

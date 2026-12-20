@@ -1,0 +1,140 @@
+using System.Text.Json.Serialization;
+using SenseBridge.Lighting;
+using SenseBridge.Protocol;
+using SenseBridge.Theming;
+
+namespace SenseBridge.Settings;
+
+/// <summary>
+/// Everything the user can configure that is not a profile. Stored as JSON in %APPDATA%\SenseBridge\settings.json.
+/// Bump <see cref="CurrentSchemaVersion"/> and add a step to <see cref="SettingsMigrations"/> for every
+/// breaking change to this shape.
+/// </summary>
+// Properties use "set" (not "init"): the System.Text.Json source generator assigns init-only properties through an
+// object initializer and would write null over the defaults of sections missing from an older settings file.
+public sealed record AppSettings
+{
+    public const int CurrentSchemaVersion = 1;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+
+    /// <summary>"system", "en" or "uk" (Ukrainian).</summary>
+    public string Language { get; set; } = "system";
+
+    public GeneralSettings General { get; set; } = new();
+
+    public AppearanceSettings Appearance { get; set; } = new();
+
+    public PrivacySettings Privacy { get; set; } = new();
+
+    public DeveloperSettings Developer { get; set; } = new();
+
+    public UpdateSettings Updates { get; set; } = new();
+
+    public LightingSettings Lighting { get; set; } = new();
+}
+
+/// <summary>Lightbar, player LEDs and mute LED for all controllers (profiles take this over in Phase 4).</summary>
+public sealed record LightingSettings
+{
+    /// <summary>Id of the chosen <see cref="LightingScenes"/> entry, or "custom" after edits.</summary>
+    public string Scene { get; set; } = "bridge";
+
+    public LightEffect Effect { get; set; } = LightEffect.Static;
+
+    /// <summary>Up to four #RRGGBB colours.</summary>
+    public List<string> Colors { get; set; } = ["#1F4BFF"];
+
+    /// <summary>Animation speed multiplier, 0.25-3.</summary>
+    public double Speed { get; set; } = 1;
+
+    /// <summary>Lightbar brightness, percent.</summary>
+    public int Brightness { get; set; } = 100;
+
+    public PlayerLedMode PlayerLeds { get; set; } = PlayerLedMode.Pattern;
+
+    /// <summary>Bits 0-4 for <see cref="PlayerLedMode.Pattern"/>; the default is the middle LED.</summary>
+    public int PlayerLedPattern { get; set; } = 0b00100;
+
+    public MuteLed MuteLed { get; set; } = MuteLed.Off;
+
+    /// <summary>The struct the engine and the pipe use. Unreadable colours are skipped.</summary>
+    public LightingParams ToParams()
+    {
+        var p = new LightingParams
+        {
+            Effect = Effect,
+            Brightness = (byte)Math.Clamp(Brightness, 0, 100),
+            PlayerLeds = PlayerLeds,
+            PlayerLedPattern = (byte)(PlayerLedPattern & 0x1F),
+            MuteLed = MuteLed,
+            Speed = (float)(double.IsFinite(Speed) ? Math.Clamp(Speed, 0.25, 3) : 1),
+        };
+        var count = 0;
+        foreach (var hex in Colors ?? [])
+        {
+            if (count == LightPalette.Capacity) break;
+            try
+            {
+                p.Colors[count] = Rgb.Parse(hex);
+                count++;
+            }
+            catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentNullException)
+            {
+                // Hand-edited file: skip the bad entry.
+            }
+        }
+        p.ColorCount = (byte)count;
+        return p;
+    }
+}
+
+public sealed record GeneralSettings
+{
+    /// <summary>Closing the window keeps SenseBridge running in the tray (Bohdan's choice, on by default).</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>First-run onboarding finished (SPEC §8.8).</summary>
+    public bool OnboardingDone { get; set; }
+}
+
+public sealed record AppearanceSettings
+{
+    /// <summary>"graphite" (default) or "white": body color of the gamepad drawing (SPEC §8.7).</summary>
+    public string BodyColor { get; set; } = "graphite";
+
+    /// <summary>Keep the brand accent instead of following the lightbar color (SPEC §8.4).</summary>
+    public bool FixedAccent { get; set; }
+
+    /// <summary>Instant or short fades instead of motion (SPEC §8.6). Windows' own setting is honored too.</summary>
+    public bool ReduceMotion { get; set; }
+
+    /// <summary>Mica backdrop; off gives solid surfaces. Windows' transparency setting is honored too.</summary>
+    public bool Transparency { get; set; } = true;
+
+    /// <summary>Tilt the gamepad drawing with the gyro (SPEC §8.7).</summary>
+    public bool GyroTilt { get; set; } = true;
+}
+
+public sealed record PrivacySettings
+{
+    /// <summary>Mask MAC, serials, user name and profile paths in UI, logs and diagnostics (SPEC §11). On by default.</summary>
+    public bool MaskPersonalData { get; set; } = true;
+}
+
+public sealed record DeveloperSettings
+{
+    /// <summary>Show the performance overlay (Ctrl+Shift+P toggles it).</summary>
+    public bool PerformanceOverlay { get; set; }
+}
+
+public sealed record UpdateSettings
+{
+    /// <summary>Off by default: the app makes no network requests unless the user turns this on (SPEC §3.6).</summary>
+    public bool CheckForUpdates { get; set; }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.Never, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

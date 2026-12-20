@@ -1,0 +1,319 @@
+using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
+using SenseBridge.Devices;
+using SenseBridge.Diagnostics;
+using SenseBridge.Ipc;
+using SenseBridge.Lighting;
+using SenseBridge.Protocol;
+using SenseBridge.Threading;
+using Serilog;
+
+namespace SenseBridge.App.Services;
+
+/// <summary>A controller that lives in SenseBridge.Host, mirrored from pipe messages.</summary>
+public sealed class RemoteController(int id, ControllerKind kind, Transport transport, bool simulated, ControllerInfo info)
+    : IControllerView
+{
+    private readonly StateSnapshot<ControllerState> _state = new();
+    private readonly StateSnapshot<OutputState> _output = new(OutputState.Default);
+
+    public int Id { get; } = id;
+    public ControllerKind Kind { get; } = kind;
+    public Transport Transport { get; } = transport;
+    public bool IsSimulated { get; } = simulated;
+    public ControllerInfo Info { get; } = info;
+    public int StateVersion => _state.Version;
+    public int OutputVersion => _output.Version;
+    public ControllerStats Stats { get; internal set; } = ControllerStats.Empty;
+
+    public ControllerState GetState() => _state.Read();
+
+    public OutputState GetOutput() => _output.Read();
+
+    internal void PublishState(in ControllerState s) => _state.Write(s);
+
+    internal void PublishOutput(in OutputState o) => _output.Write(o);
+}
+
+public readonly record struct HostPerfSample(
+    ProcessSample Process, bool ProbeOn, long ProbeTicks, LatencyStats ProbeLateness);
+
+public sealed record BluetoothSummary(BluetoothVerdict Verdict, IReadOnlyList<(string Name, string Manufacturer, string Version)> Radios,
+    IReadOnlyList<(string Vendor, string? Product)> GamingAdapters, int ControllersOnBluetooth);
+
+/// <summary>
+/// The window's connection to SenseBridge.Host (ARCHITECTURE.md "Two processes"). Starts the host if needed,
+/// mirrors devices and state, and sends commands. Events fire on the reader thread — marshal to the UI.
+/// </summary>
+public sealed class HostClient : IDisposable
+{
+    private readonly Dictionary<int, RemoteController> _devices = [];
+    private readonly Lock _lock = new();
+    private readonly FrameWriter _writer = new();
+    private readonly Lock _writeLock = new();
+    private IpcConnection? _conn;
+    private Thread? _reader;
+
+    public event Action<RemoteController>? DeviceAdded;
+    public event Action<RemoteController, string?>? DeviceRemoved;
+    public event Action<NoticeKind, string?, string?, string?>? Notice;
+    public event Action<BluetoothSummary>? Bluetooth;
+    public event Action<bool, string?, long>? Recording;
+    public event Action<HostPerfSample>? HostPerf;
+    public event Action? ActivateRequested;
+    public event Action? Disconnected;
+
+    public bool IsDemo { get; private set; }
+    public bool HostCrashed { get; private set; }
+    public int RolledBack { get; private set; }
+    public string? HostVersion { get; private set; }
+
+    /// <summary>Delay between the host reading a state and the window receiving it (same-machine QPC clock).</summary>
+    public LatencyHistogram PipeLatency { get; } = new();
+
+    public IReadOnlyList<RemoteController> Devices
+    {
+        get
+        {
+            lock (_lock) return [.. _devices.Values];
+        }
+    }
+
+    /// <summary>Connects to a running host or starts one next to this exe. Throws if it cannot.</summary>
+    public void ConnectOrLaunch(string[] hostArgs)
+    {
+        var pipe = TryConnect(300);
+        if (pipe is null)
+        {
+            var dir = AppContext.BaseDirectory;
+            var exe = Path.Combine(dir, "SenseBridge.Host.exe");
+            foreach (var required in new[] { exe, Path.Combine(dir, "SenseBridge.Host.dll"), Path.Combine(dir, "SenseBridge.Host.runtimeconfig.json") })
+            {
+                if (!File.Exists(required))
+                    throw new FileNotFoundException($"{Path.GetFileName(required)} is missing next to the app. Rebuild or reinstall SenseBridge.", required);
+            }
+
+            Log.Information("Starting host");
+            var start = new ProcessStartInfo(exe, string.Join(' ', hostArgs)) { UseShellExecute = false, RedirectStandardError = true };
+            using var host = Process.Start(start) ?? throw new InvalidOperationException("SenseBridge.Host could not be started.");
+            var errors = new System.Text.StringBuilder();
+            host.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data is not null) lock (errors) errors.AppendLine(e.Data);
+            };
+            host.BeginErrorReadLine();
+
+            var deadline = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 10;
+            while (pipe is null && Stopwatch.GetTimestamp() < deadline)
+            {
+                pipe = TryConnect(300);
+                // Exit code 0 = another host already owns the pipe (keep trying to reach it); anything else = it failed.
+                if (pipe is null && host.HasExited && host.ExitCode != 0)
+                {
+                    host.WaitForExit(); // flush the stderr reader
+                    string reason;
+                    lock (errors) reason = errors.ToString().Trim();
+                    Log.Error("Host exited with code {Code}: {Reason}", host.ExitCode, reason);
+                    throw new InvalidOperationException(
+                        $"SenseBridge.Host stopped right away (exit code {host.ExitCode})." + (reason.Length > 0 ? $"\n\n{reason}" : ""));
+                }
+            }
+            if (pipe is null) throw new TimeoutException("SenseBridge.Host did not answer within 10 seconds.");
+        }
+
+        _conn = new IpcConnection(pipe);
+        var payload = new byte[IpcProtocol.MaxFrame];
+        if (!_conn.Receive(payload, out var type, out var length) || type != MessageType.Hello)
+            throw new IOException("SenseBridge.Host sent no greeting.");
+        HandleHello(payload.AsSpan(0, length));
+
+        _reader = new Thread(() => ReadLoop(payload)) { IsBackground = true, Name = "SB host client" };
+        _reader.Start();
+    }
+
+    private static NamedPipeClientStream? TryConnect(int timeoutMs)
+    {
+        var pipe = new NamedPipeClientStream(".", IpcProtocol.PipeName, PipeDirection.InOut,
+            PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous); // overlapped handle: a blocking read must not block writes
+        try
+        {
+            pipe.Connect(timeoutMs);
+            return pipe;
+        }
+        catch (Exception ex) when (ex is TimeoutException or IOException)
+        {
+            pipe.Dispose();
+            return null;
+        }
+    }
+
+    private void HandleHello(ReadOnlySpan<byte> p)
+    {
+        var r = new FrameReader(p);
+        var version = r.I32();
+        var stateSize = r.I32();
+        var outputSize = r.I32();
+        if (version != IpcProtocol.Version || stateSize != IpcProtocol.StateSize || outputSize != IpcProtocol.OutputSize)
+            throw new InvalidDataException("SenseBridge.Host is a different version than this window. Reinstall SenseBridge.");
+        IsDemo = r.Bool();
+        HostCrashed = r.Bool();
+        RolledBack = r.I32();
+        HostVersion = r.Str();
+    }
+
+    private void ReadLoop(byte[] payload)
+    {
+        var conn = _conn!;
+        while (conn.Receive(payload, out var type, out var length))
+        {
+            try
+            {
+                Handle(type, payload.AsSpan(0, length));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Host message {Type} failed", type);
+            }
+        }
+        Log.Warning("Host connection closed");
+        Disconnected?.Invoke();
+    }
+
+    private void Handle(MessageType type, ReadOnlySpan<byte> p)
+    {
+        var r = new FrameReader(p);
+        switch (type)
+        {
+            case MessageType.State:
+                {
+                    var d = Get(r.I32());
+                    var sent = r.I64();
+                    var st = r.Struct<ControllerState>();
+                    PipeLatency.RecordTicks(Stopwatch.GetTimestamp() - sent);
+                    d?.PublishState(st);
+                    break;
+                }
+            case MessageType.Stats:
+                {
+                    var d = Get(r.I32());
+                    var rate = new RateStats(r.F64(), r.F64(), r.F64(), r.F64(), r.I64(), r.I64());
+                    var outputs = r.I64();
+                    var lat = new LatencyStats(r.I64(), r.F64(), r.F64(), r.F64());
+                    var alloc = r.I64();
+                    var lastIn = r.Bytes().ToArray();
+                    var lastOut = r.Bytes().ToArray();
+                    if (d is not null) d.Stats = new ControllerStats(rate, outputs, lat, alloc, lastIn, lastOut);
+                    break;
+                }
+            case MessageType.DeviceAdded:
+                {
+                    var id = r.I32();
+                    var kind = (ControllerKind)r.U8();
+                    var transport = (Transport)r.U8();
+                    var sim = r.Bool();
+                    var info = new ControllerInfo(kind, transport, r.Str(), r.Str(), r.Str(), r.Bool());
+                    var d = new RemoteController(id, kind, transport, sim, info);
+                    lock (_lock) _devices[id] = d;
+                    DeviceAdded?.Invoke(d);
+                    break;
+                }
+            case MessageType.Output:
+                {
+                    var d = Get(r.I32());
+                    d?.PublishOutput(r.Struct<OutputState>());
+                    break;
+                }
+            case MessageType.DeviceRemoved:
+                {
+                    var id = r.I32();
+                    var reason = r.Str();
+                    RemoteController? d;
+                    lock (_lock)
+                    {
+                        _devices.Remove(id, out d);
+                    }
+                    if (d is not null) DeviceRemoved?.Invoke(d, reason);
+                    break;
+                }
+            case MessageType.Notice:
+                Notice?.Invoke((NoticeKind)r.U8(), r.Str(), r.Str(), r.Str());
+                break;
+            case MessageType.Bluetooth:
+                {
+                    var verdict = (BluetoothVerdict)r.U8();
+                    var radios = new List<(string, string, string)>();
+                    for (var i = r.I32(); i > 0; i--) radios.Add((r.Str()!, r.Str()!, r.Str()!));
+                    var adapters = new List<(string, string?)>();
+                    for (var i = r.I32(); i > 0; i--) adapters.Add((r.Str()!, r.Str()));
+                    Bluetooth?.Invoke(new BluetoothSummary(verdict, radios, adapters, r.I32()));
+                    break;
+                }
+            case MessageType.Recording:
+                Recording?.Invoke(r.Bool(), r.Str(), r.I64());
+                break;
+            case MessageType.HostPerf:
+                {
+                    var sample = new ProcessSample(r.F64(), r.F64(), 0, 0, r.I32(), r.I32(), r.I32(), r.F64(), r.F64());
+                    var on = r.Bool();
+                    var ticks = r.I64();
+                    var lat = new LatencyStats(ticks, r.F64(), r.F64(), r.F64());
+                    HostPerf?.Invoke(new HostPerfSample(sample, on, ticks, lat));
+                    break;
+                }
+            case MessageType.Activate:
+                ActivateRequested?.Invoke();
+                break;
+            case MessageType.HostExiting:
+                Disconnected?.Invoke();
+                break;
+        }
+    }
+
+    private RemoteController? Get(int id)
+    {
+        lock (_lock) return _devices.GetValueOrDefault(id);
+    }
+
+    // ── Commands ───────────────────────────────────────────────────────────
+
+    public void SetOutput(IControllerView device, in OutputState output)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        var o = output;
+        Send(w => w.Begin(MessageType.SetOutput).I32(device.Id).Struct(ref o));
+    }
+
+    /// <summary>Lighting for all controllers; the host composes it over the requested output and echoes the result.</summary>
+    public void SetLighting(in LightingParams parameters)
+    {
+        var p = parameters;
+        Send(w => w.Begin(MessageType.SetLighting).Struct(ref p));
+    }
+
+    public void StartRecording(IControllerView device) => Send(w => w.Begin(MessageType.StartRecording).I32(device.Id));
+
+    public void StopRecording() => Send(w => w.Begin(MessageType.StopRecording));
+
+    public void SaveDiagnostics(string path, string? extra) => Send(w => w.Begin(MessageType.SaveDiagnostics).Str(path).Str(extra));
+
+    public void RefreshBluetooth() => Send(w => w.Begin(MessageType.RefreshBluetooth));
+
+    public void PanicRestore() => Send(w => w.Begin(MessageType.PanicRestore));
+
+    public void SetPerfProbe(bool on) => Send(w => w.Begin(MessageType.SetPerfProbe).Bool(on));
+
+    public void ReloadSettings() => Send(w => w.Begin(MessageType.ReloadSettings));
+
+    /// <summary>Stops the host too (window closed while "close to tray" is off, or tray Exit).</summary>
+    public void QuitHost() => Send(w => w.Begin(MessageType.Quit));
+
+    private void Send(Func<FrameWriter, FrameWriter> build)
+    {
+        var conn = _conn;
+        if (conn is null) return;
+        lock (_writeLock) conn.Send(build(_writer).Frame);
+    }
+
+    public void Dispose() => _conn?.Dispose();
+}

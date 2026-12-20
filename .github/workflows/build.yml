@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Verify hidapi.dll hash
+        shell: pwsh
+        run: ./tools/check-hidapi.ps1
+
+      - name: Restore
+        run: dotnet restore SenseBridge.sln
+
+      - name: Check formatting
+        run: dotnet format SenseBridge.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build SenseBridge.sln -c Release --no-restore
+
+      - name: Host ships next to the window
+        shell: pwsh
+        run: |
+          $dir = 'src/SenseBridge.App/bin/Release/net10.0-windows/win-x64'
+          foreach ($f in 'SenseBridge.Host.exe', 'SenseBridge.Host.dll', 'SenseBridge.Host.runtimeconfig.json', 'tray/tray-usb-dark.ico') {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "missing $f in $dir" }
+          }
+
+      - name: Test
+        run: dotnet test SenseBridge.sln -c Release --no-build --logger "trx;LogFileName=tests.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: '**/TestResults/*.trx'

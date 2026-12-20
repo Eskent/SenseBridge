@@ -1,0 +1,73 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The fastest way to a fix is a **diagnostics zip**: Settings → Diagnostics → Save diagnostics.
+        MAC addresses, serial numbers, your user name and folder paths are masked in it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect the controller by USB
+        2. Open Lighting and choose Aurora
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller
+      options:
+        - DualSense
+        - DualSense Edge
+        - DualShock 4
+        - Other / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - USB cable
+        - Bluetooth (PC's own radio)
+        - Bluetooth through an adapter (8BitDo or similar)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SenseBridge version
+      description: Settings → About.
+      placeholder: 0.1.0-preview.1
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics zip
+      description: Drag the zip here.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I closed other controller apps (DS4Windows, DSX) or listed them above.
+        - label: I checked that the attached files contain nothing private.
+          required: true

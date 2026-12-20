@@ -1,0 +1,78 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,xml,xaml,json,yml,yaml}]
+indent_size = 2
+
+[*.xaml]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+end_of_line = crlf
+
+# Layout
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = when_multiline:suggestion
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+
+# Language
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:silent
+csharp_style_expression_bodied_properties = true:silent
+csharp_style_prefer_primary_constructors = true:silent
+dotnet_style_readonly_field = true:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+
+# Naming: _camelCase private fields, PascalCase constants
+dotnet_naming_rule.private_fields.symbols = private_fields
+dotnet_naming_rule.private_fields.style = underscore_camel
+dotnet_naming_rule.private_fields.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_fields.required_modifiers =
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.constants.style = pascal
+dotnet_naming_rule.constants.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+dotnet_naming_rule.static_readonly.symbols = static_readonly
+dotnet_naming_rule.static_readonly.style = pascal
+dotnet_naming_rule.static_readonly.severity = warning
+dotnet_naming_symbols.static_readonly.applicable_kinds = field
+dotnet_naming_symbols.static_readonly.required_modifiers = static, readonly
+
+# Analyzer tuning (AnalysisLevel = latest-recommended)
+# Protocol code works with raw bytes and fixed wire formats; hex/invariant formatting is intentional.
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA1707.severity = none   # underscores in identifiers (test names)
+dotnet_diagnostic.CA1716.severity = none   # identifiers matching keywords in other languages
+dotnet_diagnostic.CA1724.severity = none   # type names matching namespaces
+dotnet_diagnostic.CA1028.severity = none   # enum storage type other than int (wire formats use byte)
+dotnet_diagnostic.CA1008.severity = none   # enums without a zero "None" member (wire formats)
+dotnet_diagnostic.CA1819.severity = none   # properties returning arrays (records of parameters)
+dotnet_diagnostic.CA2225.severity = none   # operator overload alternates
+dotnet_diagnostic.CA1515.severity = none   # make types internal (app types are bound from XAML)
+dotnet_diagnostic.CA1051.severity = none   # public fields: hot-path state structs (ControllerState, OutputState) are plain data by design
+
+[tests/**.cs]
+dotnet_diagnostic.CA1861.severity = none   # constant arrays as arguments are fine in tests
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA2007.severity = none

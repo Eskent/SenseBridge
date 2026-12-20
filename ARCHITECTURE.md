@@ -1,0 +1,118 @@
+# SenseBridge architecture
+
+## Projects
+
+```
+SenseBridge.Core        (net10.0, no UI)  ← SenseBridge.App (WPF, Hosting + DI + MVVM)
+                                          ← SenseBridge.Cli (sensebridge.exe)
+                                          ← tests/SenseBridge.Tests (xUnit)
+                                          ← tools/SenseBridge.Benchmarks (BenchmarkDotNet)
+```
+
+Packages are versioned centrally in `Directory.Packages.props`. All projects build with
+`TreatWarningsAsErrors` + `AnalysisLevel=latest-recommended` + `.editorconfig`.
+
+## Core modules (✔ = exists)
+
+| Module | Folder | Responsibility |
+|---|---|---|
+| ✔ Hid | `Hid/` | `IHidDevice` + hidapi P/Invoke transport |
+| ✔ Devices | `Devices/` | `DeviceManager` (sources, hotplug), `ControllerSession` (I/O threads), `ControllerCommands` (UI → Core channel), `IDeviceSource` (hidapi / simulated), `SimulatedHidDevice`, `HidArrivalNotifier` |
+| ✔ Protocol | `Protocol/` | CRC32, DualSense + DS4 input/output/features, calibration |
+| ✔ Triggers | `Triggers/` | All SDK + legacy trigger effects |
+| ✔ Threading | `Threading/` | `StateSnapshot<T>` (seqlock), `HighResolutionTimer`, `MmcssScope`, `RealtimeTicker` |
+| ✔ Settings | `Settings/` | `AppSettings` (schemaVersion), `SettingsStore` (migrations, atomic replace, 5 backups) |
+| ✔ Logging | `Logging/` | `AppLog` (Serilog, 10 MB × 5), `PrivacyMasker` |
+| ✔ Recovery | `Recovery/` | `CrashGuard` (crash reports, unclean-exit marker), `SystemJournal` (rollback journal) |
+| ✔ Diagnostics | `Diagnostics/` | rate / latency stats, report ring, session recorder + reader, demo generator, process metrics, Bluetooth check, driver check, diagnostics zip |
+| InputPipeline | `Input/` | Deadzones, curves, gyro, mapping, macros (Phase 4) |
+| OutputTargets | `Targets/` | Xbox 360, DS4, Virtual DualSense, keyboard/mouse, DSU (Phases 4, 5, 7, 8) |
+| HapticsEngine / AudioEngine | `Haptics/`, `Audio/` | Phase 6 |
+| LightingEngine, ProfileManager, ModApi | | Phases 4–9 |
+
+Windows-only code (hotplug, timers, MMCSS, Bluetooth, registry) lives in Core for now behind small classes;
+it moves to a `Platform/Windows` layer when the Linux port starts.
+
+## Threads and data flow per controller
+
+```
+HID ──► reader thread (AboveNormal)                  writer thread (AboveNormal)
+        hid_read_timeout(50 ms)                        waits on AutoResetEvent (1 s keep-alive on BT)
+        parse → StateSnapshot<ControllerState>.Write   sends when the OutputState snapshot version changes
+        stats: Hz, interval, seq loss, latency         ▲
+        0 bytes allocated (measured)                   │ ControllerSession.SetOutput (single writer)
+             │                                         │
+             ▼                                  ControllerCommands pump (Channel<ControllerCommand>)
+UI: CompositionTarget.Rendering, only while visible,   ▲
+    reads the snapshot once per frame if its version   │
+    changed; live drawing capped at 60 Hz ─────────────┘ LabViewModel commands
+```
+
+- Lock-free seqlock between reader and UI; the reader never waits for the UI.
+- Hotplug: `CM_Register_Notification` on `GUID_DEVINTERFACE_HID` → debounced scan (150 ms); 5 s polling fallback.
+- Real-time cadence (haptics, Phase 6): `RealtimeTicker` = waitable timer with `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`
+  on an MMCSS "Pro Audio" thread, scheduled on absolute deadlines.
+
+## Two processes: Host + window (decided in Phase 2, built in Phase 3)
+
+| Measurement (dev PC, Ryzen 5 5600, 30 s) | Max lateness of the 10.67 ms ticker | GCs (gen0/1/2) |
+|---|---|---|
+| CLI, no UI, simulated controller | 0.99 ms (p99 0.65) | 0 / 0 / 0 |
+| App with Lab open (Release, R2R), three runs | 2.6 / 9.0 / 6.6 ms (single spikes), p99 0.6–0.8 | 9–24 / 1–6 / 0–2 |
+
+A .NET GC suspends every managed thread of the process, including the real-time thread. The UI (WPF) allocates
+continuously, so its GCs show up as multi-millisecond stalls in the haptics cadence. SPEC §7.2 sets the threshold at
+1 ms. **Decision:** before the haptics engine (Phase 6), split into
+
+- `SenseBridge.Host` — Core, device I/O, real-time threads, tray; near-zero allocation, so practically no GCs;
+- `SenseBridge.App` — the window; talks to the Host over a named pipe (state snapshots out, commands in).
+
+**Built (Phase 3, step A).** `src/SenseBridge.Host` (tray, devices, journal, recording, diagnostics, RT probe) and
+`src/SenseBridge.App` (window) talk over the named pipe `SenseBridge.Host.<user>` (`Core/Ipc`: length-prefixed binary
+frames, raw structs, overlapped handles — a synchronous handle deadlocks read vs write). The window starts the host if
+needed; closing the window leaves the host in the tray (setting `general.closeToTray`, on by default).
+
+| After the split (Debug window, demo, 30 s, overlay on) | Value |
+|---|---|
+| RT probe in host, max lateness with the window open | 0.94 ms (p99 0.61) — was up to 9 ms |
+| Host GCs / allocation | 0 / 0 / 0, 0.02 MB/s |
+| Host RAM | 71–76 MB (budget 80) |
+| Host → window state delay | p50 0.09 ms, p99 0.15 ms |
+| Window cold start incl. host start (Release, R2R) | 1.40–1.42 s; with host already in tray 0.91 s |
+
+## Output composition and lighting (Phase 3)
+
+`Host/LightingService` is the only writer of every session's output. The window (and later API and mods) only
+*requests* output (rumble, triggers); the service lays the lighting scene over it — lightbar, player LEDs, mute LED from
+`Core/Lighting/LightingEngine` — and sends the result when it changed. Animated scenes tick at 60 Hz on one thread with
+a high-resolution timer; static scenes cost nothing. The tick allocates nothing (tested). The sender thread echoes the
+composed output to the window (`Output` message on change), so the drawing and the dynamic accent show what the
+controller really shows. The window runs the same engine for previews, so previews match the controller exactly.
+Phase 5/8 will add a priority layer above the scene for games and mods (game lights win while they are active).
+
+`SENSEBRIDGE_HOME` (see `Core/AppPaths`) gives an instance its own data folder, pipe and mutex names: test runs and a
+later portable mode never touch a normal install.
+
+## Rollback
+
+Every system change (HidHide entry, virtual device, audio capture) is written to `%LOCALAPPDATA%\SenseBridge\journal.json`
+**before** it is applied and removed after it is reverted (`SystemJournal`). On start, `CrashGuard` detects an unclean
+exit through `app.running`; leftover journal entries are reverted and the UI offers a diagnostics zip.
+`sensebridge panic-restore` reverts everything. Handlers for concrete change kinds arrive in Phase 4.
+
+## Files on disk
+
+| Path | Content |
+|---|---|
+| `%APPDATA%\SenseBridge\settings.json` (+ `.bak1…5`) | Settings |
+| `%APPDATA%\SenseBridge\profiles\` | Profiles (Phase 4) |
+| `%LOCALAPPDATA%\SenseBridge\logs\{app,cli}.log` | Masked logs, 10 MB × 5 |
+| `%LOCALAPPDATA%\SenseBridge\crashes\` | Crash reports (masked) |
+| `%LOCALAPPDATA%\SenseBridge\sessions\` | Recorded session logs |
+| `%LOCALAPPDATA%\SenseBridge\journal.json` | Pending system changes |
+
+## Data path to the real controller (Phase 7 target)
+
+```
+game ⇄ virtual wired DualSense (USB/IP, usbip-win2) ⇄ SenseBridge ⇄ real DualSense (USB 0x02 / BT 0x31, 0x32, 0x39)
+```

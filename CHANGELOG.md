@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to SenseBridge are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+## [0.1.0-preview.1] - 2026-12-20
+
+First preview. Verified on a DualSense V1 over USB; everything marked "not verified" below is implemented and tested
+in code, but not yet on hardware.
+
+### Added
+
+- **Lighting.** 14 scenes that run on the controller and keep playing with the window closed. Custom scenes from nine
+  effects (solid, breathe, rainbow, flow, heartbeat, aurora, candle, battery, reactive) with up to four colours, speed
+  and brightness. Player LEDs: pattern, battery level, scanner, wave. Mute LED: off, on, pulse. Animated scenes are not
+  verified on hardware yet.
+- **Interface.** Navigation, Home, Lighting, Lab and Settings, a five-step first-run tour, and a live drawing of the
+  controller in its real light. The accent colour follows the lightbar, lightened in OKLCH to keep contrast.
+- **Controller output.** Adaptive triggers (SDK and legacy modes), classic rumble, lightbar colour, player LEDs, mute LED.
+- **Lab.** Input rate and jitter, every button and stick, motion sensors, touchpad, raw input and output reports,
+  session recording.
+- **Background service** in the tray that owns the controller; the window talks to it over a named pipe restricted to
+  the current Windows account.
+- **Diagnostics.** One zip with logs, settings, driver and Windows versions and a Bluetooth check, with personal data
+  masked. Bluetooth adapter check that recognises dongles that hide the controller from Windows (such as 8BitDo).
+  Detection of other controller apps (DS4Windows, DSX).
+- **Recovery.** Crash reports, recovery after an unexpected exit, a rollback journal and Panic restore for features that
+  will change the system.
+- **Demo mode** (`--demo`) and a CLI: `status`, `perf`, `bt-check`, `diag`, `led`, `trigger`, `panic-restore`.
+- Bluetooth input and output, DualSense Edge and DualShock 4 support (not verified on hardware).
+
+### Known limitations
+
+- English only. A Ukrainian translation comes next.
+- Builds are not code-signed, so SmartScreen may warn. No installer yet: unzip and run.
+- HD haptics, controller emulation, Virtual DualSense and mod support are not built yet.
+
+[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.1...HEAD
+[0.1.0-preview.1]: https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.1

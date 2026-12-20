@@ -1,0 +1,279 @@
+using System.Globalization;
+using SenseBridge;
+using SenseBridge.Devices;
+using SenseBridge.Diagnostics;
+using SenseBridge.Hid;
+using SenseBridge.Logging;
+using SenseBridge.Protocol;
+using SenseBridge.Recovery;
+using SenseBridge.Threading;
+using SenseBridge.Triggers;
+using Serilog;
+
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+AppLog.Initialize("cli");
+CrashGuard.InstallGlobalHandlers();
+try
+{
+    var command = args.Length > 0 ? args[0].ToLowerInvariant() : "help";
+    return command switch
+    {
+        "status" => Status(watch: args.Contains("--watch"), Option(args, "--simulate")),
+        "perf" => Perf(args),
+        "demo-generate" => DemoGenerate(args),
+        "panic-restore" => PanicRestore(),
+        "bt-check" => BtCheck(),
+        "diag" => Diag(args),
+        "--version" or "version" => Version(),
+        "led" => WithController(args, (ref OutputState o, string[] a) =>
+        {
+            o.LightbarR = byte.Parse(a[0], CultureInfo.InvariantCulture);
+            o.LightbarG = byte.Parse(a[1], CultureInfo.InvariantCulture);
+            o.LightbarB = byte.Parse(a[2], CultureInfo.InvariantCulture);
+        }, 3),
+        "rumble" => WithController(args, (ref OutputState o, string[] a) =>
+        {
+            o.RumbleLeft = byte.Parse(a[0], CultureInfo.InvariantCulture);
+            o.RumbleRight = byte.Parse(a[1], CultureInfo.InvariantCulture);
+        }, 2),
+        "trigger" => WithController(args, ApplyTrigger, 2),
+        _ => Help(),
+    };
+}
+catch (Exception ex)
+{
+    Log.Error(ex, "CLI failed");
+    Console.Error.WriteLine($"Error: {ex.Message}");
+    return 1;
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+
+static string? Option(string[] args, string name)
+{
+    var i = Array.IndexOf(args, name);
+    return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+}
+
+static DeviceManager CreateManager(string? simulate) =>
+    simulate is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(simulate)]);
+
+static int WithController(string[] args, OutputEdit edit, int argCount)
+{
+    var a = args.Skip(1).ToArray();
+    if (a.Length < argCount) return Help();
+    using var manager = new DeviceManager();
+    manager.Scan();
+    var session = manager.Sessions.Count > 0 ? manager.Sessions[0] : null;
+    if (session is null)
+    {
+        Console.Error.WriteLine("No controller could be opened. Run 'sensebridge status'.");
+        return 2;
+    }
+
+    var output = session.GetOutput();
+    edit(ref output, a);
+    session.SetOutput(output);
+    var trailing = a.Length - argCount;
+    var seconds = args[0] == "trigger" ? 5.0 : 3.0;
+    if (trailing > 0 && double.TryParse(a[^1], CultureInfo.InvariantCulture, out var sec) &&
+        args[0] != "trigger") seconds = sec;
+    Console.WriteLine($"{session.Kind} {session.Transport}: applied, holding {seconds:F1} s");
+    Thread.Sleep(TimeSpan.FromSeconds(seconds));
+    var rate = session.OutputRate.Snapshot();
+    Console.WriteLine($"Output reports sent: {rate.Total}");
+    return 0;
+}
+
+static void ApplyTrigger(ref OutputState o, string[] a)
+{
+    var effect = TriggerEffect.Off;
+    int P(int i) => int.Parse(a[i], CultureInfo.InvariantCulture);
+    var mode = a[1].ToLowerInvariant();
+    var ok = mode switch
+    {
+        "off" => true,
+        "feedback" => TriggerEffects.Feedback(ref effect, P(2), P(3)),
+        "weapon" => TriggerEffects.Weapon(ref effect, P(2), P(3), P(4)),
+        "vibration" => TriggerEffects.Vibration(ref effect, P(2), P(3), P(4)),
+        "bow" => TriggerEffects.Bow(ref effect, P(2), P(3), P(4), P(5)),
+        "galloping" => TriggerEffects.Galloping(ref effect, P(2), P(3), P(4), P(5), P(6)),
+        "machine" => TriggerEffects.Machine(ref effect, P(2), P(3), P(4), P(5), P(6), P(7)),
+        _ => throw new ArgumentException($"Unknown trigger mode '{a[1]}'"),
+    };
+    if (!ok) throw new ArgumentException("Trigger parameters out of range (see docs/PROTOCOL.md §5)");
+
+    switch (a[0].ToUpperInvariant())
+    {
+        case "L2": o.LeftTrigger = effect; break;
+        case "R2": o.RightTrigger = effect; break;
+        default: throw new ArgumentException("Trigger must be L2 or R2");
+    }
+}
+
+static int Help()
+{
+    Console.WriteLine("""
+        sensebridge — DualSense / DualShock 4 tool
+
+        Commands:
+          status [--watch] [--simulate FILE]   List controllers (battery, transport, firmware, report rate)
+          perf [--seconds N] [--simulate FILE] Measure input rate, processing latency, allocations, GC,
+                                               CPU/RAM and the jitter of a 10.67 ms real-time ticker
+          demo-generate FILE                   Write a synthetic demo session log (no controller needed)
+          led R G B [sec]                      Set lightbar color (0-255), hold for sec (default 3)
+          rumble LEFT RIGHT [sec]              Rumble motors 0-255
+          trigger L2|R2 MODE ARGS              off | feedback POS STR | weapon START END STR |
+                                               vibration POS AMP FREQ | bow START END STR SNAP |
+                                               galloping START END FOOT1 FOOT2 FREQ |
+                                               machine START END A B FREQ PERIOD   (holds 5 s)
+          diag [FILE.zip]                      Save a diagnostics zip (personal data masked, nothing is sent)
+          bt-check                             Can this PC use a DualSense over Bluetooth? (radios, versions,
+                                               gaming dongles that hide the controller)
+          panic-restore                        Undo every system change SenseBridge made (hidden devices,
+                                               virtual controllers). Safe to run any time.
+          version                              Show versions
+
+        The first connected controller is used. Rumble and triggers reset when the command ends.
+        """);
+    return 0;
+}
+
+static int Version()
+{
+    Console.WriteLine($"SenseBridge {AppInfo.Version}, hidapi {HidApi.Version}");
+    return 0;
+}
+
+static int Diag(string[] args)
+{
+    var path = Path.GetFullPath(args.Length > 1 ? args[1] : DiagnosticsBundle.DefaultFileName());
+    using var manager = new DeviceManager();
+    manager.Scan();
+    Thread.Sleep(1100);
+    DiagnosticsBundle.Create(path, new DiagnosticsInput(manager.Sessions,
+        Path.Combine(SenseBridge.Settings.SettingsStore.DefaultDirectory, "settings.json"), AppName: "cli"));
+    Console.WriteLine($"Diagnostics saved: {PrivacyMasker.Default.Mask(path)}");
+    return 0;
+}
+
+static int BtCheck()
+{
+    var report = BluetoothCheck.Run();
+    Console.Write(report.ToText());
+    Console.WriteLine();
+    Console.WriteLine(report.Verdict switch
+    {
+        BluetoothVerdict.Ok => "This PC can talk to a DualSense over Bluetooth directly.",
+        BluetoothVerdict.Old => "A Bluetooth radio was found, but it is older than 4.2. It may work; expect stutter with HD haptics.",
+        _ => "No PC Bluetooth radio found. Bluetooth features need one (BT 5.x USB dongle or a PCIe card).",
+    });
+    if (report.GamingAdapters.Count > 0)
+        Console.WriteLine("Gaming dongles (like 8BitDo) pair the controller themselves, so Windows never sees a DualSense through them.");
+    return 0;
+}
+
+static int PanicRestore()
+{
+    var journal = new SystemJournal();
+    var pending = journal.Entries.Count;
+    if (pending == 0)
+    {
+        Console.WriteLine("Nothing to restore: SenseBridge has no system changes recorded.");
+        return 0;
+    }
+    var (reverted, failed) = journal.RevertAll("panic-restore (CLI)");
+    Console.WriteLine($"Reverted {reverted} of {pending} change(s).");
+    if (failed > 0)
+        Console.WriteLine($"{failed} change(s) could not be undone; details are in the log ({PrivacyMasker.Default.Mask(AppLog.LogDirectory)}).");
+    return failed == 0 ? 0 : 4;
+}
+
+static int DemoGenerate(string[] args)
+{
+    if (args.Length < 2) return Help();
+    var path = Path.GetFullPath(args[1]);
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    using (var w = new StreamWriter(path)) DemoSession.Write(w);
+    Console.WriteLine($"Demo session written: {PrivacyMasker.Default.Mask(path)}");
+    return 0;
+}
+
+static int Status(bool watch, string? simulate)
+{
+    using var manager = CreateManager(simulate);
+    manager.OpenFailed += (info, msg) =>
+        Console.WriteLine($"! Cannot open {SonyIds.KindOf(info.ProductId)} ({info.BusType}): {msg}");
+    manager.Start();
+    Thread.Sleep(1300); // let the first scan finish and the input rate counter fill one window
+
+    if (manager.Sessions.Count == 0)
+    {
+        Console.WriteLine("No DualSense / DualSense Edge / DualShock 4 found.");
+        Console.WriteLine("Connect a controller by USB cable or pair it in Windows Bluetooth settings.");
+        return 2;
+    }
+
+    Console.WriteLine($"Hotplug: {(manager.InstantHotplug ? "instant (Windows notifications)" : "polling only")}");
+    do
+    {
+        foreach (var s in manager.Sessions)
+        {
+            var st = s.GetState();
+            var rate = s.InputRate.Snapshot();
+            Console.WriteLine($"{s.Kind,-14} {s.Transport,-9}{(s.IsSimulated ? " (simulated)" : "")} battery {st.BatteryPercent,3}% {st.Charging,-11} " +
+                              $"in {rate.Hz,6:F0} Hz (interval {rate.MinIntervalMs:F1}-{rate.MaxIntervalMs:F1} ms, lost {rate.Lost})" +
+                              (st.SimpleMode ? "  [BT simple mode]" : ""));
+            Console.WriteLine($"    MAC {PrivacyMasker.Default.Mask(s.Info.MacAddress ?? "?")}  firmware {s.Info.FirmwareVersion ?? "?"}  " +
+                              $"hardware {s.Info.HardwareVersion ?? "?"}  calibration {(s.Info.CalibrationOk ? "ok" : "missing")}");
+        }
+        if (watch)
+        {
+            Thread.Sleep(1000);
+            Console.WriteLine();
+        }
+    } while (watch);
+
+    return 0;
+}
+
+static int Perf(string[] args)
+{
+    var seconds = double.Parse(Option(args, "--seconds") ?? "10", CultureInfo.InvariantCulture);
+    var simulate = Option(args, "--simulate");
+    var metrics = new ProcessMetrics();
+
+    using var manager = CreateManager(simulate);
+    manager.Start();
+    // Haptics cadence: 32 stereo frames at 3 kHz ≈ 10.67 ms (PROTOCOL.md §8).
+    using var ticker = new RealtimeTicker(64 * 1000.0 / 6000);
+    ticker.Start();
+
+    Console.WriteLine($"Measuring for {seconds:0} s{(simulate is null ? "" : " (simulated controller)")}…");
+    Thread.Sleep(TimeSpan.FromSeconds(seconds));
+    var sample = metrics.Sample();
+
+    Console.WriteLine();
+    Console.WriteLine($"Process      {ProcessMetrics.Format(sample)}");
+    var lateness = ticker.Lateness.Snapshot();
+    Console.WriteLine($"RT ticker    10.67 ms period, {ticker.Ticks} ticks, MMCSS {(ticker.UsesMmcss ? "on" : "off")}, " +
+                      $"high-res timer {(ticker.UsesHighResolutionTimer ? "on" : "off")}");
+    Console.WriteLine($"             lateness p50 {lateness.P50Ms:0.000} ms, p99 {lateness.P99Ms:0.000} ms, max {lateness.MaxMs:0.000} ms");
+
+    if (manager.Sessions.Count == 0) Console.WriteLine("Controller   none connected (use --simulate FILE to measure without one)");
+    foreach (var s in manager.Sessions)
+    {
+        var rate = s.InputRate.Snapshot();
+        var lat = s.ProcessingLatency.Snapshot();
+        Console.WriteLine($"Controller   {s.Kind} {s.Transport}{(s.IsSimulated ? " (simulated)" : "")}: {rate.Hz:0} Hz, " +
+                          $"interval {rate.MinIntervalMs:0.0}-{rate.MaxIntervalMs:0.0} ms, lost {rate.Lost}");
+        Console.WriteLine($"             report → state p50 {lat.P50Ms * 1000:0.0} µs, p99 {lat.P99Ms * 1000:0.0} µs, " +
+                          $"max {lat.MaxMs * 1000:0.0} µs over {lat.Count} reports");
+        Console.WriteLine($"             reader thread allocations after warm-up: {s.ReaderAllocatedBytes} bytes");
+    }
+    return 0;
+}
+
+delegate void OutputEdit(ref OutputState output, string[] args);

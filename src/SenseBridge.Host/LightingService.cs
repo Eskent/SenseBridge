@@ -1,0 +1,155 @@
+using System.Diagnostics;
+using SenseBridge.Devices;
+using SenseBridge.Lighting;
+using SenseBridge.Protocol;
+using SenseBridge.Threading;
+
+namespace SenseBridge.Host;
+
+/// <summary>
+/// Composes what each controller shows: the output the window (or later an API) asked for, with lightbar, player
+/// LEDs and mute LED from the lighting settings. It is the only writer of every session's output, so the window,
+/// the lighting animation and future sources never race. Animated scenes tick at 60 Hz; static ones cost nothing.
+/// Runs in the host, so lights keep animating while the window is closed. The tick allocates nothing.
+/// </summary>
+internal sealed class LightingService : IDisposable
+{
+    private const double TickMs = 1000.0 / 60;
+
+    private readonly Lock _lock = new();
+    private readonly Dictionary<int, Slot> _slots = [];
+    private readonly AutoResetEvent _wake = new(false);
+    private readonly long _start = Stopwatch.GetTimestamp();
+    private readonly Thread _thread;
+    private LightingEngine _engine;
+    private volatile bool _stopping;
+
+    private sealed class Slot(ControllerSession session)
+    {
+        public ControllerSession Session { get; } = session;
+        public OutputState Requested = session.GetOutput();
+        public OutputState Sent;
+        public bool HasSent;
+        public LightingEngine.Channel Channel;
+    }
+
+    public LightingService(in LightingParams parameters)
+    {
+        _engine = new LightingEngine(parameters);
+        _thread = new Thread(Loop) { IsBackground = true, Name = "SB lighting" };
+        _thread.Start();
+    }
+
+    public LightingParams Parameters
+    {
+        get
+        {
+            lock (_lock) return _engine.Parameters;
+        }
+    }
+
+    public void Attach(ControllerSession session)
+    {
+        lock (_lock)
+        {
+            var slot = new Slot(session);
+            _slots[session.Id] = slot;
+            Compose(slot, Now());
+        }
+        _wake.Set();
+    }
+
+    public void Detach(ControllerSession session)
+    {
+        lock (_lock) _slots.Remove(session.Id);
+    }
+
+    /// <summary>Output requested by the window: rumble and triggers pass through, lights come from the scene.</summary>
+    public void SetRequested(ControllerSession session, in OutputState output)
+    {
+        lock (_lock)
+        {
+            if (!_slots.TryGetValue(session.Id, out var slot)) return;
+            slot.Requested = output;
+            Compose(slot, Now());
+        }
+    }
+
+    public void SetParameters(in LightingParams parameters)
+    {
+        var engine = new LightingEngine(parameters);
+        lock (_lock)
+        {
+            _engine = engine;
+            var now = Now();
+            foreach (var slot in _slots.Values)
+            {
+                slot.Channel = default;
+                Compose(slot, now);
+            }
+        }
+        _wake.Set();
+    }
+
+    private void Loop()
+    {
+        using var timer = new HighResolutionTimer();
+        var next = Stopwatch.GetTimestamp();
+        while (!_stopping)
+        {
+            bool animate;
+            lock (_lock) animate = _engine.IsAnimated && _slots.Count > 0;
+            if (!animate)
+            {
+                _wake.WaitOne();
+                next = Stopwatch.GetTimestamp();
+                continue;
+            }
+
+            next += (long)(TickMs * Stopwatch.Frequency / 1000);
+            var due = (next - Stopwatch.GetTimestamp()) * 1000.0 / Stopwatch.Frequency;
+            if (due > 0) timer.Wait(due);
+            else if (due < -100) next = Stopwatch.GetTimestamp(); // fell far behind (sleep, debugger): do not catch up
+
+            lock (_lock)
+            {
+                var now = Now();
+                foreach (var slot in _slots.Values) Compose(slot, now);
+            }
+        }
+    }
+
+    /// <summary>Applies the scene on top of the requested output and sends it if anything changed. Under the lock.</summary>
+    private void Compose(Slot slot, double now)
+    {
+        var output = slot.Requested;
+        _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
+        if (slot.HasSent && Same(output, slot.Sent)) return;
+        slot.Sent = output;
+        slot.HasSent = true;
+        try
+        {
+            if (slot.Session.IsConnected) slot.Session.SetOutput(output);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Unplugged between the check and the write; Detach follows.
+        }
+    }
+
+    private static bool Same(in OutputState a, in OutputState b) =>
+        a.LightbarR == b.LightbarR && a.LightbarG == b.LightbarG && a.LightbarB == b.LightbarB &&
+        a.PlayerLeds == b.PlayerLeds && a.MuteLed == b.MuteLed &&
+        a.RumbleLeft == b.RumbleLeft && a.RumbleRight == b.RumbleRight &&
+        a.LeftTrigger.SequenceEquals(b.LeftTrigger) && a.RightTrigger.SequenceEquals(b.RightTrigger);
+
+    private double Now() => Stopwatch.GetElapsedTime(_start).TotalSeconds;
+
+    public void Dispose()
+    {
+        _stopping = true;
+        _wake.Set();
+        _thread.Join(500);
+        _wake.Dispose();
+    }
+}

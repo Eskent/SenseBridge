@@ -1,0 +1,290 @@
+# SenseBridge — DualSense / DualShock 4 protocol notes
+
+Every constant used in code must appear here with a source. Code comments reference
+the section (e.g. `// PROTOCOL.md §2.3`).
+
+## Sources
+
+| Tag | Source | License | Use |
+|---|---|---|---|
+| **[LNX]** | Linux `drivers/hid/hid-playstation.c` (torvalds/linux `master`, read 2026-12-19). Cited by symbol name. | GPL-2.0 | Facts only, no code copied |
+| **[NLK]** | Nielk1, gist `6d54cc2c00d2201ccb8c2720ad7538db` "TriggerEffectGenerator" | MIT | Trigger effect byte packing, ported with attribution (see THIRD_PARTY.md) |
+| **[SAX]** | egormanga/SAxense `SAxense.c` | MPL-2.0 | Facts only (BT haptics report 0x32) |
+| **[DSZ]** | MaximumFreak/dsz README / wiki | MIT | Facts only (speaker 0x39, architecture) |
+| **[SDL]** | SDL `src/joystick/hidapi/SDL_hidapi_ps5.c` (libsdl-org/SDL), comment on the player LED byte | zlib | Facts only (bit 5 = no fade-in) |
+| **[DTP]** | dogtopus DualSense HID descriptor/report gist (linked from Ohjurot/DualSense-Windows README) | — | Field names in the 27 "reserved" bytes of the output report |
+| **[LAB]** | Measured on Bohdan's DualSense V1 (CFI-ZCT1) via Lab | — | Confirmation |
+
+Status column: ✅ confirmed by two sources or by [LAB]; ⚠ single source, verify in Lab; ❓ sources disagree.
+
+---
+
+## 1. Device IDs
+
+| Device | VID | PID | Source |
+|---|---|---|---|
+| DualSense | `054C` | `0CE6` | [LNX] `USB_DEVICE_ID_SONY_PS5_CONTROLLER` ✅ |
+| DualSense Edge | `054C` | `0DF2` | [LNX] `USB_DEVICE_ID_SONY_PS5_CONTROLLER_2` ✅ |
+| DualShock 4 v1 | `054C` | `05C4` | [LNX] `USB_DEVICE_ID_SONY_PS4_CONTROLLER` ✅ |
+| DualShock 4 v2 | `054C` | `09CC` | [LNX] `USB_DEVICE_ID_SONY_PS4_CONTROLLER_2` ✅ |
+
+Transport (USB / BT) is taken from hidapi `hid_device_info.bus_type` (1 = USB, 2 = Bluetooth).
+
+## 2. CRC32 (Bluetooth)
+
+- Standard CRC-32 (IEEE, reflected, poly `0xEDB88320`, init `0xFFFFFFFF`, final XOR `0xFFFFFFFF`).
+- A one-byte **seed prefix** is fed before the report bytes [LNX] `ps_check_crc32`, `PS_*_CRC32_SEED`:
+
+| Seed | Use |
+|---|---|
+| `0xA1` | input reports |
+| `0xA2` | output reports |
+| `0xA3` | feature reports (BT only) |
+
+- CRC covers `seed || report[0 .. len-4)` (report ID included), stored little-endian in the last 4 bytes.
+- Equivalent: CRC32 of `report[0..len-4)` with init `~crc32(seed)`. [SAX] uses `crc = ~0xEADA2D49` as the precomputed state
+  after seed `0xA2` — consistent. ✅
+
+## 3. DualSense input
+
+### 3.1 Report framing
+
+| Mode | ID | Size | Payload offset | Source |
+|---|---|---|---|---|
+| USB | `0x01` | 64 | 1 | [LNX] `DS_INPUT_REPORT_USB(_SIZE)` ✅ [LAB] 250 Hz on V1, interval 3.8–4.2 ms |
+| BT full | `0x31` | 78 | 2 (byte 1 = BT seq/tag) | [LNX] `DS_INPUT_REPORT_BT(_SIZE)` ✅ |
+| BT simple | `0x01` | 10 | 1 | ⚠ layout DS4-like, see 3.4 |
+
+BT full mode is enabled by reading feature report `0x05` (calibration) once after connect. [LNX] comment in
+`dualsense_create` + spec §6. ⚠
+
+### 3.2 Common payload (`struct dualsense_input_report` [LNX], offsets relative to payload)
+
+| Off | Size | Field |
+|---|---|---|
+| 0 | 1 | left stick X (0..255, 128 center) |
+| 1 | 1 | left stick Y |
+| 2 | 1 | right stick X |
+| 3 | 1 | right stick Y |
+| 4 | 1 | L2 analog |
+| 5 | 1 | R2 analog |
+| 6 | 1 | sequence number |
+| 7 | 4 | buttons[0..3] (see 3.3) |
+| 11 | 4 | reserved |
+| 15 | 6 | gyro X,Y,Z — int16 LE (pitch, yaw, roll) |
+| 21 | 6 | accel X,Y,Z — int16 LE |
+| 27 | 4 | sensor timestamp, uint32 LE, units of 0.33 µs [LNX] |
+| 31 | 1 | reserved |
+| 32 | 8 | touch points ×2 (3.5) — [LAB] idle contact bytes `0x92`/`0x8F` (bit 7 = inactive) ✅ |
+| 40 | 12 | reserved (contains trigger status, see [DTP] ⚠) |
+| 52 | 3 | status[0..2] (3.6) |
+| 55 | 8 | reserved |
+
+### 3.3 Buttons [LNX] `DS_BUTTONS*`
+
+| Byte | Bits |
+|---|---|
+| buttons[0] | 0-3 hat (0=N,1=NE,…,7=NW, 8=released), 4 Square, 5 Cross, 6 Circle, 7 Triangle |
+| buttons[1] | 0 L1, 1 R1, 2 L2, 3 R2, 4 Create, 5 Options, 6 L3, 7 R3 |
+| buttons[2] | 0 PS, 1 Touchpad click, 2 Mic mute; Edge: 4 Fn1, 5 Fn2, 6 left paddle, 7 right paddle |
+
+### 3.4 BT simple report `0x01` (before full mode) ⚠
+
+Assumed same as DS4 minimal (`DS4_INPUT_REPORT_BT_MINIMAL`, 10 bytes): `[1..4]` sticks, `[5..7]` buttons (DS4 bit
+layout), `[8]` L2, `[9]` R2. Only shown in Lab until full mode starts. Verify on hardware.
+
+### 3.5 Touch point (`struct dualsense_touch_point` [LNX])
+
+| Off | Field |
+|---|---|
+| 0 | contact: bit 7 = **inactive**, bits 0-6 = touch id |
+| 1 | x low 8 bits |
+| 2 | bits 0-3: x high 4 bits; bits 4-7: y low 4 bits |
+| 3 | y high 8 bits |
+
+Range: x 0..1919, y 0..1079 [LNX] `DS_TOUCHPAD_WIDTH/HEIGHT`.
+
+### 3.6 Status [LNX] `DS_STATUS*`
+
+- status[0] bits 0-3: battery level 0..10 (×10 %), bits 4-7: charging state: 0 discharging, 1 charging, 2 full,
+  0xA/0xB error (voltage/temperature), 0xF unknown.
+- Capacity mapping [LNX] `dualsense_parse_report`: discharging → `min(level*10+5, 100)`; charging → same; full → 100.
+- status[1]: bit 0 headphones, bit 1 mic, bit 2 mic-mute LED state.
+
+### 3.7 Sensors and calibration (feature `0x05`) [LNX] `dualsense_get_calibration_data`
+
+Resolution: accel `DS_ACC_RES_PER_G = 8192`, gyro `DS_GYRO_RES_PER_DEG_S = 1024`.
+
+Feature `0x05`, 41 bytes (BT: last 4 = CRC with seed `0xA3`). int16 LE at:
+
+| Off | Field | Off | Field |
+|---|---|---|---|
+| 1 | gyro pitch bias | 19 | gyro speed plus |
+| 3 | gyro yaw bias | 21 | gyro speed minus |
+| 5 | gyro roll bias | 23 | acc X plus |
+| 7 | gyro pitch plus | 25 | acc X minus |
+| 9 | gyro pitch minus | 27 | acc Y plus |
+| 11 | gyro yaw plus | 29 | acc Y minus |
+| 13 | gyro yaw minus | 31 | acc Z plus |
+| 15 | gyro roll plus | 33 | acc Z minus |
+| 17 | gyro roll minus | | |
+
+Formulas:
+- gyro axis: `bias = axis_bias`, `numer = (speed_plus + speed_minus) * 1024`, `denom = axis_plus - axis_minus`;
+  calibrated (LSB @ 1024/deg/s) = `(raw - bias) * numer / denom`.
+- accel axis: `range2g = plus - minus`, `bias = plus - range2g/2`, `numer = 2 * 8192`, `denom = range2g`.
+- If any `denom == 0` → fall back to nominal scale and log a warning. Nominal (our assumption, ⚠): gyro ≈16 LSB per
+  deg/s (±2000 deg/s full scale), accel 8192 LSB per g.
+- [LAB] 2026-12-19, DualSense V1 USB: calibration parsed OK; at rest accel ≈ (0.05, 1.03, 0.1) g, gyro within ±1 deg/s. ✅
+
+## 4. DualSense output
+
+### 4.1 Framing
+
+| Mode | ID | Size | Layout | Source |
+|---|---|---|---|---|
+| USB | `0x02` | 63 | `[0]` ID, `[1..47]` common, 15 reserved | [LNX] `dualsense_output_report_usb` ✅ |
+| BT | `0x31` | 78 | `[0]` ID, `[1]` seq_tag, `[2]` tag=`0x10`, `[3..49]` common, 24 reserved, `[74..77]` CRC (seed `0xA2`) | [LNX] `dualsense_output_report_bt` ✅ |
+
+`seq_tag`: bits 4-7 = sequence number (0..15, +1 per report), bits 0-3 = 0 [LNX] `DS_OUTPUT_SEQ_NO/SEQ_TAG`.
+
+### 4.2 Common block, 47 bytes (`dualsense_output_report_common` [LNX])
+
+| Off | Field |
+|---|---|
+| 0 | valid_flag0 |
+| 1 | valid_flag1 |
+| 2 | motor right (weak / high-freq), 0..255 |
+| 3 | motor left (strong / low-freq), 0..255 |
+| 4 | headphone volume |
+| 5 | speaker volume |
+| 6 | mic volume |
+| 7 | audio control |
+| 8 | mute button LED: 0 off, 1 on, 2 pulse — [DTP] ✅ [LAB] |
+| 9 | power save control (bit 4 = mic mute) |
+| 10..20 | **right trigger effect** (11 bytes) [DTP] ✅ [LAB] |
+| 21..31 | **left trigger effect** (11 bytes) [DTP] ✅ [LAB] |
+| 32..36 | reserved |
+| 37 | audio control 2 |
+| 38 | valid_flag2 |
+| 39..40 | reserved |
+| 41 | lightbar setup (`0x02` = light out / release) |
+| 42 | LED brightness |
+| 43 | player LEDs: bits 0-4 = five LEDs ✅ [LAB]; bit 5 = instant, no fade-in [SDL] ⚠ untested — set by the animated LED modes (scanner, wave, battery) |
+| 44,45,46 | lightbar R, G, B |
+
+### 4.3 Valid flags [LNX] `DS_OUTPUT_VALID_FLAG*` (+[DTP] for trigger bits)
+
+| Flag | Bit | Meaning |
+|---|---|---|
+| flag0 | 0 `0x01` | compatible vibration (rumble emulation) |
+| flag0 | 1 `0x02` | haptics select |
+| flag0 | 2 `0x04` | right trigger effect [DTP] ✅ [LAB] |
+| flag0 | 3 `0x08` | left trigger effect [DTP] ✅ [LAB] |
+| flag0 | 5 `0x20` | speaker volume |
+| flag0 | 6 `0x40` | mic volume |
+| flag0 | 7 `0x80` | audio control |
+| flag1 | 0 `0x01` | mic mute LED |
+| flag1 | 1 `0x02` | power save control |
+| flag1 | 2 `0x04` | lightbar color |
+| flag1 | 3 `0x08` | release LEDs |
+| flag1 | 4 `0x10` | player LEDs |
+| flag1 | 7 `0x80` | audio control 2 |
+| flag2 | 1 `0x02` | lightbar setup |
+| flag2 | 2 `0x04` | compatible vibration v2 (firmware update_version ≥ 2.21, always on Edge) |
+
+Rumble [LNX] `dualsense_play_effect`: v1 → flag0 `0x01|0x02`; v2 → flag0 `0x02`, flag2 `0x04`.
+
+At startup [LNX] `dualsense_reset_leds`: send flag2 `0x02` + lightbar_setup `0x02` to take the lightbar from the
+BT-pairing blue animation.
+
+## 5. Trigger effects (11 bytes per trigger) [NLK]
+
+[LAB] 2026-12-19, DualSense V1 over USB (Bohdan): Weapon, Feedback, Vibration felt as expected; lightbar,
+player LEDs, mute LED (on / pulse) and rumble work. Bluetooth output still unverified on hardware.
+
+Byte 0 = mode. Zones: 10 positions (0..9). "Force/amplitude zones" are packed 3 bits per zone into a uint32 LE,
+"active zones" are a uint16 LE bitmask.
+
+| Effect | Mode | Params | Bytes |
+|---|---|---|---|
+| Off | `0x05` | — | [0]=0x05, rest 0 |
+| Feedback | `0x21` | pos 0-9, strength 0-8 | [1-2] active zones (pos..9), [3-6] force zones ((s-1)&7 per active zone) |
+| Weapon | `0x25` | start 2-7, end start+1..8, strength 0-8 | [1-2] `(1<<start)|(1<<end)`, [3] strength-1 |
+| Vibration | `0x26` | pos 0-9, amplitude 0-8, freq 0-255 | as Feedback with amplitude, [9] freq |
+| Slope Feedback | → `0x21` | start 0-8, end start+1..9, startStr 1-8, endStr 1-8 | linear strengths → Multi-Position Feedback |
+| Multi-Position Feedback | `0x21` | strength[10] 0-8 | per-zone force, zone active if >0 |
+| Multi-Position Vibration | `0x26` | freq, amplitude[10] 0-8 | per-zone amplitude, [9] freq |
+| Bow | `0x22` | start 0-8, end start+1..8, strength 0-8, snap 0-8 | [1-2] zones, [3-4] uint16 `(s-1)&7 | ((snap-1)&7)<<3` |
+| Galloping | `0x23` | start 0-8, end start+1..9, firstFoot 0-6, secondFoot ff+1..7, freq | [1-2] zones, [3] `(second&7)|((first&7)<<3)`, [4] freq |
+| Machine | `0x27` | start 0-8, end start+1..9, ampA 0-7, ampB 0-7, freq, period | [1-2] zones, [3] `(A&7)|((B&7)<<3)`, [4] freq, [5] period |
+| Simple Feedback ("Rigid") | `0x01` | pos, strength | [1] pos, [2] strength |
+| Simple Weapon | `0x02` | start, end, strength | [1] start, [2] end, [3] strength |
+| Simple Vibration ("Pulse") | `0x06` | pos, amp, freq | [1] freq, [2] amp, [3] pos |
+| Limited Feedback | `0x11` | pos, strength 0-10 | [1] pos, [2] strength |
+| Limited Weapon | `0x12` | start ≥0x10, end ≤start+100, strength 0-10 | [1] start, [2] end, [3] strength |
+
+Strength / amplitude 0 (or frequency 0 for vibrating effects) → Off. Invalid params → the factory returns `false`.
+
+## 6. Feature reports
+
+| ID | Size | Content | Source |
+|---|---|---|---|
+| `0x05` | 41 | calibration (§3.7) | [LNX] ✅ |
+| `0x09` | 20 | pairing info: `[1..6]` controller MAC, little-endian (reverse for display) | [LNX] `dualsense_get_mac_address` ✅ [LAB] |
+| `0x20` | 64 | firmware info: `[0x18]` uint32 hardware version, `[0x1C]` uint32 firmware version, `[0x2C]` uint16 update version | [LNX] `dualsense_get_firmware_info` ✅ [LAB]: hw `0x00000513`, fw `0x0110002A`, update `0x0630` |
+
+Update version is compared as a raw uint16 (Linux: `DS_FEATURE_VERSION(2, 21)` = `0x0215`); we display it in hex.
+
+Read-only. **We never send firmware-update feature reports** (rule 3).
+
+## 7. DualShock 4
+
+| Mode | ID | Size | Payload offset | Source |
+|---|---|---|---|---|
+| USB in | `0x01` | 64 | 1 | [LNX] ✅ |
+| BT in (full) | `0x11` | 78 | 3 | [LNX] ✅ |
+| BT in (minimal) | `0x01` | 10 | 1 | [LNX] ✅ |
+| USB out | `0x05` | 32 | 1 | [LNX] ✅ |
+| BT out | `0x11` | 78 | 3 (`[1]` hw_control `0xC0` + poll interval, `[2]` audio ctrl), CRC `0xA2` | [LNX] ✅ |
+| feature calib USB | `0x02` | 37 | | [LNX] |
+| feature calib BT | `0x05` | 41 | reading it enables full BT mode | [LNX] |
+| feature pairing | `0x12` | 16 | `[1..6]` MAC | [LNX] |
+| feature firmware | `0xA3` | 49 | | [LNX] |
+
+Input common (`dualshock4_input_report_common`): 0-3 sticks, 4-6 buttons[3], 7 L2, 8 R2, 9-10 timestamp,
+11 temperature, 12-17 gyro, 18-23 accel, 24-28 reserved, 29-30 status, 31 reserved.
+Buttons: [0] hat + Square/Cross/Circle/Triangle (as DS), [1] L1 R1 L2 R2 Share Options L3 R3, [2] bit0 PS, bit1 touchpad.
+Status[0]: bits 0-3 battery, bit 4 cable. Touch: after common, byte `num_touch_reports`, then 9-byte reports
+(timestamp + 2 points as §3.5); touchpad 1920×942.
+
+Output common (10 bytes): flag0 (`0x01` motor, `0x02` LED, `0x04` blink), flag1, reserved, motor right, motor left,
+R, G, B, blink on, blink off.
+
+DS4 sensor calibration: **not used in Phase 1** (raw values / nominal resolution) — layout differs USB vs BT. TODO Phase 2.
+
+## 8. BT haptics — report `0x32` [SAX] ❓
+
+- u8 PCM, 3000 Hz, 2 channels (L/R actuators), 64 bytes of samples per report = 32 stereo frames → 10.67 ms.
+- Layout: `[0]` `0x32`, `[1]` tag/seq nibbles, then sub-packets with header `(pid, flags/size)`:
+  `0x11` (7 bytes `FE 00 00 00 00 FF <counter>`), `0x12` (64 bytes samples). CRC32 seed `0xA2`, last 4 bytes.
+- ❓ Size: the spec says 141 bytes + CRC; struct reading gives 1 + 1 + 137 + 4 = 143. Verify in Lab (Phase 3).
+
+## 9. BT speaker — report `0x39` [DSZ] ⚠
+
+Opus, 32 kHz, 160 kbit/s CBR, 2 frames per report (~21.3 ms per report), 3 silent packets of cushion at start.
+Headset: stereo Opus sub-packet `0x16`. Details in Phase 3.
+
+## 10. Windows Bluetooth radio check (Phase 2) — Windows SDK 10.0.26100 headers [SDK]
+
+- Radios: `BluetoothFindFirstRadio` / `BluetoothGetRadioInfo` (`BLUETOOTH_RADIO_INFO`: dwSize@0, address@8,
+  szName WCHAR[248]@16, ulClassofDevice@512, lmpSubversion@516, manufacturer@518, size 520).
+- Version: `IOCTL_BTH_GET_LOCAL_INFO` = `CTL_CODE(FILE_DEVICE_BLUETOOTH 0x41, 0, METHOD_BUFFERED, FILE_ANY_ACCESS)` = `0x00410000`
+  → `BTH_LOCAL_RADIO_INFO` (size 296): hciRevision@276, hciVersion@278, radioInfo.mfg@288, lmpSubversion@290, lmpVersion@292.
+  Natural alignment, no `#pragma pack`. 🧪 (no radio on the dev PC to confirm).
+- HCI/LMP version numbers: 6 = 4.0, 7 = 4.1, 8 = 4.2, 9 = 5.0, 10 = 5.1, 11 = 5.2, 12 = 5.3, 13 = 5.4, 14 = 6.0 (Bluetooth Core assigned numbers).
+- Gaming dongles that hide the controller: 8BitDo VID `0x2DC8` ✅ [LAB] (`USB\VID_2DC8&PID_6013`, "8BitDo Ultimate 2").
+
+## 11. USB audio (Phase 3)
+
+4 channels 48 kHz out: 1-2 speaker/headphones, 3-4 left/right actuator; mic in. (spec §6, to verify.)

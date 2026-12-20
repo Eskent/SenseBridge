@@ -1,0 +1,95 @@
+name: release
+
+# Tag v<version> → tests → two portable zips (tools/publish.ps1) → GitHub release with notes from CHANGELOG.md,
+# SHA-256 sums and, for public repositories, signed build provenance.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write     # create the release
+      id-token: write     # build provenance
+      attestations: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Verify hidapi.dll hash
+        shell: pwsh
+        run: ./tools/check-hidapi.ps1
+
+      - name: Test
+        run: dotnet test SenseBridge.sln -c Release
+
+      - name: Package
+        shell: pwsh
+        run: ./tools/publish.ps1 -Version $env:TAG.Substring(1)
+
+      - name: Build provenance
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: 'dist/*.zip'
+
+      - name: Release notes
+        shell: pwsh
+        run: |
+          $version = $env:TAG.Substring(1)
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -SimpleMatch "## [$version]" | Select-Object -First 1).LineNumber
+          if (-not $start) { throw "CHANGELOG.md has no section for $version" }
+          $rest = $lines[$start..($lines.Count - 1)]
+          $next = ($rest | Select-String -Pattern '^## \[' | Select-Object -First 1).LineNumber
+          $body = if ($next) { $rest[0..($next - 2)] } else { $rest }
+          $body = ($body | Where-Object { $_ -notmatch '^\[[^\]]+\]: https?://' }) -join "`n"
+          $repo = "https://github.com/${{ github.repository }}"
+          $rows = Get-ChildItem dist -Filter *.zip | Sort-Object Length -Descending | ForEach-Object {
+            $use = if ($_.Name -like '*requires-dotnet10*') { 'Needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)' } else { 'Recommended. Runs on a clean Windows' }
+            '| `{0}` | {1:N0} MB | {2} |' -f $_.Name, ($_.Length / 1MB), $use
+          }
+          $notes = @(
+            "<img src=""$repo/blob/$env:TAG/docs/media/lighting.webp?raw=true"" width=""860"" alt=""SenseBridge lighting scenes"">"
+            ''
+            $body.Trim()
+            ''
+            '### Download'
+            ''
+            '| File | Size | |'
+            '|---|---:|---|'
+            $rows
+            ''
+            'Unzip anywhere and run `SenseBridge.App.exe`. Windows 10 (1903+) or 11, x64.'
+            ''
+            '<details><summary>SHA-256</summary>'
+            ''
+            '```'
+            (Get-Content dist/SHA256SUMS.txt)
+            '```'
+            ''
+            'Check a download: `Get-FileHash .\<file>.zip`'
+            '</details>'
+          )
+          Set-Content -Path notes.md -Value $notes -Encoding utf8
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem dist -Filter *.zip | ForEach-Object FullName) + (Resolve-Path dist/SHA256SUMS.txt).Path
+          $kind = if ($env:TAG.Contains('-')) { '--prerelease' } else { '--latest' }
+          gh release create $env:TAG @files --title "SenseBridge $($env:TAG.Substring(1))" --notes-file notes.md --verify-tag $kind

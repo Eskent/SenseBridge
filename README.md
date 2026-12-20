@@ -1,0 +1,244 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/readme-banner-dark.svg">
+    <img alt="SenseBridge" src="assets/brand/readme-banner-light.svg" width="720">
+  </picture>
+</p>
+
+<h3 align="center">The open DualSense companion for Windows</h3>
+
+<p align="center">
+  Lighting scenes, adaptive triggers and a live view of everything your controller does.<br>
+  No account, no store. Nothing leaves your PC.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Eskent/SenseBridge/releases"><img alt="Version 0.1.0-preview.1" src="https://img.shields.io/badge/version-0.1.0--preview.1-5B8CFF"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-14171F">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-A66BFF">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3DD68C"></a>
+  <img alt="Status: preview" src="https://img.shields.io/badge/status-preview-FFB547">
+</p>
+
+<p align="center">
+  <a href="#lighting">Lighting</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="#building-from-source">Build</a>
+</p>
+
+<p align="center">
+  <img src="docs/media/home.png" width="860" alt="SenseBridge Home: a live drawing of the connected DualSense with the Aurora scene, battery, connection and quick lighting scenes">
+</p>
+
+> [!WARNING]
+> **Early preview.** Verified on a DualSense over USB: lightbar colour, player and mute LEDs, adaptive triggers, rumble and the Lab.
+> Not yet verified on hardware: animated lighting scenes, Bluetooth, DualSense Edge and DualShock 4.
+> Not built yet: HD haptics, controller emulation, Virtual DualSense and mod support.
+
+## Why SenseBridge
+
+- **Yours.** No account, no store, no online checks. Nothing is sent anywhere.
+- **Light.** The controller lives in a small background process that does not pause for garbage collection while you play.[^perf]
+- **Open.** MIT-licensed. Every protocol constant in [PROTOCOL.md](docs/PROTOCOL.md) names its source and how it was verified.
+
+## Lighting
+
+<p align="center">
+  <img src="docs/media/lighting.webp" width="860" alt="Lighting page: scene tiles animate live; choosing Aurora and then Sunset recolours the controller drawing and the whole interface">
+</p>
+
+Fourteen scenes run on the controller itself and keep playing after you close the window: Bridge Blue, Rainbow, Neon Pulse,
+Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Battery and Off.
+
+- **Your own scene:** nine effects (solid, breathe, rainbow, flow, heartbeat, aurora, candle, battery, reactive), up to four
+  colours, speed and brightness. Colours blend in OKLab, so mixes stay vivid instead of turning grey.
+- **Reactive** flashes on every press and brightens as you pull the triggers. **Battery** shifts from green to red,
+  breathes while charging and blinks when low.
+- **Player LEDs** show a pattern, the battery level, a scanner or a wave. The mute LED can be on, off or pulsing.
+- **The interface takes the colour of the light.** Accent, logo and controls follow the scene, lightened when needed so
+  text keeps its contrast.
+
+## Features
+
+| | Feature | USB | Bluetooth |
+|---|---|:---:|:---:|
+| 🌈 | Lighting scenes, custom effects, player LED animations | 🧪 | 🧪 |
+| 💡 | Lightbar colour, player LEDs and mute LED | ✅ | 🧪 |
+| 🎯 | Adaptive triggers: SDK and legacy modes, live editor in Lab | ✅ | 🧪 |
+| 📳 | Classic rumble | ✅ | 🧪 |
+| 🔬 | Lab: inputs, motion sensors, touchpad, raw reports, session recording | ✅ | 🧪 |
+| 🔌 | Instant hotplug, several controllers at once | 🧪 | 🧪 |
+| 🩺 | Diagnostics zip with personal data masked, Bluetooth check, crash recovery | ✅ | — |
+| 🎞️ | Demo mode: a recorded session, no controller needed | ✅ | — |
+| 🌊 | HD haptics from system audio, rumble, buttons and triggers | 🗺 | 🗺 |
+| 🎮 | Xbox 360 and DualShock 4 emulation | 🗺 | 🗺 |
+| 🔁 | Virtual DualSense: native game triggers, haptics and speaker | 🗺 | 🗺 |
+| 🗂️ | Profiles with per-game switching | 🗺 | 🗺 |
+| 🧩 | Mods made for DSX (UDP), WebSocket API, DSU server | 🗺 | 🗺 |
+
+<sub>✅ works, verified on hardware · 🧪 implemented, not yet verified on hardware · 🗺 planned</sub>
+
+Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · DualShock 4 🧪
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/home.png" alt="Home"></td>
+    <td width="50%"><img src="docs/media/lighting.png" alt="Lighting"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Home.</b> Live drawing of the controller in its real light, battery, connection, quick scenes.</sub></td>
+    <td><sub><b>Lighting.</b> Scenes, your own effects and colours, player LEDs, mute LED.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/lab.png" alt="Lab"></td>
+    <td width="50%"><img src="docs/media/onboarding.png" alt="First run"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Lab.</b> Input rate, every button and sensor, touchpad, raw reports, triggers and rumble.</sub></td>
+    <td><sub><b>First run.</b> Five short steps; drivers are explained, nothing is installed.</sub></td>
+  </tr>
+</table>
+
+<sub>All screenshots come from demo mode, so they show no real device data.</sub>
+
+## Getting started
+
+### Requirements
+
+- Windows 10 (1903 or newer) or Windows 11, x64. Tested on Windows 11.
+- A DualSense over USB. Bluetooth, DualSense Edge and DualShock 4 are implemented but not yet verified.
+- For Bluetooth: your PC's own Bluetooth, 5.0 or newer recommended.
+
+> [!IMPORTANT]
+> Adapters that pair the controller themselves, such as 8BitDo USB adapters, don't work: Windows never sees a DualSense
+> through them. SenseBridge detects them and tells you.
+
+### Install
+
+1. Download a zip from [Releases](https://github.com/Eskent/SenseBridge/releases):
+
+   | File | Size | Use it when |
+   |---|---:|---|
+   | `SenseBridge-<version>-win-x64.zip` | ~75 MB | Recommended. Runs on a clean Windows. |
+   | `SenseBridge-<version>-win-x64-requires-dotnet10.zip` | ~5 MB | You already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
+
+2. Unzip anywhere and run `SenseBridge.App.exe`.
+3. Connect the controller. The first-run tour takes under a minute.
+
+> [!NOTE]
+> Builds aren't code-signed yet, so Windows SmartScreen may warn on first start. Each release lists SHA-256 checksums.
+
+Closing the window keeps SenseBridge in the tray, so lighting keeps playing; quit from the tray icon. To remove
+SenseBridge, quit it, delete its folder, `%APPDATA%\SenseBridge` (settings) and `%LOCALAPPDATA%\SenseBridge` (logs).
+
+Run `SenseBridge.App.exe --demo` to try everything without a controller. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
+shows frame times, CPU, memory and pipe latency.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph host ["SenseBridge.Host · tray"]
+    io["Input · 250 Hz"]
+    out["Output composer<br/>triggers · rumble · lighting engine"]
+  end
+  pad["DualSense"] <-->|"HID reports · USB or Bluetooth"| host
+  host <-->|"named pipe · your Windows account only"| ui["Window · WPF"]
+  host -.->|"planned"| virt["Virtual controllers<br/>usbip-win2 · HidHide"]
+  virt -.-> games["Games"]
+```
+
+SenseBridge reads and writes the controller's HID reports through [hidapi](https://github.com/libusb/hidapi) in user mode,
+with no kernel driver of its own. A background process owns the controller: it reads input, composes what the
+controller shows (your triggers and rumble plus the lighting scene) and keeps running in the tray. The window only draws
+and sends requests over a pipe that other accounts can't open. Today SenseBridge changes nothing in your system. Later
+features that do, such as hiding the controller from games, record every change and undo it on exit, after a crash
+or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Roadmap
+
+- [x] HID protocol and Lab over USB
+- [x] Foundations: hotplug, settings with migrations, masked logs, diagnostics, crash recovery, demo mode
+- [x] New interface and lighting scenes
+- [ ] Ukrainian translation, keyboard and high-contrast pass
+- [ ] Bluetooth verified on hardware
+- [ ] Controller emulation (Xbox 360, DualShock 4), remapping and profiles
+- [ ] Virtual DualSense prototype over USB/IP
+- [ ] HD haptics and audio
+- [ ] Mods made for DSX, WebSocket API, DSU
+- [ ] 0.1-alpha: installer and signed builds
+
+## FAQ
+
+<details>
+<summary><b>Does it work with games that use anti-cheat?</b></summary>
+<br>
+Today SenseBridge only talks to your own controller, like any app that reads a gamepad. Virtual controllers (planned) can
+upset some anti-cheat systems; those games will be able to run with emulation off.
+</details>
+
+<details>
+<summary><b>Steam Input conflicts with SenseBridge. What do I do?</b></summary>
+<br>
+With PlayStation controller support on, Steam drives the lights and rumble too. Turn Steam Input off for one game in
+the game's Properties → Controller, or for all games in Steam Settings → Controller.
+SenseBridge shows a hint while Steam runs and warns when DS4Windows or DSX are running.
+</details>
+
+<details>
+<summary><b>Why don't HD haptics work over Bluetooth on PC?</b></summary>
+<br>
+On USB, Windows sends haptics to the controller as audio channels 3 and 4. Over Bluetooth there is no audio device, so
+the haptics have to go in a separate report that the app sends itself. That is planned; it needs a Bluetooth adapter to verify.
+</details>
+
+<details>
+<summary><b>Does SenseBridge send any data anywhere?</b></summary>
+<br>
+No. There's no telemetry, no account and no update check. The diagnostics zip is only saved to a file you choose, with
+MAC addresses, serial numbers, your user name and folder paths masked.
+</details>
+
+## Building from source
+
+```powershell
+git clone https://github.com/Eskent/SenseBridge.git
+cd SenseBridge
+dotnet build SenseBridge.sln
+dotnet test SenseBridge.sln
+dotnet run --project src/SenseBridge.App -- --demo
+```
+
+Requires the .NET 10 SDK. `tools/publish.ps1` builds the release zips; `tools/build-brand.ps1` rebuilds every logo,
+icon and banner from code. More: [ARCHITECTURE.md](ARCHITECTURE.md), [PROTOCOL.md](docs/PROTOCOL.md), [BRAND.md](docs/BRAND.md).
+
+## Contributing
+
+The most useful bug report includes a diagnostics zip (Settings → Diagnostics → Save diagnostics). See
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+[hidapi](https://github.com/libusb/hidapi) (BSD) · [WPF-UI](https://github.com/lepoco/wpfui) and Fluent System Icons (MIT) ·
+[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (MIT) · [Serilog](https://serilog.net) (Apache-2.0) ·
+Cascadia Mono and Sora (OFL) · trigger effect packing by John "Nielk1" Klein (MIT).
+Protocol facts, no code copied: Linux `hid-playstation`, SDL, SAxense, DSZ. Full list: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## License
+
+[MIT](LICENSE)
+
+## Disclaimer
+
+SenseBridge is an independent project. It is not affiliated with, endorsed by or sponsored by Sony Interactive
+Entertainment or by the makers of DSX. "PlayStation", "DualSense" and "DualShock" are trademarks of Sony Interactive
+Entertainment Inc.
+
+[^perf]: Measured on a Ryzen 5 5600 with Windows 11 and the 250 Hz demo recording: background process 71–76 MB RAM, zero
+    garbage collections over 30 s; controller state reaches the window in 0.15 ms (p99). See [ARCHITECTURE.md](ARCHITECTURE.md).

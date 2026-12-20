@@ -1,0 +1,245 @@
+<ui:FluentWindow x:Class="SenseBridge.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:controls="clr-namespace:SenseBridge.App.Controls"
+                 xmlns:vm="clr-namespace:SenseBridge.App.ViewModels"
+                 xmlns:views="clr-namespace:SenseBridge.App.Views"
+                 Title="SenseBridge"
+                 Width="1360" Height="900" MinWidth="1040" MinHeight="660"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 WindowStartupLocation="CenterScreen"
+                 Icon="pack://application:,,,/Assets/app.ico">
+    <Window.Resources />
+
+    <!-- A tint over Mica keeps the wallpaper from bleeding through (SPEC §8.2 item 1); solid when transparency is off. -->
+    <Grid x:Name="Root" Background="#EB0B0D12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Height="52" Title="" ShowHelp="False" />
+
+        <!-- Header: navigation toggle, logo, controller switcher, profile (SPEC §8.5) -->
+        <Grid Grid.Row="0" Margin="10,0,150,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource Button.Icon}" Command="{Binding ToggleNavCommand}" ToolTip="Collapse or expand navigation"
+                        AutomationProperties.Name="Toggle navigation">
+                    <ui:SymbolIcon Symbol="PanelLeft24" FontSize="18" Foreground="{StaticResource Brush.Text.Secondary}" />
+                </Button>
+                <ContentControl ContentTemplate="{StaticResource Brand.Logo}" Height="22" Margin="10,0,0,0" Focusable="False" IsTabStop="False" />
+                <Border Margin="12,0,0,0" Padding="8,2" CornerRadius="6" VerticalAlignment="Center" Background="{DynamicResource Brush.Accent.Soft}"
+                        Visibility="{Binding IsDemo, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="DEMO" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Primary}" />
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Active profile: profiles arrive in Phase 4 -->
+                <Border Height="32" Padding="12,0" CornerRadius="16" Background="{StaticResource Brush.Surface.2}" Margin="0,0,8,0"
+                        ToolTip="Profiles arrive in Phase 4" Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:SymbolIcon Symbol="Layer24" FontSize="14" Foreground="{StaticResource Brush.Text.Tertiary}" Margin="0,0,6,0" />
+                        <TextBlock Text="Default profile" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Controller switcher + connection pill with battery ring -->
+                <ToggleButton x:Name="DeviceButton" Height="32" Cursor="Hand" FocusVisualStyle="{StaticResource Focus.Accent}"
+                              AutomationProperties.Name="Controller" Click="DeviceButton_Click">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bd" CornerRadius="16" Padding="12,0" Background="{StaticResource Brush.Surface.2}"
+                                    BorderThickness="1" BorderBrush="{StaticResource Brush.Stroke.Subtle}">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Surface.3}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
+                            <Ellipse Width="8" Height="8" Fill="{StaticResource Brush.Status.Success}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding SelectedDevice.Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                            <ui:SymbolIcon Symbol="{Binding SelectedDevice.TransportIcon}" FontSize="14" Margin="10,0,0,0"
+                                           Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding SelectedDevice.TransportText}" Style="{StaticResource Text.Caption}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                            <controls:BatteryRing Width="16" Height="16" Margin="12,0,6,0" Value="{Binding SelectedDevice.Battery}"
+                                                  IsCharging="{Binding SelectedDevice.IsCharging}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center" TextWrapping="NoWrap"
+                                       Text="{Binding SelectedDevice.Battery, StringFormat={}{0} %}" />
+                            <ui:SymbolIcon Symbol="ChevronDown24" FontSize="12" Margin="8,0,0,0" Foreground="{StaticResource Brush.Text.Tertiary}"
+                                           VerticalAlignment="Center" Visibility="{Binding HasSeveralDevices, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding HasDevice, Converter={StaticResource NotBoolToVis}}">
+                            <ui:SymbolIcon Symbol="PlugDisconnected24" FontSize="14" Foreground="{StaticResource Brush.Text.Tertiary}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="No controller" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                        </StackPanel>
+                    </Grid>
+                </ToggleButton>
+                <Popup x:Name="DevicePopup" PlacementTarget="{Binding ElementName=DeviceButton}" Placement="Bottom" StaysOpen="False"
+                       AllowsTransparency="True" HorizontalOffset="-120" VerticalOffset="8"
+                       IsOpen="{Binding IsChecked, ElementName=DeviceButton, Mode=TwoWay}">
+                    <Border Style="{StaticResource Card.Compact}" Background="{StaticResource Brush.Surface.2}" MinWidth="280" Padding="6">
+                        <ItemsControl ItemsSource="{Binding Devices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DeviceItemViewModel}">
+                                    <Button Style="{StaticResource Button.Subtle}" HorizontalContentAlignment="Stretch" Padding="10,8"
+                                            Command="{Binding DataContext.SelectDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" Click="DeviceItem_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:SymbolIcon Symbol="{Binding TransportIcon}" FontSize="16" Margin="0,0,10,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" />
+                                                <TextBlock Text="{Binding TransportText}" Style="{StaticResource Text.Caption}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding BatteryText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </Popup>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="NavColumn" Width="232" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation (SPEC §8.5): icons + labels, collapses to icons; the indicator slides between items. -->
+            <Grid x:Name="NavPane" Grid.Column="0" Margin="10,4,10,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" x:Name="SettingsNav"
+                                     DataContext="{Binding SettingsItem}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                     Checked="Nav_Checked"
+                                     AutomationProperties.Name="{Binding Title}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" />
+                                <TextBlock Text="{Binding Title}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                           Visibility="{Binding DataContext.IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                    <ItemsControl x:Name="NavList" ItemsSource="{Binding NavItems}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:NavItem}">
+                                <RadioButton Style="{StaticResource NavItem}" GroupName="nav" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                             Checked="Nav_Checked"
+                                             AutomationProperties.Name="{Binding Title}" ToolTip="{Binding Title}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding DataContext.IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
+                                        <Border Grid.Column="2" Padding="6,1" CornerRadius="6" Background="{StaticResource Brush.Surface.2}" VerticalAlignment="Center"
+                                                Visibility="{Binding DataContext.IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}">
+                                            <TextBlock Text="{Binding Badge}" FontSize="11" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Phase}" Value="{x:Null}">
+                                                            <Setter Property="Opacity" Value="0" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                    </Grid>
+                                </RadioButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+                <Canvas IsHitTestVisible="False" x:Name="IndicatorLayer">
+                    <Rectangle x:Name="NavIndicator" Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Brush.Accent}" Opacity="0">
+                        <Rectangle.RenderTransform>
+                            <TranslateTransform x:Name="NavIndicatorMove" />
+                        </Rectangle.RenderTransform>
+                    </Rectangle>
+                </Canvas>
+            </Grid>
+
+            <!-- Content layer -->
+            <Border Grid.Column="1" CornerRadius="12,0,0,0" BorderThickness="1,1,0,0" BorderBrush="{StaticResource Brush.Stroke.Subtle}"
+                    Background="#80101319">
+                <Grid>
+                    <ContentControl x:Name="PageHost" Focusable="False" IsTabStop="False">
+                        <ContentControl.RenderTransform>
+                            <TranslateTransform x:Name="PageMove" />
+                        </ContentControl.RenderTransform>
+                    </ContentControl>
+
+                    <!-- Errors: plain words, details in the log (SPEC §8.8) -->
+                    <Border Style="{StaticResource Notice}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,16,0,0" MaxWidth="720"
+                            BorderBrush="#99FFB547" Visibility="{Binding IsErrorOpen, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Symbol="Warning24" FontSize="20" Foreground="{StaticResource Brush.Status.Warning}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding ErrorTitle}" Style="{StaticResource Text.BodyStrong}" />
+                                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Style="{StaticResource Button.Icon}" Width="28" Height="28" Margin="12,0,0,0" VerticalAlignment="Top"
+                                    Command="{Binding DismissErrorCommand}" AutomationProperties.Name="Dismiss">
+                                <ui:SymbolIcon Symbol="Dismiss24" FontSize="14" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Toast: slides in for 220 ms, closes itself after 4 s (SPEC §8.6) -->
+                    <Border x:Name="Toast" Style="{StaticResource Notice}" Background="{StaticResource Brush.Surface.2}" HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom" Margin="0,0,28,24" MaxWidth="560"
+                            Visibility="{Binding IsToastOpen, Converter={StaticResource BoolToVis}}" IsVisibleChanged="Toast_IsVisibleChanged">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="ToastMove" />
+                        </Border.RenderTransform>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="20" Foreground="{StaticResource Brush.Status.Success}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ToastText}" Style="{StaticResource Text.Body}" VerticalAlignment="Center" MaxWidth="340" />
+                            <Button Content="Show in folder" Style="{StaticResource Button.Subtle}" Margin="12,0,0,0" Command="{Binding OpenToastPathCommand}"
+                                    Visibility="{Binding ToastPath, Converter={StaticResource NotNullToVis}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Developer performance overlay (Ctrl+Shift+P) -->
+                    <Border x:Name="PerfOverlay" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,28,0"
+                            CornerRadius="8" Padding="12,8" Background="#E6101218" BorderBrush="#33FFFFFF" BorderThickness="1"
+                            Visibility="Collapsed" IsHitTestVisible="False">
+                        <TextBlock x:Name="PerfText" FontFamily="{StaticResource Font.Mono}" FontSize="11" Foreground="#E6F2F4F8" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <views:OnboardingOverlay x:Name="Onboarding" Grid.RowSpan="2" Visibility="Collapsed" />
+    </Grid>
+</ui:FluentWindow>

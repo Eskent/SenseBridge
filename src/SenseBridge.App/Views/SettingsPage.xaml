@@ -1,0 +1,175 @@
+<UserControl x:Class="SenseBridge.App.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:SenseBridge.App.ViewModels">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style x:Key="Section" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="920" Margin="{StaticResource Pad.Page}" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource Text.Title}" Margin="0,16,0,24" />
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="General" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding CloseToTray}">
+                        <StackPanel>
+                            <TextBlock Text="Keep running in the tray when the window closes" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Lighting keeps playing and the controller stays ready. Exit from the tray icon." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Button Content="Show the welcome tour again" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Command="{Binding ShowOnboardingCommand}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding FixedAccent, Converter={StaticResource InverseBool}}">
+                        <StackPanel>
+                            <TextBlock Text="Accent follows the lightbar" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Off keeps SenseBridge blue." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding Transparency}">
+                        <StackPanel>
+                            <TextBlock Text="Transparency" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="A faint Mica tint behind the window. Off when Windows transparency effects are off." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding ReduceMotion}">
+                        <StackPanel>
+                            <TextBlock Text="Reduce motion" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Instant changes instead of animations. Windows' animation setting is honoured too." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding GyroTilt}">
+                        <StackPanel>
+                            <TextBlock Text="Tilt the controller drawing with the gyro" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Up to 6°, just for fun." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WhiteBody}">
+                        <StackPanel>
+                            <TextBlock Text="White controller drawing" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Off is dark graphite." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="Privacy" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MaskPersonalData}">
+                        <StackPanel>
+                            <TextBlock Text="Mask personal data" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="MAC addresses, serial numbers, your Windows user name and folder paths are hidden in the app, logs and diagnostics."
+                                       Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="Diagnostics" Style="{StaticResource SectionTitle}" />
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Symbol="Bluetooth24" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Top" Foreground="{StaticResource Brush.Text.Secondary}" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding Shell.BluetoothTitle}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="{Binding Shell.BluetoothText}" Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="Check again" Style="{StaticResource Button.Secondary}" VerticalAlignment="Top" Margin="12,0,0,0"
+                                Command="{Binding Shell.RefreshBluetoothCommand}" />
+                    </Grid>
+                    <WrapPanel Margin="0,0,0,14">
+                        <Button Content="Save diagnostics…" Style="{StaticResource Button.Primary}" Margin="0,0,8,8" Command="{Binding Shell.SaveDiagnosticsCommand}" />
+                        <Button Content="Open data folder" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding Shell.OpenLogsCommand}" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,14">
+                        <Run Text="The zip has logs, settings, driver and Windows versions and the Bluetooth check, with personal data masked. It is only saved, never sent." />
+                        <LineBreak />
+                        <Run Text="Data: " /><Run Text="{Binding DataFolder, Mode=OneWay}" />
+                        <LineBreak />
+                        <Run Text="Settings: " /><Run Text="{Binding SettingsFolder, Mode=OneWay}" />
+                    </TextBlock>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding PerformanceOverlay}">
+                        <StackPanel>
+                            <TextBlock Text="Performance overlay" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Frame times, CPU, memory and pipe latency. Ctrl+Shift+P toggles it anywhere." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Panic restore" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Undoes every system change SenseBridge made. Today there are none; hiding the controller from games arrives in Phase 4."
+                                       Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Panic restore" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                Command="{Binding Shell.PanicRestoreCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="Updates" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="False" IsEnabled="False">
+                        <StackPanel>
+                            <TextBlock Text="Check for updates" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="Off. SenseBridge makes no network requests. An opt-in check arrives with the first release." Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <ContentControl ContentTemplate="{StaticResource Brand.Logo}" Height="30" HorizontalAlignment="Left" Margin="0,0,0,14" Focusable="False" IsTabStop="False" />
+                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,6"
+                               Text="Free, open-source DualSense companion for Windows: adaptive triggers, HD haptics, lighting, profiles, controller emulation and a virtual DualSense. No account, fully offline." />
+                    <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,16">
+                        <Run Text="{Binding Version, Mode=OneWay}" /><Run Text=" · MIT License · not affiliated with Sony" />
+                    </TextBlock>
+                    <TextBlock Text="OPEN-SOURCE PARTS" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Licenses}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:LicenseEntry}">
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding License}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Use}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

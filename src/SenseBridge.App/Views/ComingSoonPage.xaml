@@ -1,0 +1,21 @@
+<UserControl x:Class="SenseBridge.App.Views.ComingSoonPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <!-- An honest placeholder for pages from later phases (SPEC §13). DataContext: NavItem. -->
+    <Grid Margin="{StaticResource Pad.Page}">
+        <Border Style="{StaticResource Card}" MaxWidth="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="40,36">
+            <StackPanel HorizontalAlignment="Center">
+                <Border Width="64" Height="64" CornerRadius="18" Background="{DynamicResource Brush.Accent.Soft}" HorizontalAlignment="Center">
+                    <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="30" Foreground="{DynamicResource Brush.Accent}" />
+                </Border>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Title}" HorizontalAlignment="Center" Margin="0,18,0,6" />
+                <Border Padding="10,3" CornerRadius="10" Background="{StaticResource Brush.Surface.2}" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Phase, StringFormat=Coming in phase {0}}" Style="{StaticResource Text.Caption}" />
+                </Border>
+                <TextBlock Text="{Binding Blurb}" Style="{StaticResource Text.Secondary}" TextAlignment="Center" Margin="0,16,0,24" />
+                <Button Content="Back to Home" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Center" Click="Home_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
