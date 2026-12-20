@@ -128,7 +128,7 @@ Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · Dual
 
    | File | Size | Use it when |
    |---|---:|---|
-   | `SenseBridge-<version>-win-x64.zip` | ~70 MB | Recommended. Runs on a clean Windows. |
+   | `SenseBridge-<version>-win-x64.zip` | ~72 MB | Recommended. Runs on a clean Windows. |
    | `SenseBridge-<version>-win-x64-requires-dotnet10.zip` | ~5 MB | You already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
 
 2. Unzip anywhere and run `SenseBridge.App.exe`.

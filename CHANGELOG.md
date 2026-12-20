@@ -24,7 +24,7 @@ transparency is off.
   with arrow keys inside, and every switch, chip, card and colour slot has a name for Narrator.
 - Battery numbers and rings ease to a new level instead of jumping.
 - Scene tiles fill the width of their card, and longer names wrap instead of being cut off.
-- Release zips carry only English and Ukrainian resources: the self-contained zip is about 8 MB smaller.
+- Release zips carry only English and Ukrainian resources: the self-contained zip is about 6 MB smaller.
 
 ### Fixed
 
