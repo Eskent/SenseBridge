@@ -5,6 +5,16 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Ukrainian.** The whole interface and the tray menu in Ukrainian. Settings → Language: same as Windows, English or
+  Ukrainian; the switch applies at once, without a restart.
+
+### Changed
+
+- Scene tiles fill the width of their card, and longer names wrap instead of being cut off.
+- Release zips carry only English and Ukrainian resources: the self-contained zip is about 8 MB smaller.
+
 ## [0.1.0-preview.1] - 2026-12-20
 
 First preview. Verified on a DualSense V1 over USB; everything marked "not verified" below is implemented and tested

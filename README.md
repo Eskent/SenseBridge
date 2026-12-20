@@ -167,7 +167,8 @@ or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] HID protocol and Lab over USB
 - [x] Foundations: hotplug, settings with migrations, masked logs, diagnostics, crash recovery, demo mode
 - [x] New interface and lighting scenes
-- [ ] Ukrainian translation, keyboard and high-contrast pass
+- [x] Ukrainian translation
+- [ ] Keyboard and high-contrast pass
 - [ ] Bluetooth verified on hardware
 - [ ] Controller emulation (Xbox 360, DualShock 4), remapping and profiles
 - [ ] Virtual DualSense prototype over USB/IP

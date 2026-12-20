@@ -34,5 +34,9 @@ installed SenseBridge.
 - Comments that cite `SPEC §n` refer to the maintainer's design brief, which is not published.
 - UI colours, sizes and durations come from `src/SenseBridge.App/Theme/Tokens.xaml`. Text pairs must pass WCAG AA
   (`DesignTokenTests`). Animate only opacity, transforms and colour; respect Reduce motion.
+- Interface text lives in `src/SenseBridge.App/Localization/Strings.resx` (English) and `Strings.uk.resx` (Ukrainian);
+  the tray's in `src/SenseBridge.Host/Localization`. XAML uses `{l:T Key}`, code uses `Loc.T("Key")`. Add every new key
+  to both files; `LocalizationTests` checks keys and `{0}` placeholders. The app ships in these two languages only.
+  Run with `--pseudo` to stretch every string by 40 % and find text that gets cut off.
 - [Conventional Commits](https://www.conventionalcommits.org): `feat(lighting): …`, `fix(app): …`, `docs: …`.
 - One change per pull request, with tests where it makes sense and a screenshot from demo mode for UI changes.
