@@ -17,6 +17,7 @@ var crashed = CrashGuard.BeginRun("host");
 var settings = new SettingsStore(SettingsStore.DefaultDirectory);
 settings.Load();
 AppLog.Masker.Enabled = settings.Current.Privacy.MaskPersonalData;
+HostText.SetLanguage(settings.Current.Language);
 
 var journal = new SystemJournal();
 var rolledBack = crashed ? journal.RevertAll("previous host run did not exit cleanly").Reverted : 0;
@@ -62,6 +63,7 @@ namespace SenseBridge.Host
         private readonly System.Windows.Forms.Timer _stateTimer = new() { Interval = 2000 };
         private readonly Dictionary<string, Icon> _icons = [];
         private string? _iconKey;
+        private readonly ToolStripItem _open, _panic, _exit;
 
         public TrayContext(HostService host, string? demo)
         {
@@ -70,10 +72,11 @@ namespace SenseBridge.Host
             _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Open SenseBridge", null, (_, _) => OpenWindow());
-            menu.Items.Add("Panic restore", null, (_, _) => PanicRestore());
+            _open = menu.Items.Add("", null, (_, _) => OpenWindow());
+            _panic = menu.Items.Add("", null, (_, _) => PanicRestore());
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Exit", null, (_, _) => ExitThread());
+            _exit = menu.Items.Add("", null, (_, _) => ExitThread());
+            ApplyLanguage();
 
             _icon = new NotifyIcon
             {
@@ -84,6 +87,11 @@ namespace SenseBridge.Host
             };
             _icon.DoubleClick += (_, _) => OpenWindow();
             _host.QuitRequested += () => _ui.Post(_ => ExitThread(), null);
+            _host.SettingsReloaded += () => _ui.Post(_ =>
+            {
+                ApplyLanguage();
+                UpdateState();
+            }, null);
             _stateTimer.Tick += (_, _) => UpdateState();
             _stateTimer.Start();
             UpdateState();
@@ -101,7 +109,7 @@ namespace SenseBridge.Host
             if (sessions.Count == 0)
             {
                 state = "none";
-                tip += " · no controller";
+                tip += HostText.T("Tray.NoController");
             }
             else
             {
@@ -112,7 +120,7 @@ namespace SenseBridge.Host
                 var first = sessions[0];
                 tip += $" · {first.Kind} · {(first.Transport == Protocol.Transport.Usb ? "USB" : "Bluetooth")} · {states[0].BatteryPercent}%";
             }
-            if (_demo is not null) tip += " (demo)";
+            if (_demo is not null) tip += HostText.T("Tray.Demo");
 
             var key = $"{state}-{(TaskbarIsLight() ? "light" : "dark")}";
             if (key != _iconKey)
@@ -146,7 +154,7 @@ namespace SenseBridge.Host
             var app = Path.Combine(AppContext.BaseDirectory, "SenseBridge.App.exe");
             if (!File.Exists(app))
             {
-                _icon.ShowBalloonTip(4000, "SenseBridge", "The window app was not found next to the host.", ToolTipIcon.Warning);
+                _icon.ShowBalloonTip(4000, "SenseBridge", HostText.T("Tray.AppMissing"), ToolTipIcon.Warning);
                 return;
             }
             Process.Start(new ProcessStartInfo(app) { UseShellExecute = false, Arguments = _demo is null ? "" : "--demo" });
@@ -156,8 +164,16 @@ namespace SenseBridge.Host
         {
             var (reverted, failed) = _host.PanicRestore();
             _icon.ShowBalloonTip(4000, "SenseBridge",
-                failed == 0 ? $"Restored. {reverted} system change(s) undone." : $"{failed} change(s) could not be undone. See the log.",
+                failed == 0 ? HostText.F("Tray.Restored", reverted) : HostText.F("Tray.RestoreFailed", failed),
                 failed == 0 ? ToolTipIcon.Info : ToolTipIcon.Warning);
+        }
+
+        /// <summary>Menu text in the current interface language (also after the window changed it).</summary>
+        private void ApplyLanguage()
+        {
+            _open.Text = HostText.T("Tray.Open");
+            _panic.Text = HostText.T("Tray.Panic");
+            _exit.Text = HostText.T("Tray.Exit");
         }
 
         protected override void ExitThreadCore()

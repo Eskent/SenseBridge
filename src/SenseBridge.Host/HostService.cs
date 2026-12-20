@@ -53,14 +53,18 @@ internal sealed class HostService : IDisposable
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
         _manager.Connected += OnConnected;
         _manager.Disconnected += OnDisconnected;
-        _manager.OpenFailed += (info, msg) => SendNotice(NoticeKind.Error,
-            $"Cannot open {SonyIds.KindOf(info.ProductId)} ({info.BusType})", msg, null);
+        // The window words the message in the user's language; the device name travels in the path field.
+        _manager.OpenFailed += (info, msg) => SendNotice(NoticeKind.Error, "open-failed", msg,
+            $"{SonyIds.KindOf(info.ProductId)} ({info.BusType})");
     }
 
     public string? DemoFile { get; }
     public bool Crashed { get; }
     public int RolledBack { get; }
     public bool HasClient => _client is not null;
+
+    /// <summary>Raised after settings were reloaded (the tray follows the interface language).</summary>
+    public event Action? SettingsReloaded;
 
     /// <summary>Raised when the UI asked the whole app to quit.</summary>
     public event Action? QuitRequested;
@@ -186,6 +190,8 @@ internal sealed class HostService : IDisposable
                 _settings.Load();
                 AppLog.Masker.Enabled = _settings.Current.Privacy.MaskPersonalData;
                 _lighting.SetParameters(_settings.Current.Lighting.ToParams());
+                HostText.SetLanguage(_settings.Current.Language);
+                SettingsReloaded?.Invoke();
                 break;
             case MessageType.SetLighting:
                 _lighting.SetParameters(r.Struct<LightingParams>());

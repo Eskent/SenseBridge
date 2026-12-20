@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Ukrainian tray text. Keys are sorted. Every key here needs the same key, with the same {n} placeholders, in the other language file (LocalizationTests checks it). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Tray.AppMissing" xml:space="preserve">
+    <value>Не знайдено вікно застосунку поруч із фоновим процесом.</value>
+  </data>
+  <data name="Tray.Demo" xml:space="preserve">
+    <value> (демо)</value>
+  </data>
+  <data name="Tray.Exit" xml:space="preserve">
+    <value>Вийти</value>
+  </data>
+  <data name="Tray.NoController" xml:space="preserve">
+    <value> · немає контролера</value>
+  </data>
+  <data name="Tray.Open" xml:space="preserve">
+    <value>Відкрити SenseBridge</value>
+  </data>
+  <data name="Tray.Panic" xml:space="preserve">
+    <value>Аварійне відновлення</value>
+  </data>
+  <data name="Tray.Restored" xml:space="preserve">
+    <value>Відновлено. Скасовано змін у системі: {0}.</value>
+  </data>
+  <data name="Tray.RestoreFailed" xml:space="preserve">
+    <value>Не вдалося скасувати змін: {0}. Подробиці в журналі.</value>
+  </data>
+</root>
