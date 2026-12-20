@@ -18,6 +18,11 @@
     <!-- CS1591: XML docs are welcome but not required on every public member. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
+    <!-- UI languages: English (the built-in fallback) and Ukrainian. Satellite resources of the .NET runtime and of
+         packages in any other language are left out of builds and releases. -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;uk</SatelliteResourceLanguages>
+
     <Company>SenseBridge contributors</Company>
     <Product>SenseBridge</Product>
     <Version>0.1.0-preview.1</Version>
