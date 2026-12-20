@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Lighting;
 using SenseBridge.Protocol;
@@ -14,7 +15,7 @@ using Wpf.Ui.Controls;
 namespace SenseBridge.App.ViewModels;
 
 /// <summary>A scene tile. Its preview runs the same <see cref="LightingEngine"/> the host uses.</summary>
-public sealed partial class SceneItem : ObservableObject
+public sealed partial class SceneItem : LocalizedObject
 {
     private LightingEngine.Channel _channel;
 
@@ -23,31 +24,12 @@ public sealed partial class SceneItem : ObservableObject
         Scene = scene;
         Engine = new LightingEngine(new LightingSettings { Effect = scene.Effect, Colors = [.. scene.Colors], Speed = scene.Speed }.ToParams());
         Preview = new LightbarBrushes();
-        Description = Taglines.GetValueOrDefault(scene.Id, LightingViewModel.EffectName(scene.Effect));
     }
-
-    private static readonly Dictionary<string, string> Taglines = new(StringComparer.Ordinal)
-    {
-        ["bridge"] = "Calm brand blue",
-        ["rainbow"] = "Every colour, round",
-        ["neon"] = "Pink and cyan breaths",
-        ["aurora"] = "Northern lights drift",
-        ["sunset"] = "Orange melts to violet",
-        ["ocean"] = "Rolling blues",
-        ["vapor"] = "Pink, cyan, lilac",
-        ["lava"] = "Slow molten glow",
-        ["candle"] = "Warm flicker",
-        ["heartbeat"] = "Lub-dub in red",
-        ["toxic"] = "Acid green breath",
-        ["reactive"] = "Flashes when you press",
-        ["battery"] = "Colour shows charge",
-        ["off"] = "Lightbar off",
-    };
 
     public LightingScene Scene { get; }
     public LightingEngine Engine { get; }
-    public string Name => Scene.Name;
-    public string Description { get; }
+    public string Name => Loc.T($"Scene.{Scene.Id}");
+    public string Description => Loc.T($"Scene.{Scene.Id}.Tagline");
     public LightbarBrushes Preview { get; }
 
     [ObservableProperty] private bool _isSelected;
@@ -71,11 +53,27 @@ public sealed class LightbarBrushes
     }
 }
 
-public sealed record EffectOption(LightEffect Effect, string Name, SymbolRegular Icon, int MinColors, int MaxColors, string Hint);
+public sealed class EffectOption(LightEffect effect, SymbolRegular icon, int minColors, int maxColors) : LocalizedObject
+{
+    public LightEffect Effect { get; } = effect;
+    public SymbolRegular Icon { get; } = icon;
+    public int MinColors { get; } = minColors;
+    public int MaxColors { get; } = maxColors;
+    public string Name => LightingViewModel.EffectName(Effect);
+    public string Hint => Loc.T($"Effect.{Effect}.Hint");
+}
 
-public sealed record LedModeOption(PlayerLedMode Mode, string Name);
+public sealed class LedModeOption(PlayerLedMode mode) : LocalizedObject
+{
+    public PlayerLedMode Mode { get; } = mode;
+    public string Name => Loc.T($"Led.{Mode}");
+}
 
-public sealed record MuteOption(MuteLed Mode, string Name);
+public sealed class MuteOption(MuteLed mode) : LocalizedObject
+{
+    public MuteLed Mode { get; } = mode;
+    public string Name => Loc.T($"Mute.{Mode}");
+}
 
 public sealed partial class ColorSlot(Rgb color) : ObservableObject
 {
@@ -134,6 +132,7 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
         var current = settings.Current.Lighting;
         _engine = new LightingEngine(current.ToParams());
         Load(current);
+        Loc.Changed += () => MarkScene(_sceneId);
     }
 
     public IReadOnlyList<SceneItem> Scenes { get; }
@@ -143,25 +142,22 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<EffectOption> Effects { get; } =
     [
-        new(LightEffect.Static, "Solid", SymbolRegular.Circle24, 1, 1, "One colour, always on."),
-        new(LightEffect.Breathe, "Breathe", SymbolRegular.WeatherMoon24, 1, 4, "Fades in and out; every breath takes the next colour."),
-        new(LightEffect.Rainbow, "Rainbow", SymbolRegular.Color24, 0, 0, "Cycles through vivid colours."),
-        new(LightEffect.Flow, "Flow", SymbolRegular.Drop24, 2, 4, "Melts smoothly from colour to colour."),
-        new(LightEffect.Heartbeat, "Heartbeat", SymbolRegular.Heart24, 1, 2, "A double beat. The second colour is the glow between beats."),
-        new(LightEffect.Aurora, "Aurora", SymbolRegular.Sparkle24, 2, 4, "Slow, organic drift through the colours with a soft shimmer."),
-        new(LightEffect.Candle, "Candle", SymbolRegular.Fire24, 2, 2, "A warm flicker between two colours."),
-        new(LightEffect.Battery, "Battery", SymbolRegular.Battery024, 0, 0, "Green to red by charge. Breathes while charging, blinks when low."),
-        new(LightEffect.Reactive, "Reactive", SymbolRegular.Flash24, 2, 2, "Flashes the second colour on every press; the triggers make it brighter."),
-        new(LightEffect.Off, "Off", SymbolRegular.LightbulbFilament24, 0, 0, "Lightbar off."),
+        new(LightEffect.Static, SymbolRegular.Circle24, 1, 1),
+        new(LightEffect.Breathe, SymbolRegular.WeatherMoon24, 1, 4),
+        new(LightEffect.Rainbow, SymbolRegular.Color24, 0, 0),
+        new(LightEffect.Flow, SymbolRegular.Drop24, 2, 4),
+        new(LightEffect.Heartbeat, SymbolRegular.Heart24, 1, 2),
+        new(LightEffect.Aurora, SymbolRegular.Sparkle24, 2, 4),
+        new(LightEffect.Candle, SymbolRegular.Fire24, 2, 2),
+        new(LightEffect.Battery, SymbolRegular.Battery024, 0, 0),
+        new(LightEffect.Reactive, SymbolRegular.Flash24, 2, 2),
+        new(LightEffect.Off, SymbolRegular.LightbulbFilament24, 0, 0),
     ];
 
     public IReadOnlyList<LedModeOption> LedModes { get; } =
-    [
-        new(PlayerLedMode.Pattern, "Pattern"), new(PlayerLedMode.Battery, "Battery"), new(PlayerLedMode.Scanner, "Scanner"),
-        new(PlayerLedMode.Wave, "Wave"), new(PlayerLedMode.Off, "Off"),
-    ];
+        [new(PlayerLedMode.Pattern), new(PlayerLedMode.Battery), new(PlayerLedMode.Scanner), new(PlayerLedMode.Wave), new(PlayerLedMode.Off)];
 
-    public IReadOnlyList<MuteOption> MuteModes { get; } = [new(MuteLed.Off, "Off"), new(MuteLed.On, "On"), new(MuteLed.Pulse, "Pulse")];
+    public IReadOnlyList<MuteOption> MuteModes { get; } = [new(MuteLed.Off), new(MuteLed.On), new(MuteLed.Pulse)];
 
     public IReadOnlyList<Swatch> Swatches { get; } =
     [
@@ -203,19 +199,7 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
     /// <summary>Main colour of the current scene for the app accent (null = follow the live lightbar).</summary>
     public Rgb? KeyColor => _engine.KeyColor;
 
-    public static string EffectName(LightEffect e) => e switch
-    {
-        LightEffect.Static => "Solid",
-        LightEffect.Breathe => "Breathe",
-        LightEffect.Rainbow => "Rainbow",
-        LightEffect.Flow => "Flow",
-        LightEffect.Heartbeat => "Heartbeat",
-        LightEffect.Aurora => "Aurora",
-        LightEffect.Candle => "Candle",
-        LightEffect.Battery => "Battery",
-        LightEffect.Reactive => "Reactive",
-        _ => "Off",
-    };
+    public static string EffectName(LightEffect e) => Loc.T($"Effect.{e}");
 
     // ── Per frame (called by the page, about 30 times a second) ───────────
 
@@ -443,7 +427,7 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
         _marking = true;
         SelectedScene = scene;
         _marking = false;
-        SceneTitle = scene?.Name ?? "Custom";
+        SceneTitle = scene?.Name ?? Loc.T("Lighting.Custom");
     }
 
     private void RefreshFlags()
@@ -505,10 +489,11 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
     }
 }
 
-public sealed record Swatch(string Name, string Hex)
+public sealed class Swatch(string id, string hex) : LocalizedObject
 {
-    public Rgb Rgb { get; } = Rgb.Parse(Hex);
-    public SolidColorBrush Brush { get; } = Frozen(new SolidColorBrush(Color.FromRgb(Rgb.Parse(Hex).R, Rgb.Parse(Hex).G, Rgb.Parse(Hex).B)));
+    public Rgb Rgb { get; } = Rgb.Parse(hex);
+    public SolidColorBrush Brush { get; } = Frozen(new SolidColorBrush(Color.FromRgb(Rgb.Parse(hex).R, Rgb.Parse(hex).G, Rgb.Parse(hex).B)));
+    public string Name => Loc.T($"Swatch.{id}");
 
     private static SolidColorBrush Frozen(SolidColorBrush b)
     {

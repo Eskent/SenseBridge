@@ -1,0 +1,1048 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- English UI text, the fallback for every language. Keys are sorted. Every key here needs the same key, with the same {n} placeholders, in the other language file (LocalizationTests checks it). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Crash" xml:space="preserve">
+    <value>Something went wrong:
+{0}
+
+A crash report was saved to
+{1}.</value>
+  </data>
+  <data name="App.CrashNoReport" xml:space="preserve">
+    <value>Something went wrong:
+{0}
+
+The crash report could not be saved.</value>
+  </data>
+  <data name="App.HostFailed" xml:space="preserve">
+    <value>SenseBridge could not start its background service.
+
+{0}</value>
+  </data>
+  <data name="Battery.Charging" xml:space="preserve">
+    <value>Charging</value>
+  </data>
+  <data name="Battery.Full" xml:space="preserve">
+    <value>Fully charged</value>
+  </data>
+  <data name="Battery.OnBattery" xml:space="preserve">
+    <value>On battery</value>
+  </data>
+  <data name="Bt.Adapter" xml:space="preserve">
+    <value>Found {0} {1}: it pairs the controller itself, so Windows never sees a DualSense through it.</value>
+  </data>
+  <data name="Bt.Checking" xml:space="preserve">
+    <value>Checking Bluetooth…</value>
+  </data>
+  <data name="Bt.NoneText" xml:space="preserve">
+    <value>Wireless needs the PC's own Bluetooth: a Bluetooth 5.x USB dongle or a PCIe card. The USB cable works now.</value>
+  </data>
+  <data name="Bt.NoneTitle" xml:space="preserve">
+    <value>No PC Bluetooth</value>
+  </data>
+  <data name="Bt.OldText" xml:space="preserve">
+    <value>It may work, but HD haptics over Bluetooth will likely stutter. Bluetooth 5.x is recommended.</value>
+  </data>
+  <data name="Bt.OldTitle" xml:space="preserve">
+    <value>Old Bluetooth radio</value>
+  </data>
+  <data name="Bt.ReadyText" xml:space="preserve">
+    <value>{0} radio. A DualSense can connect without a cable.</value>
+  </data>
+  <data name="Bt.ReadyTitle" xml:space="preserve">
+    <value>Bluetooth {0} ready</value>
+  </data>
+  <data name="Conflict.AdviceTriggers" xml:space="preserve">
+    <value>Close it: both apps would send triggers and lights to the same controller.</value>
+  </data>
+  <data name="Conflict.AdviceTwoControllers" xml:space="preserve">
+    <value>Close it, or games may see two controllers and the lights will fight.</value>
+  </data>
+  <data name="Conflict.ManyRunning" xml:space="preserve">
+    <value>{0} are running</value>
+  </data>
+  <data name="Conflict.OneRunning" xml:space="preserve">
+    <value>{0} is running</value>
+  </data>
+  <data name="Crash.Text" xml:space="preserve">
+    <value>SenseBridge did not close properly last time. A diagnostics zip helps find the cause.</value>
+  </data>
+  <data name="Crash.TextRolledBack" xml:space="preserve">
+    <value>SenseBridge did not close properly last time. {0} system change(s) were undone. A diagnostics zip helps find the cause.</value>
+  </data>
+  <data name="Drivers.Filter" xml:space="preserve">
+    <value>filter</value>
+  </data>
+  <data name="Drivers.Installed" xml:space="preserve">
+    <value>installed {0}</value>
+  </data>
+  <data name="Drivers.NotInstalled" xml:space="preserve">
+    <value>not installed</value>
+  </data>
+  <data name="Drivers.VirtualDevice" xml:space="preserve">
+    <value>virtual device</value>
+  </data>
+  <data name="Effect.Aurora" xml:space="preserve">
+    <value>Aurora</value>
+  </data>
+  <data name="Effect.Aurora.Hint" xml:space="preserve">
+    <value>Slow, organic drift through the colours with a soft shimmer.</value>
+  </data>
+  <data name="Effect.Battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Effect.Battery.Hint" xml:space="preserve">
+    <value>Green to red by charge. Breathes while charging, blinks when low.</value>
+  </data>
+  <data name="Effect.Breathe" xml:space="preserve">
+    <value>Breathe</value>
+  </data>
+  <data name="Effect.Breathe.Hint" xml:space="preserve">
+    <value>Fades in and out; every breath takes the next colour.</value>
+  </data>
+  <data name="Effect.Candle" xml:space="preserve">
+    <value>Candle</value>
+  </data>
+  <data name="Effect.Candle.Hint" xml:space="preserve">
+    <value>A warm flicker between two colours.</value>
+  </data>
+  <data name="Effect.Flow" xml:space="preserve">
+    <value>Flow</value>
+  </data>
+  <data name="Effect.Flow.Hint" xml:space="preserve">
+    <value>Melts smoothly from colour to colour.</value>
+  </data>
+  <data name="Effect.Heartbeat" xml:space="preserve">
+    <value>Heartbeat</value>
+  </data>
+  <data name="Effect.Heartbeat.Hint" xml:space="preserve">
+    <value>A double beat. The second colour is the glow between beats.</value>
+  </data>
+  <data name="Effect.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Effect.Off.Hint" xml:space="preserve">
+    <value>Lightbar off.</value>
+  </data>
+  <data name="Effect.Rainbow" xml:space="preserve">
+    <value>Rainbow</value>
+  </data>
+  <data name="Effect.Rainbow.Hint" xml:space="preserve">
+    <value>Cycles through vivid colours.</value>
+  </data>
+  <data name="Effect.Reactive" xml:space="preserve">
+    <value>Reactive</value>
+  </data>
+  <data name="Effect.Reactive.Hint" xml:space="preserve">
+    <value>Flashes the second colour on every press; the triggers make it brighter.</value>
+  </data>
+  <data name="Effect.Static" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="Effect.Static.Hint" xml:space="preserve">
+    <value>One colour, always on.</value>
+  </data>
+  <data name="Home.AllScenes" xml:space="preserve">
+    <value>All scenes</value>
+  </data>
+  <data name="Home.CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Home.CheckThisPCSBluetooth" xml:space="preserve">
+    <value>Check this PC's Bluetooth</value>
+  </data>
+  <data name="Home.CONNECTED" xml:space="preserve">
+    <value>CONNECTED</value>
+  </data>
+  <data name="Home.ConnectYourController" xml:space="preserve">
+    <value>Connect your controller</value>
+  </data>
+  <data name="Home.DefaultProfilesArriveInPhase" xml:space="preserve">
+    <value>Default · profiles arrive in Phase 4</value>
+  </data>
+  <data name="Home.Diagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Home.DriversForVirtualControllers" xml:space="preserve">
+    <value>Drivers for virtual controllers</value>
+  </data>
+  <data name="Home.DS4WindowsAndDSXAreChecked" xml:space="preserve">
+    <value>DS4Windows and DSX are checked every few seconds.</value>
+  </data>
+  <data name="Home.GamesSee" xml:space="preserve">
+    <value>Games see</value>
+  </data>
+  <data name="Home.Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Home.Lab" xml:space="preserve">
+    <value>Lab</value>
+  </data>
+  <data name="Home.Lighting" xml:space="preserve">
+    <value>Lighting</value>
+  </data>
+  <data name="Home.LightingScenes" xml:space="preserve">
+    <value>Lighting scenes</value>
+  </data>
+  <data name="Home.LiveDataTriggersRumble" xml:space="preserve">
+    <value>Live data, triggers, rumble</value>
+  </data>
+  <data name="Home.NoOtherControllerAppsRunning" xml:space="preserve">
+    <value>No other controller apps running</value>
+  </data>
+  <data name="Home.OneZipForSupportPersonal" xml:space="preserve">
+    <value>One zip for support, personal data masked</value>
+  </data>
+  <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
+    <value>Only needed to show games an Xbox or virtual DualSense controller. Nothing is installed now; that comes with Virtual devices in Phase 4.</value>
+  </data>
+  <data name="Home.OpenBluetoothSettings" xml:space="preserve">
+    <value>Open Bluetooth settings</value>
+  </data>
+  <data name="Home.PlugInADualSenseDualSense" xml:space="preserve">
+    <value>Plug in a DualSense, DualSense Edge or DualShock 4 with a USB cable, or pair it in Windows Bluetooth settings. SenseBridge finds it by itself.</value>
+  </data>
+  <data name="Home.Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Home.RecoveredFromAnUnexpectedExit" xml:space="preserve">
+    <value>Recovered from an unexpected exit</value>
+  </data>
+  <data name="Home.SaveDiagnostics" xml:space="preserve">
+    <value>Save diagnostics…</value>
+  </data>
+  <data name="Home.ScenesColoursPlayerLEDs" xml:space="preserve">
+    <value>Scenes, colours, player LEDs</value>
+  </data>
+  <data name="Home.SteamIsRunningIfIts" xml:space="preserve">
+    <value>Steam is running. If its PlayStation controller support is on, games may also see the controller through Steam Input.</value>
+  </data>
+  <data name="Home.ThisControllerAsItIs" xml:space="preserve">
+    <value>This controller as it is (no emulation)</value>
+  </data>
+  <data name="Home.ThisPC" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Home.YourControllerAtAGlance" xml:space="preserve">
+    <value>Your controller at a glance.</value>
+  </data>
+  <data name="Lab.AboutThisController" xml:space="preserve">
+    <value>About this controller</value>
+  </data>
+  <data name="Lab.AdaptiveTriggers" xml:space="preserve">
+    <value>Adaptive triggers</value>
+  </data>
+  <data name="Lab.Battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Lab.BluetoothSimpleModeTheController" xml:space="preserve">
+    <value>Bluetooth simple mode: the controller still sends the reduced report. Full mode starts after calibration is read.</value>
+  </data>
+  <data name="Lab.Calibrated" xml:space="preserve">
+    <value>Calibrated with the controller's factory data (feature report 0x05).</value>
+  </data>
+  <data name="Lab.ChangesApplyAtOncePositions" xml:space="preserve">
+    <value>Changes apply at once. Positions 0–9 run from released to fully pressed. The full editor comes with the Triggers page (Phase 6).</value>
+  </data>
+  <data name="Lab.Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="Lab.ConnectToSee" xml:space="preserve">
+    <value>Connect a controller to see live data.</value>
+  </data>
+  <data name="Lab.DemoRecording" xml:space="preserve">
+    <value> · demo recording</value>
+  </data>
+  <data name="Lab.EverythingTheControllerSendsAnd" xml:space="preserve">
+    <value>Everything the controller sends and receives, live. For testing and support.</value>
+  </data>
+  <data name="Lab.Firmware" xml:space="preserve">
+    <value>Firmware</value>
+  </data>
+  <data name="Lab.Hardware" xml:space="preserve">
+    <value>Hardware</value>
+  </data>
+  <data name="Lab.Hz" xml:space="preserve">
+    <value>Hz</value>
+  </data>
+  <data name="Lab.Input" xml:space="preserve">
+    <value>Input</value>
+  </data>
+  <data name="Lab.InputRate" xml:space="preserve">
+    <value>Input rate</value>
+  </data>
+  <data name="Lab.Interval" xml:space="preserve">
+    <value>Interval</value>
+  </data>
+  <data name="Lab.LastInput" xml:space="preserve">
+    <value>Last input</value>
+  </data>
+  <data name="Lab.LastInputHeader" xml:space="preserve">
+    <value>Last input · report 0x{0:X2} · {1} bytes</value>
+  </data>
+  <data name="Lab.LastOutput" xml:space="preserve">
+    <value>Last output</value>
+  </data>
+  <data name="Lab.LastOutputHeader" xml:space="preserve">
+    <value>Last output · report 0x{0:X2} · {1} bytes</value>
+  </data>
+  <data name="Lab.LeftMotor" xml:space="preserve">
+    <value>Left motor</value>
+  </data>
+  <data name="Lab.LeftMotorStrongLowFrequency" xml:space="preserve">
+    <value>Left motor · strong, low frequency</value>
+  </data>
+  <data name="Lab.Lightbar" xml:space="preserve">
+    <value>Lightbar</value>
+  </data>
+  <data name="Lab.LightsComeFromTheScene" xml:space="preserve">
+    <value>Lights come from the scene on the Lighting page, so they look the same everywhere.</value>
+  </data>
+  <data name="Lab.LostReports" xml:space="preserve">
+    <value>Lost reports</value>
+  </data>
+  <data name="Lab.MAC" xml:space="preserve">
+    <value>MAC</value>
+  </data>
+  <data name="Lab.Motion" xml:space="preserve">
+    <value>Motion</value>
+  </data>
+  <data name="Lab.Ms" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="Lab.NoButtons" xml:space="preserve">
+    <value>No buttons pressed</value>
+  </data>
+  <data name="Lab.NotCalibrated" xml:space="preserve">
+    <value>Factory calibration unavailable — showing nominal values.</value>
+  </data>
+  <data name="Lab.OpenLighting" xml:space="preserve">
+    <value>Open Lighting</value>
+  </data>
+  <data name="Lab.OutputReports" xml:space="preserve">
+    <value>Output reports</value>
+  </data>
+  <data name="Lab.Pulse05S" xml:space="preserve">
+    <value>Pulse 0.5 s</value>
+  </data>
+  <data name="Lab.RawReports" xml:space="preserve">
+    <value>Raw reports</value>
+  </data>
+  <data name="Lab.RecordHint" xml:space="preserve">
+    <value>Recording writes every input and output report with timestamps to a text file you can send for analysis.</value>
+  </data>
+  <data name="Lab.RecordingCount" xml:space="preserve">
+    <value>Recording · {0} reports</value>
+  </data>
+  <data name="Lab.RecordingNow" xml:space="preserve">
+    <value>Recording…</value>
+  </data>
+  <data name="Lab.RecordSessionLog" xml:space="preserve">
+    <value>Record session log</value>
+  </data>
+  <data name="Lab.ReleaseBoth" xml:space="preserve">
+    <value>Release both</value>
+  </data>
+  <data name="Lab.RightMotor" xml:space="preserve">
+    <value>Right motor</value>
+  </data>
+  <data name="Lab.RightMotorWeakHighFrequency" xml:space="preserve">
+    <value>Right motor · weak, high frequency</value>
+  </data>
+  <data name="Lab.Rumble" xml:space="preserve">
+    <value>Rumble</value>
+  </data>
+  <data name="Lab.Saved" xml:space="preserve">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="Lab.Sticks" xml:space="preserve">
+    <value>Left {0,3} {1,3}   Right {2,3} {3,3}   L2 {4,3}   R2 {5,3}</value>
+  </data>
+  <data name="Lab.Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Lab.Touchpad" xml:space="preserve">
+    <value>Touchpad</value>
+  </data>
+  <data name="Lab.Unknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="Led.Battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Led.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Led.Pattern" xml:space="preserve">
+    <value>Pattern</value>
+  </data>
+  <data name="Led.Scanner" xml:space="preserve">
+    <value>Scanner</value>
+  </data>
+  <data name="Led.Wave" xml:space="preserve">
+    <value>Wave</value>
+  </data>
+  <data name="License.Cascadia" xml:space="preserve">
+    <value>hex dumps</value>
+  </data>
+  <data name="License.Hidapi" xml:space="preserve">
+    <value>talks to controllers over USB and Bluetooth</value>
+  </data>
+  <data name="License.Hosting" xml:space="preserve">
+    <value>app start-up</value>
+  </data>
+  <data name="License.Icons" xml:space="preserve">
+    <value>icons (bundled with WPF-UI)</value>
+  </data>
+  <data name="License.Mvvm" xml:space="preserve">
+    <value>view models</value>
+  </data>
+  <data name="License.Nielk1" xml:space="preserve">
+    <value>adaptive trigger bytes</value>
+  </data>
+  <data name="License.Serilog" xml:space="preserve">
+    <value>logs</value>
+  </data>
+  <data name="License.Sora" xml:space="preserve">
+    <value>the logo (as outlines only)</value>
+  </data>
+  <data name="License.WpfUi" xml:space="preserve">
+    <value>Fluent controls and icons</value>
+  </data>
+  <data name="Lighting.AddAColour" xml:space="preserve">
+    <value>Add a colour</value>
+  </data>
+  <data name="Lighting.Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Lighting.Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Lighting.ChangeAnythingAndTheScene" xml:space="preserve">
+    <value>Change anything and the scene becomes your own. It is saved automatically.</value>
+  </data>
+  <data name="Lighting.ColourBrightness" xml:space="preserve">
+    <value>Colour brightness</value>
+  </data>
+  <data name="Lighting.COLOURS" xml:space="preserve">
+    <value>COLOURS</value>
+  </data>
+  <data name="Lighting.ConnectAControllerToSee" xml:space="preserve">
+    <value>Connect a controller to see it here. The preview below runs anyway.</value>
+  </data>
+  <data name="Lighting.Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Lighting.DragAroundTheRingTo" xml:space="preserve">
+    <value>Drag around the ring to pick a hue</value>
+  </data>
+  <data name="Lighting.EFFECT" xml:space="preserve">
+    <value>EFFECT</value>
+  </data>
+  <data name="Lighting.Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Lighting.Hue" xml:space="preserve">
+    <value>Hue</value>
+  </data>
+  <data name="Lighting.MakeItYours" xml:space="preserve">
+    <value>Make it yours</value>
+  </data>
+  <data name="Lighting.MuteLED" xml:space="preserve">
+    <value>Mute LED</value>
+  </data>
+  <data name="Lighting.OnYourController" xml:space="preserve">
+    <value>On your controller</value>
+  </data>
+  <data name="Lighting.Pattern" xml:space="preserve">
+    <value>Pattern</value>
+  </data>
+  <data name="Lighting.PlayerLED" xml:space="preserve">
+    <value>Player LED</value>
+  </data>
+  <data name="Lighting.PlayerLEDMode" xml:space="preserve">
+    <value>Player LED mode</value>
+  </data>
+  <data name="Lighting.PlayerLEDs" xml:space="preserve">
+    <value>Player LEDs</value>
+  </data>
+  <data name="Lighting.Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Lighting.RemoveThisColour" xml:space="preserve">
+    <value>Remove this colour</value>
+  </data>
+  <data name="Lighting.Scenes" xml:space="preserve">
+    <value>Scenes</value>
+  </data>
+  <data name="Lighting.ScenesPlayOnTheController" xml:space="preserve">
+    <value>Scenes play on the controller itself and keep going when this window is closed.</value>
+  </data>
+  <data name="Lighting.Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Lighting.TheFiveSmallLightsUnder" xml:space="preserve">
+    <value>The five small lights under the touchpad.</value>
+  </data>
+  <data name="Lighting.TheLightInTheMute" xml:space="preserve">
+    <value>The light in the mute button. Phase 6 links it to the microphone.</value>
+  </data>
+  <data name="Motion.Accel" xml:space="preserve">
+    <value>Accelerometer · g</value>
+  </data>
+  <data name="Motion.Gyro" xml:space="preserve">
+    <value>Gyroscope · °/s</value>
+  </data>
+  <data name="Motion.Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Motion.Roll" xml:space="preserve">
+    <value>Roll</value>
+  </data>
+  <data name="Motion.Yaw" xml:space="preserve">
+    <value>Yaw</value>
+  </data>
+  <data name="Mute.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Mute.On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Mute.Pulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="Nav.ComingInPhase" xml:space="preserve">
+    <value>Coming in phase {0}</value>
+  </data>
+  <data name="Nav.haptics" xml:space="preserve">
+    <value>Haptics</value>
+  </data>
+  <data name="Nav.haptics.Blurb" xml:space="preserve">
+    <value>HD haptics from system sound, one app or files, with a live spectrum, equaliser, gain and a latency meter.</value>
+  </data>
+  <data name="Nav.home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Nav.lab" xml:space="preserve">
+    <value>Lab</value>
+  </data>
+  <data name="Nav.lighting" xml:space="preserve">
+    <value>Lighting</value>
+  </data>
+  <data name="Nav.mapping" xml:space="preserve">
+    <value>Mapping</value>
+  </data>
+  <data name="Nav.mapping.Blurb" xml:space="preserve">
+    <value>Click a button on the drawing to remap it; stick curves with a live dot; gyro to mouse or stick; touchpad zones.</value>
+  </data>
+  <data name="Nav.mods" xml:space="preserve">
+    <value>Mods &amp; API</value>
+  </data>
+  <data name="Nav.mods.Blurb" xml:space="preserve">
+    <value>Run mods made for DSX unchanged (UDP 6969), plus WebSocket, CLI and DSU for emulators.</value>
+  </data>
+  <data name="Nav.profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Nav.profiles.Blurb" xml:space="preserve">
+    <value>Profile cards with tags, automatic switching by game, import and export.</value>
+  </data>
+  <data name="Nav.settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Nav.Soon" xml:space="preserve">
+    <value>soon</value>
+  </data>
+  <data name="Nav.triggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="Nav.triggers.Blurb" xml:space="preserve">
+    <value>A large L2/R2 view with effect zones and a force graph, effect cards with presets, and a live preview on the controller. Until then, triggers can be tried in Lab.</value>
+  </data>
+  <data name="Nav.virtual" xml:space="preserve">
+    <value>Virtual devices</value>
+  </data>
+  <data name="Nav.virtual.Blurb" xml:space="preserve">
+    <value>Xbox 360, DualShock 4 or Virtual DualSense for games, hiding the real controller, driver status and Panic restore.</value>
+  </data>
+  <data name="Notice.CloseOtherApps" xml:space="preserve">
+    <value>{0}. Close other controller apps (Steam with PlayStation support, DS4Windows, DSX) and reconnect.</value>
+  </data>
+  <data name="Notice.DiagnosticsSaved" xml:space="preserve">
+    <value>Diagnostics saved. Personal data is masked; nothing was sent.</value>
+  </data>
+  <data name="Notice.Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Notice.OpenFailed" xml:space="preserve">
+    <value>Cannot open {0}</value>
+  </data>
+  <data name="Notice.PanicRestored" xml:space="preserve">
+    <value>Panic restore done: every system change SenseBridge made is undone.</value>
+  </data>
+  <data name="Notice.SessionSaved" xml:space="preserve">
+    <value>Session log saved · {0} reports</value>
+  </data>
+  <data name="Onboarding.AsItIsNoEmulation" xml:space="preserve">
+    <value>As it is (no emulation)</value>
+  </data>
+  <data name="Onboarding.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
+    <value>Drivers for games (optional)</value>
+  </data>
+  <data name="Onboarding.DualShock4Phase4" xml:space="preserve">
+    <value>DualShock 4 · Phase 4</value>
+  </data>
+  <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
+    <value>For now games see the controller exactly as it is. Emulation modes arrive with the drivers.</value>
+  </data>
+  <data name="Onboarding.Found" xml:space="preserve">
+    <value> found · </value>
+  </data>
+  <data name="Onboarding.GetStarted" xml:space="preserve">
+    <value>Get started</value>
+  </data>
+  <data name="Onboarding.HidesTheRealControllerFrom" xml:space="preserve">
+    <value>hides the real controller from games, so they do not see it twice</value>
+  </data>
+  <data name="Onboarding.HidHide" xml:space="preserve">
+    <value>HidHide</value>
+  </data>
+  <data name="Onboarding.HowGamesSeeYourController" xml:space="preserve">
+    <value>How games see your controller</value>
+  </data>
+  <data name="Onboarding.LetsGamesSeeAVirtual" xml:space="preserve">
+    <value>lets games see a virtual Xbox, DS4 or DualSense</value>
+  </data>
+  <data name="Onboarding.LightingScenesAdaptiveTriggersAnd" xml:space="preserve">
+    <value>Lighting scenes, adaptive triggers and live diagnostics, with HD haptics, profiles and controller emulation on the way. No account, nothing leaves this PC.</value>
+  </data>
+  <data name="Onboarding.LightingTriggersAndTheLab" xml:space="preserve">
+    <value>Lighting, triggers and the Lab work without any driver. These three are only needed to show games a different controller:</value>
+  </data>
+  <data name="Onboarding.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
+    <value>Nothing is installed now. You can install them later on the Virtual devices page (Phase 4), and Panic restore undoes everything.</value>
+  </data>
+  <data name="Onboarding.OlderFallbackForXbox360" xml:space="preserve">
+    <value>older fallback for Xbox 360 and DS4 emulation</value>
+  </data>
+  <data name="Onboarding.OpenApp" xml:space="preserve">
+    <value>Open SenseBridge</value>
+  </data>
+  <data name="Onboarding.PlugItInWithA" xml:space="preserve">
+    <value>Plug it in with a USB-C cable, or pair it in Windows Settings → Bluetooth (hold Create and the PS button until the light flashes). SenseBridge notices it by itself.</value>
+  </data>
+  <data name="Onboarding.Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="Onboarding.TryALightingSceneOn" xml:space="preserve">
+    <value>Try a lighting scene on Home: the whole app takes on your controller's colour. Lab shows everything the controller sends.</value>
+  </data>
+  <data name="Onboarding.UsbipWin2" xml:space="preserve">
+    <value>usbip-win2</value>
+  </data>
+  <data name="Onboarding.ViGEmBus" xml:space="preserve">
+    <value>ViGEmBus</value>
+  </data>
+  <data name="Onboarding.VirtualDualSensePhase5" xml:space="preserve">
+    <value>Virtual DualSense · Phase 5</value>
+  </data>
+  <data name="Onboarding.WaitingForAController" xml:space="preserve">
+    <value>Waiting for a controller…</value>
+  </data>
+  <data name="Onboarding.Xbox360Phase4" xml:space="preserve">
+    <value>Xbox 360 · Phase 4</value>
+  </data>
+  <data name="Onboarding.YourDualSenseFullyYours" xml:space="preserve">
+    <value>Your DualSense, fully yours.</value>
+  </data>
+  <data name="Onboarding.YouReAllSet" xml:space="preserve">
+    <value>You're all set</value>
+  </data>
+  <data name="Scene.aurora" xml:space="preserve">
+    <value>Aurora</value>
+  </data>
+  <data name="Scene.aurora.Tagline" xml:space="preserve">
+    <value>Northern lights drift</value>
+  </data>
+  <data name="Scene.battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Scene.battery.Tagline" xml:space="preserve">
+    <value>Colour shows charge</value>
+  </data>
+  <data name="Scene.bridge" xml:space="preserve">
+    <value>Bridge Blue</value>
+  </data>
+  <data name="Scene.bridge.Tagline" xml:space="preserve">
+    <value>Calm brand blue</value>
+  </data>
+  <data name="Scene.candle" xml:space="preserve">
+    <value>Candle</value>
+  </data>
+  <data name="Scene.candle.Tagline" xml:space="preserve">
+    <value>Warm flicker</value>
+  </data>
+  <data name="Scene.heartbeat" xml:space="preserve">
+    <value>Heartbeat</value>
+  </data>
+  <data name="Scene.heartbeat.Tagline" xml:space="preserve">
+    <value>Lub-dub in red</value>
+  </data>
+  <data name="Scene.lava" xml:space="preserve">
+    <value>Lava</value>
+  </data>
+  <data name="Scene.lava.Tagline" xml:space="preserve">
+    <value>Slow molten glow</value>
+  </data>
+  <data name="Scene.neon" xml:space="preserve">
+    <value>Neon Pulse</value>
+  </data>
+  <data name="Scene.neon.Tagline" xml:space="preserve">
+    <value>Pink and cyan breaths</value>
+  </data>
+  <data name="Scene.ocean" xml:space="preserve">
+    <value>Ocean</value>
+  </data>
+  <data name="Scene.ocean.Tagline" xml:space="preserve">
+    <value>Rolling blues</value>
+  </data>
+  <data name="Scene.off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Scene.off.Tagline" xml:space="preserve">
+    <value>Lightbar off</value>
+  </data>
+  <data name="Scene.rainbow" xml:space="preserve">
+    <value>Rainbow</value>
+  </data>
+  <data name="Scene.rainbow.Tagline" xml:space="preserve">
+    <value>Every colour, round</value>
+  </data>
+  <data name="Scene.reactive" xml:space="preserve">
+    <value>Reactive</value>
+  </data>
+  <data name="Scene.reactive.Tagline" xml:space="preserve">
+    <value>Flashes when you press</value>
+  </data>
+  <data name="Scene.sunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="Scene.sunset.Tagline" xml:space="preserve">
+    <value>Orange melts to violet</value>
+  </data>
+  <data name="Scene.toxic" xml:space="preserve">
+    <value>Toxic</value>
+  </data>
+  <data name="Scene.toxic.Tagline" xml:space="preserve">
+    <value>Acid green breath</value>
+  </data>
+  <data name="Scene.vapor" xml:space="preserve">
+    <value>Vaporwave</value>
+  </data>
+  <data name="Scene.vapor.Tagline" xml:space="preserve">
+    <value>Pink, cyan, lilac</value>
+  </data>
+  <data name="Settings.AccentFollowsTheLightbar" xml:space="preserve">
+    <value>Accent follows the lightbar</value>
+  </data>
+  <data name="Settings.AFaintMicaTintBehind" xml:space="preserve">
+    <value>A faint Mica tint behind the window. Off when Windows transparency effects are off.</value>
+  </data>
+  <data name="Settings.Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings.CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Settings.Data" xml:space="preserve">
+    <value>Data: </value>
+  </data>
+  <data name="Settings.FrameTimesCPUMemoryAnd" xml:space="preserve">
+    <value>Frame times, CPU, memory and pipe latency. Ctrl+Shift+P toggles it anywhere.</value>
+  </data>
+  <data name="Settings.FreeOpenSourceDualSenseCompanion" xml:space="preserve">
+    <value>Free, open-source DualSense companion for Windows. Lighting scenes, adaptive triggers and live diagnostics today; HD haptics, profiles and controller emulation in progress. No account, fully offline.</value>
+  </data>
+  <data name="Settings.General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings.InstantChangesInsteadOfAnimations" xml:space="preserve">
+    <value>Instant changes instead of animations. Windows' animation setting is honoured too.</value>
+  </data>
+  <data name="Settings.KeepRunningInTheTray" xml:space="preserve">
+    <value>Keep running in the tray when the window closes</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings.LanguageHint" xml:space="preserve">
+    <value>English and Ukrainian. “Same as Windows” picks Ukrainian when Windows is in Ukrainian, and English otherwise.</value>
+  </data>
+  <data name="Settings.LanguageSystem" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="Settings.LightingKeepsPlayingAndThe" xml:space="preserve">
+    <value>Lighting keeps playing and the controller stays ready. Exit from the tray icon.</value>
+  </data>
+  <data name="Settings.MACAddressesSerialNumbersYour" xml:space="preserve">
+    <value>MAC addresses, serial numbers, your Windows user name and folder paths are hidden in the app, logs and diagnostics.</value>
+  </data>
+  <data name="Settings.MaskPersonalData" xml:space="preserve">
+    <value>Mask personal data</value>
+  </data>
+  <data name="Settings.MITLicenseNotAffiliatedWith" xml:space="preserve">
+    <value> · MIT License · not affiliated with Sony</value>
+  </data>
+  <data name="Settings.OffIsDarkGraphite" xml:space="preserve">
+    <value>Off is dark graphite.</value>
+  </data>
+  <data name="Settings.OffKeepsSenseBridgeBlue" xml:space="preserve">
+    <value>Off keeps SenseBridge blue.</value>
+  </data>
+  <data name="Settings.OffSenseBridgeMakesNoNetwork" xml:space="preserve">
+    <value>Off. SenseBridge makes no network requests. An opt-in check comes in a later version.</value>
+  </data>
+  <data name="Settings.OpenDataFolder" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="Settings.OPENSOURCEPARTS" xml:space="preserve">
+    <value>OPEN-SOURCE PARTS</value>
+  </data>
+  <data name="Settings.PanicRestore" xml:space="preserve">
+    <value>Panic restore</value>
+  </data>
+  <data name="Settings.PerformanceOverlay" xml:space="preserve">
+    <value>Performance overlay</value>
+  </data>
+  <data name="Settings.Privacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Settings.ReduceMotion" xml:space="preserve">
+    <value>Reduce motion</value>
+  </data>
+  <data name="Settings.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings.Settings2" xml:space="preserve">
+    <value>Settings: </value>
+  </data>
+  <data name="Settings.ShowTheWelcomeTourAgain" xml:space="preserve">
+    <value>Show the welcome tour again</value>
+  </data>
+  <data name="Settings.TheZipHasLogsSettings" xml:space="preserve">
+    <value>The zip has logs, settings, driver and Windows versions and the Bluetooth check, with personal data masked. It is only saved, never sent.</value>
+  </data>
+  <data name="Settings.TiltTheControllerDrawingWith" xml:space="preserve">
+    <value>Tilt the controller drawing with the gyro</value>
+  </data>
+  <data name="Settings.Transparency" xml:space="preserve">
+    <value>Transparency</value>
+  </data>
+  <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
+    <value>Undoes every system change SenseBridge made. Today there are none; hiding the controller from games arrives in Phase 4.</value>
+  </data>
+  <data name="Settings.Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings.UpTo6JustFor" xml:space="preserve">
+    <value>Up to 6°, just for fun.</value>
+  </data>
+  <data name="Settings.WhiteControllerDrawing" xml:space="preserve">
+    <value>White controller drawing</value>
+  </data>
+  <data name="Shell.CollapseOrExpandNavigation" xml:space="preserve">
+    <value>Collapse or expand navigation</value>
+  </data>
+  <data name="Shell.Controller" xml:space="preserve">
+    <value>Controller</value>
+  </data>
+  <data name="Shell.DefaultProfile" xml:space="preserve">
+    <value>Default profile</value>
+  </data>
+  <data name="Shell.DEMO" xml:space="preserve">
+    <value>DEMO</value>
+  </data>
+  <data name="Shell.Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Shell.NoController" xml:space="preserve">
+    <value>No controller</value>
+  </data>
+  <data name="Shell.ProfilesArriveInPhase4" xml:space="preserve">
+    <value>Profiles arrive in Phase 4</value>
+  </data>
+  <data name="Shell.ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="Shell.ToggleNavigation" xml:space="preserve">
+    <value>Toggle navigation</value>
+  </data>
+  <data name="Soon.BackToHome" xml:space="preserve">
+    <value>Back to Home</value>
+  </data>
+  <data name="Swatch.Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Swatch.Cyan" xml:space="preserve">
+    <value>Cyan</value>
+  </data>
+  <data name="Swatch.Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Swatch.Lime" xml:space="preserve">
+    <value>Lime</value>
+  </data>
+  <data name="Swatch.Mint" xml:space="preserve">
+    <value>Mint</value>
+  </data>
+  <data name="Swatch.Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Swatch.Pink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="Swatch.Purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="Swatch.Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Swatch.White" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="Swatch.Yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Transport.Bluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="Transport.Demo" xml:space="preserve">
+    <value> · demo</value>
+  </data>
+  <data name="Transport.Usb" xml:space="preserve">
+    <value>USB</value>
+  </data>
+  <data name="Trigger.Invalid" xml:space="preserve">
+    <value>Invalid combination — check that the end is after the start.</value>
+  </data>
+  <data name="Trigger.Mode.bow" xml:space="preserve">
+    <value>Bow</value>
+  </data>
+  <data name="Trigger.Mode.feedback" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="Trigger.Mode.galloping" xml:space="preserve">
+    <value>Galloping</value>
+  </data>
+  <data name="Trigger.Mode.machine" xml:space="preserve">
+    <value>Machine</value>
+  </data>
+  <data name="Trigger.Mode.off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Trigger.Mode.pulse" xml:space="preserve">
+    <value>Pulse (legacy)</value>
+  </data>
+  <data name="Trigger.Mode.rigid" xml:space="preserve">
+    <value>Rigid (legacy)</value>
+  </data>
+  <data name="Trigger.Mode.slope" xml:space="preserve">
+    <value>Slope feedback</value>
+  </data>
+  <data name="Trigger.Mode.vibration" xml:space="preserve">
+    <value>Vibration</value>
+  </data>
+  <data name="Trigger.Mode.weapon" xml:space="preserve">
+    <value>Weapon</value>
+  </data>
+  <data name="Trigger.Param.amplitude" xml:space="preserve">
+    <value>Amplitude</value>
+  </data>
+  <data name="Trigger.Param.amplitudeA" xml:space="preserve">
+    <value>Amplitude A</value>
+  </data>
+  <data name="Trigger.Param.amplitudeB" xml:space="preserve">
+    <value>Amplitude B</value>
+  </data>
+  <data name="Trigger.Param.end" xml:space="preserve">
+    <value>End position</value>
+  </data>
+  <data name="Trigger.Param.endStrength" xml:space="preserve">
+    <value>End strength</value>
+  </data>
+  <data name="Trigger.Param.firstFoot" xml:space="preserve">
+    <value>First foot</value>
+  </data>
+  <data name="Trigger.Param.frequency" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="Trigger.Param.frequencyHz" xml:space="preserve">
+    <value>Frequency, Hz</value>
+  </data>
+  <data name="Trigger.Param.period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Trigger.Param.position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Trigger.Param.secondFoot" xml:space="preserve">
+    <value>Second foot</value>
+  </data>
+  <data name="Trigger.Param.snapForce" xml:space="preserve">
+    <value>Snap force</value>
+  </data>
+  <data name="Trigger.Param.start" xml:space="preserve">
+    <value>Start position</value>
+  </data>
+  <data name="Trigger.Param.startStrength" xml:space="preserve">
+    <value>Start strength</value>
+  </data>
+  <data name="Trigger.Param.strength" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="Zone.Bow" xml:space="preserve">
+    <value>Bow</value>
+  </data>
+  <data name="Zone.Feedback" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="Zone.Galloping" xml:space="preserve">
+    <value>Galloping</value>
+  </data>
+  <data name="Zone.Machine" xml:space="preserve">
+    <value>Machine</value>
+  </data>
+  <data name="Zone.Pulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="Zone.Rigid" xml:space="preserve">
+    <value>Rigid</value>
+  </data>
+  <data name="Zone.Section" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="Zone.Vibration" xml:space="preserve">
+    <value>Vibration</value>
+  </data>
+  <data name="Zone.Weapon" xml:space="preserve">
+    <value>Weapon</value>
+  </data>
+</root>

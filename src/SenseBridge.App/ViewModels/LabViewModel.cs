@@ -3,6 +3,7 @@ using System.Text;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Devices;
 using SenseBridge.Logging;
@@ -53,9 +54,10 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
         _host.Recording += (on, _, count) => dispatcher.BeginInvoke(() => OnRecording(on, count));
         _host.Notice += (kind, title, _, path) => dispatcher.BeginInvoke(() =>
         {
-            if (kind == Ipc.NoticeKind.Saved && title == "session") RecordText = $"Saved: {AppLog.Masker.Mask(path ?? "")}";
+            if (kind == Ipc.NoticeKind.Saved && title == "session") RecordText = Loc.F("Lab.Saved", AppLog.Masker.Mask(path ?? ""));
         });
         shell.SessionChanged += OnSessionChanged;
+        Loc.Changed += OnLanguageChanged;
         OnSessionChanged();
     }
 
@@ -70,7 +72,7 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
     public event Action? RateSampled;
 
     [ObservableProperty] private bool _hasDevice;
-    [ObservableProperty] private string _deviceTitle = "No controller";
+    [ObservableProperty] private string _deviceTitle = Loc.T("Shell.NoController");
     [ObservableProperty] private string _deviceSummary = "";
     [ObservableProperty] private string _macText = "";
     [ObservableProperty] private string _firmwareText = "";
@@ -86,9 +88,9 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _sticksText = "—";
     [ObservableProperty] private string _touch1Text = "—";
     [ObservableProperty] private string _touch2Text = "—";
-    [ObservableProperty] private string _inHeader = "Last input";
+    [ObservableProperty] private string _inHeader = Loc.T("Lab.LastInput");
     [ObservableProperty] private string _inHex = "—";
-    [ObservableProperty] private string _outHeader = "Last output";
+    [ObservableProperty] private string _outHeader = Loc.T("Lab.LastOutput");
     [ObservableProperty] private string _outHex = "—";
     [ObservableProperty] private string _lightbarText = "";
     [ObservableProperty] private double _motorLeftLevel;
@@ -100,30 +102,41 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isRecording;
     [ObservableProperty]
     private string _recordText =
-        "Recording writes every input and output report with timestamps to a text file you can send for analysis.";
+        Loc.T("Lab.RecordHint");
 
     private void OnSessionChanged()
     {
         StopRecording();
-        var s = Session;
-        HasDevice = s is not null;
+        HasDevice = Session is not null;
         _rateCount = 0;
+        UpdateDeviceTexts();
+        if (Session is { } s) LoadOutput(s.GetOutput());
+    }
+
+    private void OnLanguageChanged()
+    {
+        UpdateDeviceTexts();
+        if (!IsRecording) RecordText = Loc.T("Lab.RecordHint");
+        InHeader = Loc.T("Lab.LastInput");
+        OutHeader = Loc.T("Lab.LastOutput");
+    }
+
+    private void UpdateDeviceTexts()
+    {
+        var s = Session;
         if (s is null)
         {
-            DeviceTitle = "No controller";
-            DeviceSummary = "Connect a controller to see live data.";
+            DeviceTitle = Loc.T("Shell.NoController");
+            DeviceSummary = Loc.T("Lab.ConnectToSee");
             return;
         }
         var info = s.Info;
         DeviceTitle = ShellViewModel.KindName(s.Kind);
-        DeviceSummary = (s.Transport == Transport.Usb ? "USB" : "Bluetooth") + (s.IsSimulated ? " · demo recording" : "");
-        MacText = AppLog.Masker.Mask(info.MacAddress ?? "unknown");
-        FirmwareText = info.FirmwareVersion ?? "unknown";
-        HardwareText = info.HardwareVersion ?? "unknown";
-        CalibrationText = info.CalibrationOk
-            ? "Calibrated with the controller's factory data (feature report 0x05)."
-            : "Factory calibration unavailable — showing nominal values.";
-        LoadOutput(s.GetOutput());
+        DeviceSummary = Loc.T(s.Transport == Transport.Usb ? "Transport.Usb" : "Transport.Bluetooth") + (s.IsSimulated ? Loc.T("Lab.DemoRecording") : "");
+        MacText = AppLog.Masker.Mask(info.MacAddress ?? Loc.T("Lab.Unknown"));
+        FirmwareText = info.FirmwareVersion ?? Loc.T("Lab.Unknown");
+        HardwareText = info.HardwareVersion ?? Loc.T("Lab.Unknown");
+        CalibrationText = Loc.T(info.CalibrationOk ? "Lab.Calibrated" : "Lab.NotCalibrated");
     }
 
     // ── Per-frame text (called by the page about 10 times a second) ────────
@@ -134,8 +147,8 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
         if (s is null) return;
 
         IsSimpleMode = st.SimpleMode;
-        PressedText = st.Buttons == Buttons.None ? "No buttons pressed" : st.Buttons.ToString().Replace(",", " ·", StringComparison.Ordinal);
-        SticksText = string.Create(Inv, $"Left {st.LeftX,3} {st.LeftY,3}   Right {st.RightX,3} {st.RightY,3}   L2 {st.L2,3}   R2 {st.R2,3}");
+        PressedText = st.Buttons == Buttons.None ? Loc.T("Lab.NoButtons") : st.Buttons.ToString().Replace(",", " ·", StringComparison.Ordinal);
+        SticksText = Loc.F("Lab.Sticks", st.LeftX, st.LeftY, st.RightX, st.RightY, st.L2, st.R2);
         Touch1Text = Touch(st.Touch0);
         Touch2Text = Touch(st.Touch1);
 
@@ -151,10 +164,10 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
         MotorRightLevel = o.RumbleRight / 255.0;
 
         var lastIn = stats.LastInput;
-        InHeader = lastIn.Length > 0 ? string.Create(Inv, $"Last input · report 0x{lastIn[0]:X2} · {lastIn.Length} bytes") : "Last input";
+        InHeader = lastIn.Length > 0 ? Loc.F("Lab.LastInputHeader", lastIn[0], lastIn.Length) : Loc.T("Lab.LastInput");
         InHex = lastIn.Length > 0 ? Hex(lastIn) : "—";
         var lastOut = stats.LastOutput;
-        OutHeader = lastOut.Length > 0 ? string.Create(Inv, $"Last output · report 0x{lastOut[0]:X2} · {lastOut.Length} bytes") : "Last output";
+        OutHeader = lastOut.Length > 0 ? Loc.F("Lab.LastOutputHeader", lastOut[0], lastOut.Length) : Loc.T("Lab.LastOutput");
         OutHex = lastOut.Length > 0 ? Hex(lastOut) : "—";
     }
 
@@ -262,7 +275,7 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
                 return;
             }
             _host.StartRecording(Session);
-            RecordText = "Recording…";
+            RecordText = Loc.T("Lab.RecordingNow");
         }
         else
         {
@@ -280,7 +293,7 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
         _recordingFromHost = true;
         IsRecording = on;
         _recordingFromHost = false;
-        if (on) RecordText = string.Create(Inv, $"Recording · {count} reports");
+        if (on) RecordText = Loc.F("Lab.RecordingCount", count);
     }
 
     public void Dispose()

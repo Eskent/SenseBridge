@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using SenseBridge.App.Localization;
 using SenseBridge.Protocol;
 
 namespace SenseBridge.App.Controls;
@@ -28,8 +29,8 @@ public sealed class MotionView : FrameworkElement
     private static readonly Pen Zero = Freeze(new Pen(Freeze(new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF))), 1));
     private static readonly Typeface Font = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly Typeface Strong = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-    private static readonly string[] Names = ["Pitch", "Yaw", "Roll", "X", "Y", "Z"];
-    private static readonly string[] Headers = ["Gyroscope · °/s", "Accelerometer · g"];
+    private static readonly string[] Names = ["Motion.Pitch", "Motion.Yaw", "Motion.Roll", "X", "Y", "Z"];
+    private static readonly string[] Headers = ["Motion.Gyro", "Motion.Accel"];
 
     private readonly FormattedText?[] _labels = new FormattedText?[6];
     private readonly FormattedText?[] _headers = new FormattedText?[2];
@@ -37,6 +38,12 @@ public sealed class MotionView : FrameworkElement
     private readonly float[] _v = new float[6];
     private double _dpi;
     private long _lastNumbers;
+
+    public MotionView() => Loc.Changed += () =>
+    {
+        _dpi = 0; // rebuild labels in the new language
+        InvalidateVisual();
+    };
 
     public void Update(in ControllerState s)
     {
@@ -60,9 +67,9 @@ public sealed class MotionView : FrameworkElement
         {
             _dpi = dpi;
             for (var i = 0; i < 6; i++)
-                _labels[i] = new FormattedText(Names[i], CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Font, 13, Secondary, dpi);
+                _labels[i] = new FormattedText(Names[i].Length == 1 ? Names[i] : Loc.T(Names[i]), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, 13, Secondary, dpi);
             for (var i = 0; i < 2; i++)
-                _headers[i] = new FormattedText(Headers[i], CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Strong, 12, Tertiary, dpi);
+                _headers[i] = new FormattedText(Loc.T(Headers[i]), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Strong, 12, Tertiary, dpi);
             Array.Clear(_values);
         }
 

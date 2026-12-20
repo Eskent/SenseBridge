@@ -1,0 +1,182 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using SenseBridge.Lighting;
+using SenseBridge.Protocol;
+
+namespace SenseBridge.Tests;
+
+/// <summary>
+/// UI text (SPEC §8.9). Every key the window or the tray asks for exists in English, each translation has exactly the
+/// English keys with the same {n} placeholders, and every string formats. A slip would show ⟦key⟧ or crash
+/// string.Format in one language only, so it is checked here instead of by hand.
+/// </summary>
+public sealed partial class LocalizationTests
+{
+    private static readonly string Src = Path.Combine(DesignTokenTests.RepoRoot(), "src");
+
+    public static TheoryData<string, string> Translations => new()
+    {
+        { "SenseBridge.App/Localization/Strings.resx", "SenseBridge.App/Localization/Strings.uk.resx" },
+        { "SenseBridge.Host/Localization/HostStrings.resx", "SenseBridge.Host/Localization/HostStrings.uk.resx" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void TranslationMatchesEnglish(string english, string translation)
+    {
+        var en = Load(english);
+        var tr = Load(translation);
+        Assert.Empty(en.Keys.Except(tr.Keys));
+        Assert.Empty(tr.Keys.Except(en.Keys));
+
+        var failures = new List<string>();
+        foreach (var (key, text) in en)
+        {
+            var other = tr[key];
+            if (!Placeholders(text).SequenceEqual(Placeholders(other))) failures.Add($"{key}: placeholders differ");
+            if (text.StartsWith(' ') != other.StartsWith(' ') || text.EndsWith(' ') != other.EndsWith(' '))
+                failures.Add($"{key}: leading or trailing space differs (it joins the text to its neighbour)");
+            if (string.IsNullOrWhiteSpace(other)) failures.Add($"{key}: empty");
+        }
+        Assert.Empty(failures);
+    }
+
+    [Theory]
+    [InlineData("SenseBridge.App/Localization/Strings.resx")]
+    [InlineData("SenseBridge.App/Localization/Strings.uk.resx")]
+    [InlineData("SenseBridge.Host/Localization/HostStrings.resx")]
+    [InlineData("SenseBridge.Host/Localization/HostStrings.uk.resx")]
+    public void EveryStringFormats(string file)
+    {
+        var args = Enumerable.Repeat<object?>(7, 10).ToArray();
+        foreach (var (key, text) in Load(file))
+        {
+            if (!text.Contains('{') && !text.Contains('}')) continue;
+            var ex = Record.Exception(() => string.Format(CultureInfo.InvariantCulture, text, args));
+            Assert.True(ex is null, $"{key} does not format: {ex?.Message}");
+        }
+    }
+
+    /// <summary>Ukrainian text uses only the Ukrainian alphabet: no letter from another Cyrillic alphabet slips in.</summary>
+    [Theory]
+    [InlineData("SenseBridge.App/Localization/Strings.uk.resx")]
+    [InlineData("SenseBridge.Host/Localization/HostStrings.uk.resx")]
+    public void UkrainianUsesTheUkrainianAlphabet(string file)
+    {
+        const string alphabet = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя";
+        var failures = Load(file)
+            .SelectMany(p => p.Value.Where(ch => ch is >= 'Ѐ' and <= 'ӿ' && !alphabet.Contains(char.ToLowerInvariant(ch)))
+                .Select(ch => $"{p.Key}: '{ch}'"))
+            .ToList();
+        Assert.Empty(failures);
+    }
+
+    [Fact]
+    public void EveryKeyTheWindowUsesExists()
+    {
+        var keys = Load("SenseBridge.App/Localization/Strings.resx").Keys.ToHashSet();
+        var used = UsedAppKeys();
+        Assert.Empty(used.Where(k => !keys.Contains(k)).Order());
+        Assert.Empty(keys.Where(k => !used.Contains(k)).Order());
+    }
+
+    [Fact]
+    public void EveryKeyTheTrayUsesExists()
+    {
+        var keys = Load("SenseBridge.Host/Localization/HostStrings.resx").Keys.ToHashSet();
+        var used = SourceFiles("SenseBridge.Host", "*.cs")
+            .SelectMany(f => HostCall().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
+            .ToHashSet();
+        Assert.Empty(used.Where(k => !keys.Contains(k)).Order());
+        Assert.Empty(keys.Where(k => !used.Contains(k)).Order());
+    }
+
+    /// <summary>Keys in XAML and code, plus the ones built from ids: scenes, effects, LED modes, nav items and so on.</summary>
+    private static HashSet<string> UsedAppKeys()
+    {
+        var used = new HashSet<string>();
+        foreach (var file in SourceFiles("SenseBridge.App", "*.xaml"))
+            used.UnionWith(XamlKey().Matches(File.ReadAllText(file)).Select(m => m.Groups[1].Value));
+
+        var prefixes = Load("SenseBridge.App/Localization/Strings.resx").Keys.Select(k => k[..k.IndexOf('.')]).ToHashSet();
+        foreach (var file in SourceFiles("SenseBridge.App", "*.cs"))
+        {
+            foreach (Match m in KeyLiteral().Matches(File.ReadAllText(file)))
+            {
+                var key = m.Groups[1].Value;
+                if (prefixes.Contains(key[..key.IndexOf('.')])) used.Add(key);
+            }
+        }
+
+        foreach (var scene in LightingScenes.All)
+        {
+            used.Add($"Scene.{scene.Id}");
+            used.Add($"Scene.{scene.Id}.Tagline");
+        }
+        foreach (var effect in Enum.GetNames<LightEffect>())
+        {
+            used.Add($"Effect.{effect}");
+            used.Add($"Effect.{effect}.Hint");
+        }
+        used.UnionWith(Enum.GetNames<PlayerLedMode>().Select(m => $"Led.{m}"));
+        used.UnionWith(Enum.GetNames<MuteLed>().Select(m => $"Mute.{m}"));
+
+        var shell = Read("SenseBridge.App/ViewModels/ShellViewModel.cs");
+        foreach (Match m in NavItem().Matches(shell))
+        {
+            used.Add($"Nav.{m.Groups[1].Value}");
+            if (m.Groups[2].Success) used.Add($"Nav.{m.Groups[1].Value}.Blurb");
+        }
+        used.UnionWith(Swatch().Matches(Read("SenseBridge.App/ViewModels/LightingViewModel.cs")).Select(m => $"Swatch.{m.Groups[1].Value}"));
+        var modes = Read("SenseBridge.App/TriggerModes.cs");
+        used.UnionWith(TriggerMode().Matches(modes).Select(m => $"Trigger.Mode.{m.Groups[1].Value}"));
+        used.UnionWith(TriggerParam().Matches(modes).Select(m => $"Trigger.Param.{m.Groups[1].Value}"));
+
+        // Zone names come from TriggerEffects.TryGetZone in Core.
+        var core = Read("SenseBridge.Core/Triggers/TriggerEffects.cs");
+        var zone = core[core.IndexOf("TryGetZone", StringComparison.Ordinal)..core.IndexOf("public static void Off", StringComparison.Ordinal)];
+        used.UnionWith(Quoted().Matches(zone).Select(m => $"Zone.{m.Groups[1].Value}"));
+        return used;
+    }
+
+    private static Dictionary<string, string> Load(string file) =>
+        XDocument.Load(Path.Combine(Src, file)).Root!.Elements("data")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => (string)e.Element("value")!);
+
+    private static string Read(string file) => File.ReadAllText(Path.Combine(Src, file));
+
+    private static IEnumerable<string> SourceFiles(string project, string pattern) =>
+        Directory.EnumerateFiles(Path.Combine(Src, project), pattern, SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal) &&
+                        !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
+
+    private static IEnumerable<string> Placeholders(string text) => Placeholder().Matches(text).Select(m => m.Value).Order();
+
+    [GeneratedRegex(@"\{\d+[^}]*\}")]
+    private static partial Regex Placeholder();
+
+    [GeneratedRegex(@"\{l:T\s+([\w.]+)\}")]
+    private static partial Regex XamlKey();
+
+    [GeneratedRegex(@"""([A-Z][A-Za-z]*\.[A-Za-z][\w.]*)""")]
+    private static partial Regex KeyLiteral();
+
+    [GeneratedRegex(@"HostText\.[TF]\(""([\w.]+)""")]
+    private static partial Regex HostCall();
+
+    [GeneratedRegex(@"new(?:\s+NavItem)?\(""(\w+)"", SymbolRegular\.\w+(, \d+)?\)")]
+    private static partial Regex NavItem();
+
+    [GeneratedRegex(@"new\(""(\w+)"", ""#[0-9A-F]{6}""\)")]
+    private static partial Regex Swatch();
+
+    [GeneratedRegex(@"new\(""(\w+)"",\s*\[")]
+    private static partial Regex TriggerMode();
+
+    [GeneratedRegex(@"new\(""(\w+)"", \d+, \d+, \d+\)")]
+    private static partial Regex TriggerParam();
+
+    [GeneratedRegex(@"""(\w+)""")]
+    private static partial Regex Quoted();
+}

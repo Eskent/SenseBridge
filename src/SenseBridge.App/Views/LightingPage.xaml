@@ -1,13 +1,14 @@
 <UserControl x:Class="SenseBridge.App.Views.LightingPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SenseBridge.App.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:controls="clr-namespace:SenseBridge.App.Controls"
              xmlns:vm="clr-namespace:SenseBridge.App.ViewModels">
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel MaxWidth="1240" Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="Lighting" Style="{StaticResource Text.Title}" Margin="0,16,0,4" />
-            <TextBlock Text="Scenes play on the controller itself and keep going when this window is closed." Style="{StaticResource Text.Secondary}" Margin="0,0,0,24" />
+            <TextBlock Text="{l:T Home.Lighting}" Style="{StaticResource Text.Title}" Margin="0,16,0,4" />
+            <TextBlock Text="{l:T Lighting.ScenesPlayOnTheController}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,24" />
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -20,12 +21,12 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="On your controller" Style="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Text="{l:T Lighting.OnYourController}" Style="{StaticResource Text.BodyStrong}" />
                             <TextBlock Text="{Binding SceneTitle}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
                         </Grid>
                         <Grid Margin="0,12,0,0">
                             <controls:GamepadView x:Name="Pad" MaxHeight="260" />
-                            <TextBlock x:Name="NoController" Text="Connect a controller to see it here. The preview below runs anyway."
+                            <TextBlock x:Name="NoController" Text="{l:T Lighting.ConnectAControllerToSee}"
                                        Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" />
                         </Grid>
                         <ContentControl Content="{Binding Preview}" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,4"
@@ -36,9 +37,9 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="44" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Brightness" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                            <TextBlock Text="{l:T Lighting.Brightness}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                             <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="5" Maximum="100" Value="{Binding Brightness}"
-                                    AutomationProperties.Name="Brightness" SmallChange="1" LargeChange="10" />
+                                    AutomationProperties.Name="{l:T Lighting.Brightness}" SmallChange="1" LargeChange="10" />
                             <TextBlock Grid.Column="2" Text="{Binding Brightness, StringFormat={}{0:0} %}" Style="{StaticResource Text.Caption}"
                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
@@ -49,9 +50,9 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="44" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Speed" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                            <TextBlock Text="{l:T Lighting.Speed}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                             <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0.25" Maximum="3" Value="{Binding Speed}"
-                                    SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="Speed" />
+                                    SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="{l:T Lighting.Speed}" />
                             <TextBlock Grid.Column="2" Text="{Binding Speed, StringFormat={}{0:0.0#}&#215;}" Style="{StaticResource Text.Caption}"
                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
@@ -61,23 +62,24 @@
                 <!-- Scenes -->
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Scenes" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,12" />
+                        <TextBlock Text="{l:T Lighting.Scenes}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,12" />
                         <ItemsControl ItemsSource="{Binding Scenes}" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel />
+                                    <controls:TileGrid MinTileWidth="148" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:SceneItem}">
-                                    <RadioButton Style="{StaticResource Card.Button}" GroupName="scene" Width="148" Height="100" Margin="0,0,10,10" Padding="12,10"
+                                    <RadioButton Style="{StaticResource Card.Button}" GroupName="scene" MinHeight="100" Padding="12,10"
                                                  IsChecked="{Binding IsSelected, Mode=OneWay}" AutomationProperties.Name="{Binding Name}"
                                                  Checked="Scene_Checked">
                                         <StackPanel>
                                             <ContentControl Content="{Binding Preview}" ContentTemplate="{StaticResource LightbarStrip}" Height="34"
                                                             Focusable="False" IsTabStop="False" />
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
-                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextWrapping="NoWrap" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                       MaxHeight="32" />
                                         </StackPanel>
                                     </RadioButton>
                                 </DataTemplate>
@@ -90,12 +92,12 @@
             <!-- Make your own: effect, colours, speed -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                    <TextBlock Text="Make it yours" Style="{StaticResource Text.BodyStrong}" />
-                    <TextBlock Text="Change anything and the scene becomes your own. It is saved automatically." Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
+                    <TextBlock Text="{l:T Lighting.MakeItYours}" Style="{StaticResource Text.BodyStrong}" />
+                    <TextBlock Text="{l:T Lighting.ChangeAnythingAndTheScene}" Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
 
-                    <TextBlock Text="EFFECT" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:T Lighting.EFFECT}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
                     <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Effects}"
-                             SelectedItem="{Binding SelectedEffect}" AutomationProperties.Name="Effect">
+                             SelectedItem="{Binding SelectedEffect}" AutomationProperties.Name="{l:T Lighting.EFFECT}">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:EffectOption}">
                                 <StackPanel Orientation="Horizontal" ToolTip="{Binding Hint}">
@@ -109,10 +111,10 @@
 
                     <!-- Colours -->
                     <StackPanel Visibility="{Binding UsesColors, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="COLOURS" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
+                        <TextBlock Text="{l:T Lighting.COLOURS}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <ListBox Style="{StaticResource List.Plain}" ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColor}"
-                                     AutomationProperties.Name="Colours">
+                                     AutomationProperties.Name="{l:T Lighting.COLOURS}">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -145,15 +147,15 @@
                                     </Style>
                                 </ListBox.ItemContainerStyle>
                             </ListBox>
-                            <Button Style="{StaticResource Button.Icon}" Width="44" Height="44" Command="{Binding AddColorCommand}" ToolTip="Add a colour"
-                                    AutomationProperties.Name="Add a colour" Visibility="{Binding CanAddColor, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource Button.Icon}" Width="44" Height="44" Command="{Binding AddColorCommand}" ToolTip="{l:T Lighting.AddAColour}"
+                                    AutomationProperties.Name="{l:T Lighting.AddAColour}" Visibility="{Binding CanAddColor, Converter={StaticResource BoolToVis}}">
                                 <Grid>
                                     <Ellipse Width="34" Height="34" Stroke="{StaticResource Brush.Stroke.Strong}" StrokeThickness="1" StrokeDashArray="3 2" />
                                     <ui:SymbolIcon Symbol="Add24" FontSize="16" />
                                 </Grid>
                             </Button>
-                            <Button Style="{StaticResource Button.Icon}" Width="44" Height="44" Command="{Binding RemoveColorCommand}" ToolTip="Remove this colour"
-                                    AutomationProperties.Name="Remove this colour" Visibility="{Binding CanRemoveColor, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource Button.Icon}" Width="44" Height="44" Command="{Binding RemoveColorCommand}" ToolTip="{l:T Lighting.RemoveThisColour}"
+                                    AutomationProperties.Name="{l:T Lighting.RemoveThisColour}" Visibility="{Binding CanRemoveColor, Converter={StaticResource BoolToVis}}">
                                 <ui:SymbolIcon Symbol="Delete24" FontSize="16" Foreground="{StaticResource Brush.Text.Secondary}" />
                             </Button>
                         </StackPanel>
@@ -166,7 +168,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <controls:HueRing Width="176" Height="176" Hue="{Binding EditHue}" SelectedColor="{Binding SelectedColor.Brush}"
-                                              AutomationProperties.Name="Hue" ToolTip="Drag around the ring to pick a hue" />
+                                              AutomationProperties.Name="{l:T Lighting.Hue}" ToolTip="{l:T Lighting.DragAroundTheRingTo}" />
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <Grid Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
@@ -174,9 +176,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="48" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Brightness" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:T Lighting.Brightness}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                                     <Slider Grid.Column="1" Style="{StaticResource Slider.Gradient}" Background="{Binding ValueTrack}" Minimum="0" Maximum="100"
-                                            Value="{Binding EditValue}" AutomationProperties.Name="Colour brightness" />
+                                            Value="{Binding EditValue}" AutomationProperties.Name="{l:T Lighting.ColourBrightness}" />
                                     <TextBlock Grid.Column="2" Text="{Binding EditValue, StringFormat={}{0:0} %}" Style="{StaticResource Text.Caption}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
@@ -186,9 +188,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="48" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Red" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:T Lighting.Red}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                                     <Slider Grid.Column="1" Style="{StaticResource Slider.Gradient}" Background="{Binding RedTrack}" Maximum="255"
-                                            Value="{Binding EditRed}" AutomationProperties.Name="Red" SmallChange="1" LargeChange="16" />
+                                            Value="{Binding EditRed}" AutomationProperties.Name="{l:T Lighting.Red}" SmallChange="1" LargeChange="16" />
                                     <TextBlock Grid.Column="2" Text="{Binding EditRed, StringFormat=0}" Style="{StaticResource Text.Caption}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
@@ -198,9 +200,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="48" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Green" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:T Lighting.Green}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                                     <Slider Grid.Column="1" Style="{StaticResource Slider.Gradient}" Background="{Binding GreenTrack}" Maximum="255"
-                                            Value="{Binding EditGreen}" AutomationProperties.Name="Green" SmallChange="1" LargeChange="16" />
+                                            Value="{Binding EditGreen}" AutomationProperties.Name="{l:T Lighting.Green}" SmallChange="1" LargeChange="16" />
                                     <TextBlock Grid.Column="2" Text="{Binding EditGreen, StringFormat=0}" Style="{StaticResource Text.Caption}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
@@ -210,9 +212,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="48" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Blue" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:T Lighting.Blue}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                                     <Slider Grid.Column="1" Style="{StaticResource Slider.Gradient}" Background="{Binding BlueTrack}" Maximum="255"
-                                            Value="{Binding EditBlue}" AutomationProperties.Name="Blue" SmallChange="1" LargeChange="16" />
+                                            Value="{Binding EditBlue}" AutomationProperties.Name="{l:T Lighting.Blue}" SmallChange="1" LargeChange="16" />
                                     <TextBlock Grid.Column="2" Text="{Binding EditBlue, StringFormat=0}" Style="{StaticResource Text.Caption}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
@@ -253,10 +255,10 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Player LEDs" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="The five small lights under the touchpad." Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
+                        <TextBlock Text="{l:T Lighting.PlayerLEDs}" Style="{StaticResource Text.BodyStrong}" />
+                        <TextBlock Text="{l:T Lighting.TheFiveSmallLightsUnder}" Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
                         <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding LedModes}"
-                                 SelectedItem="{Binding SelectedLedMode}" DisplayMemberPath="Name" AutomationProperties.Name="Player LED mode" />
+                                 SelectedItem="{Binding SelectedLedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Lighting.PlayerLEDMode}" />
                         <Grid Margin="0,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -290,7 +292,7 @@
                             <!-- Pattern editor -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
                                         Visibility="{Binding ShowPattern, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="Pattern" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <TextBlock Text="{l:T Lighting.Pattern}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                 <ItemsControl ItemsSource="{Binding PatternLeds}" Focusable="False">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -300,7 +302,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:LedToggle}">
                                             <ToggleButton Width="30" Height="30" Margin="0,0,6,0" IsChecked="{Binding IsOn}" Cursor="Hand"
-                                                          FocusVisualStyle="{StaticResource Focus.Accent}" AutomationProperties.Name="Player LED">
+                                                          FocusVisualStyle="{StaticResource Focus.Accent}" AutomationProperties.Name="{l:T Lighting.PlayerLED}">
                                                 <ToggleButton.Template>
                                                     <ControlTemplate TargetType="ToggleButton">
                                                         <Grid Background="Transparent">
@@ -327,10 +329,10 @@
 
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Mute LED" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="The light in the mute button. Phase 6 links it to the microphone." Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
+                        <TextBlock Text="{l:T Lighting.MuteLED}" Style="{StaticResource Text.BodyStrong}" />
+                        <TextBlock Text="{l:T Lighting.TheLightInTheMute}" Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
                         <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding MuteModes}"
-                                 SelectedItem="{Binding SelectedMuteMode}" DisplayMemberPath="Name" AutomationProperties.Name="Mute LED" />
+                                 SelectedItem="{Binding SelectedMuteMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Lighting.MuteLED}" />
                     </StackPanel>
                 </Border>
             </Grid>

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.App.Theme;
 using SenseBridge.App.ViewModels;
@@ -51,6 +52,8 @@ public partial class App : Application, IDisposable
         var settings = new SettingsStore(SettingsStore.DefaultDirectory);
         settings.Load();
         AppLog.Masker.Enabled = settings.Current.Privacy.MaskPersonalData;
+        // Interface language before any window exists; --pseudo stretches every string to find clipped text.
+        Loc.Instance.SetLanguage(e.Args.Contains("--pseudo") ? "pseudo" : settings.Current.Language);
 
         _client = new HostClient();
         try
@@ -60,7 +63,7 @@ public partial class App : Application, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Cannot reach SenseBridge.Host");
-            MessageBox.Show($"SenseBridge could not start its background service.\n\n{ex.Message}", "SenseBridge",
+            MessageBox.Show(Loc.F("App.HostFailed", ex.Message), "SenseBridge",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -129,7 +132,7 @@ public partial class App : Application, IDisposable
     {
         var report = CrashGuard.WriteCrashReport(e.Exception, "Dispatcher");
         MessageBox.Show(
-            $"Something went wrong:\n{e.Exception.Message}\n\nA crash report was saved{(report is null ? "" : $" to\n{AppLog.Masker.Mask(report)}")}.",
+            report is null ? Loc.F("App.CrashNoReport", e.Exception.Message) : Loc.F("App.Crash", e.Exception.Message, AppLog.Masker.Mask(report)),
             "SenseBridge", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }

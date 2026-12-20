@@ -1,0 +1,1048 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Ukrainian UI text. Keys are sorted. Every key here needs the same key, with the same {n} placeholders, in the other language file (LocalizationTests checks it). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Crash" xml:space="preserve">
+    <value>Щось пішло не так:
+{0}
+
+Звіт про збій збережено в
+{1}.</value>
+  </data>
+  <data name="App.CrashNoReport" xml:space="preserve">
+    <value>Щось пішло не так:
+{0}
+
+Не вдалося зберегти звіт про збій.</value>
+  </data>
+  <data name="App.HostFailed" xml:space="preserve">
+    <value>SenseBridge не зміг запустити фонову службу.
+
+{0}</value>
+  </data>
+  <data name="Battery.Charging" xml:space="preserve">
+    <value>Заряджається</value>
+  </data>
+  <data name="Battery.Full" xml:space="preserve">
+    <value>Повністю заряджено</value>
+  </data>
+  <data name="Battery.OnBattery" xml:space="preserve">
+    <value>Від батареї</value>
+  </data>
+  <data name="Bt.Adapter" xml:space="preserve">
+    <value>Знайдено {0} {1}: він сам створює пару з контролером, тому Windows не бачить через нього DualSense.</value>
+  </data>
+  <data name="Bt.Checking" xml:space="preserve">
+    <value>Перевіряю Bluetooth…</value>
+  </data>
+  <data name="Bt.NoneText" xml:space="preserve">
+    <value>Для бездротового з’єднання потрібен власний Bluetooth ПК: USB-адаптер Bluetooth 5.x або карта PCIe. Кабель USB працює вже зараз.</value>
+  </data>
+  <data name="Bt.NoneTitle" xml:space="preserve">
+    <value>У ПК немає Bluetooth</value>
+  </data>
+  <data name="Bt.OldText" xml:space="preserve">
+    <value>Може працювати, але HD‑вібровідгук через Bluetooth, імовірно, буде уривчастим. Рекомендовано Bluetooth 5.x.</value>
+  </data>
+  <data name="Bt.OldTitle" xml:space="preserve">
+    <value>Старий модуль Bluetooth</value>
+  </data>
+  <data name="Bt.ReadyText" xml:space="preserve">
+    <value>Модуль {0}. DualSense може під’єднатися без кабелю.</value>
+  </data>
+  <data name="Bt.ReadyTitle" xml:space="preserve">
+    <value>Bluetooth {0} готовий</value>
+  </data>
+  <data name="Conflict.AdviceTriggers" xml:space="preserve">
+    <value>Закрийте його: обидві програми надсилатимуть тригери й світло на той самий контролер.</value>
+  </data>
+  <data name="Conflict.AdviceTwoControllers" xml:space="preserve">
+    <value>Закрийте його, інакше ігри можуть бачити два контролери, а підсвічування конфліктуватиме.</value>
+  </data>
+  <data name="Conflict.ManyRunning" xml:space="preserve">
+    <value>Запущено: {0}</value>
+  </data>
+  <data name="Conflict.OneRunning" xml:space="preserve">
+    <value>{0} запущено</value>
+  </data>
+  <data name="Crash.Text" xml:space="preserve">
+    <value>Минулого разу SenseBridge закрився неправильно. Zip-архів із діагностикою допоможе знайти причину.</value>
+  </data>
+  <data name="Crash.TextRolledBack" xml:space="preserve">
+    <value>Минулого разу SenseBridge закрився неправильно. Скасовано змін у системі: {0}. Zip-архів із діагностикою допоможе знайти причину.</value>
+  </data>
+  <data name="Drivers.Filter" xml:space="preserve">
+    <value>фільтр</value>
+  </data>
+  <data name="Drivers.Installed" xml:space="preserve">
+    <value>встановлено {0}</value>
+  </data>
+  <data name="Drivers.NotInstalled" xml:space="preserve">
+    <value>не встановлено</value>
+  </data>
+  <data name="Drivers.VirtualDevice" xml:space="preserve">
+    <value>віртуальний пристрій</value>
+  </data>
+  <data name="Effect.Aurora" xml:space="preserve">
+    <value>Сяйво</value>
+  </data>
+  <data name="Effect.Aurora.Hint" xml:space="preserve">
+    <value>Повільний природний перелив кольорів із м’яким мерехтінням.</value>
+  </data>
+  <data name="Effect.Battery" xml:space="preserve">
+    <value>Заряд</value>
+  </data>
+  <data name="Effect.Battery.Hint" xml:space="preserve">
+    <value>Від зеленого до червоного за зарядом. «Дихає» під час заряджання, блимає, коли заряд низький.</value>
+  </data>
+  <data name="Effect.Breathe" xml:space="preserve">
+    <value>Дихання</value>
+  </data>
+  <data name="Effect.Breathe.Hint" xml:space="preserve">
+    <value>Плавно згасає й розгорається; кожен вдих бере наступний колір.</value>
+  </data>
+  <data name="Effect.Candle" xml:space="preserve">
+    <value>Свічка</value>
+  </data>
+  <data name="Effect.Candle.Hint" xml:space="preserve">
+    <value>Тепле мерехтіння між двома кольорами.</value>
+  </data>
+  <data name="Effect.Flow" xml:space="preserve">
+    <value>Перелив</value>
+  </data>
+  <data name="Effect.Flow.Hint" xml:space="preserve">
+    <value>Плавно перетікає з кольору в колір.</value>
+  </data>
+  <data name="Effect.Heartbeat" xml:space="preserve">
+    <value>Серцебиття</value>
+  </data>
+  <data name="Effect.Heartbeat.Hint" xml:space="preserve">
+    <value>Подвійний удар. Другий колір — світіння між ударами.</value>
+  </data>
+  <data name="Effect.Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Effect.Off.Hint" xml:space="preserve">
+    <value>Світлова смуга вимкнена.</value>
+  </data>
+  <data name="Effect.Rainbow" xml:space="preserve">
+    <value>Веселка</value>
+  </data>
+  <data name="Effect.Rainbow.Hint" xml:space="preserve">
+    <value>Перебирає яскраві кольори по колу.</value>
+  </data>
+  <data name="Effect.Reactive" xml:space="preserve">
+    <value>Реакція</value>
+  </data>
+  <data name="Effect.Reactive.Hint" xml:space="preserve">
+    <value>Спалахує другим кольором на кожне натискання; тригери роблять спалах яскравішим.</value>
+  </data>
+  <data name="Effect.Static" xml:space="preserve">
+    <value>Суцільний</value>
+  </data>
+  <data name="Effect.Static.Hint" xml:space="preserve">
+    <value>Один колір, світить постійно.</value>
+  </data>
+  <data name="Home.AllScenes" xml:space="preserve">
+    <value>Усі сцени</value>
+  </data>
+  <data name="Home.CheckAgain" xml:space="preserve">
+    <value>Перевірити знову</value>
+  </data>
+  <data name="Home.CheckThisPCSBluetooth" xml:space="preserve">
+    <value>Перевірити Bluetooth цього ПК</value>
+  </data>
+  <data name="Home.CONNECTED" xml:space="preserve">
+    <value>ПІД’ЄДНАНО</value>
+  </data>
+  <data name="Home.ConnectYourController" xml:space="preserve">
+    <value>Під’єднайте контролер</value>
+  </data>
+  <data name="Home.DefaultProfilesArriveInPhase" xml:space="preserve">
+    <value>Типовий · профілі з’являться у фазі 4</value>
+  </data>
+  <data name="Home.Diagnostics" xml:space="preserve">
+    <value>Діагностика</value>
+  </data>
+  <data name="Home.DriversForVirtualControllers" xml:space="preserve">
+    <value>Драйвери для віртуальних контролерів</value>
+  </data>
+  <data name="Home.DS4WindowsAndDSXAreChecked" xml:space="preserve">
+    <value>DS4Windows і DSX перевіряються кожні кілька секунд.</value>
+  </data>
+  <data name="Home.GamesSee" xml:space="preserve">
+    <value>Ігри бачать</value>
+  </data>
+  <data name="Home.Home" xml:space="preserve">
+    <value>Головна</value>
+  </data>
+  <data name="Home.Lab" xml:space="preserve">
+    <value>Лабораторія</value>
+  </data>
+  <data name="Home.Lighting" xml:space="preserve">
+    <value>Підсвічування</value>
+  </data>
+  <data name="Home.LightingScenes" xml:space="preserve">
+    <value>Сцени підсвічування</value>
+  </data>
+  <data name="Home.LiveDataTriggersRumble" xml:space="preserve">
+    <value>Дані наживо, тригери, вібрація</value>
+  </data>
+  <data name="Home.NoOtherControllerAppsRunning" xml:space="preserve">
+    <value>Інші програми для контролерів не запущені</value>
+  </data>
+  <data name="Home.OneZipForSupportPersonal" xml:space="preserve">
+    <value>Один zip для підтримки, особисті дані приховано</value>
+  </data>
+  <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
+    <value>Потрібні лише для того, щоб ігри бачили контролер Xbox або віртуальний DualSense. Зараз нічого не встановлюється: це з’явиться разом зі сторінкою «Емуляція» у фазі 4.</value>
+  </data>
+  <data name="Home.OpenBluetoothSettings" xml:space="preserve">
+    <value>Відкрити параметри Bluetooth</value>
+  </data>
+  <data name="Home.PlugInADualSenseDualSense" xml:space="preserve">
+    <value>Під’єднайте DualSense, DualSense Edge або DualShock 4 кабелем USB чи створіть пару в параметрах Bluetooth Windows. SenseBridge знайде його сам.</value>
+  </data>
+  <data name="Home.Profile" xml:space="preserve">
+    <value>Профіль</value>
+  </data>
+  <data name="Home.RecoveredFromAnUnexpectedExit" xml:space="preserve">
+    <value>Відновлено після несподіваного завершення</value>
+  </data>
+  <data name="Home.SaveDiagnostics" xml:space="preserve">
+    <value>Зберегти діагностику…</value>
+  </data>
+  <data name="Home.ScenesColoursPlayerLEDs" xml:space="preserve">
+    <value>Сцени, кольори, індикатори гравця</value>
+  </data>
+  <data name="Home.SteamIsRunningIfIts" xml:space="preserve">
+    <value>Steam запущено. Якщо в ньому ввімкнено підтримку контролерів PlayStation, ігри можуть бачити контролер ще й через Steam Input.</value>
+  </data>
+  <data name="Home.ThisControllerAsItIs" xml:space="preserve">
+    <value>Цей контролер як є (без емуляції)</value>
+  </data>
+  <data name="Home.ThisPC" xml:space="preserve">
+    <value>Цей ПК</value>
+  </data>
+  <data name="Home.YourControllerAtAGlance" xml:space="preserve">
+    <value>Ваш контролер одним поглядом.</value>
+  </data>
+  <data name="Lab.AboutThisController" xml:space="preserve">
+    <value>Про цей контролер</value>
+  </data>
+  <data name="Lab.AdaptiveTriggers" xml:space="preserve">
+    <value>Адаптивні тригери</value>
+  </data>
+  <data name="Lab.Battery" xml:space="preserve">
+    <value>Батарея</value>
+  </data>
+  <data name="Lab.BluetoothSimpleModeTheController" xml:space="preserve">
+    <value>Простий режим Bluetooth: контролер поки надсилає скорочений звіт. Повний режим вмикається після зчитування калібрування.</value>
+  </data>
+  <data name="Lab.Calibrated" xml:space="preserve">
+    <value>Відкалібровано за заводськими даними контролера (feature report 0x05).</value>
+  </data>
+  <data name="Lab.ChangesApplyAtOncePositions" xml:space="preserve">
+    <value>Зміни застосовуються одразу. Позиції 0–9 — від відпущеного до повністю натиснутого. Повний редактор з’явиться разом зі сторінкою «Тригери» (фаза 6).</value>
+  </data>
+  <data name="Lab.Connection" xml:space="preserve">
+    <value>З’єднання</value>
+  </data>
+  <data name="Lab.ConnectToSee" xml:space="preserve">
+    <value>Під’єднайте контролер, щоб бачити дані наживо.</value>
+  </data>
+  <data name="Lab.DemoRecording" xml:space="preserve">
+    <value> · демозапис</value>
+  </data>
+  <data name="Lab.EverythingTheControllerSendsAnd" xml:space="preserve">
+    <value>Усе, що контролер надсилає й отримує, наживо. Для тестування й підтримки.</value>
+  </data>
+  <data name="Lab.Firmware" xml:space="preserve">
+    <value>Мікропрограма</value>
+  </data>
+  <data name="Lab.Hardware" xml:space="preserve">
+    <value>Апаратна версія</value>
+  </data>
+  <data name="Lab.Hz" xml:space="preserve">
+    <value>Гц</value>
+  </data>
+  <data name="Lab.Input" xml:space="preserve">
+    <value>Ввід</value>
+  </data>
+  <data name="Lab.InputRate" xml:space="preserve">
+    <value>Частота вводу</value>
+  </data>
+  <data name="Lab.Interval" xml:space="preserve">
+    <value>Інтервал</value>
+  </data>
+  <data name="Lab.LastInput" xml:space="preserve">
+    <value>Останній ввід</value>
+  </data>
+  <data name="Lab.LastInputHeader" xml:space="preserve">
+    <value>Останній ввід · звіт 0x{0:X2} · байтів: {1}</value>
+  </data>
+  <data name="Lab.LastOutput" xml:space="preserve">
+    <value>Останній вивід</value>
+  </data>
+  <data name="Lab.LastOutputHeader" xml:space="preserve">
+    <value>Останній вивід · звіт 0x{0:X2} · байтів: {1}</value>
+  </data>
+  <data name="Lab.LeftMotor" xml:space="preserve">
+    <value>Лівий мотор</value>
+  </data>
+  <data name="Lab.LeftMotorStrongLowFrequency" xml:space="preserve">
+    <value>Лівий мотор · сильний, низька частота</value>
+  </data>
+  <data name="Lab.Lightbar" xml:space="preserve">
+    <value>Світлова смуга</value>
+  </data>
+  <data name="Lab.LightsComeFromTheScene" xml:space="preserve">
+    <value>Світло задає сцена на сторінці «Підсвічування», тож скрізь воно однакове.</value>
+  </data>
+  <data name="Lab.LostReports" xml:space="preserve">
+    <value>Втрачені звіти</value>
+  </data>
+  <data name="Lab.MAC" xml:space="preserve">
+    <value>MAC</value>
+  </data>
+  <data name="Lab.Motion" xml:space="preserve">
+    <value>Рух</value>
+  </data>
+  <data name="Lab.Ms" xml:space="preserve">
+    <value>мс</value>
+  </data>
+  <data name="Lab.NoButtons" xml:space="preserve">
+    <value>Кнопки не натиснуто</value>
+  </data>
+  <data name="Lab.NotCalibrated" xml:space="preserve">
+    <value>Заводське калібрування недоступне — показано номінальні значення.</value>
+  </data>
+  <data name="Lab.OpenLighting" xml:space="preserve">
+    <value>Відкрити «Підсвічування»</value>
+  </data>
+  <data name="Lab.OutputReports" xml:space="preserve">
+    <value>Вихідні звіти</value>
+  </data>
+  <data name="Lab.Pulse05S" xml:space="preserve">
+    <value>Імпульс 0,5 с</value>
+  </data>
+  <data name="Lab.RawReports" xml:space="preserve">
+    <value>Сирі звіти</value>
+  </data>
+  <data name="Lab.RecordHint" xml:space="preserve">
+    <value>Запис зберігає кожен вхідний і вихідний звіт із мітками часу в текстовий файл, який можна надіслати для аналізу.</value>
+  </data>
+  <data name="Lab.RecordingCount" xml:space="preserve">
+    <value>Запис · звітів: {0}</value>
+  </data>
+  <data name="Lab.RecordingNow" xml:space="preserve">
+    <value>Запис…</value>
+  </data>
+  <data name="Lab.RecordSessionLog" xml:space="preserve">
+    <value>Записати журнал сесії</value>
+  </data>
+  <data name="Lab.ReleaseBoth" xml:space="preserve">
+    <value>Скинути обидва</value>
+  </data>
+  <data name="Lab.RightMotor" xml:space="preserve">
+    <value>Правий мотор</value>
+  </data>
+  <data name="Lab.RightMotorWeakHighFrequency" xml:space="preserve">
+    <value>Правий мотор · слабкий, висока частота</value>
+  </data>
+  <data name="Lab.Rumble" xml:space="preserve">
+    <value>Вібрація</value>
+  </data>
+  <data name="Lab.Saved" xml:space="preserve">
+    <value>Збережено: {0}</value>
+  </data>
+  <data name="Lab.Sticks" xml:space="preserve">
+    <value>Лівий {0,3} {1,3}   Правий {2,3} {3,3}   L2 {4,3}   R2 {5,3}</value>
+  </data>
+  <data name="Lab.Stop" xml:space="preserve">
+    <value>Стоп</value>
+  </data>
+  <data name="Lab.Touchpad" xml:space="preserve">
+    <value>Сенсорна панель</value>
+  </data>
+  <data name="Lab.Unknown" xml:space="preserve">
+    <value>невідомо</value>
+  </data>
+  <data name="Led.Battery" xml:space="preserve">
+    <value>Заряд</value>
+  </data>
+  <data name="Led.Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Led.Pattern" xml:space="preserve">
+    <value>Візерунок</value>
+  </data>
+  <data name="Led.Scanner" xml:space="preserve">
+    <value>Сканер</value>
+  </data>
+  <data name="Led.Wave" xml:space="preserve">
+    <value>Хвиля</value>
+  </data>
+  <data name="License.Cascadia" xml:space="preserve">
+    <value>шістнадцяткові дампи</value>
+  </data>
+  <data name="License.Hidapi" xml:space="preserve">
+    <value>зв’язок із контролерами через USB і Bluetooth</value>
+  </data>
+  <data name="License.Hosting" xml:space="preserve">
+    <value>запуск застосунку</value>
+  </data>
+  <data name="License.Icons" xml:space="preserve">
+    <value>іконки (входять до WPF-UI)</value>
+  </data>
+  <data name="License.Mvvm" xml:space="preserve">
+    <value>моделі подання</value>
+  </data>
+  <data name="License.Nielk1" xml:space="preserve">
+    <value>байти адаптивних тригерів</value>
+  </data>
+  <data name="License.Serilog" xml:space="preserve">
+    <value>журнали</value>
+  </data>
+  <data name="License.Sora" xml:space="preserve">
+    <value>логотип (лише як контури)</value>
+  </data>
+  <data name="License.WpfUi" xml:space="preserve">
+    <value>елементи Fluent та іконки</value>
+  </data>
+  <data name="Lighting.AddAColour" xml:space="preserve">
+    <value>Додати колір</value>
+  </data>
+  <data name="Lighting.Blue" xml:space="preserve">
+    <value>Синій</value>
+  </data>
+  <data name="Lighting.Brightness" xml:space="preserve">
+    <value>Яскравість</value>
+  </data>
+  <data name="Lighting.ChangeAnythingAndTheScene" xml:space="preserve">
+    <value>Змініть будь-що — і сцена стане вашою. Вона зберігається автоматично.</value>
+  </data>
+  <data name="Lighting.ColourBrightness" xml:space="preserve">
+    <value>Яскравість кольору</value>
+  </data>
+  <data name="Lighting.COLOURS" xml:space="preserve">
+    <value>КОЛЬОРИ</value>
+  </data>
+  <data name="Lighting.ConnectAControllerToSee" xml:space="preserve">
+    <value>Під’єднайте контролер, щоб побачити його тут. Попередній перегляд нижче працює й без нього.</value>
+  </data>
+  <data name="Lighting.Custom" xml:space="preserve">
+    <value>Власна</value>
+  </data>
+  <data name="Lighting.DragAroundTheRingTo" xml:space="preserve">
+    <value>Ведіть по кільцю, щоб вибрати відтінок</value>
+  </data>
+  <data name="Lighting.EFFECT" xml:space="preserve">
+    <value>ЕФЕКТ</value>
+  </data>
+  <data name="Lighting.Green" xml:space="preserve">
+    <value>Зелений</value>
+  </data>
+  <data name="Lighting.Hue" xml:space="preserve">
+    <value>Відтінок</value>
+  </data>
+  <data name="Lighting.MakeItYours" xml:space="preserve">
+    <value>Налаштуйте під себе</value>
+  </data>
+  <data name="Lighting.MuteLED" xml:space="preserve">
+    <value>Індикатор мікрофона</value>
+  </data>
+  <data name="Lighting.OnYourController" xml:space="preserve">
+    <value>На вашому контролері</value>
+  </data>
+  <data name="Lighting.Pattern" xml:space="preserve">
+    <value>Візерунок</value>
+  </data>
+  <data name="Lighting.PlayerLED" xml:space="preserve">
+    <value>Індикатор гравця</value>
+  </data>
+  <data name="Lighting.PlayerLEDMode" xml:space="preserve">
+    <value>Режим індикаторів гравця</value>
+  </data>
+  <data name="Lighting.PlayerLEDs" xml:space="preserve">
+    <value>Індикатори гравця</value>
+  </data>
+  <data name="Lighting.Red" xml:space="preserve">
+    <value>Червоний</value>
+  </data>
+  <data name="Lighting.RemoveThisColour" xml:space="preserve">
+    <value>Видалити цей колір</value>
+  </data>
+  <data name="Lighting.Scenes" xml:space="preserve">
+    <value>Сцени</value>
+  </data>
+  <data name="Lighting.ScenesPlayOnTheController" xml:space="preserve">
+    <value>Сцени працюють на самому контролері й не зупиняються, коли це вікно закрито.</value>
+  </data>
+  <data name="Lighting.Speed" xml:space="preserve">
+    <value>Швидкість</value>
+  </data>
+  <data name="Lighting.TheFiveSmallLightsUnder" xml:space="preserve">
+    <value>П’ять маленьких вогників під сенсорною панеллю.</value>
+  </data>
+  <data name="Lighting.TheLightInTheMute" xml:space="preserve">
+    <value>Вогник у кнопці вимкнення мікрофона. У фазі 6 його буде пов’язано з мікрофоном.</value>
+  </data>
+  <data name="Motion.Accel" xml:space="preserve">
+    <value>Акселерометр · g</value>
+  </data>
+  <data name="Motion.Gyro" xml:space="preserve">
+    <value>Гіроскоп · °/с</value>
+  </data>
+  <data name="Motion.Pitch" xml:space="preserve">
+    <value>Тангаж</value>
+  </data>
+  <data name="Motion.Roll" xml:space="preserve">
+    <value>Крен</value>
+  </data>
+  <data name="Motion.Yaw" xml:space="preserve">
+    <value>Рискання</value>
+  </data>
+  <data name="Mute.Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Mute.On" xml:space="preserve">
+    <value>Увімкнено</value>
+  </data>
+  <data name="Mute.Pulse" xml:space="preserve">
+    <value>Пульсація</value>
+  </data>
+  <data name="Nav.ComingInPhase" xml:space="preserve">
+    <value>З’явиться у фазі {0}</value>
+  </data>
+  <data name="Nav.haptics" xml:space="preserve">
+    <value>Вібровідгук</value>
+  </data>
+  <data name="Nav.haptics.Blurb" xml:space="preserve">
+    <value>HD‑вібровідгук від системного звуку, однієї програми чи файлів, зі спектром наживо, еквалайзером, підсиленням і вимірюванням затримки.</value>
+  </data>
+  <data name="Nav.home" xml:space="preserve">
+    <value>Головна</value>
+  </data>
+  <data name="Nav.lab" xml:space="preserve">
+    <value>Лабораторія</value>
+  </data>
+  <data name="Nav.lighting" xml:space="preserve">
+    <value>Підсвічування</value>
+  </data>
+  <data name="Nav.mapping" xml:space="preserve">
+    <value>Керування</value>
+  </data>
+  <data name="Nav.mapping.Blurb" xml:space="preserve">
+    <value>Клацніть кнопку на малюнку, щоб перепризначити її; криві стиків із точкою наживо; гіроскоп як миша або стик; зони сенсорної панелі.</value>
+  </data>
+  <data name="Nav.mods" xml:space="preserve">
+    <value>Моди та API</value>
+  </data>
+  <data name="Nav.mods.Blurb" xml:space="preserve">
+    <value>Моди, створені для DSX, працюють без змін (UDP 6969), а також WebSocket, CLI і DSU для емуляторів.</value>
+  </data>
+  <data name="Nav.profiles" xml:space="preserve">
+    <value>Профілі</value>
+  </data>
+  <data name="Nav.profiles.Blurb" xml:space="preserve">
+    <value>Картки профілів із тегами, автоматичне перемикання за грою, імпорт і експорт.</value>
+  </data>
+  <data name="Nav.settings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="Nav.Soon" xml:space="preserve">
+    <value>скоро</value>
+  </data>
+  <data name="Nav.triggers" xml:space="preserve">
+    <value>Тригери</value>
+  </data>
+  <data name="Nav.triggers.Blurb" xml:space="preserve">
+    <value>Великий вигляд L2/R2 із зонами ефектів і графіком сили, картки ефектів із пресетами та попередній перегляд наживо на контролері. А поки тригери можна спробувати в лабораторії.</value>
+  </data>
+  <data name="Nav.virtual" xml:space="preserve">
+    <value>Емуляція</value>
+  </data>
+  <data name="Nav.virtual.Blurb" xml:space="preserve">
+    <value>Xbox 360, DualShock 4 або віртуальний DualSense для ігор, приховування справжнього контролера, стан драйверів і аварійне відновлення.</value>
+  </data>
+  <data name="Notice.CloseOtherApps" xml:space="preserve">
+    <value>{0}. Закрийте інші програми для контролерів (Steam із підтримкою PlayStation, DS4Windows, DSX) і під’єднайте контролер знову.</value>
+  </data>
+  <data name="Notice.DiagnosticsSaved" xml:space="preserve">
+    <value>Діагностику збережено. Особисті дані приховано; нічого не надіслано.</value>
+  </data>
+  <data name="Notice.Error" xml:space="preserve">
+    <value>Помилка</value>
+  </data>
+  <data name="Notice.OpenFailed" xml:space="preserve">
+    <value>Не вдалося відкрити {0}</value>
+  </data>
+  <data name="Notice.PanicRestored" xml:space="preserve">
+    <value>Аварійне відновлення виконано: усі зміни в системі, які зробив SenseBridge, скасовано.</value>
+  </data>
+  <data name="Notice.SessionSaved" xml:space="preserve">
+    <value>Журнал сесії збережено · звітів: {0}</value>
+  </data>
+  <data name="Onboarding.AsItIsNoEmulation" xml:space="preserve">
+    <value>Як є (без емуляції)</value>
+  </data>
+  <data name="Onboarding.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
+    <value>Драйвери для ігор (необов’язково)</value>
+  </data>
+  <data name="Onboarding.DualShock4Phase4" xml:space="preserve">
+    <value>DualShock 4 · фаза 4</value>
+  </data>
+  <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
+    <value>Поки що ігри бачать контролер саме таким, який він є. Режими емуляції з’являться разом із драйверами.</value>
+  </data>
+  <data name="Onboarding.Found" xml:space="preserve">
+    <value> знайдено · </value>
+  </data>
+  <data name="Onboarding.GetStarted" xml:space="preserve">
+    <value>Почати</value>
+  </data>
+  <data name="Onboarding.HidesTheRealControllerFrom" xml:space="preserve">
+    <value>ховає справжній контролер від ігор, щоб вони не бачили його двічі</value>
+  </data>
+  <data name="Onboarding.HidHide" xml:space="preserve">
+    <value>HidHide</value>
+  </data>
+  <data name="Onboarding.HowGamesSeeYourController" xml:space="preserve">
+    <value>Яким ігри бачать ваш контролер</value>
+  </data>
+  <data name="Onboarding.LetsGamesSeeAVirtual" xml:space="preserve">
+    <value>дає іграм бачити віртуальний Xbox, DS4 або DualSense</value>
+  </data>
+  <data name="Onboarding.LightingScenesAdaptiveTriggersAnd" xml:space="preserve">
+    <value>Сцени підсвічування, адаптивні тригери й діагностика наживо, а незабаром — HD‑вібровідгук, профілі та емуляція контролера. Без облікового запису, нічого не залишає цей ПК.</value>
+  </data>
+  <data name="Onboarding.LightingTriggersAndTheLab" xml:space="preserve">
+    <value>Підсвічування, тригери й лабораторія працюють без жодного драйвера. Ці три потрібні лише для того, щоб ігри бачили інший контролер:</value>
+  </data>
+  <data name="Onboarding.Next" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
+    <value>Зараз нічого не встановлюється. Їх можна встановити пізніше на сторінці «Емуляція» (фаза 4), а аварійне відновлення скасовує все.</value>
+  </data>
+  <data name="Onboarding.OlderFallbackForXbox360" xml:space="preserve">
+    <value>старіший запасний варіант для емуляції Xbox 360 і DS4</value>
+  </data>
+  <data name="Onboarding.OpenApp" xml:space="preserve">
+    <value>Відкрити SenseBridge</value>
+  </data>
+  <data name="Onboarding.PlugItInWithA" xml:space="preserve">
+    <value>Під’єднайте його кабелем USB-C або створіть пару в Параметрах Windows → Bluetooth (утримуйте Create і кнопку PS, доки світло не заблимає). SenseBridge помітить його сам.</value>
+  </data>
+  <data name="Onboarding.Skip" xml:space="preserve">
+    <value>Пропустити</value>
+  </data>
+  <data name="Onboarding.TryALightingSceneOn" xml:space="preserve">
+    <value>Спробуйте сцену підсвічування на головній: увесь застосунок набуде кольору вашого контролера. Лабораторія показує все, що надсилає контролер.</value>
+  </data>
+  <data name="Onboarding.UsbipWin2" xml:space="preserve">
+    <value>usbip-win2</value>
+  </data>
+  <data name="Onboarding.ViGEmBus" xml:space="preserve">
+    <value>ViGEmBus</value>
+  </data>
+  <data name="Onboarding.VirtualDualSensePhase5" xml:space="preserve">
+    <value>Віртуальний DualSense · фаза 5</value>
+  </data>
+  <data name="Onboarding.WaitingForAController" xml:space="preserve">
+    <value>Очікую на контролер…</value>
+  </data>
+  <data name="Onboarding.Xbox360Phase4" xml:space="preserve">
+    <value>Xbox 360 · фаза 4</value>
+  </data>
+  <data name="Onboarding.YourDualSenseFullyYours" xml:space="preserve">
+    <value>Ваш DualSense — повністю ваш.</value>
+  </data>
+  <data name="Onboarding.YouReAllSet" xml:space="preserve">
+    <value>Усе готово</value>
+  </data>
+  <data name="Scene.aurora" xml:space="preserve">
+    <value>Полярне сяйво</value>
+  </data>
+  <data name="Scene.aurora.Tagline" xml:space="preserve">
+    <value>Плинне північне сяйво</value>
+  </data>
+  <data name="Scene.battery" xml:space="preserve">
+    <value>Заряд</value>
+  </data>
+  <data name="Scene.battery.Tagline" xml:space="preserve">
+    <value>Колір показує заряд</value>
+  </data>
+  <data name="Scene.bridge" xml:space="preserve">
+    <value>Синій Bridge</value>
+  </data>
+  <data name="Scene.bridge.Tagline" xml:space="preserve">
+    <value>Спокійний фірмовий синій</value>
+  </data>
+  <data name="Scene.candle" xml:space="preserve">
+    <value>Свічка</value>
+  </data>
+  <data name="Scene.candle.Tagline" xml:space="preserve">
+    <value>Тепле мерехтіння</value>
+  </data>
+  <data name="Scene.heartbeat" xml:space="preserve">
+    <value>Серцебиття</value>
+  </data>
+  <data name="Scene.heartbeat.Tagline" xml:space="preserve">
+    <value>Тук-тук у червоному</value>
+  </data>
+  <data name="Scene.lava" xml:space="preserve">
+    <value>Лава</value>
+  </data>
+  <data name="Scene.lava.Tagline" xml:space="preserve">
+    <value>Повільне розпечене сяйво</value>
+  </data>
+  <data name="Scene.neon" xml:space="preserve">
+    <value>Неоновий пульс</value>
+  </data>
+  <data name="Scene.neon.Tagline" xml:space="preserve">
+    <value>Рожеве й блакитне дихання</value>
+  </data>
+  <data name="Scene.ocean" xml:space="preserve">
+    <value>Океан</value>
+  </data>
+  <data name="Scene.ocean.Tagline" xml:space="preserve">
+    <value>Сині хвилі</value>
+  </data>
+  <data name="Scene.off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Scene.off.Tagline" xml:space="preserve">
+    <value>Світлова смуга вимкнена</value>
+  </data>
+  <data name="Scene.rainbow" xml:space="preserve">
+    <value>Веселка</value>
+  </data>
+  <data name="Scene.rainbow.Tagline" xml:space="preserve">
+    <value>Усі кольори по колу</value>
+  </data>
+  <data name="Scene.reactive" xml:space="preserve">
+    <value>Реакція</value>
+  </data>
+  <data name="Scene.reactive.Tagline" xml:space="preserve">
+    <value>Спалахує, коли натискаєте</value>
+  </data>
+  <data name="Scene.sunset" xml:space="preserve">
+    <value>Захід сонця</value>
+  </data>
+  <data name="Scene.sunset.Tagline" xml:space="preserve">
+    <value>Помаранчевий тане у фіолетовий</value>
+  </data>
+  <data name="Scene.toxic" xml:space="preserve">
+    <value>Токсичний</value>
+  </data>
+  <data name="Scene.toxic.Tagline" xml:space="preserve">
+    <value>Кислотно-зелене дихання</value>
+  </data>
+  <data name="Scene.vapor" xml:space="preserve">
+    <value>Вейпорвейв</value>
+  </data>
+  <data name="Scene.vapor.Tagline" xml:space="preserve">
+    <value>Рожевий, блакитний, бузковий</value>
+  </data>
+  <data name="Settings.AccentFollowsTheLightbar" xml:space="preserve">
+    <value>Акцентний колір повторює світлову смугу</value>
+  </data>
+  <data name="Settings.AFaintMicaTintBehind" xml:space="preserve">
+    <value>Легкий відтінок Mica за вікном. Вимикається, коли у Windows вимкнено ефекти прозорості.</value>
+  </data>
+  <data name="Settings.Appearance" xml:space="preserve">
+    <value>Вигляд</value>
+  </data>
+  <data name="Settings.CheckForUpdates" xml:space="preserve">
+    <value>Перевіряти оновлення</value>
+  </data>
+  <data name="Settings.Data" xml:space="preserve">
+    <value>Дані: </value>
+  </data>
+  <data name="Settings.FrameTimesCPUMemoryAnd" xml:space="preserve">
+    <value>Час кадрів, ЦП, пам’ять і затримка каналу. Ctrl+Shift+P вмикає її будь-де.</value>
+  </data>
+  <data name="Settings.FreeOpenSourceDualSenseCompanion" xml:space="preserve">
+    <value>Безкоштовний застосунок із відкритим кодом для DualSense у Windows. Уже є сцени підсвічування, адаптивні тригери й діагностика наживо; HD‑вібровідгук, профілі та емуляція контролера — у роботі. Без облікового запису, повністю офлайн.</value>
+  </data>
+  <data name="Settings.General" xml:space="preserve">
+    <value>Загальні</value>
+  </data>
+  <data name="Settings.InstantChangesInsteadOfAnimations" xml:space="preserve">
+    <value>Миттєві зміни замість анімацій. Налаштування анімації у Windows теж враховується.</value>
+  </data>
+  <data name="Settings.KeepRunningInTheTray" xml:space="preserve">
+    <value>Працювати в треї після закриття вікна</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>Мова</value>
+  </data>
+  <data name="Settings.LanguageHint" xml:space="preserve">
+    <value>Англійська та українська. «Як у Windows» вибирає українську, коли Windows українською, і англійську в інших випадках.</value>
+  </data>
+  <data name="Settings.LanguageSystem" xml:space="preserve">
+    <value>Як у Windows</value>
+  </data>
+  <data name="Settings.LightingKeepsPlayingAndThe" xml:space="preserve">
+    <value>Підсвічування не зупиняється, а контролер лишається готовим. Вийти можна через значок у треї.</value>
+  </data>
+  <data name="Settings.MACAddressesSerialNumbersYour" xml:space="preserve">
+    <value>MAC-адреси, серійні номери, ваше ім’я користувача Windows і шляхи до папок приховано в застосунку, журналах і діагностиці.</value>
+  </data>
+  <data name="Settings.MaskPersonalData" xml:space="preserve">
+    <value>Приховувати особисті дані</value>
+  </data>
+  <data name="Settings.MITLicenseNotAffiliatedWith" xml:space="preserve">
+    <value> · Ліцензія MIT · не пов’язаний із Sony</value>
+  </data>
+  <data name="Settings.OffIsDarkGraphite" xml:space="preserve">
+    <value>Якщо вимкнено — темний графіт.</value>
+  </data>
+  <data name="Settings.OffKeepsSenseBridgeBlue" xml:space="preserve">
+    <value>Якщо вимкнено, лишається синій SenseBridge.</value>
+  </data>
+  <data name="Settings.OffSenseBridgeMakesNoNetwork" xml:space="preserve">
+    <value>Вимкнено. SenseBridge не робить жодних мережевих запитів. Перевірка, яку можна ввімкнути за бажанням, з’явиться в одній із наступних версій.</value>
+  </data>
+  <data name="Settings.OpenDataFolder" xml:space="preserve">
+    <value>Відкрити папку даних</value>
+  </data>
+  <data name="Settings.OPENSOURCEPARTS" xml:space="preserve">
+    <value>КОМПОНЕНТИ З ВІДКРИТИМ КОДОМ</value>
+  </data>
+  <data name="Settings.PanicRestore" xml:space="preserve">
+    <value>Аварійне відновлення</value>
+  </data>
+  <data name="Settings.PerformanceOverlay" xml:space="preserve">
+    <value>Панель продуктивності</value>
+  </data>
+  <data name="Settings.Privacy" xml:space="preserve">
+    <value>Приватність</value>
+  </data>
+  <data name="Settings.ReduceMotion" xml:space="preserve">
+    <value>Зменшити рух</value>
+  </data>
+  <data name="Settings.Settings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="Settings.Settings2" xml:space="preserve">
+    <value>Налаштування: </value>
+  </data>
+  <data name="Settings.ShowTheWelcomeTourAgain" xml:space="preserve">
+    <value>Показати вступ ще раз</value>
+  </data>
+  <data name="Settings.TheZipHasLogsSettings" xml:space="preserve">
+    <value>У zip-архіві є журнали, налаштування, версії драйверів і Windows та перевірка Bluetooth; особисті дані приховано. Архів лише зберігається, нікуди не надсилається.</value>
+  </data>
+  <data name="Settings.TiltTheControllerDrawingWith" xml:space="preserve">
+    <value>Нахиляти малюнок контролера за гіроскопом</value>
+  </data>
+  <data name="Settings.Transparency" xml:space="preserve">
+    <value>Прозорість</value>
+  </data>
+  <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
+    <value>Скасовує всі зміни в системі, які зробив SenseBridge. Зараз їх немає; приховування контролера від ігор з’явиться у фазі 4.</value>
+  </data>
+  <data name="Settings.Updates" xml:space="preserve">
+    <value>Оновлення</value>
+  </data>
+  <data name="Settings.UpTo6JustFor" xml:space="preserve">
+    <value>До 6°, просто для розваги.</value>
+  </data>
+  <data name="Settings.WhiteControllerDrawing" xml:space="preserve">
+    <value>Білий малюнок контролера</value>
+  </data>
+  <data name="Shell.CollapseOrExpandNavigation" xml:space="preserve">
+    <value>Згорнути або розгорнути навігацію</value>
+  </data>
+  <data name="Shell.Controller" xml:space="preserve">
+    <value>Контролер</value>
+  </data>
+  <data name="Shell.DefaultProfile" xml:space="preserve">
+    <value>Типовий профіль</value>
+  </data>
+  <data name="Shell.DEMO" xml:space="preserve">
+    <value>ДЕМО</value>
+  </data>
+  <data name="Shell.Dismiss" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Shell.NoController" xml:space="preserve">
+    <value>Немає контролера</value>
+  </data>
+  <data name="Shell.ProfilesArriveInPhase4" xml:space="preserve">
+    <value>Профілі з’являться у фазі 4</value>
+  </data>
+  <data name="Shell.ShowInFolder" xml:space="preserve">
+    <value>Показати в папці</value>
+  </data>
+  <data name="Shell.ToggleNavigation" xml:space="preserve">
+    <value>Перемкнути навігацію</value>
+  </data>
+  <data name="Soon.BackToHome" xml:space="preserve">
+    <value>На головну</value>
+  </data>
+  <data name="Swatch.Blue" xml:space="preserve">
+    <value>Синій</value>
+  </data>
+  <data name="Swatch.Cyan" xml:space="preserve">
+    <value>Блакитний</value>
+  </data>
+  <data name="Swatch.Green" xml:space="preserve">
+    <value>Зелений</value>
+  </data>
+  <data name="Swatch.Lime" xml:space="preserve">
+    <value>Лаймовий</value>
+  </data>
+  <data name="Swatch.Mint" xml:space="preserve">
+    <value>М’ятний</value>
+  </data>
+  <data name="Swatch.Orange" xml:space="preserve">
+    <value>Помаранчевий</value>
+  </data>
+  <data name="Swatch.Pink" xml:space="preserve">
+    <value>Рожевий</value>
+  </data>
+  <data name="Swatch.Purple" xml:space="preserve">
+    <value>Фіолетовий</value>
+  </data>
+  <data name="Swatch.Red" xml:space="preserve">
+    <value>Червоний</value>
+  </data>
+  <data name="Swatch.White" xml:space="preserve">
+    <value>Білий</value>
+  </data>
+  <data name="Swatch.Yellow" xml:space="preserve">
+    <value>Жовтий</value>
+  </data>
+  <data name="Transport.Bluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="Transport.Demo" xml:space="preserve">
+    <value> · демо</value>
+  </data>
+  <data name="Transport.Usb" xml:space="preserve">
+    <value>USB</value>
+  </data>
+  <data name="Trigger.Invalid" xml:space="preserve">
+    <value>Неправильне поєднання — перевірте, що кінець стоїть після початку.</value>
+  </data>
+  <data name="Trigger.Mode.bow" xml:space="preserve">
+    <value>Лук</value>
+  </data>
+  <data name="Trigger.Mode.feedback" xml:space="preserve">
+    <value>Опір</value>
+  </data>
+  <data name="Trigger.Mode.galloping" xml:space="preserve">
+    <value>Галоп</value>
+  </data>
+  <data name="Trigger.Mode.machine" xml:space="preserve">
+    <value>Механізм</value>
+  </data>
+  <data name="Trigger.Mode.off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Trigger.Mode.pulse" xml:space="preserve">
+    <value>Пульс (старий режим)</value>
+  </data>
+  <data name="Trigger.Mode.rigid" xml:space="preserve">
+    <value>Жорсткий (старий режим)</value>
+  </data>
+  <data name="Trigger.Mode.slope" xml:space="preserve">
+    <value>Наростаючий опір</value>
+  </data>
+  <data name="Trigger.Mode.vibration" xml:space="preserve">
+    <value>Вібрація</value>
+  </data>
+  <data name="Trigger.Mode.weapon" xml:space="preserve">
+    <value>Зброя</value>
+  </data>
+  <data name="Trigger.Param.amplitude" xml:space="preserve">
+    <value>Амплітуда</value>
+  </data>
+  <data name="Trigger.Param.amplitudeA" xml:space="preserve">
+    <value>Амплітуда A</value>
+  </data>
+  <data name="Trigger.Param.amplitudeB" xml:space="preserve">
+    <value>Амплітуда B</value>
+  </data>
+  <data name="Trigger.Param.end" xml:space="preserve">
+    <value>Кінцева позиція</value>
+  </data>
+  <data name="Trigger.Param.endStrength" xml:space="preserve">
+    <value>Кінцева сила</value>
+  </data>
+  <data name="Trigger.Param.firstFoot" xml:space="preserve">
+    <value>Перше копито</value>
+  </data>
+  <data name="Trigger.Param.frequency" xml:space="preserve">
+    <value>Частота</value>
+  </data>
+  <data name="Trigger.Param.frequencyHz" xml:space="preserve">
+    <value>Частота, Гц</value>
+  </data>
+  <data name="Trigger.Param.period" xml:space="preserve">
+    <value>Період</value>
+  </data>
+  <data name="Trigger.Param.position" xml:space="preserve">
+    <value>Позиція</value>
+  </data>
+  <data name="Trigger.Param.secondFoot" xml:space="preserve">
+    <value>Друге копито</value>
+  </data>
+  <data name="Trigger.Param.snapForce" xml:space="preserve">
+    <value>Сила клацання</value>
+  </data>
+  <data name="Trigger.Param.start" xml:space="preserve">
+    <value>Початкова позиція</value>
+  </data>
+  <data name="Trigger.Param.startStrength" xml:space="preserve">
+    <value>Початкова сила</value>
+  </data>
+  <data name="Trigger.Param.strength" xml:space="preserve">
+    <value>Сила</value>
+  </data>
+  <data name="Zone.Bow" xml:space="preserve">
+    <value>Лук</value>
+  </data>
+  <data name="Zone.Feedback" xml:space="preserve">
+    <value>Опір</value>
+  </data>
+  <data name="Zone.Galloping" xml:space="preserve">
+    <value>Галоп</value>
+  </data>
+  <data name="Zone.Machine" xml:space="preserve">
+    <value>Механізм</value>
+  </data>
+  <data name="Zone.Pulse" xml:space="preserve">
+    <value>Пульс</value>
+  </data>
+  <data name="Zone.Rigid" xml:space="preserve">
+    <value>Жорсткий</value>
+  </data>
+  <data name="Zone.Section" xml:space="preserve">
+    <value>Ділянка</value>
+  </data>
+  <data name="Zone.Vibration" xml:space="preserve">
+    <value>Вібрація</value>
+  </data>
+  <data name="Zone.Weapon" xml:space="preserve">
+    <value>Зброя</value>
+  </data>
+</root>

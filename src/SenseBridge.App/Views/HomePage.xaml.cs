@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using SenseBridge.App.Localization;
 using SenseBridge.App.ViewModels;
 using SenseBridge.Devices;
 using SenseBridge.Protocol;
@@ -37,7 +38,7 @@ public partial class HomePage : UserControl, ILivePage
         if (frame.Seconds - _lastText >= 0.5)
         {
             _lastText = frame.Seconds;
-            RateText.Text = "· " + frame.Session.Stats.Input.Hz.ToString("0", CultureInfo.InvariantCulture) + " Hz";
+            RateText.Text = "· " + frame.Session.Stats.Input.Hz.ToString("0", CultureInfo.InvariantCulture) + " " + Loc.T("Lab.Hz");
         }
     }
 

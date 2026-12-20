@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Text;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Devices;
 using SenseBridge.Diagnostics;
@@ -16,19 +16,21 @@ using Wpf.Ui.Controls;
 namespace SenseBridge.App.ViewModels;
 
 /// <summary>A navigation entry. Pages from later phases are listed with an honest "coming in phase N" page.</summary>
-public sealed partial class NavItem(string key, string title, SymbolRegular icon, int? phase = null, string? blurb = null) : ObservableObject
+public sealed partial class NavItem(string key, SymbolRegular icon, int? phase = null) : LocalizedObject
 {
     public string Key { get; } = key;
-    public string Title { get; } = title;
+    public string Title => Loc.T($"Nav.{Key}");
     public SymbolRegular Icon { get; } = icon;
 
     /// <summary>Phase that brings this page (SPEC §13), or null when it is available now.</summary>
     public int? Phase { get; } = phase;
 
     /// <summary>What the page will do, shown on its placeholder.</summary>
-    public string? Blurb { get; } = blurb;
+    public string? Blurb => Phase is null ? null : Loc.T($"Nav.{Key}.Blurb");
 
-    public string? Badge => Phase is null ? null : "soon";
+    public string? Badge => Phase is null ? null : Loc.T("Nav.Soon");
+
+    public string? PhaseText => Phase is { } p ? Loc.F("Nav.ComingInPhase", p) : null;
 
     [ObservableProperty] private bool _isSelected;
 }
@@ -38,25 +40,27 @@ public sealed partial class DeviceItemViewModel(IControllerView session) : Obser
 {
     public IControllerView Session { get; } = session;
     public string Title => ShellViewModel.KindName(Session.Kind);
-    public string TransportText => (Session.Transport == Transport.Usb ? "USB" : "Bluetooth") + (Session.IsSimulated ? " · demo" : "");
+    public string TransportText => Loc.T(Session.Transport == Transport.Usb ? "Transport.Usb" : "Transport.Bluetooth") +
+                                   (Session.IsSimulated ? Loc.T("Transport.Demo") : "");
     public SymbolRegular TransportIcon => Session.Transport == Transport.Usb ? SymbolRegular.UsbStick24 : SymbolRegular.Bluetooth24;
 
     [ObservableProperty] private int _battery;
     [ObservableProperty] private bool _isCharging;
     [ObservableProperty] private string _batteryText = "";
 
-    /// <summary>Refreshes battery fields (about twice a second).</summary>
+    /// <summary>Refreshes battery fields (about twice a second) and texts after a language change.</summary>
     public void Refresh()
     {
         var st = Session.GetState();
         Battery = st.BatteryPercent;
         IsCharging = st.Charging is ChargingState.Charging;
-        BatteryText = st.Charging switch
+        BatteryText = Loc.T(st.Charging switch
         {
-            ChargingState.Charging => "Charging",
-            ChargingState.Full => "Fully charged",
-            _ => "On battery",
-        };
+            ChargingState.Charging => "Battery.Charging",
+            ChargingState.Full => "Battery.Full",
+            _ => "Battery.OnBattery",
+        });
+        OnPropertyChanged(nameof(TransportText));
     }
 }
 
@@ -81,23 +85,18 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         NavItems =
         [
-            new("home", "Home", SymbolRegular.Home24),
-            new("lighting", "Lighting", SymbolRegular.Lightbulb24),
-            new("triggers", "Triggers", SymbolRegular.Games24, 6,
-                "A large L2/R2 view with effect zones and a force graph, effect cards with presets, and a live preview on the controller. Until then, triggers can be tried in Lab."),
-            new("haptics", "Haptics", SymbolRegular.PhoneVibrate24, 6,
-                "HD haptics from system sound, one app or files, with a live spectrum, equaliser, gain and a latency meter."),
-            new("mapping", "Mapping", SymbolRegular.XboxController24, 4,
-                "Click a button on the drawing to remap it; stick curves with a live dot; gyro to mouse or stick; touchpad zones."),
-            new("profiles", "Profiles", SymbolRegular.Layer24, 4,
-                "Profile cards with tags, automatic switching by game, import and export."),
-            new("virtual", "Virtual devices", SymbolRegular.PlugConnected24, 4,
-                "Xbox 360, DualShock 4 or Virtual DualSense for games, hiding the real controller, driver status and Panic restore."),
-            new("mods", "Mods & API", SymbolRegular.PuzzlePiece24, 8,
-                "Run mods made for DSX unchanged (UDP 6969), plus WebSocket, CLI and DSU for emulators."),
-            new("lab", "Lab", SymbolRegular.Beaker24),
+            new("home", SymbolRegular.Home24),
+            new("lighting", SymbolRegular.Lightbulb24),
+            new("triggers", SymbolRegular.Games24, 6),
+            new("haptics", SymbolRegular.PhoneVibrate24, 6),
+            new("mapping", SymbolRegular.XboxController24, 4),
+            new("profiles", SymbolRegular.Layer24, 4),
+            new("virtual", SymbolRegular.PlugConnected24, 4),
+            new("mods", SymbolRegular.PuzzlePiece24, 8),
+            new("lab", SymbolRegular.Beaker24),
         ];
-        SettingsItem = new NavItem("settings", "Settings", SymbolRegular.Settings24);
+        SettingsItem = new NavItem("settings", SymbolRegular.Settings24);
+        Loc.Changed += OnLanguageChanged;
 
         _toastTimer.Tick += (_, _) =>
         {
@@ -116,15 +115,26 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         IsDemo = _host.IsDemo;
         VersionText = $"v{AppInfo.Version}";
 
-        if (startup.PreviousRunCrashed)
-        {
-            CrashBannerText = startup.RolledBack > 0
-                ? $"SenseBridge did not close properly last time. {startup.RolledBack} system change(s) were undone. A diagnostics zip helps find the cause."
-                : "SenseBridge did not close properly last time. A diagnostics zip helps find the cause.";
-            IsCrashBannerOpen = true;
-        }
+        IsCrashBannerOpen = startup.PreviousRunCrashed;
+        UpdateTexts();
         Navigate("home");
         CheckConflicts();
+    }
+
+    private BluetoothSummary? _bluetooth;
+
+    private void OnLanguageChanged()
+    {
+        UpdateTexts();
+        foreach (var d in Devices) d.Refresh();
+        if (_bluetooth is not null) ShowBluetooth(_bluetooth);
+        CheckConflicts();
+    }
+
+    private void UpdateTexts()
+    {
+        CrashBannerText = Startup.RolledBack > 0 ? Loc.F("Crash.TextRolledBack", Startup.RolledBack) : Loc.T("Crash.Text");
+        if (_bluetooth is null) BluetoothTitle = Loc.T("Bt.Checking");
     }
 
     public SettingsStore Settings { get; }
@@ -170,7 +180,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private bool _bluetoothKnown;
     [ObservableProperty] private bool _bluetoothProblem;
-    [ObservableProperty] private string _bluetoothTitle = "Checking Bluetooth…";
+    [ObservableProperty] private string _bluetoothTitle = "";
     [ObservableProperty] private string _bluetoothText = "";
     [ObservableProperty] private bool _hasConflicts;
     [ObservableProperty] private string _conflictTitle = "";
@@ -250,8 +260,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         HasConflicts = found.Count > 0;
         if (found.Count > 0)
         {
-            ConflictTitle = found.Count == 1 ? $"{found[0].Name} is running" : $"{string.Join(", ", found.Select(f => f.Name))} are running";
-            ConflictText = found[0].Advice;
+            ConflictTitle = found.Count == 1
+                ? Loc.F("Conflict.OneRunning", found[0].Name)
+                : Loc.F("Conflict.ManyRunning", string.Join(", ", found.Select(f => f.Name)));
+            ConflictText = Loc.T(found[0].Name is "DSX" or "DualSenseX" ? "Conflict.AdviceTriggers" : "Conflict.AdviceTwoControllers");
         }
         SteamRunning = ConflictCheck.SteamRunning();
     }
@@ -263,17 +275,21 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         switch (kind, title)
         {
             case (NoticeKind.Saved, "session"):
-                ShowToast($"Session log saved · {text} reports", path);
+                ShowToast(Loc.F("Notice.SessionSaved", text), path);
                 break;
             case (NoticeKind.Saved, "diagnostics"):
-                ShowToast("Diagnostics saved. Personal data is masked; nothing was sent.", path);
+                ShowToast(Loc.T("Notice.DiagnosticsSaved"), path);
                 IsCrashBannerOpen = false;
                 break;
             case (NoticeKind.Info, "panic-restore"):
-                ShowToast("Panic restore done: every system change SenseBridge made is undone.", null);
+                ShowToast(Loc.T("Notice.PanicRestored"), null);
+                break;
+            case (NoticeKind.Error, "open-failed"):
+                // The host sends the device name in the path field for this notice.
+                ShowError(Loc.F("Notice.OpenFailed", path), Loc.F("Notice.CloseOtherApps", text));
                 break;
             case (NoticeKind.Error, _):
-                ShowError(title ?? "Error", (text ?? "") + ". Close other controller apps (Steam with PlayStation support, DS4Windows, DSX) and reconnect.");
+                ShowError(title ?? Loc.T("Notice.Error"), Loc.F("Notice.CloseOtherApps", text));
                 break;
             default:
                 ShowToast(title ?? "", path);
@@ -323,7 +339,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void RefreshBluetooth()
     {
-        BluetoothTitle = "Checking Bluetooth…";
+        _bluetooth = null;
+        BluetoothTitle = Loc.T("Bt.Checking");
         _host.RefreshBluetooth();
     }
 
@@ -332,28 +349,29 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void ShowBluetooth(BluetoothSummary r)
     {
+        _bluetooth = r;
         BluetoothKnown = true;
         BluetoothProblem = r.Verdict != BluetoothVerdict.Ok;
         BluetoothTitle = r.Verdict switch
         {
-            BluetoothVerdict.Ok => $"Bluetooth {r.Radios[0].Version} ready",
-            BluetoothVerdict.Old => "Old Bluetooth radio",
-            _ => "No PC Bluetooth",
+            BluetoothVerdict.Ok => Loc.F("Bt.ReadyTitle", r.Radios[0].Version),
+            BluetoothVerdict.Old => Loc.T("Bt.OldTitle"),
+            _ => Loc.T("Bt.NoneTitle"),
         };
         var sb = new StringBuilder();
         sb.Append(r.Verdict switch
         {
-            BluetoothVerdict.Ok => $"{r.Radios[0].Manufacturer} radio. A DualSense can connect without a cable.",
-            BluetoothVerdict.Old => "It may work, but HD haptics over Bluetooth will likely stutter. Bluetooth 5.x is recommended.",
-            _ => "Wireless needs the PC's own Bluetooth: a Bluetooth 5.x USB dongle or a PCIe card. The USB cable works now.",
+            BluetoothVerdict.Ok => Loc.F("Bt.ReadyText", r.Radios[0].Manufacturer),
+            BluetoothVerdict.Old => Loc.T("Bt.OldText"),
+            _ => Loc.T("Bt.NoneText"),
         });
-        foreach (var g in r.GamingAdapters)
-            sb.Append(CultureInfo.InvariantCulture, $" Found {g.Vendor} {g.Product}: it pairs the controller itself, so Windows never sees a DualSense through it.");
+        foreach (var g in r.GamingAdapters) sb.Append(' ').Append(Loc.F("Bt.Adapter", g.Vendor, g.Product));
         BluetoothText = sb.ToString();
     }
 
     public void Dispose()
     {
+        Loc.Changed -= OnLanguageChanged;
         _toastTimer.Stop();
         _slowTimer.Stop();
     }

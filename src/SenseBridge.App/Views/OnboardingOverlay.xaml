@@ -1,6 +1,7 @@
 <UserControl x:Class="SenseBridge.App.Views.OnboardingOverlay"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SenseBridge.App.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <!-- First run (SPEC §8.8): welcome → connect → drivers → default mode → done. DataContext: OnboardingViewModel. -->
     <Grid Background="#D905070A">
@@ -17,9 +18,9 @@
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Skip" Style="{StaticResource Button.Subtle}" Command="{Binding SkipCommand}" Margin="0,0,8,0"
+                        <Button Content="{l:T Onboarding.Skip}" Style="{StaticResource Button.Subtle}" Command="{Binding SkipCommand}" Margin="0,0,8,0"
                                 Visibility="{Binding IsLast, Converter={StaticResource NotBoolToVis}}" />
-                        <Button Content="Back" Style="{StaticResource Button.Secondary}" Command="{Binding BackCommand}" Margin="0,0,8,0"
+                        <Button Content="{l:T Onboarding.Back}" Style="{StaticResource Button.Secondary}" Command="{Binding BackCommand}" Margin="0,0,8,0"
                                 Visibility="{Binding IsFirst, Converter={StaticResource NotBoolToVis}}" />
                         <Button x:Name="NextButton" Content="{Binding NextText}" Style="{StaticResource Button.Primary}" Command="{Binding NextCommand}" MinWidth="120" />
                     </StackPanel>
@@ -29,9 +30,9 @@
                     <!-- 0 Welcome -->
                     <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=0}" VerticalAlignment="Center">
                         <ContentControl ContentTemplate="{StaticResource Brand.Logo}" Height="44" HorizontalAlignment="Left" Focusable="False" IsTabStop="False" />
-                        <TextBlock Text="Your DualSense, fully yours." Style="{StaticResource Text.Title}" Margin="0,28,0,10" />
+                        <TextBlock Text="{l:T Onboarding.YourDualSenseFullyYours}" Style="{StaticResource Text.Title}" Margin="0,28,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}"
-                                   Text="Lighting scenes, adaptive triggers and live diagnostics, with HD haptics, profiles and controller emulation on the way. No account, nothing leaves this PC." />
+                                   Text="{l:T Onboarding.LightingScenesAdaptiveTriggersAnd}" />
                     </StackPanel>
 
                     <!-- 1 Connect -->
@@ -39,20 +40,20 @@
                         <Border Width="72" Height="72" CornerRadius="20" Background="{DynamicResource Brush.Accent.Soft}" HorizontalAlignment="Left">
                             <ui:SymbolIcon Symbol="XboxController24" FontSize="34" Foreground="{DynamicResource Brush.Accent}" />
                         </Border>
-                        <TextBlock Text="Connect your controller" Style="{StaticResource Text.Title}" Margin="0,24,0,10" />
+                        <TextBlock Text="{l:T Home.ConnectYourController}" Style="{StaticResource Text.Title}" Margin="0,24,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}"
-                                   Text="Plug it in with a USB-C cable, or pair it in Windows Settings → Bluetooth (hold Create and the PS button until the light flashes). SenseBridge notices it by itself." />
+                                   Text="{l:T Onboarding.PlugItInWithA}" />
                         <Border Style="{StaticResource Panel.Inset}" Margin="0,20,0,0" HorizontalAlignment="Left" Padding="14,10">
                             <Grid>
                                 <StackPanel Orientation="Horizontal" Visibility="{Binding ControllerFound, Converter={StaticResource BoolToVis}}">
                                     <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="18" Foreground="{StaticResource Brush.Status.Success}" Margin="0,0,8,0" />
                                     <TextBlock Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center">
-                                        <Run Text="{Binding Shell.SelectedDevice.Title, Mode=OneWay}" /><Run Text=" found · " /><Run Text="{Binding Shell.SelectedDevice.TransportText, Mode=OneWay}" />
+                                        <Run Text="{Binding Shell.SelectedDevice.Title, Mode=OneWay}" /><Run Text="{l:T Onboarding.Found}" /><Run Text="{Binding Shell.SelectedDevice.TransportText, Mode=OneWay}" />
                                     </TextBlock>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Visibility="{Binding ControllerFound, Converter={StaticResource NotBoolToVis}}">
                                     <Ellipse x:Name="WaitingDot" Width="8" Height="8" Fill="{DynamicResource Brush.Accent}" Margin="2,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Waiting for a controller…" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:T Onboarding.WaitingForAController}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -60,9 +61,9 @@
 
                     <!-- 2 Drivers -->
                     <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=2}" VerticalAlignment="Center">
-                        <TextBlock Text="Drivers for games (optional)" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
+                        <TextBlock Text="{l:T Onboarding.DriversForGamesOptional}" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,18"
-                                   Text="Lighting, triggers and the Lab work without any driver. These three are only needed to show games a different controller:" />
+                                   Text="{l:T Onboarding.LightingTriggersAndTheLab}" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="120" />
@@ -73,27 +74,27 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="HidHide" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Column="1" Text="hides the real controller from games, so they do not see it twice" Style="{StaticResource Text.Secondary}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="1" Text="usbip-win2" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="lets games see a virtual Xbox, DS4 or DualSense" Style="{StaticResource Text.Secondary}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="2" Text="ViGEmBus" Style="{StaticResource Text.BodyStrong}" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="older fallback for Xbox 360 and DS4 emulation" Style="{StaticResource Text.Secondary}" />
+                            <TextBlock Text="{l:T Onboarding.HidHide}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+                            <TextBlock Grid.Column="1" Text="{l:T Onboarding.HidesTheRealControllerFrom}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Text="{l:T Onboarding.UsbipWin2}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T Onboarding.LetsGamesSeeAVirtual}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="2" Text="{l:T Onboarding.ViGEmBus}" Style="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{l:T Onboarding.OlderFallbackForXbox360}" Style="{StaticResource Text.Secondary}" />
                         </Grid>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,18,0,0"
-                                   Text="Nothing is installed now. You can install them later on the Virtual devices page (Phase 4), and Panic restore undoes everything." />
+                                   Text="{l:T Onboarding.NothingIsInstalledNowYou}" />
                     </StackPanel>
 
                     <!-- 3 Default mode -->
                     <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=3}" VerticalAlignment="Center">
-                        <TextBlock Text="How games see your controller" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
+                        <TextBlock Text="{l:T Onboarding.HowGamesSeeYourController}" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,18"
-                                   Text="For now games see the controller exactly as it is. Emulation modes arrive with the drivers." />
+                                   Text="{l:T Onboarding.ForNowGamesSeeThe}" />
                         <WrapPanel>
-                            <ToggleButton Style="{StaticResource Chip}" IsChecked="True" IsHitTestVisible="False" Content="As it is (no emulation)" />
-                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="Xbox 360 · Phase 4" />
-                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="DualShock 4 · Phase 4" />
-                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="Virtual DualSense · Phase 5" />
+                            <ToggleButton Style="{StaticResource Chip}" IsChecked="True" IsHitTestVisible="False" Content="{l:T Onboarding.AsItIsNoEmulation}" />
+                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="{l:T Onboarding.Xbox360Phase4}" />
+                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="{l:T Onboarding.DualShock4Phase4}" />
+                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="{l:T Onboarding.VirtualDualSensePhase5}" />
                         </WrapPanel>
                     </StackPanel>
 
@@ -102,9 +103,9 @@
                         <Border Width="72" Height="72" CornerRadius="20" Background="{DynamicResource Brush.Accent.Soft}" HorizontalAlignment="Left">
                             <ui:SymbolIcon Symbol="Sparkle24" FontSize="34" Foreground="{DynamicResource Brush.Accent}" />
                         </Border>
-                        <TextBlock Text="You're all set" Style="{StaticResource Text.Title}" Margin="0,24,0,10" />
+                        <TextBlock Text="{l:T Onboarding.YouReAllSet}" Style="{StaticResource Text.Title}" Margin="0,24,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}"
-                                   Text="Try a lighting scene on Home: the whole app takes on your controller's colour. Lab shows everything the controller sends." />
+                                   Text="{l:T Onboarding.TryALightingSceneOn}" />
                     </StackPanel>
                 </Grid>
             </DockPanel>

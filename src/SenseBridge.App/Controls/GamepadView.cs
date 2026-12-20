@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using SenseBridge.App.Localization;
 using SenseBridge.Protocol;
 using SenseBridge.Triggers;
 
@@ -97,6 +98,11 @@ public sealed class GamepadView : FrameworkElement
         Loaded += (_, _) =>
         {
             SyncAccent();
+            RenderLive();
+        };
+        Loc.Changed += () =>
+        {
+            ClearTextCache();
             RenderLive();
         };
         RenderBody();
@@ -339,7 +345,7 @@ public sealed class GamepadView : FrameworkElement
         {
             var zone = new Rect(inner.X + inner.Width * from, inner.Y, Math.Max(4, inner.Width * (to - from)), inner.Height);
             dc.DrawRoundedRectangle(p.Zone, p.ZonePen, zone, 7, 7);
-            label = label + " · " + name;
+            label = label + " · " + Loc.T("Zone." + name);
         }
         if (value > 0)
         {

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SenseBridge.App.Localization;
 using SenseBridge.Settings;
 
 namespace SenseBridge.App.ViewModels;
@@ -17,6 +18,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
     {
         _settings = settings;
         Shell = shell;
+        Loc.Changed += () => OnPropertyChanged(nameof(NextText));
         shell.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ShellViewModel.HasDevice)) OnPropertyChanged(nameof(ControllerFound));
@@ -39,9 +41,9 @@ public sealed partial class OnboardingViewModel : ObservableObject
     public bool IsLast => Step == StepCount - 1;
     public string NextText => Step switch
     {
-        0 => "Get started",
-        StepCount - 1 => "Open SenseBridge",
-        _ => "Next",
+        0 => Loc.T("Onboarding.GetStarted"),
+        StepCount - 1 => Loc.T("Onboarding.OpenApp"),
+        _ => Loc.T("Onboarding.Next"),
     };
 
     public void Open()

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Diagnostics;
 using SenseBridge.Logging;
@@ -8,6 +9,18 @@ using SenseBridge.Settings;
 namespace SenseBridge.App.ViewModels;
 
 public sealed record LicenseEntry(string Name, string License, string Use);
+
+/// <summary>A language choice. Native names are never translated; "same as Windows" is.</summary>
+public sealed class LanguageOption(string code) : LocalizedObject
+{
+    public string Code { get; } = code;
+    public string Name => Code switch
+    {
+        "en" => "English",
+        "uk" => "Українська",
+        _ => Loc.T("Settings.LanguageSystem"),
+    };
+}
 
 /// <summary>Settings page (SPEC §8.5 item 10). Each switch saves at once; host-side settings are reloaded by the host.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
@@ -31,14 +44,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         GyroTilt = s.Appearance.GyroTilt;
         MaskPersonalData = s.Privacy.MaskPersonalData;
         PerformanceOverlay = s.Developer.PerformanceOverlay;
+        SelectedLanguage = Languages.FirstOrDefault(l => l.Code == s.Language) ?? Languages[0];
         _loading = false;
-        Drivers = DriverCheck.Run();
         DataFolder = AppLog.Masker.Mask(AppLog.DataDirectory);
         SettingsFolder = AppLog.Masker.Mask(settings.Directory);
+        Loc.Changed += () => Licenses = LicenseList();
     }
 
     public ShellViewModel Shell { get; }
-    public IReadOnlyList<DriverStatus> Drivers { get; }
     public string DataFolder { get; }
     public string SettingsFolder { get; }
     public string Version => Shell.VersionText;
@@ -52,18 +65,34 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Raised when the user asks to see onboarding again.</summary>
     public event Action? OnboardingRequested;
 
-    public IReadOnlyList<LicenseEntry> Licenses { get; } =
+    /// <summary>Open-source parts and what each does, in the interface language.</summary>
+    [ObservableProperty] private IReadOnlyList<LicenseEntry> _licenses = LicenseList();
+
+    private static IReadOnlyList<LicenseEntry> LicenseList() =>
     [
-        new("hidapi 0.16.0", "BSD-3-Clause", "talks to controllers over USB and Bluetooth"),
-        new("WPF-UI 4.3", "MIT", "Fluent controls and icons"),
-        new("Fluent System Icons", "MIT", "icons (bundled with WPF-UI)"),
-        new("CommunityToolkit.Mvvm", "MIT", "view models"),
-        new("Microsoft.Extensions.Hosting", "MIT", "app start-up"),
-        new("Serilog", "Apache-2.0", "logs"),
-        new("Cascadia Mono", "SIL OFL 1.1", "hex dumps"),
-        new("Sora", "SIL OFL 1.1", "the logo (as outlines only)"),
-        new("Trigger effect packing by John \"Nielk1\" Klein", "MIT", "adaptive trigger bytes"),
+        new("hidapi 0.16.0", "BSD-3-Clause", Loc.T("License.Hidapi")),
+        new("WPF-UI 4.3", "MIT", Loc.T("License.WpfUi")),
+        new("Fluent System Icons", "MIT", Loc.T("License.Icons")),
+        new("CommunityToolkit.Mvvm", "MIT", Loc.T("License.Mvvm")),
+        new("Microsoft.Extensions.Hosting", "MIT", Loc.T("License.Hosting")),
+        new("Serilog", "Apache-2.0", Loc.T("License.Serilog")),
+        new("Cascadia Mono", "SIL OFL 1.1", Loc.T("License.Cascadia")),
+        new("Sora", "SIL OFL 1.1", Loc.T("License.Sora")),
+        new("TriggerEffectGenerator · Nielk1", "MIT", Loc.T("License.Nielk1")),
     ];
+
+    /// <summary>Interface languages: same as Windows, English, Ukrainian (SPEC §8.9).</summary>
+    public IReadOnlyList<LanguageOption> Languages { get; } = [.. Loc.Codes.Select(c => new LanguageOption(c))];
+
+    [ObservableProperty] private LanguageOption? _selectedLanguage;
+
+    partial void OnSelectedLanguageChanged(LanguageOption? value)
+    {
+        if (_loading || value is null) return;
+        Loc.Instance.SetLanguage(value.Code);
+        Save(s => s with { Language = value.Code });
+        _host.ReloadSettings(); // the tray menu follows
+    }
 
     [ObservableProperty] private bool _closeToTray;
     [ObservableProperty] private bool _whiteBody;

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SenseBridge.App.Localization;
 using SenseBridge.Protocol;
 
 namespace SenseBridge.App.ViewModels;
@@ -15,6 +16,9 @@ public sealed partial class TriggerParamViewModel(TriggerParam param, Action cha
     private double _value = param.Default;
 
     partial void OnValueChanged(double value) => changed();
+
+    /// <summary>Re-reads the localized name after a language change.</summary>
+    public void RefreshName() => OnPropertyChanged(nameof(Name));
 }
 
 /// <summary>Mode + parameters for one trigger; produces the 11-byte effect block.</summary>
@@ -26,6 +30,10 @@ public sealed partial class TriggerEditorViewModel : ObservableObject
     {
         Name = name;
         _selectedMode = TriggerMode.All[0];
+        Loc.Changed += () =>
+        {
+            foreach (var p in Parameters) p.RefreshName();
+        };
         Rebuild();
     }
 
@@ -61,7 +69,7 @@ public sealed partial class TriggerEditorViewModel : ObservableObject
         var effect = TriggerEffect.Off;
         if (!SelectedMode.Build(ref effect, values))
         {
-            BytesText = "Invalid combination — check that end is after start.";
+            BytesText = Loc.T("Trigger.Invalid");
             return;
         }
         Effect = effect;
