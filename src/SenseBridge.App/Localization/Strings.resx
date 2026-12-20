@@ -436,8 +436,14 @@ The crash report could not be saved.</value>
   <data name="Lighting.ColourBrightness" xml:space="preserve">
     <value>Colour brightness</value>
   </data>
+  <data name="Lighting.ColourList" xml:space="preserve">
+    <value>Colours</value>
+  </data>
   <data name="Lighting.COLOURS" xml:space="preserve">
     <value>COLOURS</value>
+  </data>
+  <data name="Lighting.ColourSlot" xml:space="preserve">
+    <value>Colour {0}</value>
   </data>
   <data name="Lighting.ConnectAControllerToSee" xml:space="preserve">
     <value>Connect a controller to see it here. The preview below runs anyway.</value>
@@ -450,6 +456,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Lighting.EFFECT" xml:space="preserve">
     <value>EFFECT</value>
+  </data>
+  <data name="Lighting.EffectList" xml:space="preserve">
+    <value>Effect</value>
   </data>
   <data name="Lighting.Green" xml:space="preserve">
     <value>Green</value>

@@ -42,6 +42,20 @@ public sealed partial class LocalizationTests
         Assert.Empty(failures);
     }
 
+    /// <summary>
+    /// The resource compiler treats names case-insensitively: of "Lighting.EFFECT" and "Lighting.Effect" it keeps one
+    /// with only a build warning, and the other shows up as ⟦key⟧.
+    /// </summary>
+    [Theory]
+    [InlineData("SenseBridge.App/Localization/Strings.resx")]
+    [InlineData("SenseBridge.Host/Localization/HostStrings.resx")]
+    public void NoKeysDifferOnlyInCase(string file)
+    {
+        var clashes = Load(file).Keys.GroupBy(k => k, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1)
+            .Select(g => string.Join(" / ", g));
+        Assert.Empty(clashes);
+    }
+
     [Theory]
     [InlineData("SenseBridge.App/Localization/Strings.resx")]
     [InlineData("SenseBridge.App/Localization/Strings.uk.resx")]

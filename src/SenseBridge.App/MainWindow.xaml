@@ -129,20 +129,15 @@
 
             <!-- Navigation (SPEC §8.5): icons + labels, collapses to icons; the indicator slides between items. -->
             <Grid x:Name="NavPane" Grid.Column="0" Margin="10,4,10,14">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Bottom">
-                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" x:Name="SettingsNav"
-                                     DataContext="{Binding SettingsItem}" IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                     Checked="Nav_Checked"
-                                     AutomationProperties.Name="{Binding Title}">
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" />
-                                <TextBlock Text="{Binding Title}" Margin="14,0,0,0" VerticalAlignment="Center"
-                                           Visibility="{Binding DataContext.IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
-                            </StackPanel>
-                        </RadioButton>
-                    </StackPanel>
-                    <ItemsControl x:Name="NavList" ItemsSource="{Binding NavItems}" Focusable="False">
+                <!-- Rows, not a DockPanel: the list comes first in markup, so Tab reaches Settings last, where it sits.
+                     The list is one tab stop; arrow keys move between pages. -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ItemsControl x:Name="NavList" ItemsSource="{Binding NavItems}" Focusable="False"
+                                  KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:NavItem}">
                                 <RadioButton Style="{StaticResource NavItem}" GroupName="nav" IsChecked="{Binding IsSelected, Mode=OneWay}"
@@ -175,7 +170,19 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </DockPanel>
+                    <StackPanel Grid.Row="1">
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" x:Name="SettingsNav"
+                                     DataContext="{Binding SettingsItem}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                     Checked="Nav_Checked"
+                                     AutomationProperties.Name="{Binding Title}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" />
+                                <TextBlock Text="{Binding Title}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                           Visibility="{Binding DataContext.IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
                 <Canvas IsHitTestVisible="False" x:Name="IndicatorLayer">
                     <Rectangle x:Name="NavIndicator" Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Brush.Accent}" Opacity="0">
                         <Rectangle.RenderTransform>

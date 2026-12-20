@@ -436,8 +436,14 @@
   <data name="Lighting.ColourBrightness" xml:space="preserve">
     <value>Яскравість кольору</value>
   </data>
+  <data name="Lighting.ColourList" xml:space="preserve">
+    <value>Кольори</value>
+  </data>
   <data name="Lighting.COLOURS" xml:space="preserve">
     <value>КОЛЬОРИ</value>
+  </data>
+  <data name="Lighting.ColourSlot" xml:space="preserve">
+    <value>Колір {0}</value>
   </data>
   <data name="Lighting.ConnectAControllerToSee" xml:space="preserve">
     <value>Під’єднайте контролер, щоб побачити його тут. Попередній перегляд нижче працює й без нього.</value>
@@ -450,6 +456,9 @@
   </data>
   <data name="Lighting.EFFECT" xml:space="preserve">
     <value>ЕФЕКТ</value>
+  </data>
+  <data name="Lighting.EffectList" xml:space="preserve">
+    <value>Ефект</value>
   </data>
   <data name="Lighting.Green" xml:space="preserve">
     <value>Зелений</value>

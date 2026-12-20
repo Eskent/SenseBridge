@@ -125,7 +125,8 @@
                 <TextBlock Text="{l:T Home.LightingScenes}" Style="{StaticResource Text.Subtitle}" />
                 <Button Content="{l:T Home.AllScenes}" Style="{StaticResource Button.Subtle}" HorizontalAlignment="Right" Command="{Binding GoCommand}" CommandParameter="lighting" />
             </Grid>
-            <ItemsControl ItemsSource="{Binding Lighting.QuickScenes}" ItemTemplate="{StaticResource QuickScene}" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Lighting.QuickScenes}" ItemTemplate="{StaticResource QuickScene}" Focusable="False"
+                          KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <controls:TileGrid MinTileWidth="104" MaxColumns="6" Spacing="8" />
@@ -135,21 +136,21 @@
 
             <!-- Quick actions -->
             <UniformGrid Columns="3" Margin="-6,20,-6,0">
-                <Button Style="{StaticResource Card.Action}" Margin="6" Command="{Binding GoCommand}" CommandParameter="lighting">
+                <Button Style="{StaticResource Card.Action}" Margin="6" Command="{Binding GoCommand}" CommandParameter="lighting" AutomationProperties.Name="{l:T Home.Lighting}">
                     <StackPanel>
                         <ui:SymbolIcon Symbol="Lightbulb24" FontSize="22" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Left" />
                         <TextBlock Text="{l:T Home.Lighting}" Style="{StaticResource Text.BodyStrong}" Margin="0,10,0,2" />
                         <TextBlock Text="{l:T Home.ScenesColoursPlayerLEDs}" Style="{StaticResource Text.Caption}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Card.Action}" Margin="6" Command="{Binding GoCommand}" CommandParameter="lab">
+                <Button Style="{StaticResource Card.Action}" Margin="6" Command="{Binding GoCommand}" CommandParameter="lab" AutomationProperties.Name="{l:T Home.Lab}">
                     <StackPanel>
                         <ui:SymbolIcon Symbol="Beaker24" FontSize="22" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Left" />
                         <TextBlock Text="{l:T Home.Lab}" Style="{StaticResource Text.BodyStrong}" Margin="0,10,0,2" />
                         <TextBlock Text="{l:T Home.LiveDataTriggersRumble}" Style="{StaticResource Text.Caption}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Card.Action}" Margin="6" Command="{Binding Shell.SaveDiagnosticsCommand}">
+                <Button Style="{StaticResource Card.Action}" Margin="6" Command="{Binding Shell.SaveDiagnosticsCommand}" AutomationProperties.Name="{l:T Home.Diagnostics}">
                     <StackPanel>
                         <ui:SymbolIcon Symbol="Save24" FontSize="22" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Left" />
                         <TextBlock Text="{l:T Home.Diagnostics}" Style="{StaticResource Text.BodyStrong}" Margin="0,10,0,2" />

@@ -10,7 +10,8 @@
             <StackPanel>
                 <Grid Margin="0,0,0,10">
                     <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Subtitle}" VerticalAlignment="Center" />
-                    <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" />
+                    <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name"
+                              AutomationProperties.Name="{Binding Name}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Parameters}" Focusable="False">
                     <ItemsControl.ItemTemplate>

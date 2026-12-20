@@ -23,7 +23,8 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.General}" Style="{StaticResource SectionTitle}" />
-                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding CloseToTray}">
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding CloseToTray}" AutomationProperties.Name="{l:T Settings.KeepRunningInTheTray}"
+                              AutomationProperties.HelpText="{l:T Settings.LightingKeepsPlayingAndThe}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.KeepRunningInTheTray}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.LightingKeepsPlayingAndThe}" Style="{StaticResource Text.Caption}" />
@@ -45,31 +46,36 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Appearance}" Style="{StaticResource SectionTitle}" />
-                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding FixedAccent, Converter={StaticResource InverseBool}}">
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding FixedAccent, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{l:T Settings.AccentFollowsTheLightbar}"
+                              AutomationProperties.HelpText="{l:T Settings.OffKeepsSenseBridgeBlue}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.AccentFollowsTheLightbar}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.OffKeepsSenseBridgeBlue}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                     </CheckBox>
-                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding Transparency}">
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding Transparency}" AutomationProperties.Name="{l:T Settings.Transparency}"
+                              AutomationProperties.HelpText="{l:T Settings.AFaintMicaTintBehind}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.Transparency}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.AFaintMicaTintBehind}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                     </CheckBox>
-                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding ReduceMotion}">
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding ReduceMotion}" AutomationProperties.Name="{l:T Settings.ReduceMotion}"
+                              AutomationProperties.HelpText="{l:T Settings.InstantChangesInsteadOfAnimations}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.ReduceMotion}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.InstantChangesInsteadOfAnimations}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                     </CheckBox>
-                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding GyroTilt}">
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding GyroTilt}" AutomationProperties.Name="{l:T Settings.TiltTheControllerDrawingWith}"
+                              AutomationProperties.HelpText="{l:T Settings.UpTo6JustFor}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.TiltTheControllerDrawingWith}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.UpTo6JustFor}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                     </CheckBox>
-                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WhiteBody}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WhiteBody}" AutomationProperties.Name="{l:T Settings.WhiteControllerDrawing}"
+                              AutomationProperties.HelpText="{l:T Settings.OffIsDarkGraphite}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.WhiteControllerDrawing}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.OffIsDarkGraphite}" Style="{StaticResource Text.Caption}" />
@@ -81,7 +87,8 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Privacy}" Style="{StaticResource SectionTitle}" />
-                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MaskPersonalData}">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MaskPersonalData}" AutomationProperties.Name="{l:T Settings.MaskPersonalData}"
+                              AutomationProperties.HelpText="{l:T Settings.MACAddressesSerialNumbersYour}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.MaskPersonalData}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.MACAddressesSerialNumbersYour}"
@@ -119,7 +126,8 @@
                         <LineBreak />
                         <Run Text="{l:T Settings.Settings2}" /><Run Text="{Binding SettingsFolder, Mode=OneWay}" />
                     </TextBlock>
-                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding PerformanceOverlay}">
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding PerformanceOverlay}" AutomationProperties.Name="{l:T Settings.PerformanceOverlay}"
+                              AutomationProperties.HelpText="{l:T Settings.FrameTimesCPUMemoryAnd}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.PerformanceOverlay}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.FrameTimesCPUMemoryAnd}" Style="{StaticResource Text.Caption}" />
@@ -144,7 +152,8 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Updates}" Style="{StaticResource SectionTitle}" />
-                    <CheckBox Style="{StaticResource Switch}" IsChecked="False" IsEnabled="False">
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="False" IsEnabled="False" AutomationProperties.Name="{l:T Settings.CheckForUpdates}"
+                              AutomationProperties.HelpText="{l:T Settings.OffSenseBridgeMakesNoNetwork}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.CheckForUpdates}" Style="{StaticResource Text.Body}" />
                             <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Caption}" />

@@ -63,7 +63,8 @@
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="{l:T Lighting.Scenes}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,12" />
-                        <ItemsControl ItemsSource="{Binding Scenes}" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Scenes}" Focusable="False"
+                                      KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <controls:TileGrid MinTileWidth="148" />
@@ -97,7 +98,7 @@
 
                     <TextBlock Text="{l:T Lighting.EFFECT}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
                     <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Effects}"
-                             SelectedItem="{Binding SelectedEffect}" AutomationProperties.Name="{l:T Lighting.EFFECT}">
+                             SelectedItem="{Binding SelectedEffect}" AutomationProperties.Name="{l:T Lighting.EffectList}">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:EffectOption}">
                                 <StackPanel Orientation="Horizontal" ToolTip="{Binding Hint}">
@@ -114,7 +115,7 @@
                         <TextBlock Text="{l:T Lighting.COLOURS}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <ListBox Style="{StaticResource List.Plain}" ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColor}"
-                                     AutomationProperties.Name="{l:T Lighting.COLOURS}">
+                                     AutomationProperties.Name="{l:T Lighting.ColourList}">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -122,6 +123,7 @@
                                 </ListBox.ItemsPanel>
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
                                         <Setter Property="Cursor" Value="Hand" />
                                         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Accent}" />
                                         <Setter Property="Margin" Value="0,0,10,0" />
@@ -218,7 +220,8 @@
                                     <TextBlock Grid.Column="2" Text="{Binding EditBlue, StringFormat=0}" Style="{StaticResource Text.Caption}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
-                                <ItemsControl ItemsSource="{Binding Swatches}" Focusable="False">
+                                <ItemsControl ItemsSource="{Binding Swatches}" Focusable="False"
+                                              KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <WrapPanel />

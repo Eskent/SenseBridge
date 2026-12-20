@@ -75,7 +75,7 @@ public sealed class MuteOption(MuteLed mode) : LocalizedObject
     public string Name => Loc.T($"Mute.{Mode}");
 }
 
-public sealed partial class ColorSlot(Rgb color) : ObservableObject
+public sealed partial class ColorSlot(Rgb color) : LocalizedObject
 {
     public SolidColorBrush Brush { get; } = new(System.Windows.Media.Color.FromRgb(color.R, color.G, color.B));
 
@@ -84,10 +84,14 @@ public sealed partial class ColorSlot(Rgb color) : ObservableObject
 
     public string Hex => Color.ToString();
 
+    /// <summary>What screen readers say for the slot: "Colour #FF5E3A".</summary>
+    public string Name => Loc.F("Lighting.ColourSlot", Hex);
+
     partial void OnColorChanged(Rgb value)
     {
         Brush.Color = System.Windows.Media.Color.FromRgb(value.R, value.G, value.B);
         OnPropertyChanged(nameof(Hex));
+        OnPropertyChanged(nameof(Name));
     }
 }
 
