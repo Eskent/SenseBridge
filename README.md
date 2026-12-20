@@ -75,6 +75,8 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 | 🔌 | Instant hotplug, several controllers at once | 🧪 | 🧪 |
 | 🩺 | Diagnostics zip with personal data masked, Bluetooth check, crash recovery | ✅ | — |
 | 🎞️ | Demo mode: a recorded session, no controller needed | ✅ | — |
+| 🌐 | Interface in English and Ukrainian, switched live | ✅ | — |
+| ⌨️ | Keyboard navigation, names for Narrator, Windows high contrast | 🧪 | — |
 | 🌊 | HD haptics from system audio, rumble, buttons and triggers | 🗺 | 🗺 |
 | 🎮 | Xbox 360 and DualShock 4 emulation | 🗺 | 🗺 |
 | 🔁 | Virtual DualSense: native game triggers, haptics and speaker | 🗺 | 🗺 |
@@ -126,7 +128,7 @@ Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · Dual
 
    | File | Size | Use it when |
    |---|---:|---|
-   | `SenseBridge-<version>-win-x64.zip` | ~75 MB | Recommended. Runs on a clean Windows. |
+   | `SenseBridge-<version>-win-x64.zip` | ~70 MB | Recommended. Runs on a clean Windows. |
    | `SenseBridge-<version>-win-x64-requires-dotnet10.zip` | ~5 MB | You already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
 
 2. Unzip anywhere and run `SenseBridge.App.exe`.
@@ -168,7 +170,7 @@ or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Foundations: hotplug, settings with migrations, masked logs, diagnostics, crash recovery, demo mode
 - [x] New interface and lighting scenes
 - [x] Ukrainian translation
-- [ ] Keyboard and high-contrast pass
+- [x] Keyboard, screen reader and high-contrast pass
 - [ ] Bluetooth verified on hardware
 - [ ] Controller emulation (Xbox 360, DualShock 4), remapping and profiles
 - [ ] Virtual DualSense prototype over USB/IP
