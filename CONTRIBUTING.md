@@ -38,5 +38,7 @@ installed SenseBridge.
   the tray's in `src/SenseBridge.Host/Localization`. XAML uses `{l:T Key}`, code uses `Loc.T("Key")`. Add every new key
   to both files; `LocalizationTests` checks keys and `{0}` placeholders. The app ships in these two languages only.
   Run with `--pseudo` to stretch every string by 40 % and find text that gets cut off.
+- Colours come from tokens, never literals, so high contrast can replace them (`Theme/HighContrast.cs`). Run with
+  `--high-contrast` to see the app in the system's contrast colours without changing Windows.
 - [Conventional Commits](https://www.conventionalcommits.org): `feat(lighting): …`, `fix(app): …`, `docs: …`.
 - One change per pull request, with tests where it makes sense and a screenshot from demo mode for UI changes.

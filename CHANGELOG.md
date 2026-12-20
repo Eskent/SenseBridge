@@ -9,11 +9,20 @@ All notable changes to SenseBridge are documented here. The format follows
 
 - **Ukrainian.** The whole interface and the tray menu in Ukrainian. Settings → Language: same as Windows, English or
   Ukrainian; the switch applies at once, without a restart.
+- **High contrast.** With a Windows contrast theme on, SenseBridge uses its colours: solid backgrounds, outlined cards
+  and a line drawing of the controller. Switching the theme reopens the window; the controller and its lighting carry
+  on.
 
 ### Changed
 
+- Keyboard and screen readers: Tab follows the layout, the page list, scene tiles and swatches are one Tab stop each
+  with arrow keys inside, and every switch, chip, card and colour slot has a name for Narrator.
 - Scene tiles fill the width of their card, and longer names wrap instead of being cut off.
 - Release zips carry only English and Ukrainian resources: the self-contained zip is about 8 MB smaller.
+
+### Fixed
+
+- With transparency off, in SenseBridge or in Windows, the window started on a blank page and wrote a crash report.
 
 ## [0.1.0-preview.1] - 2026-12-20
 
