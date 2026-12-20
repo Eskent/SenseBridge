@@ -5,6 +5,11 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-preview.2] - 2026-12-20
+
+Ukrainian, keyboard and screen reader support, Windows high contrast, and a fix for a blank page at start-up when
+transparency is off.
+
 ### Added
 
 - **Ukrainian.** The whole interface and the tray menu in Ukrainian. Settings → Language: same as Windows, English or
@@ -17,12 +22,19 @@ All notable changes to SenseBridge are documented here. The format follows
 
 - Keyboard and screen readers: Tab follows the layout, the page list, scene tiles and swatches are one Tab stop each
   with arrow keys inside, and every switch, chip, card and colour slot has a name for Narrator.
+- Battery numbers and rings ease to a new level instead of jumping.
 - Scene tiles fill the width of their card, and longer names wrap instead of being cut off.
 - Release zips carry only English and Ukrainian resources: the self-contained zip is about 8 MB smaller.
 
 ### Fixed
 
 - With transparency off, in SenseBridge or in Windows, the window started on a blank page and wrote a crash report.
+
+### Known limitations
+
+- Builds are not code-signed, so SmartScreen may warn. No installer yet: unzip and run.
+- Not verified on hardware yet: animated lighting scenes, Bluetooth, DualSense Edge and DualShock 4.
+- HD haptics, controller emulation, Virtual DualSense and mod support are not built yet.
 
 ## [0.1.0-preview.1] - 2026-12-20
 
@@ -56,5 +68,6 @@ in code, but not yet on hardware.
 - Builds are not code-signed, so SmartScreen may warn. No installer yet: unzip and run.
 - HD haptics, controller emulation, Virtual DualSense and mod support are not built yet.
 
-[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.1...HEAD
+[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.2...HEAD
+[0.1.0-preview.2]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.1...v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.1
