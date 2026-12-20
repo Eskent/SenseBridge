@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eskent/SenseBridge/releases"><img alt="Version 0.1.0-preview.1" src="https://img.shields.io/badge/version-0.1.0--preview.1-5B8CFF"></a>
+  <a href="https://github.com/Eskent/SenseBridge/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Eskent/SenseBridge?include_prereleases&label=release&color=5B8CFF"></a>
+  <a href="https://github.com/Eskent/SenseBridge/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Eskent/SenseBridge/build.yml?branch=main&label=build"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-14171F">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-A66BFF">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3DD68C"></a>
