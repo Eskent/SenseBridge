@@ -95,9 +95,12 @@ public sealed partial class ColorSlot(Rgb color) : LocalizedObject
     }
 }
 
-public sealed partial class LedToggle(int index, Action changed) : ObservableObject
+public sealed partial class LedToggle(int index, Action changed) : LocalizedObject
 {
     public int Index { get; } = index;
+
+    /// <summary>"Player LED 3": each of the five toggles has its own name for screen readers.</summary>
+    public string Name => Loc.F("Lighting.PlayerLED", Index + 1);
 
     [ObservableProperty] private bool _isOn;
 

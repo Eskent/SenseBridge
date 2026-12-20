@@ -479,7 +479,7 @@ The crash report could not be saved.</value>
     <value>Pattern</value>
   </data>
   <data name="Lighting.PlayerLED" xml:space="preserve">
-    <value>Player LED</value>
+    <value>Player LED {0}</value>
   </data>
   <data name="Lighting.PlayerLEDMode" xml:space="preserve">
     <value>Player LED mode</value>

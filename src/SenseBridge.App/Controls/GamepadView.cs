@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using SenseBridge.App.Localization;
+using SenseBridge.App.Theme;
 using SenseBridge.Protocol;
 using SenseBridge.Triggers;
 
@@ -80,7 +81,7 @@ public sealed class GamepadView : FrameworkElement
     private readonly Pen _ripplePen;
     private SolidColorBrush _accent = new(Color.FromRgb(0x5B, 0x8C, 0xFF));
 
-    private Palette _palette = Palette.Graphite;
+    private Palette _palette = HighContrast.IsOn ? Palette.HighContrast : Palette.Graphite;
     private ControllerState _state;
     private OutputState _output = OutputState.Default;
     private bool _hasState, _isEdge, _touch0Was, _touch1Was;
@@ -115,7 +116,7 @@ public sealed class GamepadView : FrameworkElement
         get => ReferenceEquals(_palette, Palette.White) ? "white" : "graphite";
         set
         {
-            var p = value == "white" ? Palette.White : Palette.Graphite;
+            var p = HighContrast.IsOn ? Palette.HighContrast : value == "white" ? Palette.White : Palette.Graphite;
             if (ReferenceEquals(p, _palette)) return;
             _palette = p;
             ClearTextCache();
@@ -674,6 +675,46 @@ public sealed class GamepadView : FrameworkElement
             Shadow = "#B3000000",
             LedOff = "#9AA2B0",
         });
+
+        /// <summary>A line drawing in the system's high-contrast colours (SPEC §8.9): no fills, glows or shadows.</summary>
+        public static Palette HighContrast { get; } = MakeHighContrast();
+
+        private static Palette MakeHighContrast()
+        {
+            static Brush S(Color c) => Frozen(new SolidColorBrush(c));
+            var window = S(SystemColors.WindowColor);
+            var text = S(SystemColors.WindowTextColor);
+            var highlight = S(SystemColors.HighlightColor);
+            var onHighlight = S(SystemColors.HighlightTextColor);
+            var line = Frozen(new Pen(text, 1));
+            return new Palette
+            {
+                Shadow = Brushes.Transparent,
+                BodyFill = window,
+                Sheen = Brushes.Transparent,
+                RimPen = Frozen(new Pen(text, 1.5)),
+                Track = window,
+                TrackPen = line,
+                PadFill = window,
+                PadRim = line,
+                Well = window,
+                WellRim = line,
+                Button = window,
+                ButtonRim = line,
+                StickCap = window,
+                StickTop = window,
+                Glyph = Frozen(new Pen(text, 1.6)),
+                GlyphOnAccent = Frozen(new Pen(onHighlight, 1.9)),
+                Zone = window,
+                ZonePen = Frozen(new Pen(highlight, 1.5)),
+                LedOn = highlight,
+                LedOff = S(SystemColors.GrayTextColor),
+                LedGlow = Brushes.Transparent,
+                MuteOn = highlight,
+                Label = text,
+                OnAccentText = onHighlight,
+            };
+        }
 
         private sealed class Colors
         {

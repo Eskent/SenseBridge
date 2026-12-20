@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using SenseBridge.App.Localization;
+using SenseBridge.App.Theme;
 using SenseBridge.Protocol;
 
 namespace SenseBridge.App.Controls;
@@ -20,13 +21,14 @@ public sealed class MotionView : FrameworkElement
     private const double LabelWidth = 56, PlateWidth = 76;
     private static readonly long NumberRefreshTicks = Stopwatch.Frequency / 15;
 
-    private static readonly Brush Track = Freeze(new SolidColorBrush(Color.FromRgb(0x23, 0x28, 0x36)));
-    private static readonly Brush Plate = Freeze(new SolidColorBrush(Color.FromRgb(0x1B, 0x1F, 0x29)));
-    private static readonly Brush AccelFill = Freeze(new SolidColorBrush(Color.FromRgb(0xA6, 0x6B, 0xFF)));
-    private static readonly Brush Primary = Freeze(new SolidColorBrush(Color.FromRgb(0xF2, 0xF4, 0xF8)));
-    private static readonly Brush Secondary = Freeze(new SolidColorBrush(Color.FromRgb(0xA9, 0xB0, 0xC0)));
-    private static readonly Brush Tertiary = Freeze(new SolidColorBrush(Color.FromRgb(0x8A, 0x92, 0xA4)));
-    private static readonly Pen Zero = Freeze(new Pen(Freeze(new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF))), 1));
+    // Design colours, or the system's under high contrast (SPEC §8.9).
+    private static readonly Brush Track = HighContrast.Choose(Color.FromRgb(0x23, 0x28, 0x36), SystemColors.WindowColor);
+    private static readonly Brush Plate = HighContrast.Choose(Color.FromRgb(0x1B, 0x1F, 0x29), SystemColors.WindowColor);
+    private static readonly Brush AccelFill = HighContrast.Choose(Color.FromRgb(0xA6, 0x6B, 0xFF), SystemColors.HighlightColor);
+    private static readonly Brush Primary = HighContrast.Choose(Color.FromRgb(0xF2, 0xF4, 0xF8), SystemColors.WindowTextColor);
+    private static readonly Brush Secondary = HighContrast.Choose(Color.FromRgb(0xA9, 0xB0, 0xC0), SystemColors.WindowTextColor);
+    private static readonly Brush Tertiary = HighContrast.Choose(Color.FromRgb(0x8A, 0x92, 0xA4), SystemColors.WindowTextColor);
+    private static readonly Pen Zero = Freeze(new Pen(HighContrast.Choose(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF), SystemColors.WindowTextColor), 1));
     private static readonly Typeface Font = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly Typeface Strong = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     private static readonly string[] Names = ["Motion.Pitch", "Motion.Yaw", "Motion.Roll", "X", "Y", "Z"];

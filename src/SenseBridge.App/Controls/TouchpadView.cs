@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using SenseBridge.App.Theme;
 using SenseBridge.Protocol;
 
 namespace SenseBridge.App.Controls;
@@ -7,9 +8,9 @@ namespace SenseBridge.App.Controls;
 /// <summary>Mini touchpad with contact points (SPEC §8.2 item 6). Touch space is 1920 × 1080 (PROTOCOL.md §3.5).</summary>
 public sealed class TouchpadView : FrameworkElement
 {
-    private static readonly Brush Pad = Frozen(new SolidColorBrush(Color.FromRgb(0x1B, 0x1F, 0x29)));
-    private static readonly Pen PadRim = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF))), 1));
-    private static readonly Pen Grid = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF))), 1));
+    private static readonly Brush Pad = HighContrast.Choose(Color.FromRgb(0x1B, 0x1F, 0x29), SystemColors.WindowColor);
+    private static readonly Pen PadRim = Frozen(new Pen(HighContrast.Choose(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF), SystemColors.WindowTextColor), 1));
+    private static readonly Pen Grid = Frozen(new Pen(HighContrast.Choose(Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF), SystemColors.GrayTextColor), 1));
     private TouchPoint _t0, _t1;
     private bool _pressed;
 

@@ -68,6 +68,14 @@ public sealed class AccentService : IDisposable
         _lightbar = lightbar;
         _scope = scope;
         var resources = scope;
+        if (HighContrast.IsOn)
+        {
+            // High contrast (SPEC §8.9): the accent is the system's Highlight and does not follow the lightbar.
+            resources[AccentKey] = Pinned(SystemColors.HighlightColor);
+            resources[SoftKey] = Pinned(SystemColors.WindowColor);
+            resources[OnAccentKey] = Pinned(SystemColors.HighlightTextColor);
+            return;
+        }
         resources[AccentKey] = Pinned(ToColor(_target));
         resources[SoftKey] = Pinned(ToColor(_target, 0x33));
         resources[OnAccentKey] = Pinned(ToColor(TextDark));

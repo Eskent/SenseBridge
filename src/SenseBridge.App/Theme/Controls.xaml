@@ -73,15 +73,7 @@
     </Style>
 
     <!-- ── Surfaces ───────────────────────────────────────────────────── -->
-    <!-- Cards: near-opaque surface, subtle stroke, 1 px light rim on top instead of a shadow (SPEC §8.3). -->
-    <LinearGradientBrush x:Key="Brush.Card.Stroke" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#24FFFFFF" />
-        <GradientStop Offset="0.12" Color="#12FFFFFF" />
-        <GradientStop Offset="1" Color="#0DFFFFFF" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="Brush.Card" Color="#F514171F" />
-    <SolidColorBrush x:Key="Brush.Card.Hover" Color="#F51B1F29" />
-
+    <!-- Card brushes are tokens (Theme/Tokens.xaml), so high contrast can replace them. -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Brush.Card}" />
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Stroke}" />
@@ -116,7 +108,7 @@
                         </Grid.RenderTransform>
                         <Border x:Name="Bd" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Card.Stroke}"
                                 BorderThickness="1" CornerRadius="{StaticResource Radius.Card}" SnapsToDevicePixels="True" />
-                        <Border x:Name="Hover" Background="#FFFFFF" Opacity="0" CornerRadius="{StaticResource Radius.Card}" IsHitTestVisible="False" />
+                        <Border x:Name="Hover" Background="{StaticResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Card}" IsHitTestVisible="False" />
                         <Border x:Name="Ring" CornerRadius="{StaticResource Radius.Card}" BorderThickness="2"
                                 BorderBrush="{DynamicResource Brush.Accent}" Opacity="0" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -185,7 +177,7 @@
                         </Grid.RenderTransform>
                         <Border x:Name="Bd" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Card.Stroke}"
                                 BorderThickness="1" CornerRadius="{StaticResource Radius.Card}" SnapsToDevicePixels="True" />
-                        <Border x:Name="Hover" Background="#FFFFFF" Opacity="0" CornerRadius="{StaticResource Radius.Card}" IsHitTestVisible="False" />
+                        <Border x:Name="Hover" Background="{StaticResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Card}" IsHitTestVisible="False" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Grid>
@@ -254,7 +246,7 @@
                         </Grid.RenderTransform>
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Radius.Control}" />
-                        <Border x:Name="Hover" Background="#FFFFFF" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
+                        <Border x:Name="Hover" Background="{StaticResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
                     </Grid>
@@ -314,7 +306,7 @@
                             <ScaleTransform x:Name="Press" />
                         </Grid.RenderTransform>
                         <Border Background="{DynamicResource Brush.Accent}" CornerRadius="{StaticResource Radius.Control}" />
-                        <Border x:Name="Hover" Background="#FFFFFF" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
+                        <Border x:Name="Hover" Background="{StaticResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"
                                           TextElement.Foreground="{DynamicResource Brush.Text.OnAccent}" />
@@ -394,7 +386,7 @@
                         </Grid.RenderTransform>
                         <Border x:Name="Bd" CornerRadius="17" Background="{StaticResource Brush.Surface.2}" BorderThickness="1"
                                 BorderBrush="{StaticResource Brush.Stroke.Subtle}" />
-                        <Border x:Name="On" CornerRadius="17" Background="{DynamicResource Brush.Accent.Soft}" BorderThickness="1"
+                        <Border x:Name="On" CornerRadius="17" Background="{DynamicResource Brush.Accent.Soft}" BorderThickness="{StaticResource Stroke.Selected}"
                                 BorderBrush="{DynamicResource Brush.Accent}" Opacity="0" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
@@ -630,11 +622,11 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#0AFFFFFF" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Nav.Hover}" />
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#12FFFFFF" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Nav.Selected}" />
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -682,7 +674,7 @@
                     <Grid>
                         <Border x:Name="Bd" CornerRadius="17" Background="{StaticResource Brush.Surface.2}" BorderThickness="1"
                                 BorderBrush="{StaticResource Brush.Stroke.Subtle}" />
-                        <Border x:Name="On" CornerRadius="17" Background="{DynamicResource Brush.Accent.Soft}" BorderThickness="1"
+                        <Border x:Name="On" CornerRadius="17" Background="{DynamicResource Brush.Accent.Soft}" BorderThickness="{StaticResource Stroke.Selected}"
                                 BorderBrush="{DynamicResource Brush.Accent}" Opacity="0" />
                         <ContentPresenter Margin="14,7" VerticalAlignment="Center" />
                     </Grid>
@@ -728,7 +720,7 @@
                     <Grid>
                         <Border x:Name="Bd" Background="{StaticResource Brush.Surface.2}" BorderBrush="{StaticResource Brush.Card.Stroke}"
                                 BorderThickness="1" CornerRadius="{StaticResource Radius.Card}" />
-                        <Border x:Name="Hover" Background="#FFFFFF" Opacity="0" CornerRadius="{StaticResource Radius.Card}" IsHitTestVisible="False" />
+                        <Border x:Name="Hover" Background="{StaticResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Card}" IsHitTestVisible="False" />
                         <Border x:Name="Ring" CornerRadius="{StaticResource Radius.Card}" BorderThickness="2"
                                 BorderBrush="{DynamicResource Brush.Accent}" Opacity="0" />
                         <ContentPresenter />

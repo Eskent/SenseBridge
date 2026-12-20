@@ -4,7 +4,7 @@
              xmlns:l="clr-namespace:SenseBridge.App.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <!-- First run (SPEC §8.8): welcome → connect → drivers → default mode → done. DataContext: OnboardingViewModel. -->
-    <Grid Background="#D905070A">
+    <Grid Background="{StaticResource Brush.Scrim}">
         <Border Style="{StaticResource Card}" Background="{StaticResource Brush.Surface.1}" Width="620" MinHeight="440"
                 VerticalAlignment="Center" HorizontalAlignment="Center" Padding="40,36,40,28">
             <DockPanel>

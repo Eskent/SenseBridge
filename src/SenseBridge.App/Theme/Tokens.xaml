@@ -54,6 +54,32 @@
     <SolidColorBrush x:Key="Brush.Accent.Soft" Color="#335B8CFF" />
     <SolidColorBrush x:Key="Brush.Text.OnAccent" Color="{StaticResource Color.Text.OnAccent}" />
 
+    <!-- Layers. With transparency on, Mica shows faintly through the window and content tints (SPEC §8.2 item 1). -->
+    <SolidColorBrush x:Key="Brush.Window" Color="#EB0B0D12" />
+    <SolidColorBrush x:Key="Brush.Content" Color="#80101319" />
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#D905070A" />
+    <!-- Cards: near-opaque surface, subtle stroke, 1 px light rim on top instead of a shadow (SPEC §8.3). -->
+    <LinearGradientBrush x:Key="Brush.Card.Stroke" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#24FFFFFF" />
+        <GradientStop Offset="0.12" Color="#12FFFFFF" />
+        <GradientStop Offset="1" Color="#0DFFFFFF" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Brush.Card" Color="#F514171F" />
+    <SolidColorBrush x:Key="Brush.Card.Hover" Color="#F51B1F29" />
+    <!-- Hover: a white layer faded in by opacity; nav items use fixed fills. -->
+    <SolidColorBrush x:Key="Brush.Hover" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Nav.Hover" Color="#0AFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Nav.Selected" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Status.Warning.Stroke" Color="#99FFB547" />
+    <!-- Outline of a selected chip; thicker under high contrast, where it is the only sign of selection. -->
+    <Thickness x:Key="Stroke.Selected">1</Thickness>
+    <!-- The controller's white player LEDs, drawn on Lighting. -->
+    <SolidColorBrush x:Key="Brush.Led" Color="#F2F4F8" />
+    <RadialGradientBrush x:Key="Brush.Led.Glow">
+        <GradientStop Offset="0" Color="#66F2F4F8" />
+        <GradientStop Offset="1" Color="#00F2F4F8" />
+    </RadialGradientBrush>
+
     <!-- ── Type (SPEC §8.3: 12/16, 14/20, 20/28, 28/36, 40/52) ────────── -->
     <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="Font.Text">Segoe UI Variable Text, Segoe UI</FontFamily>

@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using SenseBridge.App.Services;
+using SenseBridge.App.Theme;
 using SenseBridge.App.ViewModels;
 using SenseBridge.App.Views;
 using SenseBridge.Diagnostics;
@@ -68,6 +69,8 @@ public partial class MainWindow : FluentWindow, IDisposable
         _createPage = createPage;
         hostClient.HostPerf += p => _hostPerf = p;
         InitializeComponent();
+        // High contrast draws on a solid system colour. Set before the window handle exists: WPF-UI only applies it then.
+        if (HighContrast.IsOn) WindowBackdropType = WindowBackdropType.None;
         DataContext = shell;
         Onboarding.DataContext = onboarding;
 
@@ -226,10 +229,8 @@ public partial class MainWindow : FluentWindow, IDisposable
         var a = _settings.Current.Appearance;
         // Mica stays on; "transparency off" covers it with the solid base colour. Switching WindowBackdropType on a
         // live window makes WPF-UI rebuild its window chrome, which throws (blank page and a crash report).
-        var transparent = a.Transparency && WindowsTransparencyOn();
-        Root.Background = transparent
-            ? new SolidColorBrush(Color.FromArgb(0xEB, 0x0B, 0x0D, 0x12))
-            : (Brush)FindResource("Brush.Bg.Base");
+        var transparent = a.Transparency && WindowsTransparencyOn() && !HighContrast.IsOn;
+        Root.Background = (Brush)FindResource(transparent ? "Brush.Window" : "Brush.Bg.Base");
         foreach (var p in _pages.Values)
             if (p is ILivePage live) live.ApplyAppearance(a, ReduceMotion);
     }

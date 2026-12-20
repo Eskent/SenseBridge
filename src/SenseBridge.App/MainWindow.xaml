@@ -16,7 +16,7 @@
     <Window.Resources />
 
     <!-- A tint over Mica keeps the wallpaper from bleeding through (SPEC §8.2 item 1); solid when transparency is off. -->
-    <Grid x:Name="Root" Background="#EB0B0D12">
+    <Grid x:Name="Root" Background="{StaticResource Brush.Window}">
         <Grid.RowDefinitions>
             <RowDefinition Height="52" />
             <RowDefinition Height="*" />
@@ -194,7 +194,7 @@
 
             <!-- Content layer -->
             <Border Grid.Column="1" CornerRadius="12,0,0,0" BorderThickness="1,1,0,0" BorderBrush="{StaticResource Brush.Stroke.Subtle}"
-                    Background="#80101319">
+                    Background="{StaticResource Brush.Content}">
                 <Grid>
                     <ContentControl x:Name="PageHost" Focusable="False" IsTabStop="False">
                         <ContentControl.RenderTransform>
@@ -204,7 +204,7 @@
 
                     <!-- Errors: plain words, details in the log (SPEC §8.8) -->
                     <Border Style="{StaticResource Notice}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,16,0,0" MaxWidth="720"
-                            BorderBrush="#99FFB547" Visibility="{Binding IsErrorOpen, Converter={StaticResource BoolToVis}}">
+                            BorderBrush="{StaticResource Brush.Status.Warning.Stroke}" Visibility="{Binding IsErrorOpen, Converter={StaticResource BoolToVis}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />

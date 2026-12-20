@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using SenseBridge.App.Theme;
 
 namespace SenseBridge.App.Controls;
 
@@ -16,9 +17,9 @@ public sealed class BatteryRing : FrameworkElement
     public static readonly DependencyProperty ThicknessProperty = DependencyProperty.Register(nameof(Thickness), typeof(double),
         typeof(BatteryRing), new FrameworkPropertyMetadata(2.5, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static readonly Brush TrackBrush = Frozen(new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)));
-    private static readonly Brush LowBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x5C, 0x6C)));
-    private static readonly Brush ChargeBrush = Frozen(new SolidColorBrush(Color.FromRgb(0x3D, 0xD6, 0x8C)));
+    private static readonly Brush TrackBrush = HighContrast.Choose(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF), SystemColors.GrayTextColor);
+    private static readonly Brush LowBrush = HighContrast.Choose(Color.FromRgb(0xFF, 0x5C, 0x6C), SystemColors.HighlightColor);
+    private static readonly Brush ChargeBrush = HighContrast.Choose(Color.FromRgb(0x3D, 0xD6, 0x8C), SystemColors.HighlightColor);
 
     /// <summary>Percent, 0-100.</summary>
     public double Value

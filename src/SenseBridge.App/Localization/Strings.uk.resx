@@ -479,7 +479,7 @@
     <value>Візерунок</value>
   </data>
   <data name="Lighting.PlayerLED" xml:space="preserve">
-    <value>Індикатор гравця</value>
+    <value>Індикатор гравця {0}</value>
   </data>
   <data name="Lighting.PlayerLEDMode" xml:space="preserve">
     <value>Режим індикаторів гравця</value>

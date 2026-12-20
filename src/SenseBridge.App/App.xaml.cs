@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -27,6 +29,9 @@ public partial class App : Application, IDisposable
     private HostClient? _client;
     private bool _hostGone;
     private bool _runStarted;
+    private bool _reopening;
+    private string[] _args = [];
+    private DispatcherTimer? _contrastCheck;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -46,8 +51,14 @@ public partial class App : Application, IDisposable
         var windowCrashed = CrashGuard.BeginRun(AppName);
         _runStarted = true;
 
-        Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
-            System.Windows.Media.Color.FromRgb(0x5B, 0x8C, 0xFF), Wpf.Ui.Appearance.ApplicationTheme.Dark);
+        _args = e.Args;
+        // High contrast (SPEC §8.9): the tokens took the system colours as App.xaml loaded (HighContrastTokens).
+        if (HighContrast.IsOn)
+            Wpf.Ui.Appearance.ApplicationThemeManager.Apply(Wpf.Ui.Appearance.ApplicationTheme.HighContrast,
+                Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);
+        else
+            Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
+                System.Windows.Media.Color.FromRgb(0x5B, 0x8C, 0xFF), Wpf.Ui.Appearance.ApplicationTheme.Dark);
 
         var settings = new SettingsStore(SettingsStore.DefaultDirectory);
         settings.Load();
@@ -124,8 +135,59 @@ public partial class App : Application, IDisposable
         });
         window.Closing += (_, _) =>
         {
-            if (!_hostGone && !settings.Current.General.CloseToTray) _client.QuitHost();
+            if (!_hostGone && !_reopening && !settings.Current.General.CloseToTray) _client?.QuitHost();
         };
+
+        // Colours are fixed while the window is built, so switching high contrast (or its theme) reopens it.
+        SystemParameters.StaticPropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(SystemParameters.HighContrast)) CheckContrastSoon();
+        };
+        HwndSource.FromHwnd(new WindowInteropHelper(window).Handle)?.AddHook(WatchSystemColours);
+    }
+
+    private IntPtr WatchSystemColours(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_SYSCOLORCHANGE = 0x0015;
+        if (msg == WM_SYSCOLORCHANGE) CheckContrastSoon();
+        return IntPtr.Zero;
+    }
+
+    /// <summary>Windows sends a burst of messages for one switch; check once they have settled.</summary>
+    private void CheckContrastSoon()
+    {
+        if (_contrastCheck is null)
+        {
+            _contrastCheck = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(600) };
+            _contrastCheck.Tick += (_, _) =>
+            {
+                _contrastCheck.Stop();
+                if (!HighContrast.Changed() || _reopening) return;
+                Log.Information("High contrast changed; reopening the window");
+                _reopening = true;
+                Shutdown();
+            };
+        }
+        _contrastCheck.Stop();
+        _contrastCheck.Start();
+    }
+
+    /// <summary>
+    /// Starts a new window process once this one has let go of the host's pipe and the single-instance mutex. The
+    /// host keeps running, so the controller and its lighting do not notice.
+    /// </summary>
+    private void StartAgain()
+    {
+        try
+        {
+            var start = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+            foreach (var arg in _args) start.ArgumentList.Add(arg);
+            Process.Start(start);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Could not reopen the window");
+        }
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
@@ -156,6 +218,7 @@ public partial class App : Application, IDisposable
             Log.CloseAndFlush();
         }
         Dispose();
+        if (_reopening) StartAgain();
         base.OnExit(e);
     }
 

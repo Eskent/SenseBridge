@@ -278,15 +278,8 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Grid Width="18" Height="18" Margin="3,0">
-                                                <Ellipse Fill="#F2F4F8" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0.12}" Width="7" Height="7" />
-                                                <Ellipse Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0}">
-                                                    <Ellipse.Fill>
-                                                        <RadialGradientBrush>
-                                                            <GradientStop Offset="0" Color="#66F2F4F8" />
-                                                            <GradientStop Offset="1" Color="#00F2F4F8" />
-                                                        </RadialGradientBrush>
-                                                    </Ellipse.Fill>
-                                                </Ellipse>
+                                                <Ellipse Fill="{StaticResource Brush.Led}" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0.12}" Width="7" Height="7" />
+                                                <Ellipse Fill="{StaticResource Brush.Led.Glow}" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -305,7 +298,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:LedToggle}">
                                             <ToggleButton Width="30" Height="30" Margin="0,0,6,0" IsChecked="{Binding IsOn}" Cursor="Hand"
-                                                          FocusVisualStyle="{StaticResource Focus.Accent}" AutomationProperties.Name="{l:T Lighting.PlayerLED}">
+                                                          FocusVisualStyle="{StaticResource Focus.Accent}" AutomationProperties.Name="{Binding Name}">
                                                 <ToggleButton.Template>
                                                     <ControlTemplate TargetType="ToggleButton">
                                                         <Grid Background="Transparent">
@@ -315,7 +308,7 @@
                                                         </Grid>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsChecked" Value="True">
-                                                                <Setter TargetName="Dot" Property="Fill" Value="#F2F4F8" />
+                                                                <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Led}" />
                                                                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
