@@ -122,7 +122,7 @@
                         <StackPanel>
                             <TextBlock Text="{l:T Lab.Battery}" Style="{StaticResource Text.Caption}" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding BatteryText}" Style="{StaticResource Text.Stat}" />
+                                <controls:CountText Value="{Binding Battery}" Style="{StaticResource Text.Stat}" />
                                 <TextBlock Text="%" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="4,0,0,4" />
                             </StackPanel>
                         </StackPanel>

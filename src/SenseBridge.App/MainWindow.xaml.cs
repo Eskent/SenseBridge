@@ -227,6 +227,7 @@ public partial class MainWindow : FluentWindow, IDisposable
     private void ApplyAppearance()
     {
         var a = _settings.Current.Appearance;
+        Motion.Reduce = ReduceMotion;
         // Mica stays on; "transparency off" covers it with the solid base colour. Switching WindowBackdropType on a
         // live window makes WPF-UI rebuild its window chrome, which throws (blank page and a crash report).
         var transparent = a.Transparency && WindowsTransparencyOn() && !HighContrast.IsOn;

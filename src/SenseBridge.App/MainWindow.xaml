@@ -78,8 +78,8 @@
                             <TextBlock Text="{Binding SelectedDevice.TransportText}" Style="{StaticResource Text.Caption}" Margin="4,0,0,0" VerticalAlignment="Center" />
                             <controls:BatteryRing Width="16" Height="16" Margin="12,0,6,0" Value="{Binding SelectedDevice.Battery}"
                                                   IsCharging="{Binding SelectedDevice.IsCharging}" VerticalAlignment="Center" />
-                            <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center" TextWrapping="NoWrap"
-                                       Text="{Binding SelectedDevice.Battery, StringFormat={}{0} %}" />
+                            <controls:CountText Style="{StaticResource Text.Caption}" VerticalAlignment="Center" TextWrapping="NoWrap"
+                                                Value="{Binding SelectedDevice.Battery}" Format="{}{0:0} %" />
                             <ui:SymbolIcon Symbol="ChevronDown24" FontSize="12" Margin="8,0,0,0" Foreground="{StaticResource Brush.Text.Tertiary}"
                                            VerticalAlignment="Center" Visibility="{Binding HasSeveralDevices, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>

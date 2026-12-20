@@ -82,7 +82,7 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _jitterText = "—";
     [ObservableProperty] private string _lostText = "—";
     [ObservableProperty] private string _outputText = "—";
-    [ObservableProperty] private string _batteryText = "—";
+    [ObservableProperty] private double _battery = double.NaN;
     [ObservableProperty] private bool _isSimpleMode;
     [ObservableProperty] private string _pressedText = " ";
     [ObservableProperty] private string _sticksText = "—";
@@ -158,7 +158,7 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
         JitterText = inRate.Total > 1 ? string.Create(Inv, $"{inRate.MinIntervalMs:0.0}–{inRate.MaxIntervalMs:0.0}") : "—";
         LostText = inRate.Lost.ToString(Inv);
         OutputText = stats.OutputReports.ToString(Inv);
-        BatteryText = $"{st.BatteryPercent}";
+        Battery = st.BatteryPercent;
         LightbarText = string.Create(Inv, $"#{o.LightbarR:X2}{o.LightbarG:X2}{o.LightbarB:X2}");
         MotorLeftLevel = o.RumbleLeft / 255.0;
         MotorRightLevel = o.RumbleRight / 255.0;

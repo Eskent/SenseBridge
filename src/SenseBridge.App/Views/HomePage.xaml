@@ -94,7 +94,7 @@
                             <controls:BatteryRing Width="44" Height="44" Thickness="4" Value="{Binding Shell.SelectedDevice.Battery}"
                                                   IsCharging="{Binding Shell.SelectedDevice.IsCharging}" />
                             <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Shell.SelectedDevice.Battery, StringFormat={}{0} %}" Style="{StaticResource Text.Subtitle}" />
+                                <controls:CountText Value="{Binding Shell.SelectedDevice.Battery}" Format="{}{0:0} %" Style="{StaticResource Text.Subtitle}" />
                                 <TextBlock Text="{Binding Shell.SelectedDevice.BatteryText}" Style="{StaticResource Text.Caption}" />
                             </StackPanel>
                         </Grid>
