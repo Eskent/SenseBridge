@@ -147,6 +147,15 @@ public sealed partial class LocalizationTests
         used.UnionWith(TriggerMode().Matches(modes).Select(m => $"Trigger.Mode.{m.Groups[1].Value}"));
         used.UnionWith(TriggerParam().Matches(modes).Select(m => $"Trigger.Param.{m.Groups[1].Value}"));
 
+        // Emulation: modes and virtual device names by EmulationMode, driver cards by the keys the page passes.
+        foreach (var mode in Enum.GetValues<SenseBridge.Virtual.EmulationMode>())
+        {
+            used.Add($"Emulation.Mode.{mode}");
+            if (mode != SenseBridge.Virtual.EmulationMode.Off) used.Add($"Emulation.Device.{mode}");
+        }
+        used.UnionWith(DriverCard().Matches(Read("SenseBridge.App/ViewModels/VirtualDevicesViewModel.cs"))
+            .Select(m => $"Emulation.Driver.{m.Groups[1].Value}"));
+
         // Zone names come from TriggerEffects.TryGetZone in Core.
         var core = Read("SenseBridge.Core/Triggers/TriggerEffects.cs");
         var zone = core[core.IndexOf("TryGetZone", StringComparison.Ordinal)..core.IndexOf("public static void Off", StringComparison.Ordinal)];
@@ -193,4 +202,7 @@ public sealed partial class LocalizationTests
 
     [GeneratedRegex(@"""(\w+)""")]
     private static partial Regex Quoted();
+
+    [GeneratedRegex(@"new\(""(\w+)"", ""[^""]+"", \w+Page")]
+    private static partial Regex DriverCard();
 }

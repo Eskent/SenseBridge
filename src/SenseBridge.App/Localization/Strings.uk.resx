@@ -154,6 +154,96 @@
   <data name="Effect.Static.Hint" xml:space="preserve">
     <value>Один колір, світить постійно.</value>
   </data>
+  <data name="Emulation.DemoNote" xml:space="preserve">
+    <value>Недоступно в демо-режимі: немає справжнього контролера, якого можна замінити.</value>
+  </data>
+  <data name="Emulation.Device.DualShock4" xml:space="preserve">
+    <value>DualShock 4</value>
+  </data>
+  <data name="Emulation.Device.Xbox360" xml:space="preserve">
+    <value>контролер Xbox 360</value>
+  </data>
+  <data name="Emulation.Driver.HidHide" xml:space="preserve">
+    <value>Ховає справжній контролер від ігор, щоб вони бачили тільки віртуальний.</value>
+  </data>
+  <data name="Emulation.Driver.UsbIp" xml:space="preserve">
+    <value>Дає SenseBridge під’єднати віртуальний контролер. Потрібен для будь-якої емуляції.</value>
+  </data>
+  <data name="Emulation.Drivers" xml:space="preserve">
+    <value>Драйвери</value>
+  </data>
+  <data name="Emulation.DriversNote" xml:space="preserve">
+    <value>SenseBridge сам драйвери не встановлює. Встановіть їх з офіційних сторінок — ця сторінка помітить їх сама.</value>
+  </data>
+  <data name="Emulation.ErrorDemo" xml:space="preserve">
+    <value>Для емуляції потрібен справжній контролер, а в демо-режимі його немає.</value>
+  </data>
+  <data name="Emulation.ErrorDetached" xml:space="preserve">
+    <value>Windows від’єднав віртуальний контролер.</value>
+  </data>
+  <data name="Emulation.ErrorFailed" xml:space="preserve">
+    <value>Windows відповів: {0}</value>
+  </data>
+  <data name="Emulation.ErrorTitle" xml:space="preserve">
+    <value>Не вдалося запустити емуляцію</value>
+  </data>
+  <data name="Emulation.ErrorUsbipMissing" xml:space="preserve">
+    <value>Спершу встановіть usbip-win2: Емуляція → Драйвери.</value>
+  </data>
+  <data name="Emulation.ErrorUsbipUnknown" xml:space="preserve">
+    <value>Цей випуск usbip-win2 новіший, ніж знає SenseBridge. Оновіть SenseBridge.</value>
+  </data>
+  <data name="Emulation.ErrorUsbipUnsafe" xml:space="preserve">
+    <value>Цей випуск usbip-win2 (0.9.7.8) відомий тим, що ламає Windows. Встановіть новіший.</value>
+  </data>
+  <data name="Emulation.GamesSee" xml:space="preserve">
+    <value>Віртуальний {0}</value>
+  </data>
+  <data name="Emulation.Hidden" xml:space="preserve">
+    <value>Справжній контролер від них приховано.</value>
+  </data>
+  <data name="Emulation.HowGamesSee" xml:space="preserve">
+    <value>Яким його бачать ігри</value>
+  </data>
+  <data name="Emulation.Mode.DualShock4" xml:space="preserve">
+    <value>DualShock 4</value>
+  </data>
+  <data name="Emulation.Mode.Off" xml:space="preserve">
+    <value>Як є</value>
+  </data>
+  <data name="Emulation.Mode.Xbox360" xml:space="preserve">
+    <value>Xbox 360</value>
+  </data>
+  <data name="Emulation.NoController" xml:space="preserve">
+    <value>Під’єднайте контролер, щоб вибрати, яким його бачать ігри.</value>
+  </data>
+  <data name="Emulation.Notes" xml:space="preserve">
+    <value>Деякі ігри з античитом не люблять віртуальні контролери: для них лишайте емуляцію вимкненою. Якщо в Steam Input увімкнено підтримку PlayStation, Steam теж може передавати іграм віртуальний контролер.</value>
+  </data>
+  <data name="Emulation.NotHidden" xml:space="preserve">
+    <value>HidHide не встановлено, тож вони бачать і справжній.</value>
+  </data>
+  <data name="Emulation.OpenPage" xml:space="preserve">
+    <value>Відкрити сторінку завантаження</value>
+  </data>
+  <data name="Emulation.PanicNote" xml:space="preserve">
+    <value>Від’єднує всі віртуальні контролери й знову показує іграм справжні.</value>
+  </data>
+  <data name="Emulation.StatusOff" xml:space="preserve">
+    <value>Ігри бачать контролер таким, який він є.</value>
+  </data>
+  <data name="Emulation.StatusOn" xml:space="preserve">
+    <value>Ігри бачать віртуальний {0}.</value>
+  </data>
+  <data name="Emulation.Subtitle" xml:space="preserve">
+    <value>Покажіть іграм контролер як Xbox 360 або DualShock 4. SenseBridge і далі читає справжній, тож підсвічування й тригери працюють.</value>
+  </data>
+  <data name="Emulation.Switching" xml:space="preserve">
+    <value>Перемикаю…</value>
+  </data>
+  <data name="Emulation.VirtualDualSenseLater" xml:space="preserve">
+    <value>Віртуальний DualSense · фаза 5</value>
+  </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>Усі сцени</value>
   </data>
@@ -206,7 +296,7 @@
     <value>Один zip для підтримки, особисті дані приховано</value>
   </data>
   <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
-    <value>Потрібні лише для того, щоб ігри бачили контролер Xbox або віртуальний DualSense. Зараз нічого не встановлюється: це з’явиться разом зі сторінкою «Емуляція» у фазі 4.</value>
+    <value>Потрібні лише для того, щоб ігри бачили віртуальний контролер Xbox 360 або DualShock 4. Встановіть їх з офіційних сторінок на сторінці «Емуляція».</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Відкрити параметри Bluetooth</value>
@@ -583,9 +673,6 @@
   <data name="Nav.virtual" xml:space="preserve">
     <value>Емуляція</value>
   </data>
-  <data name="Nav.virtual.Blurb" xml:space="preserve">
-    <value>Xbox 360, DualShock 4 або віртуальний DualSense для ігор, приховування справжнього контролера, стан драйверів і аварійне відновлення.</value>
-  </data>
   <data name="Notice.CloseOtherApps" xml:space="preserve">
     <value>{0}. Закрийте інші програми для контролерів (Steam із підтримкою PlayStation, DS4Windows, DSX) і під’єднайте контролер знову.</value>
   </data>
@@ -614,10 +701,10 @@
     <value>Драйвери для ігор (необов’язково)</value>
   </data>
   <data name="Onboarding.DualShock4Phase4" xml:space="preserve">
-    <value>DualShock 4 · фаза 4</value>
+    <value>DualShock 4</value>
   </data>
   <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
-    <value>Поки що ігри бачать контролер саме таким, який він є. Режими емуляції з’являться разом із драйверами.</value>
+    <value>Ігри бачать контролер таким, який він є. Щоб показати їм Xbox 360 або DualShock 4, після налаштування відкрийте «Емуляцію».</value>
   </data>
   <data name="Onboarding.Found" xml:space="preserve">
     <value> знайдено · </value>
@@ -647,7 +734,7 @@
     <value>Далі</value>
   </data>
   <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
-    <value>Зараз нічого не встановлюється. Їх можна встановити пізніше на сторінці «Емуляція» (фаза 4), а аварійне відновлення скасовує все.</value>
+    <value>SenseBridge сам їх не встановлює: сторінка «Емуляція» відкриває їхні офіційні сторінки. Аварійне відновлення скасовує все, що змінює SenseBridge.</value>
   </data>
   <data name="Onboarding.OlderFallbackForXbox360" xml:space="preserve">
     <value>старіший запасний варіант для емуляції Xbox 360 і DS4</value>
@@ -677,7 +764,7 @@
     <value>Очікую на контролер…</value>
   </data>
   <data name="Onboarding.Xbox360Phase4" xml:space="preserve">
-    <value>Xbox 360 · фаза 4</value>
+    <value>Xbox 360</value>
   </data>
   <data name="Onboarding.YourDualSenseFullyYours" xml:space="preserve">
     <value>Ваш DualSense — повністю ваш.</value>
@@ -866,7 +953,7 @@
     <value>Прозорість</value>
   </data>
   <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
-    <value>Скасовує всі зміни в системі, які зробив SenseBridge. Зараз їх немає; приховування контролера від ігор з’явиться у фазі 4.</value>
+    <value>Скасовує всі зміни в системі, які зробив SenseBridge: від’єднує віртуальні контролери й знову показує іграм приховані.</value>
   </data>
   <data name="Settings.Updates" xml:space="preserve">
     <value>Оновлення</value>

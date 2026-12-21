@@ -154,6 +154,96 @@ The crash report could not be saved.</value>
   <data name="Effect.Static.Hint" xml:space="preserve">
     <value>One colour, always on.</value>
   </data>
+  <data name="Emulation.DemoNote" xml:space="preserve">
+    <value>Not available in demo mode: there is no real controller to stand in for.</value>
+  </data>
+  <data name="Emulation.Device.DualShock4" xml:space="preserve">
+    <value>DualShock 4</value>
+  </data>
+  <data name="Emulation.Device.Xbox360" xml:space="preserve">
+    <value>Xbox 360 controller</value>
+  </data>
+  <data name="Emulation.Driver.HidHide" xml:space="preserve">
+    <value>Hides the real controller from games, so they see only the virtual one.</value>
+  </data>
+  <data name="Emulation.Driver.UsbIp" xml:space="preserve">
+    <value>Lets SenseBridge plug in a virtual controller. Needed for any emulation.</value>
+  </data>
+  <data name="Emulation.Drivers" xml:space="preserve">
+    <value>Drivers</value>
+  </data>
+  <data name="Emulation.DriversNote" xml:space="preserve">
+    <value>SenseBridge never installs drivers itself. Install them from their official pages; this page notices them by itself.</value>
+  </data>
+  <data name="Emulation.ErrorDemo" xml:space="preserve">
+    <value>Emulation needs a real controller; demo mode has none.</value>
+  </data>
+  <data name="Emulation.ErrorDetached" xml:space="preserve">
+    <value>Windows unplugged the virtual controller.</value>
+  </data>
+  <data name="Emulation.ErrorFailed" xml:space="preserve">
+    <value>Windows said: {0}</value>
+  </data>
+  <data name="Emulation.ErrorTitle" xml:space="preserve">
+    <value>Emulation could not start</value>
+  </data>
+  <data name="Emulation.ErrorUsbipMissing" xml:space="preserve">
+    <value>Install usbip-win2 first: Virtual devices → Drivers.</value>
+  </data>
+  <data name="Emulation.ErrorUsbipUnknown" xml:space="preserve">
+    <value>This usbip-win2 release is newer than SenseBridge knows. Update SenseBridge.</value>
+  </data>
+  <data name="Emulation.ErrorUsbipUnsafe" xml:space="preserve">
+    <value>This usbip-win2 release (0.9.7.8) is known to crash Windows. Install a newer one.</value>
+  </data>
+  <data name="Emulation.GamesSee" xml:space="preserve">
+    <value>A virtual {0}</value>
+  </data>
+  <data name="Emulation.Hidden" xml:space="preserve">
+    <value>The real controller is hidden from them.</value>
+  </data>
+  <data name="Emulation.HowGamesSee" xml:space="preserve">
+    <value>How games see it</value>
+  </data>
+  <data name="Emulation.Mode.DualShock4" xml:space="preserve">
+    <value>DualShock 4</value>
+  </data>
+  <data name="Emulation.Mode.Off" xml:space="preserve">
+    <value>As it is</value>
+  </data>
+  <data name="Emulation.Mode.Xbox360" xml:space="preserve">
+    <value>Xbox 360</value>
+  </data>
+  <data name="Emulation.NoController" xml:space="preserve">
+    <value>Connect a controller to choose how games see it.</value>
+  </data>
+  <data name="Emulation.Notes" xml:space="preserve">
+    <value>Some games with anti-cheat do not like virtual controllers: keep emulation off for them. With PlayStation support on in Steam Input, Steam may also pass the virtual controller to games.</value>
+  </data>
+  <data name="Emulation.NotHidden" xml:space="preserve">
+    <value>HidHide is not installed, so they also see the real one.</value>
+  </data>
+  <data name="Emulation.OpenPage" xml:space="preserve">
+    <value>Open download page</value>
+  </data>
+  <data name="Emulation.PanicNote" xml:space="preserve">
+    <value>Unplugs every virtual controller and shows the real ones to games again.</value>
+  </data>
+  <data name="Emulation.StatusOff" xml:space="preserve">
+    <value>Games see the controller as it is.</value>
+  </data>
+  <data name="Emulation.StatusOn" xml:space="preserve">
+    <value>Games see a virtual {0}.</value>
+  </data>
+  <data name="Emulation.Subtitle" xml:space="preserve">
+    <value>Show games your controller as an Xbox 360 controller or a DualShock 4. SenseBridge keeps reading the real one, so lighting and triggers keep working.</value>
+  </data>
+  <data name="Emulation.Switching" xml:space="preserve">
+    <value>Switching…</value>
+  </data>
+  <data name="Emulation.VirtualDualSenseLater" xml:space="preserve">
+    <value>Virtual DualSense · phase 5</value>
+  </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>All scenes</value>
   </data>
@@ -206,7 +296,7 @@ The crash report could not be saved.</value>
     <value>One zip for support, personal data masked</value>
   </data>
   <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
-    <value>Only needed to show games an Xbox or virtual DualSense controller. Nothing is installed now; that comes with Virtual devices in Phase 4.</value>
+    <value>Only needed to show games a virtual Xbox 360 controller or DualShock 4. Install them from their official pages on Virtual devices.</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Open Bluetooth settings</value>
@@ -583,9 +673,6 @@ The crash report could not be saved.</value>
   <data name="Nav.virtual" xml:space="preserve">
     <value>Virtual devices</value>
   </data>
-  <data name="Nav.virtual.Blurb" xml:space="preserve">
-    <value>Xbox 360, DualShock 4 or Virtual DualSense for games, hiding the real controller, driver status and Panic restore.</value>
-  </data>
   <data name="Notice.CloseOtherApps" xml:space="preserve">
     <value>{0}. Close other controller apps (Steam with PlayStation support, DS4Windows, DSX) and reconnect.</value>
   </data>
@@ -614,10 +701,10 @@ The crash report could not be saved.</value>
     <value>Drivers for games (optional)</value>
   </data>
   <data name="Onboarding.DualShock4Phase4" xml:space="preserve">
-    <value>DualShock 4 · Phase 4</value>
+    <value>DualShock 4</value>
   </data>
   <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
-    <value>For now games see the controller exactly as it is. Emulation modes arrive with the drivers.</value>
+    <value>Games see the controller as it is. To show them an Xbox 360 controller or a DualShock 4, open Virtual devices after setup.</value>
   </data>
   <data name="Onboarding.Found" xml:space="preserve">
     <value> found · </value>
@@ -647,7 +734,7 @@ The crash report could not be saved.</value>
     <value>Next</value>
   </data>
   <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
-    <value>Nothing is installed now. You can install them later on the Virtual devices page (Phase 4), and Panic restore undoes everything.</value>
+    <value>SenseBridge never installs them itself: the Virtual devices page opens their official pages. Panic restore undoes everything SenseBridge changes.</value>
   </data>
   <data name="Onboarding.OlderFallbackForXbox360" xml:space="preserve">
     <value>older fallback for Xbox 360 and DS4 emulation</value>
@@ -677,7 +764,7 @@ The crash report could not be saved.</value>
     <value>Waiting for a controller…</value>
   </data>
   <data name="Onboarding.Xbox360Phase4" xml:space="preserve">
-    <value>Xbox 360 · Phase 4</value>
+    <value>Xbox 360</value>
   </data>
   <data name="Onboarding.YourDualSenseFullyYours" xml:space="preserve">
     <value>Your DualSense, fully yours.</value>
@@ -866,7 +953,7 @@ The crash report could not be saved.</value>
     <value>Transparency</value>
   </data>
   <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
-    <value>Undoes every system change SenseBridge made. Today there are none; hiding the controller from games arrives in Phase 4.</value>
+    <value>Undoes every system change SenseBridge made: unplugs virtual controllers and shows hidden ones to games again.</value>
   </data>
   <data name="Settings.Updates" xml:space="preserve">
     <value>Updates</value>

@@ -11,6 +11,7 @@ using SenseBridge.Ipc;
 using SenseBridge.Logging;
 using SenseBridge.Protocol;
 using SenseBridge.Settings;
+using SenseBridge.Virtual;
 using Wpf.Ui.Controls;
 
 namespace SenseBridge.App.ViewModels;
@@ -47,6 +48,15 @@ public sealed partial class DeviceItemViewModel(IControllerView session) : Obser
     [ObservableProperty] private int _battery;
     [ObservableProperty] private bool _isCharging;
     [ObservableProperty] private string _batteryText = "";
+    [ObservableProperty] private EmulationMode _emulation;
+    [ObservableProperty] private bool _hidden;
+
+    /// <summary>Home's "Games see" line.</summary>
+    public string GamesSeeText => Emulation == EmulationMode.Off
+        ? Loc.T("Home.ThisControllerAsItIs")
+        : Loc.F("Emulation.GamesSee", Loc.T($"Emulation.Device.{Emulation}"));
+
+    partial void OnEmulationChanged(EmulationMode value) => OnPropertyChanged(nameof(GamesSeeText));
 
     /// <summary>Refreshes battery fields (about twice a second) and texts after a language change.</summary>
     public void Refresh()
@@ -61,6 +71,7 @@ public sealed partial class DeviceItemViewModel(IControllerView session) : Obser
             _ => "Battery.OnBattery",
         });
         OnPropertyChanged(nameof(TransportText));
+        OnPropertyChanged(nameof(GamesSeeText));
     }
 }
 
@@ -91,7 +102,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new("haptics", SymbolRegular.PhoneVibrate24, 6),
             new("mapping", SymbolRegular.XboxController24, 4),
             new("profiles", SymbolRegular.Layer24, 4),
-            new("virtual", SymbolRegular.PlugConnected24, 4),
+            new("virtual", SymbolRegular.PlugConnected24),
             new("mods", SymbolRegular.PuzzlePiece24, 8),
             new("lab", SymbolRegular.Beaker24),
         ];
@@ -110,6 +121,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _host.DeviceRemoved += (d, _) => _dispatcher.BeginInvoke(() => OnDisconnected(d));
         _host.Notice += (kind, title, text, path) => _dispatcher.BeginInvoke(() => OnNotice(kind, title, text, path));
         _host.Bluetooth += b => _dispatcher.BeginInvoke(() => ShowBluetooth(b));
+        _host.EmulationChanged += (d, error) => _dispatcher.BeginInvoke(() => OnEmulation(d, error));
 
         foreach (var d in _host.Devices) OnConnected(d);
         IsDemo = _host.IsDemo;
@@ -267,6 +279,34 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
         SteamRunning = ConflictCheck.SteamRunning();
     }
+
+    // ── Emulation ──────────────────────────────────────────────────────────
+
+    /// <summary>A controller's emulation changed (on the UI thread); the string is an error code or null.</summary>
+    public event Action<RemoteController, string?>? EmulationChanged;
+
+    private void OnEmulation(RemoteController device, string? error)
+    {
+        if (Devices.FirstOrDefault(d => d.Session == device) is { } item)
+        {
+            item.Emulation = device.Emulation;
+            item.Hidden = device.Hidden;
+        }
+        EmulationChanged?.Invoke(device, error);
+        if (error is not null) ShowError(Loc.T("Emulation.ErrorTitle"), EmulationError(error));
+    }
+
+    /// <summary>The host's error codes in the interface language (see the host's EmulationService).</summary>
+    public static string EmulationError(string code) => code switch
+    {
+        "demo" => Loc.T("Emulation.ErrorDemo"),
+        "usbip-missing" => Loc.T("Emulation.ErrorUsbipMissing"),
+        "usbip-unsafe" => Loc.T("Emulation.ErrorUsbipUnsafe"),
+        "usbip-unknown" => Loc.T("Emulation.ErrorUsbipUnknown"),
+        "detached" => Loc.T("Emulation.ErrorDetached"),
+        _ when code.StartsWith("failed:", StringComparison.Ordinal) => Loc.F("Emulation.ErrorFailed", code[7..]),
+        _ => code,
+    };
 
     // ── Notices ────────────────────────────────────────────────────────────
 

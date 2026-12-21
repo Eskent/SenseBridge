@@ -114,7 +114,7 @@
                             <TextBlock Grid.Row="1" Text="{l:T Home.Profile}" Style="{StaticResource Text.Caption}" Margin="0,0,20,6" />
                             <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T Home.DefaultProfilesArriveInPhase}" Style="{StaticResource Text.Body}" Margin="0,0,0,6" />
                             <TextBlock Grid.Row="2" Text="{l:T Home.GamesSee}" Style="{StaticResource Text.Caption}" Margin="0,0,20,0" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{l:T Home.ThisControllerAsItIs}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Shell.SelectedDevice.GamesSeeText}" Style="{StaticResource Text.Body}" />
                         </Grid>
                     </StackPanel>
                 </Grid>

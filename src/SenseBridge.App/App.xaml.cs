@@ -98,6 +98,7 @@ public partial class App : Application, IDisposable
         builder.Services.AddSingleton<LabViewModel>();
         builder.Services.AddSingleton<HomeViewModel>();
         builder.Services.AddSingleton<SettingsViewModel>();
+        builder.Services.AddSingleton<VirtualDevicesViewModel>();
         builder.Services.AddSingleton<OnboardingViewModel>();
         builder.Services.AddSingleton<Func<NavItem, FrameworkElement>>(sp => item => item.Key switch
         {
@@ -105,6 +106,7 @@ public partial class App : Application, IDisposable
             "lighting" => new LightingPage(sp.GetRequiredService<LightingViewModel>()),
             "lab" => new LabPage(sp.GetRequiredService<LabViewModel>(), sp.GetRequiredService<ShellViewModel>()),
             "settings" => new SettingsPage(sp.GetRequiredService<SettingsViewModel>()),
+            "virtual" => new VirtualDevicesPage(sp.GetRequiredService<VirtualDevicesViewModel>()),
             _ => new ComingSoonPage(item, sp.GetRequiredService<ShellViewModel>()),
         });
         builder.Services.AddSingleton<MainWindow>();

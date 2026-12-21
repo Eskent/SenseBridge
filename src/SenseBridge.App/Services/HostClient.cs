@@ -7,6 +7,7 @@ using SenseBridge.Ipc;
 using SenseBridge.Lighting;
 using SenseBridge.Protocol;
 using SenseBridge.Threading;
+using SenseBridge.Virtual;
 using Serilog;
 
 namespace SenseBridge.App.Services;
@@ -26,6 +27,12 @@ public sealed class RemoteController(int id, ControllerKind kind, Transport tran
     public int StateVersion => _state.Version;
     public int OutputVersion => _output.Version;
     public ControllerStats Stats { get; internal set; } = ControllerStats.Empty;
+
+    /// <summary>How games see this controller (Phase 4).</summary>
+    public EmulationMode Emulation { get; internal set; }
+
+    /// <summary>The real controller is hidden from games while a virtual one stands in.</summary>
+    public bool Hidden { get; internal set; }
 
     public ControllerState GetState() => _state.Read();
 
@@ -61,6 +68,9 @@ public sealed class HostClient : IDisposable
     public event Action<BluetoothSummary>? Bluetooth;
     public event Action<bool, string?, long>? Recording;
     public event Action<HostPerfSample>? HostPerf;
+
+    /// <summary>A controller's emulation changed; the string is an error code or null (see the host's EmulationService).</summary>
+    public event Action<RemoteController, string?>? EmulationChanged;
     public event Action? ActivateRequested;
     public event Action? Disconnected;
 
@@ -261,6 +271,18 @@ public sealed class HostClient : IDisposable
                     HostPerf?.Invoke(new HostPerfSample(sample, on, ticks, lat));
                     break;
                 }
+            case MessageType.Emulation:
+                {
+                    var d = Get(r.I32());
+                    var mode = (EmulationMode)r.U8();
+                    var hidden = r.Bool();
+                    var error = r.Str();
+                    if (d is null) break;
+                    d.Emulation = mode;
+                    d.Hidden = hidden;
+                    EmulationChanged?.Invoke(d, error);
+                    break;
+                }
             case MessageType.Activate:
                 ActivateRequested?.Invoke();
                 break;
@@ -300,6 +322,10 @@ public sealed class HostClient : IDisposable
     public void RefreshBluetooth() => Send(w => w.Begin(MessageType.RefreshBluetooth));
 
     public void PanicRestore() => Send(w => w.Begin(MessageType.PanicRestore));
+
+    /// <summary>Shows the controller to games as a virtual one, or as it is (Off). The answer comes as EmulationChanged.</summary>
+    public void SetEmulation(IControllerView device, EmulationMode mode) =>
+        Send(w => w.Begin(MessageType.SetEmulation).I32(device.Id).U8((byte)mode));
 
     public void SetPerfProbe(bool on) => Send(w => w.Begin(MessageType.SetPerfProbe).Bool(on));
 
