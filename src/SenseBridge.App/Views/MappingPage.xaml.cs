@@ -46,6 +46,10 @@ public partial class MappingPage : UserControl, ILivePage
                 _heldModifiers.Clear();
                 KeyBox.Focus();
                 break;
+            case nameof(MappingViewModel.Recording) when _vm.Recording:
+                // Keys go to the record button while recording.
+                Dispatcher.BeginInvoke(() => RecordButton.Focus());
+                break;
         }
     }
 
@@ -71,6 +75,7 @@ public partial class MappingPage : UserControl, ILivePage
         _last = s;
         _hasLast = true;
         Preview(s);
+        _vm.ShowGyro(s);
     }
 
     /// <summary>Pressing a control on the controller selects it here: the quickest way to find a button.</summary>
@@ -199,5 +204,42 @@ public partial class MappingPage : UserControl, ILivePage
         if (AddKeyBox.SelectedItem is not Choice<string> key) return;
         _vm.AddKeyCommand.Execute(key);
         AddKeyBox.SelectedItem = null;
+    }
+
+    // ── Macros: recording keys on the record button, and the "add a step" lists ──
+
+    private void Record_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!_vm.Recording) return;
+        e.Handled = true;
+        if (!e.IsRepeat && NameOf(e) is { } name) _vm.RecordKey(name, true, Environment.TickCount64);
+    }
+
+    private void Record_PreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        if (!_vm.Recording) return;
+        e.Handled = true;
+        if (NameOf(e) is { } name) _vm.RecordKey(name, false, Environment.TickCount64);
+    }
+
+    private void AddPadBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AddPadBox.SelectedItem is not Choice<Buttons> button) return;
+        _vm.AddPadPressCommand.Execute(button);
+        AddPadBox.SelectedItem = null;
+    }
+
+    private void AddClickBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AddClickBox.SelectedItem is not Choice<SenseBridge.Profiles.MouseAction> mouse) return;
+        _vm.AddClickCommand.Execute(mouse);
+        AddClickBox.SelectedItem = null;
+    }
+
+    private void AddKeyStepBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AddKeyStepBox.SelectedItem is not Choice<string> key) return;
+        _vm.AddKeyPressCommand.Execute(key);
+        AddKeyStepBox.SelectedItem = null;
     }
 }

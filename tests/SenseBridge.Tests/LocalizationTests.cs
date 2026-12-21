@@ -165,6 +165,10 @@ public sealed partial class LocalizationTests
         used.UnionWith(Enum.GetNames<SenseBridge.Profiles.MouseAction>().Select(n => $"Mapping.Mouse.{n}"));
         used.UnionWith(Enum.GetNames<SenseBridge.Profiles.StickOutput>().Select(n => $"Mapping.Stick.{n}"));
         used.UnionWith(Enum.GetNames<SenseBridge.Profiles.DeadZoneShape>().Select(n => $"Mapping.Shape.{n}"));
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.GyroOutput>().Select(n => $"Mapping.Gyro.{n}"));
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.GyroActivation>().Select(n => $"Mapping.GyroWhen.{n}"));
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.TouchpadMode>().Select(n => $"Mapping.Touch.{n}"));
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.TouchZoneLayout>().Select(n => $"Mapping.Zones.{n}"));
 
         // Zone names come from TriggerEffects.TryGetZone in Core.
         var core = Read("SenseBridge.Core/Triggers/TriggerEffects.cs");
@@ -216,6 +220,6 @@ public sealed partial class LocalizationTests
     [GeneratedRegex(@"new\(""(\w+)"", ""[^""]+"", \w+Page")]
     private static partial Regex DriverCard();
 
-    [GeneratedRegex(@"new\(""(\w+)"", ""(\w+)""\)")]
+    [GeneratedRegex(@"new\(""([\w.]+)"", ""(\w+)""\)")]
     private static partial Regex MappingControl();
 }

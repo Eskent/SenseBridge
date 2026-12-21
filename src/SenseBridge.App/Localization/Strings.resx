@@ -103,6 +103,9 @@ The crash report could not be saved.</value>
   <data name="Control.FnRight" xml:space="preserve">
     <value>Right Fn</value>
   </data>
+  <data name="Control.Gyro" xml:space="preserve">
+    <value>Gyro</value>
+  </data>
   <data name="Control.L1" xml:space="preserve">
     <value>L1</value>
   </data>
@@ -147,6 +150,27 @@ The crash report could not be saved.</value>
   </data>
   <data name="Control.Touchpad" xml:space="preserve">
     <value>Touchpad press</value>
+  </data>
+  <data name="Control.TouchSurface" xml:space="preserve">
+    <value>Touchpad surface</value>
+  </data>
+  <data name="Control.TouchZone.BottomLeft" xml:space="preserve">
+    <value>Touchpad: bottom left</value>
+  </data>
+  <data name="Control.TouchZone.BottomRight" xml:space="preserve">
+    <value>Touchpad: bottom right</value>
+  </data>
+  <data name="Control.TouchZone.Left" xml:space="preserve">
+    <value>Touchpad: left half</value>
+  </data>
+  <data name="Control.TouchZone.Right" xml:space="preserve">
+    <value>Touchpad: right half</value>
+  </data>
+  <data name="Control.TouchZone.TopLeft" xml:space="preserve">
+    <value>Touchpad: top left</value>
+  </data>
+  <data name="Control.TouchZone.TopRight" xml:space="preserve">
+    <value>Touchpad: top right</value>
   </data>
   <data name="Control.Triangle" xml:space="preserve">
     <value>△ Triangle</value>
@@ -688,6 +712,9 @@ The crash report could not be saved.</value>
   <data name="Mapping.Action.Keys" xml:space="preserve">
     <value>Keyboard</value>
   </data>
+  <data name="Mapping.Action.Macro" xml:space="preserve">
+    <value>Macro</value>
+  </data>
   <data name="Mapping.Action.Mouse" xml:space="preserve">
     <value>Mouse</value>
   </data>
@@ -705,6 +732,21 @@ The crash report could not be saved.</value>
   </data>
   <data name="Mapping.Activation.WhileHeld" xml:space="preserve">
     <value>While held</value>
+  </data>
+  <data name="Mapping.AddClick" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Mapping.AddKeyPress" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="Mapping.AddPad" xml:space="preserve">
+    <value>Gamepad button</value>
+  </data>
+  <data name="Mapping.AddStepPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Mapping.AddWait" xml:space="preserve">
+    <value>Add a pause</value>
   </data>
   <data name="Mapping.AdminNote" xml:space="preserve">
     <value>Keys and mouse don't reach programs running as administrator.</value>
@@ -751,6 +793,12 @@ The crash report could not be saved.</value>
   <data name="Mapping.DeadZones" xml:space="preserve">
     <value>Dead zones</value>
   </data>
+  <data name="Mapping.DegPerSecond" xml:space="preserve">
+    <value>{0}°/s</value>
+  </data>
+  <data name="Mapping.DeleteMacro" xml:space="preserve">
+    <value>Delete</value>
+  </data>
   <data name="Mapping.EmulationOffText" xml:space="preserve">
     <value>Gamepad changes start working once games see a virtual controller. Keys and mouse work now.</value>
   </data>
@@ -775,6 +823,9 @@ The crash report could not be saved.</value>
   <data name="Mapping.Group.Face" xml:space="preserve">
     <value>Buttons</value>
   </data>
+  <data name="Mapping.Group.Motion" xml:space="preserve">
+    <value>Motion and touchpad</value>
+  </data>
   <data name="Mapping.Group.Shoulders" xml:space="preserve">
     <value>Bumpers and triggers</value>
   </data>
@@ -783,6 +834,48 @@ The crash report could not be saved.</value>
   </data>
   <data name="Mapping.Group.System" xml:space="preserve">
     <value>System</value>
+  </data>
+  <data name="Mapping.Gyro.LeftStick" xml:space="preserve">
+    <value>Left stick</value>
+  </data>
+  <data name="Mapping.Gyro.Mouse" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Mapping.Gyro.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Mapping.Gyro.RightStick" xml:space="preserve">
+    <value>Right stick</value>
+  </data>
+  <data name="Mapping.GyroAcceleration" xml:space="preserve">
+    <value>Acceleration</value>
+  </data>
+  <data name="Mapping.GyroButton" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="Mapping.GyroDeadZone" xml:space="preserve">
+    <value>Ignore slower than</value>
+  </data>
+  <data name="Mapping.GyroHint" xml:space="preserve">
+    <value>Turn the controller left and right, tilt it up and down. If the pointer goes the wrong way, swap the direction.</value>
+  </data>
+  <data name="Mapping.GyroNow" xml:space="preserve">
+    <value>Turning now: {0}°/s</value>
+  </data>
+  <data name="Mapping.GyroSensitivity" xml:space="preserve">
+    <value>Sensitivity</value>
+  </data>
+  <data name="Mapping.GyroWhen.Always" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="Mapping.GyroWhen.Toggle" xml:space="preserve">
+    <value>A button turns it on and off</value>
+  </data>
+  <data name="Mapping.GyroWhen.WhileHeld" xml:space="preserve">
+    <value>While a button is held</value>
+  </data>
+  <data name="Mapping.GyroWith" xml:space="preserve">
+    <value>{0} · with {1}</value>
   </data>
   <data name="Mapping.InvertX" xml:space="preserve">
     <value>Swap left and right</value>
@@ -795,6 +888,21 @@ The crash report could not be saved.</value>
   </data>
   <data name="Mapping.KeysTitle" xml:space="preserve">
     <value>Keys</value>
+  </data>
+  <data name="Mapping.MacroEmpty" xml:space="preserve">
+    <value>Record keys with their real timing, or add steps below.</value>
+  </data>
+  <data name="Mapping.MacroName" xml:space="preserve">
+    <value>Macro {0}</value>
+  </data>
+  <data name="Mapping.MacroNameHint" xml:space="preserve">
+    <value>Macro name</value>
+  </data>
+  <data name="Mapping.MacroRepeat" xml:space="preserve">
+    <value>Repeat while held</value>
+  </data>
+  <data name="Mapping.MacroTitle" xml:space="preserve">
+    <value>Macro</value>
   </data>
   <data name="Mapping.Mouse.Back" xml:space="preserve">
     <value>Back</value>
@@ -823,6 +931,12 @@ The crash report could not be saved.</value>
   <data name="Mapping.MouseTitle" xml:space="preserve">
     <value>Mouse action</value>
   </data>
+  <data name="Mapping.Ms" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="Mapping.NewMacro" xml:space="preserve">
+    <value>New macro</value>
+  </data>
   <data name="Mapping.NoOtherProfiles" xml:space="preserve">
     <value>There are no other profiles yet. Create one on the Profiles page.</value>
   </data>
@@ -844,6 +958,12 @@ The crash report could not be saved.</value>
   <data name="Mapping.ProfileTitle" xml:space="preserve">
     <value>Profile</value>
   </data>
+  <data name="Mapping.Record" xml:space="preserve">
+    <value>Record keys</value>
+  </data>
+  <data name="Mapping.Recording" xml:space="preserve">
+    <value>Recording… click to stop</value>
+  </data>
   <data name="Mapping.Reset" xml:space="preserve">
     <value>Reset</value>
   </data>
@@ -858,6 +978,36 @@ The crash report could not be saved.</value>
   </data>
   <data name="Mapping.Shape.Radial" xml:space="preserve">
     <value>Round</value>
+  </data>
+  <data name="Mapping.Step.KeyDown" xml:space="preserve">
+    <value>Press {0}</value>
+  </data>
+  <data name="Mapping.Step.KeyUp" xml:space="preserve">
+    <value>Release {0}</value>
+  </data>
+  <data name="Mapping.Step.MouseDown" xml:space="preserve">
+    <value>Press: {0}</value>
+  </data>
+  <data name="Mapping.Step.MouseUp" xml:space="preserve">
+    <value>Release: {0}</value>
+  </data>
+  <data name="Mapping.Step.PadDown" xml:space="preserve">
+    <value>Gamepad, press: {0}</value>
+  </data>
+  <data name="Mapping.Step.PadUp" xml:space="preserve">
+    <value>Gamepad, release: {0}</value>
+  </data>
+  <data name="Mapping.Step.Wait" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Mapping.StepDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Mapping.StepRemove" xml:space="preserve">
+    <value>Remove step</value>
+  </data>
+  <data name="Mapping.StepUp" xml:space="preserve">
+    <value>Move up</value>
   </data>
   <data name="Mapping.Stick.Default" xml:space="preserve">
     <value>As it is</value>
@@ -883,8 +1033,23 @@ The crash report could not be saved.</value>
   <data name="Mapping.Subtitle" xml:space="preserve">
     <value>What each button, stick and trigger does in the profile “{0}”. Changes are saved at once.</value>
   </data>
+  <data name="Mapping.ToMacro" xml:space="preserve">
+    <value>Macro: {0}</value>
+  </data>
   <data name="Mapping.ToProfile" xml:space="preserve">
     <value>Profile: {0}</value>
+  </data>
+  <data name="Mapping.Touch.Default" xml:space="preserve">
+    <value>As it is</value>
+  </data>
+  <data name="Mapping.Touch.Mouse" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Mapping.Touch.Zones" xml:space="preserve">
+    <value>Click zones</value>
+  </data>
+  <data name="Mapping.TouchMouseHint" xml:space="preserve">
+    <value>One finger moves the pointer. Click for a left click, click with two fingers for a right click.</value>
   </data>
   <data name="Mapping.Travel" xml:space="preserve">
     <value>Travel</value>
@@ -895,11 +1060,26 @@ The crash report could not be saved.</value>
   <data name="Mapping.Unchanged" xml:space="preserve">
     <value>As it is</value>
   </data>
+  <data name="Mapping.UnnamedMacro" xml:space="preserve">
+    <value>Untitled macro</value>
+  </data>
   <data name="Mapping.WhatItDoes" xml:space="preserve">
     <value>What it does</value>
   </data>
   <data name="Mapping.When" xml:space="preserve">
     <value>When</value>
+  </data>
+  <data name="Mapping.Zones.Halves" xml:space="preserve">
+    <value>Left and right</value>
+  </data>
+  <data name="Mapping.Zones.Quadrants" xml:space="preserve">
+    <value>Four corners</value>
+  </data>
+  <data name="Mapping.ZonesHint" xml:space="preserve">
+    <value>Set what each zone's click does in the list, under Motion and touchpad.</value>
+  </data>
+  <data name="Mapping.ZonesTitle" xml:space="preserve">
+    <value>Zones</value>
   </data>
   <data name="Motion.Accel" xml:space="preserve">
     <value>Accelerometer · g</value>

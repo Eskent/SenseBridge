@@ -199,6 +199,119 @@
                                          AutomationProperties.Name="{l:T Mapping.MouseTitle}" />
                             </StackPanel>
 
+                            <StackPanel Visibility="{Binding ShowsMacro, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{l:T Mapping.MacroTitle}" Style="{StaticResource Overline}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <ComboBox ItemsSource="{Binding MacroChoices}" SelectedItem="{Binding SelectedMacro}" DisplayMemberPath="Name"
+                                              MinWidth="220" AutomationProperties.Name="{l:T Mapping.MacroTitle}" />
+                                    <Button Content="{l:T Mapping.NewMacro}" Style="{StaticResource Button.Secondary}" Margin="8,0,0,0"
+                                            Command="{Binding NewMacroCommand}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource Panel.Inset}" Margin="0,0,0,12" Padding="14,12"
+                                        Visibility="{Binding ShowsMacroEditor, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:TextBox Text="{Binding MacroName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:T Mapping.MacroNameHint}"
+                                                        AutomationProperties.Name="{l:T Mapping.MacroNameHint}" />
+                                            <Button Grid.Column="1" Content="{l:T Mapping.DeleteMacro}" Style="{StaticResource Button.Subtle}" Margin="8,0,0,0"
+                                                    Foreground="{StaticResource Brush.Status.Danger}" Command="{Binding DeleteMacroCommand}" />
+                                        </Grid>
+                                        <ToggleButton x:Name="RecordButton" IsChecked="{Binding Recording}" Margin="0,0,0,8" HorizontalAlignment="Left"
+                                                      Cursor="Hand" FocusVisualStyle="{StaticResource Focus.Accent}"
+                                                      AutomationProperties.Name="{l:T Mapping.Record}" PreviewKeyDown="Record_PreviewKeyDown"
+                                                      PreviewKeyUp="Record_PreviewKeyUp">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Border x:Name="Bd" CornerRadius="{StaticResource Radius.Control}" Padding="12,7" BorderThickness="1"
+                                                            Background="{StaticResource Brush.Surface.3}" BorderBrush="{StaticResource Brush.Stroke.Subtle}">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsChecked" Value="True">
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Status.Danger}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="10" Height="10" Fill="{StaticResource Brush.Status.Danger}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <TextBlock Text="{l:T Mapping.Record}" Style="{StaticResource Text.BodyStrong}"
+                                                           Visibility="{Binding Recording, Converter={StaticResource NotBoolToVis}}" />
+                                                <TextBlock Text="{l:T Mapping.Recording}" Style="{StaticResource Text.BodyStrong}"
+                                                           Visibility="{Binding Recording, Converter={StaticResource BoolToVis}}" />
+                                            </StackPanel>
+                                        </ToggleButton>
+                                        <TextBlock Text="{l:T Mapping.MacroEmpty}" Style="{StaticResource Note}" Margin="0,0,0,8" />
+                                        <ItemsControl ItemsSource="{Binding MacroSteps}" Focusable="False" Margin="0,0,0,8">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:MacroStepItem}">
+                                                    <Grid Margin="0,0,0,4">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Body}" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0"
+                                                                    Visibility="{Binding IsWait, Converter={StaticResource BoolToVis}}">
+                                                            <ui:TextBox Text="{Binding Ms, UpdateSourceTrigger=LostFocus}" Width="90"
+                                                                        AutomationProperties.Name="{l:T Mapping.Step.Wait}" />
+                                                            <TextBlock Text="{l:T Mapping.Ms}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                            <Button Style="{StaticResource Button.Icon}" ToolTip="{l:T Mapping.StepUp}" AutomationProperties.Name="{l:T Mapping.StepUp}"
+                                                                    Command="{Binding DataContext.MoveStepUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <ui:SymbolIcon Symbol="ArrowUp16" FontSize="14" />
+                                                            </Button>
+                                                            <Button Style="{StaticResource Button.Icon}" ToolTip="{l:T Mapping.StepDown}" AutomationProperties.Name="{l:T Mapping.StepDown}"
+                                                                    Command="{Binding DataContext.MoveStepDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <ui:SymbolIcon Symbol="ArrowDown16" FontSize="14" />
+                                                            </Button>
+                                                            <Button Style="{StaticResource Button.Icon}" ToolTip="{l:T Mapping.StepRemove}" AutomationProperties.Name="{l:T Mapping.StepRemove}"
+                                                                    Command="{Binding DataContext.RemoveStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <ui:SymbolIcon Symbol="Dismiss16" FontSize="14" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <StackPanel Margin="0,0,12,4">
+                                                <TextBlock Text="{l:T Mapping.AddStepPause}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                                                <Button Content="{l:T Mapping.AddWait}" Style="{StaticResource Button.Secondary}" Command="{Binding AddWaitCommand}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,4">
+                                                <TextBlock Text="{l:T Mapping.AddPad}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                                                <ComboBox x:Name="AddPadBox" ItemsSource="{Binding PadTargets}" DisplayMemberPath="Name" MinWidth="170"
+                                                          AutomationProperties.Name="{l:T Mapping.AddPad}" SelectionChanged="AddPadBox_SelectionChanged" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,4">
+                                                <TextBlock Text="{l:T Mapping.AddClick}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                                                <ComboBox x:Name="AddClickBox" ItemsSource="{Binding MouseActions}" DisplayMemberPath="Name" MinWidth="170"
+                                                          AutomationProperties.Name="{l:T Mapping.AddClick}" SelectionChanged="AddClickBox_SelectionChanged" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,4">
+                                                <TextBlock Text="{l:T Mapping.AddKeyPress}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                                                <ComboBox x:Name="AddKeyStepBox" ItemsSource="{Binding AllKeys}" DisplayMemberPath="Name" MinWidth="140"
+                                                          AutomationProperties.Name="{l:T Mapping.AddKeyPress}" SelectionChanged="AddKeyStepBox_SelectionChanged" />
+                                            </StackPanel>
+                                        </WrapPanel>
+                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MacroRepeat}" AutomationProperties.Name="{l:T Mapping.MacroRepeat}">
+                                            <TextBlock Text="{l:T Mapping.MacroRepeat}" Style="{StaticResource Text.Body}" />
+                                        </CheckBox>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
                             <StackPanel Visibility="{Binding ShowsProfile, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{l:T Mapping.ProfileTitle}" Style="{StaticResource Overline}" />
                                 <ComboBox ItemsSource="{Binding ProfileTargets}" SelectedItem="{Binding SelectedProfileTarget}" DisplayMemberPath="Name"
@@ -243,6 +356,103 @@
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
                                 <TextBlock Text="{Binding PressPointText}" Style="{StaticResource Note}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- The gyro -->
+                        <StackPanel Visibility="{Binding IsGyro, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{l:T Mapping.GoesTo}" Style="{StaticResource Overline}" />
+                            <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding GyroOutputs}" SelectedItem="{Binding SelectedGyroOutput}"
+                                     AutomationProperties.Name="{l:T Mapping.GoesTo}" />
+                            <StackPanel Visibility="{Binding ShowsGyroSettings, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{l:T Mapping.When}" Style="{StaticResource Overline}" />
+                                <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding GyroActivations}" SelectedItem="{Binding SelectedGyroActivation}"
+                                         AutomationProperties.Name="{l:T Mapping.When}" />
+                                <Grid Margin="0,0,0,12" Visibility="{Binding ShowsGyroButton, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{l:T Mapping.GyroButton}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding GyroButtons}" SelectedItem="{Binding SelectedGyroButton}"
+                                              DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220"
+                                              AutomationProperties.Name="{l:T Mapping.GyroButton}" />
+                                </Grid>
+                                <TextBlock Text="{l:T Mapping.Response}" Style="{StaticResource Overline}" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Mapping.GyroSensitivity}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="1" Maximum="60" SmallChange="1" LargeChange="5"
+                                        Value="{Binding GyroSensitivity}" AutomationProperties.Name="{l:T Mapping.GyroSensitivity}" />
+                                <TextBlock Grid.Column="2" Text="{Binding GyroSensitivityText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Mapping.GyroAcceleration}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="2" SmallChange="0.1" LargeChange="0.5"
+                                        Value="{Binding GyroAcceleration}" AutomationProperties.Name="{l:T Mapping.GyroAcceleration}" />
+                                <TextBlock Grid.Column="2" Text="{Binding GyroAccelerationText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Mapping.GyroDeadZone}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="10" SmallChange="0.1" LargeChange="1"
+                                        Value="{Binding GyroDeadZone}" AutomationProperties.Name="{l:T Mapping.GyroDeadZone}" />
+                                <TextBlock Grid.Column="2" Text="{Binding GyroDeadZoneText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                                <TextBlock Text="{Binding GyroNowText}" Style="{StaticResource Note}" Margin="0,0,0,12" />
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GyroInvertX}" Margin="0,0,0,8"
+                                          AutomationProperties.Name="{l:T Mapping.InvertX}">
+                                    <TextBlock Text="{l:T Mapping.InvertX}" Style="{StaticResource Text.Body}" />
+                                </CheckBox>
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GyroInvertY}" Margin="0,0,0,12"
+                                          AutomationProperties.Name="{l:T Mapping.InvertY}">
+                                    <TextBlock Text="{l:T Mapping.InvertY}" Style="{StaticResource Text.Body}" />
+                                </CheckBox>
+                            </StackPanel>
+                            <TextBlock Text="{l:T Mapping.GyroHint}" Style="{StaticResource Note}" />
+                        </StackPanel>
+
+                        <!-- The touchpad surface -->
+                        <StackPanel Visibility="{Binding IsTouch, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{l:T Mapping.WhatItDoes}" Style="{StaticResource Overline}" />
+                            <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding TouchModes}" SelectedItem="{Binding SelectedTouchMode}"
+                                     AutomationProperties.Name="{l:T Mapping.WhatItDoes}" />
+                            <StackPanel Visibility="{Binding ShowsTouchSensitivity, Converter={StaticResource BoolToVis}}">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Mapping.MouseSpeed}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0.1" Maximum="3" SmallChange="0.05" LargeChange="0.25"
+                                        Value="{Binding TouchSensitivity}" AutomationProperties.Name="{l:T Mapping.MouseSpeed}" />
+                                <TextBlock Grid.Column="2" Text="{Binding TouchSensitivityText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                                <TextBlock Text="{l:T Mapping.TouchMouseHint}" Style="{StaticResource Note}" />
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding ShowsZoneLayout, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{l:T Mapping.ZonesTitle}" Style="{StaticResource Overline}" />
+                                <ListBox Style="{StaticResource Chips}" ItemsSource="{Binding ZoneLayouts}" SelectedItem="{Binding SelectedZoneLayout}"
+                                         AutomationProperties.Name="{l:T Mapping.ZonesTitle}" />
+                                <TextBlock Text="{l:T Mapping.ZonesHint}" Style="{StaticResource Note}" />
                             </StackPanel>
                         </StackPanel>
 

@@ -103,6 +103,9 @@
   <data name="Control.FnRight" xml:space="preserve">
     <value>Права Fn</value>
   </data>
+  <data name="Control.Gyro" xml:space="preserve">
+    <value>Гіроскоп</value>
+  </data>
   <data name="Control.L1" xml:space="preserve">
     <value>L1</value>
   </data>
@@ -147,6 +150,27 @@
   </data>
   <data name="Control.Touchpad" xml:space="preserve">
     <value>Натискання тачпада</value>
+  </data>
+  <data name="Control.TouchSurface" xml:space="preserve">
+    <value>Поверхня тачпада</value>
+  </data>
+  <data name="Control.TouchZone.BottomLeft" xml:space="preserve">
+    <value>Тачпад: внизу ліворуч</value>
+  </data>
+  <data name="Control.TouchZone.BottomRight" xml:space="preserve">
+    <value>Тачпад: внизу праворуч</value>
+  </data>
+  <data name="Control.TouchZone.Left" xml:space="preserve">
+    <value>Тачпад: ліва половина</value>
+  </data>
+  <data name="Control.TouchZone.Right" xml:space="preserve">
+    <value>Тачпад: права половина</value>
+  </data>
+  <data name="Control.TouchZone.TopLeft" xml:space="preserve">
+    <value>Тачпад: вгорі ліворуч</value>
+  </data>
+  <data name="Control.TouchZone.TopRight" xml:space="preserve">
+    <value>Тачпад: вгорі праворуч</value>
   </data>
   <data name="Control.Triangle" xml:space="preserve">
     <value>△ Трикутник</value>
@@ -688,6 +712,9 @@
   <data name="Mapping.Action.Keys" xml:space="preserve">
     <value>Клавіатура</value>
   </data>
+  <data name="Mapping.Action.Macro" xml:space="preserve">
+    <value>Макрос</value>
+  </data>
   <data name="Mapping.Action.Mouse" xml:space="preserve">
     <value>Миша</value>
   </data>
@@ -705,6 +732,21 @@
   </data>
   <data name="Mapping.Activation.WhileHeld" xml:space="preserve">
     <value>Поки утримується</value>
+  </data>
+  <data name="Mapping.AddClick" xml:space="preserve">
+    <value>Миша</value>
+  </data>
+  <data name="Mapping.AddKeyPress" xml:space="preserve">
+    <value>Клавіша</value>
+  </data>
+  <data name="Mapping.AddPad" xml:space="preserve">
+    <value>Кнопка геймпада</value>
+  </data>
+  <data name="Mapping.AddStepPause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="Mapping.AddWait" xml:space="preserve">
+    <value>Додати паузу</value>
   </data>
   <data name="Mapping.AdminNote" xml:space="preserve">
     <value>Клавіші й миша не доходять до програм, запущених від імені адміністратора.</value>
@@ -751,6 +793,12 @@
   <data name="Mapping.DeadZones" xml:space="preserve">
     <value>Мертві зони</value>
   </data>
+  <data name="Mapping.DegPerSecond" xml:space="preserve">
+    <value>{0}°/с</value>
+  </data>
+  <data name="Mapping.DeleteMacro" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
   <data name="Mapping.EmulationOffText" xml:space="preserve">
     <value>Заміни кнопок геймпада запрацюють, коли ігри бачитимуть віртуальний контролер. Клавіші й миша працюють уже зараз.</value>
   </data>
@@ -775,6 +823,9 @@
   <data name="Mapping.Group.Face" xml:space="preserve">
     <value>Кнопки</value>
   </data>
+  <data name="Mapping.Group.Motion" xml:space="preserve">
+    <value>Рух і тачпад</value>
+  </data>
   <data name="Mapping.Group.Shoulders" xml:space="preserve">
     <value>Бампери й тригери</value>
   </data>
@@ -783,6 +834,48 @@
   </data>
   <data name="Mapping.Group.System" xml:space="preserve">
     <value>Системні</value>
+  </data>
+  <data name="Mapping.Gyro.LeftStick" xml:space="preserve">
+    <value>Лівий стик</value>
+  </data>
+  <data name="Mapping.Gyro.Mouse" xml:space="preserve">
+    <value>Миша</value>
+  </data>
+  <data name="Mapping.Gyro.Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Mapping.Gyro.RightStick" xml:space="preserve">
+    <value>Правий стик</value>
+  </data>
+  <data name="Mapping.GyroAcceleration" xml:space="preserve">
+    <value>Прискорення</value>
+  </data>
+  <data name="Mapping.GyroButton" xml:space="preserve">
+    <value>Кнопка</value>
+  </data>
+  <data name="Mapping.GyroDeadZone" xml:space="preserve">
+    <value>Ігнорувати повільніше за</value>
+  </data>
+  <data name="Mapping.GyroHint" xml:space="preserve">
+    <value>Повертайте контролер ліворуч і праворуч, нахиляйте вгору й униз. Якщо вказівник іде не туди, поміняйте напрямок.</value>
+  </data>
+  <data name="Mapping.GyroNow" xml:space="preserve">
+    <value>Зараз поворот: {0}°/с</value>
+  </data>
+  <data name="Mapping.GyroSensitivity" xml:space="preserve">
+    <value>Чутливість</value>
+  </data>
+  <data name="Mapping.GyroWhen.Always" xml:space="preserve">
+    <value>Завжди</value>
+  </data>
+  <data name="Mapping.GyroWhen.Toggle" xml:space="preserve">
+    <value>Кнопка вмикає й вимикає</value>
+  </data>
+  <data name="Mapping.GyroWhen.WhileHeld" xml:space="preserve">
+    <value>Поки утримується кнопка</value>
+  </data>
+  <data name="Mapping.GyroWith" xml:space="preserve">
+    <value>{0} · з {1}</value>
   </data>
   <data name="Mapping.InvertX" xml:space="preserve">
     <value>Поміняти ліво й право</value>
@@ -795,6 +888,21 @@
   </data>
   <data name="Mapping.KeysTitle" xml:space="preserve">
     <value>Клавіші</value>
+  </data>
+  <data name="Mapping.MacroEmpty" xml:space="preserve">
+    <value>Запишіть клавіші з реальними паузами або додайте кроки нижче.</value>
+  </data>
+  <data name="Mapping.MacroName" xml:space="preserve">
+    <value>Макрос {0}</value>
+  </data>
+  <data name="Mapping.MacroNameHint" xml:space="preserve">
+    <value>Назва макросу</value>
+  </data>
+  <data name="Mapping.MacroRepeat" xml:space="preserve">
+    <value>Повторювати, поки утримується</value>
+  </data>
+  <data name="Mapping.MacroTitle" xml:space="preserve">
+    <value>Макрос</value>
   </data>
   <data name="Mapping.Mouse.Back" xml:space="preserve">
     <value>Назад</value>
@@ -823,6 +931,12 @@
   <data name="Mapping.MouseTitle" xml:space="preserve">
     <value>Дія миші</value>
   </data>
+  <data name="Mapping.Ms" xml:space="preserve">
+    <value>мс</value>
+  </data>
+  <data name="Mapping.NewMacro" xml:space="preserve">
+    <value>Новий макрос</value>
+  </data>
   <data name="Mapping.NoOtherProfiles" xml:space="preserve">
     <value>Інших профілів ще немає. Створіть профіль на сторінці «Профілі».</value>
   </data>
@@ -844,6 +958,12 @@
   <data name="Mapping.ProfileTitle" xml:space="preserve">
     <value>Профіль</value>
   </data>
+  <data name="Mapping.Record" xml:space="preserve">
+    <value>Записати клавіші</value>
+  </data>
+  <data name="Mapping.Recording" xml:space="preserve">
+    <value>Записую… клацніть, щоб зупинити</value>
+  </data>
   <data name="Mapping.Reset" xml:space="preserve">
     <value>Скинути</value>
   </data>
@@ -858,6 +978,36 @@
   </data>
   <data name="Mapping.Shape.Radial" xml:space="preserve">
     <value>Кругла</value>
+  </data>
+  <data name="Mapping.Step.KeyDown" xml:space="preserve">
+    <value>Натиснути {0}</value>
+  </data>
+  <data name="Mapping.Step.KeyUp" xml:space="preserve">
+    <value>Відпустити {0}</value>
+  </data>
+  <data name="Mapping.Step.MouseDown" xml:space="preserve">
+    <value>Натиснути: {0}</value>
+  </data>
+  <data name="Mapping.Step.MouseUp" xml:space="preserve">
+    <value>Відпустити: {0}</value>
+  </data>
+  <data name="Mapping.Step.PadDown" xml:space="preserve">
+    <value>Геймпад, натиснути: {0}</value>
+  </data>
+  <data name="Mapping.Step.PadUp" xml:space="preserve">
+    <value>Геймпад, відпустити: {0}</value>
+  </data>
+  <data name="Mapping.Step.Wait" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="Mapping.StepDown" xml:space="preserve">
+    <value>Нижче</value>
+  </data>
+  <data name="Mapping.StepRemove" xml:space="preserve">
+    <value>Прибрати крок</value>
+  </data>
+  <data name="Mapping.StepUp" xml:space="preserve">
+    <value>Вище</value>
   </data>
   <data name="Mapping.Stick.Default" xml:space="preserve">
     <value>Як є</value>
@@ -883,8 +1033,23 @@
   <data name="Mapping.Subtitle" xml:space="preserve">
     <value>Що робить кожна кнопка, стик і тригер у профілі «{0}». Зміни зберігаються одразу.</value>
   </data>
+  <data name="Mapping.ToMacro" xml:space="preserve">
+    <value>Макрос: {0}</value>
+  </data>
   <data name="Mapping.ToProfile" xml:space="preserve">
     <value>Профіль: {0}</value>
+  </data>
+  <data name="Mapping.Touch.Default" xml:space="preserve">
+    <value>Як є</value>
+  </data>
+  <data name="Mapping.Touch.Mouse" xml:space="preserve">
+    <value>Миша</value>
+  </data>
+  <data name="Mapping.Touch.Zones" xml:space="preserve">
+    <value>Зони натискання</value>
+  </data>
+  <data name="Mapping.TouchMouseHint" xml:space="preserve">
+    <value>Один палець рухає вказівник. Натискання — ліва кнопка, натискання двома пальцями — права.</value>
   </data>
   <data name="Mapping.Travel" xml:space="preserve">
     <value>Хід</value>
@@ -895,11 +1060,26 @@
   <data name="Mapping.Unchanged" xml:space="preserve">
     <value>Як є</value>
   </data>
+  <data name="Mapping.UnnamedMacro" xml:space="preserve">
+    <value>Макрос без назви</value>
+  </data>
   <data name="Mapping.WhatItDoes" xml:space="preserve">
     <value>Що робить</value>
   </data>
   <data name="Mapping.When" xml:space="preserve">
     <value>Коли</value>
+  </data>
+  <data name="Mapping.Zones.Halves" xml:space="preserve">
+    <value>Ліва й права</value>
+  </data>
+  <data name="Mapping.Zones.Quadrants" xml:space="preserve">
+    <value>Чотири кути</value>
+  </data>
+  <data name="Mapping.ZonesHint" xml:space="preserve">
+    <value>Що робить натискання в кожній зоні, налаштуйте у списку, у розділі «Рух і тачпад».</value>
+  </data>
+  <data name="Mapping.ZonesTitle" xml:space="preserve">
+    <value>Зони</value>
   </data>
   <data name="Motion.Accel" xml:space="preserve">
     <value>Акселерометр · g</value>
