@@ -38,8 +38,8 @@
 > [!WARNING]
 > **Early preview.** Verified on a DualSense over USB: lightbar colour, player and mute LEDs, adaptive triggers, rumble and the Lab.
 > Not yet verified on hardware: animated lighting scenes, Bluetooth, DualSense Edge and DualShock 4.
-> New and not yet verified in games: Xbox 360 and DualShock 4 emulation.
-> Not built yet: remapping, profiles, HD haptics, Virtual DualSense and mod support.
+> New and not yet verified in games: Xbox 360 and DualShock 4 emulation, remapping and per-game profiles.
+> Not built yet: gyro and touchpad as mouse, macros, HD haptics, Virtual DualSense and mod support.
 
 ## Why SenseBridge
 
@@ -80,8 +80,9 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 | ⌨️ | Keyboard navigation, names for Narrator, Windows high contrast | 🧪 | — |
 | 🌊 | HD haptics from system audio, rumble, buttons and triggers | 🗺 | 🗺 |
 | 🎮 | Xbox 360 and DualShock 4 emulation, the real controller hidden from games | 🧪 | 🧪 |
+| 🕹️ | Remapping: buttons to buttons, keys, mouse or profiles; stick dead zones and curves | 🧪 | 🧪 |
 | 🔁 | Virtual DualSense: native game triggers, haptics and speaker | 🗺 | 🗺 |
-| 🗂️ | Profiles with per-game switching | 🗺 | 🗺 |
+| 🗂️ | Profiles that switch by game, installed games found in Steam, Epic and GOG | 🧪 | 🧪 |
 | 🧩 | Mods made for DSX (UDP), WebSocket API, DSU server | 🗺 | 🗺 |
 
 <sub>✅ works, verified on hardware · 🧪 implemented, not yet verified on hardware · 🗺 planned</sub>

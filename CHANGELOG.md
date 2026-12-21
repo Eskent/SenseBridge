@@ -14,12 +14,22 @@ All notable changes to SenseBridge are documented here. The format follows
 - **Drivers card.** Shows whether usbip-win2 and HidHide are installed, with buttons to their official release pages.
   SenseBridge never installs drivers itself.
 - CLI: `emulate x360|ds4 [--no-hide]` and `xinput`, which shows what games read through XInput.
+- **Profiles.** Settings for each game: how games see the controller, what every control does, and the lighting. A
+  game's profile turns on by itself while the game is in front and stays while it runs; when it exits, your chosen
+  profile comes back. Profiles page: search, tags, last use, duplicate, import, export, reset, and installed games
+  from Steam, Epic Games and GOG. The header switches profiles.
+- **Mapping.** Pick a control on the drawing, in the list or by pressing it, then make it another gamepad button, a
+  key or a combination, a mouse button or the wheel, or a profile switch, while held or as a toggle. Sticks get dead
+  zones (round or per axis), response curves and inversion, and can drive the other stick, the mouse or the D-pad;
+  triggers get dead zones. Changing profiles never leaves a key stuck.
 
 ### Changed
 
 - Hiding the controller is written to the rollback journal before it is applied, and undone on exit, at the next start
   after a crash and by Panic restore.
 - Home shows how games see the controller; onboarding points to the Virtual devices page.
+- Lighting belongs to profiles now: your current lighting becomes the default profile's.
+- A crash while the window starts no longer leaves its process running without a window.
 - Diagnostics show the installed package version of drivers.
 
 ### Fixed

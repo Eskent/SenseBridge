@@ -106,9 +106,9 @@ switched on, its own allow-list entry). Virtual devices need no entry: they vani
 ## Virtual devices (Phase 4)
 
 ```
-DualSense ─HID─► ControllerSession read thread ─► InputSink: EmulationSession ─► DefaultMapping ─► XusbReport
-                                                                                        │ only on change
-usbip-win2 (UDE, kernel) ◄── TCP 127.0.0.1 ──► UsbIpServer ◄─────────────────────────────┘ SubmitInput
+DualSense ─HID─► ControllerSession read thread ─► InputPipeline: MappingEngine ─► EmulationSession ─► XusbReport
+                                                        │ keys, mouse (SendInput)        (by position) │ on change
+usbip-win2 (UDE, kernel) ◄── TCP 127.0.0.1 ──► UsbIpServer ◄───────────────────────────────────────────┘ SubmitInput
       │ Windows binds xusb22 → XInput games   │ interrupt OUT: rumble, LED ring
                                                └─► EmulationSession ─► host output composer ─► DualSense
 HidHide: the real controller is blocked for every program except SenseBridge.Host (allow list)
@@ -120,15 +120,38 @@ HidHide: the real controller is blocked for every program except SenseBridge.Hos
   7449 reports (Release, USB, 30 s), 0 bytes allocated. Budget §7.1: ≤ 1 ms p99.
 - A killed process takes the virtual device with it (the connection breaks); HidHide stays until the journal
   reverts it (next start or Panic restore).
-- Host: `EmulationService` (one session per controller, attaching off the pipe thread), IPC `SetEmulation` /
-  `Emulation`. CLI: `sensebridge emulate x360 [--no-hide]`, `sensebridge xinput`.
+- Host: `EmulationService` (one session per controller, as the active profile asks), IPC `Emulation` events.
+  CLI: `sensebridge emulate x360|ds4 [--no-hide]`, `sensebridge xinput`.
+
+## Profiles and mapping (Phase 4)
+
+- **Files.** One JSON file per profile in `settings\profiles\<id>.json` (`Core/Profiles`): `schemaVersion` with
+  migrations, atomic replace with a `.bak`, unreadable files skipped and never deleted. Only changed controls are
+  stored. The window writes profiles; the host only reads them and writes `profiles-state.json` (the user's choice and
+  last use). Lighting moved here from `settings.json`: the default profile takes it over once.
+- **Mapping engine** (`Core/Mapping`). A profile compiles into immutable tables; the read thread picks up a new one
+  through a single reference and maps each report into the virtual controller's state (in DualSense terms; the Xbox 360
+  pad takes buttons by position) plus keys and mouse through `SendInput`. Remaps, keys, combinations, mouse buttons and
+  wheel, hold or toggle, profile buttons (while held or switch), dead zones (inner, outer; round or per axis), response
+  curves, inversion, sticks to the other stick, the mouse or the D-pad. Zero allocations per report (test).
+- **No stuck keys.** On a profile change, a disconnect or exit the engine lets go of everything it holds, and every
+  control still held is ignored until it is released. A demo session never types or clicks.
+- **Auto-profile** (`ProfileService` in the host). `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` on its own thread tells
+  which program is in front; a profile lists exe names, exe paths or install folders (the most specific entry wins). A
+  game's profile stays while the game runs, so switching to a browser mid-game does not unplug its virtual controller;
+  when the game exits, the chosen profile comes back. Installed games come from what the stores keep: Steam's
+  `libraryfolders.vdf` and app manifests, Epic's launcher manifests, GOG's registry keys.
+- **IPC** (version 4): `Profile` (chosen, active, game) to the window; `SetProfile` and `ReloadProfiles` (optionally
+  retrying emulation) to the host. A reload recompiles the mapping only when it changed, so saving lighting never
+  releases held keys.
 
 ## Files on disk
 
 | Path | Content |
 |---|---|
 | `%APPDATA%\SenseBridge\settings.json` (+ `.bak1…5`) | Settings |
-| `%APPDATA%\SenseBridge\profiles\` | Profiles (Phase 4) |
+| `%APPDATA%\SenseBridge\profiles\` (+ `.bak`) | Profiles, one JSON file each (Phase 4) |
+| `%APPDATA%\SenseBridge\profiles-state.json` | The chosen profile and when each was last used (written by the host) |
 | `%LOCALAPPDATA%\SenseBridge\logs\{app,cli}.log` | Masked logs, 10 MB × 5 |
 | `%LOCALAPPDATA%\SenseBridge\crashes\` | Crash reports (masked) |
 | `%LOCALAPPDATA%\SenseBridge\sessions\` | Recorded session logs |
