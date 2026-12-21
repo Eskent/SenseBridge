@@ -67,6 +67,36 @@ public sealed class SystemJournal
         }
     }
 
+    /// <summary>
+    /// Undoes one change now (a feature switched off) and removes its entry. False when it could not be undone; the
+    /// entry then stays for the next exit, start or Panic restore. Never throws.
+    /// </summary>
+    public bool Revert(string id)
+    {
+        lock (_lock)
+        {
+            var all = Load();
+            var entry = all.Find(e => e.Id == id);
+            if (entry is null) return true;
+            try
+            {
+                if (!_handlers.TryGetValue(entry.Kind, out var h) || !h.Revert(entry))
+                {
+                    Log.Error("No way to revert {Kind} entry {Id}", entry.Kind, entry.Id);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Reverting {Kind} entry {Id} failed", entry.Kind, entry.Id);
+                return false;
+            }
+            all.Remove(entry);
+            SaveLocked(all);
+            return true;
+        }
+    }
+
     /// <summary>Reverts every entry (newest first). Returns (reverted, failed). Never throws.</summary>
     public (int Reverted, int Failed) RevertAll(string reason)
     {
