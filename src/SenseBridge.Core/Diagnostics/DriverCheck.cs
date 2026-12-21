@@ -30,12 +30,14 @@ public static class DriverCheck
                 continue;
             }
             using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{service}");
-            if (key is null)
+            // An uninstalled driver can leave its service key behind with only a Parameters subkey: a real
+            // installation has the driver image.
+            var image = key?.GetValue("ImagePath") as string;
+            if (string.IsNullOrWhiteSpace(image))
             {
                 result.Add(new DriverStatus(product, service, false, null, note));
                 continue;
             }
-            var image = key.GetValue("ImagePath") as string;
             result.Add(new DriverStatus(product, service, true, FileVersion(image), note));
         }
         return result;
