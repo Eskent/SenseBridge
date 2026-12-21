@@ -161,6 +161,10 @@ static int Emulate(string[] args)
         stop.Set();
     });
     stop.Wait();
+    // SPEC §7.1: input report → virtual controller ≤ 1 ms p99, nothing allocated on the read thread.
+    var latency = controller.ProcessingLatency.Snapshot();
+    Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+        $"Input report → virtual controller: p50 {latency.P50Ms * 1000:0.0} µs, p99 {latency.P99Ms * 1000:0.0} µs, max {latency.MaxMs * 1000:0.0} µs over {latency.Count} reports; read thread allocated {controller.ReaderAllocatedBytes} bytes."));
     Console.WriteLine("Stopping: the virtual controller goes away and the real one is shown again.");
     return 0;
 }
