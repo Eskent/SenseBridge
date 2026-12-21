@@ -84,7 +84,7 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 | 🕹️ | Remapping: buttons to buttons, keys, mouse, macros or profiles; stick dead zones and curves | 🧪 | 🧪 |
 | 🧭 | Gyro and touchpad as a mouse or a stick, touchpad click zones | 🧪 | 🧪 |
 | 🛋️ | Use the controller in the SenseBridge window, with a haptic click | 🧪 | 🧪 |
-| 🔁 | Virtual DualSense: native game triggers, haptics and speaker | 🗺 | 🗺 |
+| 🔁 | Virtual DualSense: native game triggers and lights now; haptics and speaker from games later | 🧪 | 🗺 |
 | 🗂️ | Profiles that switch by game, installed games found in Steam, Epic and GOG | 🧪 | 🧪 |
 | 🧩 | Mods made for DSX (UDP), WebSocket API, DSU server | 🗺 | 🗺 |
 
@@ -182,7 +182,7 @@ to a journal first and undone on exit, after a crash or with Panic restore. Deta
 - [x] Keyboard, screen reader and high-contrast pass
 - [ ] Bluetooth verified on hardware
 - [x] Controller emulation (Xbox 360, DualShock 4), remapping and profiles (verification in games pending)
-- [ ] Virtual DualSense prototype over USB/IP
+- [x] Virtual DualSense prototype over USB/IP (go: sound arrives in real time)
 - [ ] HD haptics and audio
 - [ ] Mods made for DSX, WebSocket API, DSU
 - [ ] 0.1-alpha: installer and signed builds

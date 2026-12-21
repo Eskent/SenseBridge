@@ -26,6 +26,8 @@ hidapi.dll SHA-256: `29E62F1C97C15656E396765795535A688A1A2E130D60F2FB6217AB3F0FD
 |---|---|---|---|
 | Nielk1 "TriggerEffectGenerator" gist (`6d54cc2c00d2201ccb8c2720ad7538db`), © 2021-2022 John "Nielk1" Klein | MIT | `src/SenseBridge.Core/Triggers/TriggerEffects.cs` | Trigger effect byte packing, rewritten in our style. MIT notice kept in the file header. |
 | MaximumFreak/dsz `6d60e23`, © 2026 DSZ contributors | MIT | `src/SenseBridge.Core/Virtual/UsbIp/Xbox360Device.cs` | Xbox 360 device and configuration descriptors and the driver's capability answers. MIT notice kept in the file header. |
+| MaximumFreak/dsz `6d60e23`, © 2026 DSZ contributors | MIT | `src/SenseBridge.Core/Virtual/UsbIp/DualShock4Device.cs` | DualShock 4 report descriptor and HID layout. MIT notice kept in the file header. |
+| MaximumFreak/dsz `6d60e23`, © 2026 DSZ contributors | MIT | `src/SenseBridge.Core/Virtual/UsbIp/DualSenseDevice.cs`, isochronous pacing in `UsbIpServer.cs` | DualSense USB descriptors with its USB Audio Class functions, audio class answers, and the isochronous clock idea (complete each window on time; make up short gaps). MIT notice kept in the file header. |
 
 ## Reference only (no code copied)
 

@@ -27,6 +27,10 @@ All notable changes to SenseBridge are documented here. The format follows
   fingers: right) or split its click into halves or corners, each with its own action.
 - **Macros.** Record keys with their real timing, or add pauses, gamepad presses, clicks and keys; play once per
   press or repeat while held. Everything a macro pressed is let go at the end.
+- **Virtual DualSense (test).** Games with native DualSense support see a wired DualSense with its sound device:
+  their trigger effects, lights and rumble reach the real controller, and SenseBridge receives the game's sound in
+  real time (sending it on as haptics and speaker sound comes later). Windows' habit of making the new sound device
+  the default is undone at once. `sensebridge emulate ds` and the new `tools/SenseBridge.TestGame` measure it.
 - **Controller in the window.** Settings → Controller in the window: the D-pad or left stick moves, ✕ selects, ○
   goes back, L1/R1 switch pages, the right stick scrolls, with an optional haptic click. Keys from profiles pause
   meanwhile.

@@ -123,6 +123,23 @@ HidHide: the real controller is blocked for every program except SenseBridge.Hos
 - Host: `EmulationService` (one session per controller, as the active profile asks), IPC `Emulation` events.
   CLI: `sensebridge emulate x360|ds4 [--no-hide]`, `sensebridge xinput`.
 
+## Virtual DualSense (Phase 5 prototype)
+
+```
+game ─HID 0x02─► virtual DualSense (USB/IP) ─► LightingService: triggers, lights, rumble ─► real DualSense
+game ─WASAPI 4 ch 48 kHz─► Windows USB audio ─ISO OUT─► UsbIpServer clock (1 ms packets) ─► VirtualAudioStats / tap
+real DualSense ─0x01─► InputPipeline (mapping) ─► real report with mapped controls ─► virtual DualSense 0x01
+```
+
+- `DualSenseDevice` answers like a wired DualSense (227-byte configuration with USB Audio Class 1 functions and HID).
+  `UsbIpServer` completes isochronous URBs on a clock thread at real-time pace; OUT data goes to the device as it
+  arrives, IN packets (microphone) are filled when due (silence for now).
+- Windows makes a new sound device the default: `AudioDefaultsGuard` snapshots the defaults before the plug-in and
+  puts back any that moved to a new device (host and CLI).
+- `tools/SenseBridge.TestGame` plays a game's part: output 0x02 on a script, 4-channel sound into the controller's
+  sound device, input reads; `sensebridge emulate ds` prints the sound's packet rate, gaps, channel peaks and click
+  arrival times, and records it with `--wav`. Forwarding the sound to the real controller (haptics, speaker) is Phase 7.
+
 ## Profiles and mapping (Phase 4)
 
 - **Files.** One JSON file per profile in `settings\profiles\<id>.json` (`Core/Profiles`): `schemaVersion` with

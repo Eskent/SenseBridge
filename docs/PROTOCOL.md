@@ -336,3 +336,32 @@ Headset: stereo Opus sub-packet `0x16`. Details in Phase 3.
   returns the size.
 - Block list: device instance ids (`HID\VID_054C&PID_0CE6&MI_03\…`). Allow list: image paths in device form
   (`\Device\HarddiskVolumeN\…`, from `QueryDosDevice`); HidHideCLI shows them as drive paths.
+
+### 12.5 Isochronous transfers over USB/IP [UIP] [DSZ] ✅ [LAB]
+- `CMD_SUBMIT` with `number_of_packets` > 0: the OUT data, then one 16-byte descriptor per packet (offset, length,
+  actual_length, status; big-endian). `RET_SUBMIT`: actual_length = sum, start_frame, number_of_packets, then IN data
+  **packed without gaps**, then the descriptors with the host's original offsets and the actual lengths [DSZ].
+- Windows' USB audio driver sends render URBs of 10 one-millisecond packets about every 10 ms ✅ [LAB]. The device
+  must complete them at real-time pace (window after window, 1 ms per packet), or the audio engine drifts; a queue
+  that ran dry for less than 250 ms is made up instead of losing sound [DSZ]. Measured with our clock: 1000–1020
+  packets/s, longest gap between arrivals 12.6 ms, no clock restarts in 60 s ✅ [LAB].
+
+### 12.6 Virtual DualSense (Phase 5 prototype) [DSZ] [DTP] ✅ [LAB]
+- 054C:0CE6, high speed, configuration of **227 bytes** like a real controller: interface 0 audio control (input
+  terminal 1 USB stream 4 ch → feature unit 2 mute + volume → output terminal 3 speaker; input terminal 4 headset
+  mic 2 ch → feature unit 5 → output terminal 6 USB stream), 1 render streaming (alt 1: 4 ch, 16-bit, 48 kHz,
+  ISO OUT 0x01 adaptive, 392 bytes), 2 capture streaming (alt 1: 2 ch, ISO IN 0x82 async, 196 bytes), 3 HID
+  (report descriptor 273 bytes [DTP], interrupt IN 0x84 / OUT 0x03, 64 bytes, bInterval 4).
+- Audio class: feature unit 2 speaker volume range 0xC400..0 step 0x0100, unit 5 mic 0..0x3000 step 0x7A;
+  sampling frequency on an endpoint answers 48000. Channels 1–2 speaker, 3–4 haptic actuators ✅ [LAB: TestGame's
+  tone, clicks and sweep arrive in the expected channels].
+- Windows names the sound devices "Speakers (Wireless Controller)" and "Headset Microphone (Wireless Controller)"
+  and **makes them the default devices** when they appear ✅ [LAB]: SenseBridge puts the previous defaults back
+  (`AudioDefaultsGuard`, via `IPolicyConfig.SetDefaultEndpoint`).
+- Our serial `SBV<n>` marks the virtual pad: its sound devices' USB parent is `USB\VID_054C&PID_0CE6\SBV<n>`
+  (endpoint devnode `SWD\MMDEVAPI\<endpoint id>` → parent `…&MI_00\…` → composite device) ✅ [LAB].
+- Input report 0x01 = the real controller's own report with the mapped sticks, triggers and buttons written over it.
+  Feature reports are read from the real controller; feature writes are acknowledged and never forwarded.
+- Measured (Debug build, USB DualSense, TestGame with a 20 ms WASAPI buffer) ✅ [LAB]: game writes sound → our
+  device receives it in 29–31 ms (median 30; ≈ 10 ms of that is the driver's URB batching); output report 0x02
+  reaches us within the game's `WriteFile` (< 1 ms); input report → virtual pad p99 36 µs.
