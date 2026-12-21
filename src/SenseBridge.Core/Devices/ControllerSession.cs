@@ -45,6 +45,9 @@ public sealed class ControllerSession : IControllerView, IDisposable
     public int Id { get; } = Interlocked.Increment(ref _nextId);
     public string Path => _device.Info.Path;
     public ControllerKind Kind => _protocol.Kind;
+
+    /// <summary>The motion sensors' calibration (a virtual DualShock 4 passes it on to games).</summary>
+    public SensorCalibration Calibration => _protocol.Calibration;
     public Transport Transport => _protocol.Transport;
     public bool IsSimulated => _device is SimulatedHidDevice;
     public ControllerInfo Info { get; private set; } = null!;

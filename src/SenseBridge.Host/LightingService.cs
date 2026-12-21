@@ -31,6 +31,8 @@ internal sealed class LightingService : IDisposable
         public OutputState Sent;
         public bool HasSent;
         public byte GameLeft, GameRight;
+        public bool HasGameLightbar;
+        public byte GameR, GameG, GameB;
         public LightingEngine.Channel Channel;
     }
 
@@ -77,13 +79,32 @@ internal sealed class LightingService : IDisposable
     }
 
     /// <summary>Rumble from a game through the virtual controller (Phase 4). The stronger of it and the window's wins.</summary>
-    public void SetGameRumble(ControllerSession session, byte left, byte right)
+    public void SetGameRumble(ControllerSession session, byte left, byte right) => WithSlot(session, slot =>
+    {
+        slot.GameLeft = left;
+        slot.GameRight = right;
+    });
+
+    /// <summary>A DualShock 4 game set the lightbar: it shows instead of the scene's colour while emulation runs.</summary>
+    public void SetGameLightbar(ControllerSession session, byte r, byte g, byte b) => WithSlot(session, slot =>
+    {
+        slot.HasGameLightbar = true;
+        (slot.GameR, slot.GameG, slot.GameB) = (r, g, b);
+    });
+
+    /// <summary>Emulation ended: no more game rumble or lightbar.</summary>
+    public void ClearGame(ControllerSession session) => WithSlot(session, slot =>
+    {
+        slot.GameLeft = slot.GameRight = 0;
+        slot.HasGameLightbar = false;
+    });
+
+    private void WithSlot(ControllerSession session, Action<Slot> change)
     {
         lock (_lock)
         {
             if (!_slots.TryGetValue(session.Id, out var slot)) return;
-            slot.GameLeft = left;
-            slot.GameRight = right;
+            change(slot);
             Compose(slot, Now());
         }
     }
@@ -139,6 +160,7 @@ internal sealed class LightingService : IDisposable
         output.RumbleLeft = Math.Max(output.RumbleLeft, slot.GameLeft);
         output.RumbleRight = Math.Max(output.RumbleRight, slot.GameRight);
         _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
+        if (slot.HasGameLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (slot.GameR, slot.GameG, slot.GameB);
         if (slot.HasSent && Same(output, slot.Sent)) return;
         slot.Sent = output;
         slot.HasSent = true;

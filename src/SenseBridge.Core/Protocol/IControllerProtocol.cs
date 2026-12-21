@@ -23,6 +23,9 @@ public interface IControllerProtocol
     /// <summary>Exact size of the output report produced by <see cref="BuildOutput"/>.</summary>
     int OutputReportSize { get; }
 
+    /// <summary>Sensor calibration read by <see cref="Initialize"/> (nominal when the controller gave none).</summary>
+    SensorCalibration Calibration { get; }
+
     /// <summary>Reads feature reports (calibration also switches BT to full mode). Not on the hot path.</summary>
     ControllerInfo Initialize(IHidDevice device);
 

@@ -1,6 +1,7 @@
 using SenseBridge.Devices;
 using SenseBridge.Virtual;
 using Serilog;
+using UsbIp = SenseBridge.Virtual.UsbIp;
 
 namespace SenseBridge.Host;
 
@@ -14,14 +15,26 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
     private const int MaxSlots = 8;
     private readonly Lock _lock = new();
     private readonly Dictionary<int, (EmulationSession Session, int Slot)> _active = [];
+
+    /// <summary>The game's rumble and lightbar for one controller, into the host's output composer.</summary>
+    private sealed class Feedback(LightingService output, ControllerSession controller) : IGameFeedback
+    {
+        public void Rumble(byte large, byte small) => output.SetGameRumble(controller, large, small);
+        public void Lightbar(byte r, byte g, byte b) => output.SetGameLightbar(controller, r, g, b);
+        public void Clear() => output.ClearGame(controller);
+    }
     private readonly HashSet<int> _starting = [];
 
-    /// <summary>A controller's emulation changed: id, mode now, whether the real one is hidden, an error or null.</summary>
+    /// <summary>
+    /// A controller's emulation changed: id, mode now, whether the real one is hidden, and an error code or null:
+    /// <c>demo</c>, <c>usbip-missing</c>, <c>usbip-unsafe</c>, <c>usbip-unknown</c>, <c>detached</c>,
+    /// <c>failed:</c> + the system's message.
+    /// </summary>
     public event Action<int, EmulationMode, bool, string?>? Changed;
 
     public EmulationMode ModeOf(int controllerId)
     {
-        lock (_lock) return _active.ContainsKey(controllerId) ? EmulationMode.Xbox360 : EmulationMode.Off;
+        lock (_lock) return _active.TryGetValue(controllerId, out var a) ? a.Session.Mode : EmulationMode.Off;
     }
 
     public bool HiddenOf(int controllerId)
@@ -43,23 +56,37 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
         }
         lock (_lock)
         {
-            if (_active.ContainsKey(controller.Id) || !_starting.Add(controller.Id)) return;
+            if (_active.TryGetValue(controller.Id, out var running) && running.Session.Mode == mode) return;
+            if (!_starting.Add(controller.Id)) return;
         }
+        // Switching between Xbox 360 and DualShock 4: the old virtual pad goes first.
+        Stop(controller.Id, null);
         try
         {
+            var usbip = UsbIp.UsbIpWin2.State(out _);
+            if (usbip != UsbIp.UsbIpWin2State.Ready)
+            {
+                Changed?.Invoke(controller.Id, EmulationMode.Off, false, usbip switch
+                {
+                    UsbIp.UsbIpWin2State.NotInstalled => "usbip-missing",
+                    UsbIp.UsbIpWin2State.Refused => "usbip-unsafe",
+                    _ => "usbip-unknown",
+                });
+                return;
+            }
             var slot = FreeSlot();
-            var session = EmulationSession.Start(controller, hidHide, Environment.ProcessPath!, slot,
-                (left, right) => output.SetGameRumble(controller, left, right));
+            var session = EmulationSession.Start(controller, mode, hidHide, Environment.ProcessPath!, slot,
+                new Feedback(output, controller));
             // The driver dropped the device (on its connection thread): clean up elsewhere.
             session.Detached += () => ThreadPool.QueueUserWorkItem(_ => Stop(controller.Id, "detached"));
             lock (_lock) _active[controller.Id] = (session, slot);
-            Changed?.Invoke(controller.Id, EmulationMode.Xbox360, session.Hidden, null);
+            Changed?.Invoke(controller.Id, mode, session.Hidden, null);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or TimeoutException
                                        or System.ComponentModel.Win32Exception or System.Net.Sockets.SocketException)
         {
             Log.Error(ex, "Emulation for {Kind} could not start", controller.Kind);
-            Changed?.Invoke(controller.Id, EmulationMode.Off, false, ex.Message);
+            Changed?.Invoke(controller.Id, EmulationMode.Off, false, "failed:" + ex.Message);
         }
         finally
         {

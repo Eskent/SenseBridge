@@ -32,6 +32,8 @@ public sealed class DualShock4Protocol(Transport transport) : IControllerProtoco
 
     private SensorCalibration _calibration = SensorCalibration.Nominal;
 
+    public SensorCalibration Calibration => _calibration;
+
     public ControllerKind Kind => ControllerKind.DualShock4;
     public Transport Transport { get; } = transport;
     public int InputBufferSize => InputBtSize;

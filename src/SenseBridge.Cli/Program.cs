@@ -116,11 +116,17 @@ static void ApplyTrigger(ref OutputState o, string[] a)
     }
 }
 
-// Shows the first controller to games as a virtual Xbox 360 pad until Enter or Ctrl+C (SPEC §10.2). For checking
-// emulation without the window; close SenseBridge first, or both would read the controller.
+// Shows the first controller to games as a virtual Xbox 360 pad or DualShock 4 until Enter or Ctrl+C (SPEC §10.2).
+// For checking emulation without the window; close SenseBridge first, or both would read the controller.
 static int Emulate(string[] args)
 {
-    if (args.Length < 2 || !args[1].Equals("x360", StringComparison.OrdinalIgnoreCase)) return Help();
+    var mode = args.Length < 2 ? EmulationMode.Off : args[1].ToLowerInvariant() switch
+    {
+        "x360" => EmulationMode.Xbox360,
+        "ds4" => EmulationMode.DualShock4,
+        _ => EmulationMode.Off,
+    };
+    if (mode == EmulationMode.Off) return Help();
     if (!OperatingSystem.IsWindows()) return 3;
     var journal = Journal();
     var leftover = journal.RevertAll("emulate: changes left from another run").Reverted;
@@ -137,14 +143,9 @@ static int Emulate(string[] args)
 
     var hide = !args.Contains("--no-hide");
     var hidHide = new HidHideService(new HidHideDriver(), journal);
-    var output = controller.GetOutput();
-    using var session = EmulationSession.Start(controller, hide ? hidHide : null, Environment.ProcessPath!, 1, (left, right) =>
-    {
-        output.RumbleLeft = left;
-        output.RumbleRight = right;
-        controller.SetOutput(output);
-    });
-    Console.WriteLine($"{controller.Kind} ({controller.Transport}) is now a virtual Xbox 360 controller.");
+    using var session = EmulationSession.Start(controller, mode, hide ? hidHide : null, Environment.ProcessPath!, 1,
+        new DirectFeedback(controller));
+    Console.WriteLine($"{controller.Kind} ({controller.Transport}) is now a virtual {session.Name}.");
     Console.WriteLine(session.Hidden ? "The real controller is hidden from games." :
         hide ? "HidHide is not installed: games also see the real controller." : "The real controller stays visible (--no-hide).");
     Console.WriteLine("Check with 'sensebridge xinput' or joy.cpl. Press Enter to stop.");
@@ -209,8 +210,9 @@ static int Help()
                                                vibration POS AMP FREQ | bow START END STR SNAP |
                                                galloping START END FOOT1 FOOT2 FREQ |
                                                machine START END A B FREQ PERIOD   (holds 5 s)
-          emulate x360 [--no-hide]             Show the controller to games as a virtual Xbox 360 pad until
-                                               Enter (needs usbip-win2; hides the real one with HidHide)
+          emulate x360|ds4 [--no-hide]         Show the controller to games as a virtual Xbox 360 pad or
+                                               DualShock 4 until Enter (needs usbip-win2; hides the real
+                                               one with HidHide)
           xinput                               Watch what Windows sees through XInput (slots 1-4)
           diag [FILE.zip]                      Save a diagnostics zip (personal data masked, nothing is sent)
           bt-check                             Can this PC use a DualSense over Bluetooth? (radios, versions,
@@ -367,3 +369,38 @@ static int Perf(string[] args)
 }
 
 delegate void OutputEdit(ref OutputState output, string[] args);
+
+/// <summary>Game rumble and lightbar straight to the controller (the CLI has no output composer).</summary>
+internal sealed class DirectFeedback(ControllerSession controller) : IGameFeedback
+{
+    private readonly Lock _lock = new();
+    private OutputState _output = controller.GetOutput();
+
+    public void Rumble(byte large, byte small) => Change(o =>
+    {
+        o.RumbleLeft = large;
+        o.RumbleRight = small;
+        return o;
+    });
+
+    public void Lightbar(byte r, byte g, byte b) => Change(o =>
+    {
+        (o.LightbarR, o.LightbarG, o.LightbarB) = (r, g, b);
+        return o;
+    });
+
+    public void Clear() => Change(o =>
+    {
+        o.RumbleLeft = o.RumbleRight = 0;
+        return o;
+    });
+
+    private void Change(Func<OutputState, OutputState> edit)
+    {
+        lock (_lock)
+        {
+            _output = edit(_output);
+            if (controller.IsConnected) controller.SetOutput(_output);
+        }
+    }
+}

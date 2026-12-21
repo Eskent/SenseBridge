@@ -12,11 +12,16 @@ public interface IDeviceSource
     IHidDevice Open(HidDeviceInfo info);
 }
 
-/// <summary>Real Sony controllers via hidapi (PROTOCOL.md §1).</summary>
+/// <summary>
+/// Real Sony controllers via hidapi (PROTOCOL.md §1). SenseBridge's own virtual DualShock 4 (Phase 4) is skipped:
+/// reading it back would feed the controller its own output.
+/// </summary>
 public sealed class HidApiDeviceSource : IDeviceSource
 {
     public IReadOnlyList<HidDeviceInfo> Enumerate() =>
-        HidApi.Enumerate(SonyIds.Vendor).Where(d => SonyIds.KindOf(d.ProductId) is not null).ToList();
+        HidApi.Enumerate(SonyIds.Vendor)
+            .Where(d => SonyIds.KindOf(d.ProductId) is not null && !Virtual.VirtualIds.IsOurs(d.SerialNumber))
+            .ToList();
 
     public IHidDevice Open(HidDeviceInfo info) => HidApi.Open(info);
 }
