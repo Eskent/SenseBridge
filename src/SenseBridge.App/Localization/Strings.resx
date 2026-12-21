@@ -397,6 +397,9 @@ The crash report could not be saved.</value>
   <data name="Haptics.GameRumbleHint" xml:space="preserve">
     <value>Classic rumble from games plays on the actuators while sound drives them.</value>
   </data>
+  <data name="Haptics.HeadsetVolume" xml:space="preserve">
+    <value>Headset volume</value>
+  </data>
   <data name="Haptics.HighCut" xml:space="preserve">
     <value>High cut</value>
   </data>
@@ -418,8 +421,23 @@ The crash report could not be saved.</value>
   <data name="Haptics.LowCutHint" xml:space="preserve">
     <value>Deep bass below this is dropped: the actuators only buzz at it.</value>
   </data>
+  <data name="Haptics.MicMuted" xml:space="preserve">
+    <value>The microphone is muted.</value>
+  </data>
+  <data name="Haptics.MuteButton" xml:space="preserve">
+    <value>Mute button mutes the microphone</value>
+  </data>
+  <data name="Haptics.MuteButtonHint" xml:space="preserve">
+    <value>Mutes the PC's default microphone, and the button's light shows it. SenseBridge unmutes it again when it closes.</value>
+  </data>
   <data name="Haptics.OnYourController" xml:space="preserve">
     <value>On your controller</value>
+  </data>
+  <data name="Haptics.PcSound" xml:space="preserve">
+    <value>PC sound on the controller</value>
+  </data>
+  <data name="Haptics.PcSoundHint" xml:space="preserve">
+    <value>What the PC plays also plays on the controller's speaker or headset.</value>
   </data>
   <data name="Haptics.RefreshDevices" xml:space="preserve">
     <value>Refresh the list</value>
@@ -432,6 +450,18 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.Shape" xml:space="preserve">
     <value>Processing</value>
+  </data>
+  <data name="Haptics.Sound" xml:space="preserve">
+    <value>Speaker and microphone</value>
+  </data>
+  <data name="Haptics.SoundNote" xml:space="preserve">
+    <value>The speaker and headset settings work on a USB cable; the Mute button always works. For every profile.</value>
+  </data>
+  <data name="Haptics.SoundOutput" xml:space="preserve">
+    <value>Sound plays on</value>
+  </data>
+  <data name="Haptics.SoundOutputHint" xml:space="preserve">
+    <value>Automatic: the headset when one is plugged into the controller, otherwise its speaker.</value>
   </data>
   <data name="Haptics.Source" xml:space="preserve">
     <value>Source</value>
@@ -459,6 +489,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.Source.System.Hint" xml:space="preserve">
     <value>Whatever the PC plays on its default sound device: music, films, games.</value>
+  </data>
+  <data name="Haptics.SpeakerVolume" xml:space="preserve">
+    <value>Speaker volume</value>
   </data>
   <data name="Haptics.Status.Bluetooth" xml:space="preserve">
     <value>Over Bluetooth this comes in a later version. Connect a USB cable.</value>
@@ -1809,6 +1842,18 @@ The crash report could not be saved.</value>
   </data>
   <data name="Soon.BackToHome" xml:space="preserve">
     <value>Back to Home</value>
+  </data>
+  <data name="Sound.Output.Auto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Sound.Output.Headset" xml:space="preserve">
+    <value>Headset</value>
+  </data>
+  <data name="Sound.Output.Speaker" xml:space="preserve">
+    <value>Speaker</value>
+  </data>
+  <data name="Sound.Output.Untouched" xml:space="preserve">
+    <value>Don't change</value>
   </data>
   <data name="Swatch.Blue" xml:space="preserve">
     <value>Blue</value>

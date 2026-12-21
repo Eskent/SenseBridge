@@ -80,6 +80,12 @@ public sealed class HostClient : IDisposable
 
     /// <summary>A controller's haptics status changed (on the pipe thread).</summary>
     public event Action<RemoteController>? HapticsChanged;
+
+    /// <summary>The Mute button has the PC's microphone muted (the latest Microphone event).</summary>
+    public bool MicMuted { get; private set; }
+
+    /// <summary>The microphone was muted or unmuted (on the pipe thread).</summary>
+    public event Action? MicrophoneChanged;
     public event Action? ActivateRequested;
     public event Action? Disconnected;
 
@@ -315,6 +321,10 @@ public sealed class HostClient : IDisposable
                     HapticsChanged?.Invoke(d);
                     break;
                 }
+            case MessageType.Microphone:
+                MicMuted = r.Bool();
+                MicrophoneChanged?.Invoke();
+                break;
             case MessageType.HapticsLevels:
                 {
                     var d = Get(r.I32());

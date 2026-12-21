@@ -176,6 +176,7 @@ public sealed partial class LocalizationTests
             used.Add($"Haptics.Source.{source}");
             used.Add($"Haptics.Source.{source}.Hint");
         }
+        used.UnionWith(Enum.GetNames<SenseBridge.Settings.SoundOutput>().Select(n => $"Sound.Output.{n}"));
         var haptics = Read("SenseBridge.App/ViewModels/HapticsViewModel.cs");
         used.UnionWith(HapticsBuffer().Matches(haptics).Select(m => $"Haptics.Buffer.{m.Groups[1].Value}"));
         used.UnionWith(HapticsStatus().Matches(haptics).Select(m => $"Haptics.Status.{m.Groups[1].Value}"));

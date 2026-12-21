@@ -10,6 +10,7 @@ using SenseBridge.Audio;
 using SenseBridge.Devices;
 using SenseBridge.Haptics;
 using SenseBridge.Protocol;
+using SenseBridge.Settings;
 using Wpf.Ui.Controls;
 
 namespace SenseBridge.App.ViewModels;
@@ -28,6 +29,13 @@ public sealed class SoundDeviceOption(AudioEndpoint endpoint) : LocalizedObject
 {
     public string Id { get; } = endpoint.Id;
     public string Name => Loc.F(endpoint.Flow == AudioFlow.Render ? "Haptics.Device.Plays" : "Haptics.Device.Hears", endpoint.Name);
+}
+
+/// <summary>Where the controller's sound plays.</summary>
+public sealed class SoundOutputOption(SoundOutput output) : LocalizedObject
+{
+    public SoundOutput Output { get; } = output;
+    public string Name => Loc.T($"Sound.Output.{Output}");
 }
 
 /// <summary>How much sound waits for the controller.</summary>
@@ -49,14 +57,24 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     private readonly HostClient _host;
     private readonly ProfileLibrary _profiles;
     private readonly DispatcherTimer _save = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private readonly DispatcherTimer _saveSound = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    private readonly SettingsStore _settings;
     private string _profileId;
     private bool _loading;
 
-    public HapticsViewModel(ShellViewModel shell, HostClient host, ProfileLibrary profiles)
+    public HapticsViewModel(ShellViewModel shell, HostClient host, ProfileLibrary profiles, SettingsStore settings)
     {
         Shell = shell;
         _host = host;
         _profiles = profiles;
+        _settings = settings;
+        _saveSound.Tick += (_, _) =>
+        {
+            _saveSound.Stop();
+            SaveSound();
+        };
+        LoadSound(settings.Current.Sound);
+        host.MicrophoneChanged += () => Application.Current?.Dispatcher.BeginInvoke(UpdateMic);
         _save.Tick += (_, _) =>
         {
             _save.Stop();
@@ -77,9 +95,65 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         {
             ProfileName = _profiles.Get(_profileId).Name;
             UpdateStatus();
+            UpdateMic();
         };
         UpdateStatus();
+        UpdateMic();
     }
+
+    // ── Speaker and microphone (Settings, for every profile) ───────────────
+
+    public IReadOnlyList<SoundOutputOption> Outputs { get; } =
+        [new(SoundOutput.Auto), new(SoundOutput.Speaker), new(SoundOutput.Headset), new(SoundOutput.Untouched)];
+
+    [ObservableProperty] private SoundOutputOption _selectedOutput = null!;
+    [ObservableProperty] private double _speakerVolume = 80;
+    [ObservableProperty] private double _headsetVolume = 60;
+    [ObservableProperty] private bool _pcSound;
+    [ObservableProperty] private bool _muteButtonMutesMic = true;
+    [ObservableProperty] private string _micText = "";
+
+    partial void OnSelectedOutputChanged(SoundOutputOption value) => SoundChanged();
+    partial void OnSpeakerVolumeChanged(double value) => SoundChanged();
+    partial void OnHeadsetVolumeChanged(double value) => SoundChanged();
+    partial void OnPcSoundChanged(bool value) => SoundChanged();
+    partial void OnMuteButtonMutesMicChanged(bool value) => SoundChanged();
+
+    private bool _loadingSound;
+
+    private void LoadSound(SoundSettings s)
+    {
+        _loadingSound = true;
+        SelectedOutput = Outputs.FirstOrDefault(o => o.Output == s.Output) ?? Outputs[0];
+        SpeakerVolume = Math.Clamp(s.SpeakerVolume, 0, 100);
+        HeadsetVolume = Math.Clamp(s.HeadsetVolume, 0, 100);
+        PcSound = s.PcSound;
+        MuteButtonMutesMic = s.MuteButtonMutesMic;
+        _loadingSound = false;
+    }
+
+    private void SoundChanged()
+    {
+        if (_loadingSound) return;
+        _saveSound.Stop();
+        _saveSound.Start();
+    }
+
+    private void SaveSound()
+    {
+        var sound = new SoundSettings
+        {
+            Output = SelectedOutput.Output,
+            SpeakerVolume = (int)Math.Round(SpeakerVolume),
+            HeadsetVolume = (int)Math.Round(HeadsetVolume),
+            PcSound = PcSound,
+            MuteButtonMutesMic = MuteButtonMutesMic,
+        };
+        _settings.Update(s => s with { Sound = sound });
+        _host.ReloadSettings();
+    }
+
+    private void UpdateMic() => MicText = _host.MicMuted ? Loc.T("Haptics.MicMuted") : "";
 
     public ShellViewModel Shell { get; }
 
@@ -302,6 +376,11 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         {
             _save.Stop();
             Save();
+        }
+        if (_saveSound.IsEnabled)
+        {
+            _saveSound.Stop();
+            SaveSound();
         }
     }
 }

@@ -34,6 +34,10 @@
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="7*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
                 <!-- Live: what the actuators get -->
                 <Border Style="{StaticResource Card}" VerticalAlignment="Top">
@@ -96,7 +100,54 @@
                     </StackPanel>
                 </Border>
 
-                <StackPanel Grid.Column="2">
+                <!-- Speaker and microphone (Settings, for every profile) -->
+                <Border Grid.Row="1" Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:T Haptics.Sound}" Style="{StaticResource Text.BodyStrong}" />
+                        <TextBlock Text="{l:T Haptics.SoundNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                        <TextBlock Text="{l:T Haptics.SoundOutput}" Style="{StaticResource Text.Body}" Margin="0,0,0,8" />
+                        <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Outputs}"
+                                 SelectedItem="{Binding SelectedOutput}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Haptics.SoundOutput}" />
+                        <TextBlock Text="{l:T Haptics.SoundOutputHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="132" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="36" />
+                                <RowDefinition Height="36" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{l:T Haptics.SpeakerVolume}" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="100" Value="{Binding SpeakerVolume}"
+                                    SmallChange="1" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T Haptics.SpeakerVolume}" />
+                            <TextBlock Grid.Column="2" Text="{Binding SpeakerVolume, StringFormat={}{0:0} %}" Style="{StaticResource Value}" />
+                            <TextBlock Grid.Row="1" Text="{l:T Haptics.HeadsetVolume}" Style="{StaticResource Label}" />
+                            <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="100" Value="{Binding HeadsetVolume}"
+                                    SmallChange="1" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T Haptics.HeadsetVolume}" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding HeadsetVolume, StringFormat={}{0:0} %}" Style="{StaticResource Value}" />
+                        </Grid>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PcSound}" Margin="0,12,0,0"
+                                  AutomationProperties.Name="{l:T Haptics.PcSound}" AutomationProperties.HelpText="{l:T Haptics.PcSoundHint}">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Haptics.PcSound}" Style="{StaticResource Text.Body}" />
+                                <TextBlock Text="{l:T Haptics.PcSoundHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MuteButtonMutesMic}" Margin="0,12,0,0"
+                                  AutomationProperties.Name="{l:T Haptics.MuteButton}" AutomationProperties.HelpText="{l:T Haptics.MuteButtonHint}">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Haptics.MuteButton}" Style="{StaticResource Text.Body}" />
+                                <TextBlock Text="{l:T Haptics.MuteButtonHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
+                        <TextBlock Text="{Binding MicText}" Style="{StaticResource Text.Body}" Foreground="{StaticResource Brush.Status.Warning}"
+                                   Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2" Grid.RowSpan="2">
                     <!-- Source -->
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                         <StackPanel>

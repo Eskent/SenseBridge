@@ -397,6 +397,9 @@
   <data name="Haptics.GameRumbleHint" xml:space="preserve">
     <value>Звичайна вібрація з ігор грає на актуаторах, поки ними керує звук.</value>
   </data>
+  <data name="Haptics.HeadsetVolume" xml:space="preserve">
+    <value>Гучність навушників</value>
+  </data>
   <data name="Haptics.HighCut" xml:space="preserve">
     <value>Зріз високих</value>
   </data>
@@ -418,8 +421,23 @@
   <data name="Haptics.LowCutHint" xml:space="preserve">
     <value>Глибокий бас нижче цієї частоти відкидається: актуатори на ньому лише дзижчать.</value>
   </data>
+  <data name="Haptics.MicMuted" xml:space="preserve">
+    <value>Мікрофон вимкнено.</value>
+  </data>
+  <data name="Haptics.MuteButton" xml:space="preserve">
+    <value>Кнопка Mute вимикає мікрофон</value>
+  </data>
+  <data name="Haptics.MuteButtonHint" xml:space="preserve">
+    <value>Вимикає мікрофон ПК за замовчуванням, а підсвічування кнопки це показує. SenseBridge вмикає його знову, коли закривається.</value>
+  </data>
   <data name="Haptics.OnYourController" xml:space="preserve">
     <value>На вашому контролері</value>
+  </data>
+  <data name="Haptics.PcSound" xml:space="preserve">
+    <value>Звук ПК на контролері</value>
+  </data>
+  <data name="Haptics.PcSoundHint" xml:space="preserve">
+    <value>Те, що грає ПК, також грає на динаміку чи навушниках контролера.</value>
   </data>
   <data name="Haptics.RefreshDevices" xml:space="preserve">
     <value>Оновити список</value>
@@ -432,6 +450,18 @@
   </data>
   <data name="Haptics.Shape" xml:space="preserve">
     <value>Обробка</value>
+  </data>
+  <data name="Haptics.Sound" xml:space="preserve">
+    <value>Динамік і мікрофон</value>
+  </data>
+  <data name="Haptics.SoundNote" xml:space="preserve">
+    <value>Динамік і навушники налаштовуються через USB-кабель; кнопка Mute працює завжди. Для всіх профілів.</value>
+  </data>
+  <data name="Haptics.SoundOutput" xml:space="preserve">
+    <value>Звук грає на</value>
+  </data>
+  <data name="Haptics.SoundOutputHint" xml:space="preserve">
+    <value>Автоматично: на навушниках, коли вони під’єднані до контролера, інакше на його динаміку.</value>
   </data>
   <data name="Haptics.Source" xml:space="preserve">
     <value>Джерело</value>
@@ -459,6 +489,9 @@
   </data>
   <data name="Haptics.Source.System.Hint" xml:space="preserve">
     <value>Усе, що ПК грає на звуковому пристрої за замовчуванням: музика, фільми, ігри.</value>
+  </data>
+  <data name="Haptics.SpeakerVolume" xml:space="preserve">
+    <value>Гучність динаміка</value>
   </data>
   <data name="Haptics.Status.Bluetooth" xml:space="preserve">
     <value>Через Bluetooth це з’явиться в наступній версії. Під’єднайте USB-кабель.</value>
@@ -1809,6 +1842,18 @@
   </data>
   <data name="Soon.BackToHome" xml:space="preserve">
     <value>На головну</value>
+  </data>
+  <data name="Sound.Output.Auto" xml:space="preserve">
+    <value>Автоматично</value>
+  </data>
+  <data name="Sound.Output.Headset" xml:space="preserve">
+    <value>Навушники</value>
+  </data>
+  <data name="Sound.Output.Speaker" xml:space="preserve">
+    <value>Динамік</value>
+  </data>
+  <data name="Sound.Output.Untouched" xml:space="preserve">
+    <value>Не змінювати</value>
   </data>
   <data name="Swatch.Blue" xml:space="preserve">
     <value>Синій</value>
