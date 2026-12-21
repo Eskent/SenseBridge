@@ -30,6 +30,7 @@ internal sealed class HostService : IDisposable
 
     private readonly DeviceManager _manager;
     private readonly LightingService _lighting;
+    private readonly HapticsService _haptics;
     private readonly EmulationService _emulation;
     private readonly ProfileService _profiles;
     private readonly SystemJournal _journal;
@@ -56,11 +57,13 @@ internal sealed class HostService : IDisposable
         Crashed = crashed;
         RolledBack = rolledBack;
         _lighting = new LightingService(new LightingSettings().ToParams());
-        _emulation = new EmulationService(hidHide, _lighting, (s, sink) => _profiles!.ConnectVirtual(s, sink));
+        _haptics = new HapticsService(_lighting);
+        _haptics.Changed += (id, status) => SendEvent(w => w.Begin(MessageType.Haptics).I32(id).Str(status));
+        _emulation = new EmulationService(hidHide, _lighting, (s, sink) => _profiles!.ConnectVirtual(s, sink), _haptics.SetGame);
         _emulation.Changed += (id, mode, hidden, error) =>
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
         IInputInjector injector = OperatingSystem.IsWindows() ? new SendInputInjector() : new NoInput();
-        _profiles = new ProfileService(profiles, _lighting, _emulation, injector, () => _settings.Current.General.GamepadNavigation);
+        _profiles = new ProfileService(profiles, _lighting, _haptics, _emulation, injector, () => _settings.Current.General.GamepadNavigation);
         _profiles.Changed += (baseId, active, game) =>
             SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
@@ -163,6 +166,7 @@ internal sealed class HostService : IDisposable
         foreach (var s in _manager.Sessions)
         {
             SendDevice(s);
+            SendEvent(w => w.Begin(MessageType.Haptics).I32(s.Id).Str(_haptics.StatusOf(s.Id)));
             if (_emulation.ModeOf(s.Id) is var mode and not EmulationMode.Off)
                 SendEvent(w => w.Begin(MessageType.Emulation).I32(s.Id).U8((byte)mode).Bool(_emulation.HiddenOf(s.Id)).Str(null));
         }
@@ -233,6 +237,9 @@ internal sealed class HostService : IDisposable
                     if (s is not null) _lighting.Click(s);
                     break;
                 }
+            case MessageType.TestHaptics:
+                _haptics.Test(r.I32());
+                break;
             case MessageType.SetLighting:
                 _lighting.SetParameters(r.Struct<LightingParams>());
                 break;
@@ -294,7 +301,13 @@ internal sealed class HostService : IDisposable
                     var o = s.GetOutput();
                     conn.Send(w.Begin(MessageType.Output).I32(s.Id).Struct(ref o).Frame);
                 }
-                if (tick % StatsEveryTicks == 0) SendStats(conn, w, s);
+                if (tick % StatsEveryTicks == 0)
+                {
+                    SendStats(conn, w, s);
+                    if (_haptics.TakeStats(s.Id) is { } h)
+                        conn.Send(w.Begin(MessageType.HapticsLevels).I32(s.Id).F64(h.PeakLeft).F64(h.PeakRight).F64(h.LatencyMs)
+                            .I64(h.Underruns).Bool(h.Sounding).Frame);
+                }
             }
 
             if (tick % StatsEveryTicks == 0 && _recorder is { } rec)
@@ -348,6 +361,7 @@ internal sealed class HostService : IDisposable
         // Real-time sessions: no blocking gen2 collections while a controller is connected (SPEC §7.2).
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
         _lighting.Attach(s);
+        _haptics.Attach(s);
         _profiles.Attach(s);
         SendDevice(s);
     }
@@ -357,6 +371,7 @@ internal sealed class HostService : IDisposable
         if (_recorder is not null) StopRecording();
         _emulation.Remove(s);
         _profiles.Detach(s);
+        _haptics.Detach(s);
         _lighting.Detach(s);
         lock (_sentVersions)
         {
@@ -443,6 +458,7 @@ internal sealed class HostService : IDisposable
         _client?.Dispose();
         _profiles.Dispose(); // keys and mouse buttons let go
         _emulation.Dispose(); // virtual controllers out, real ones visible again
+        _haptics.Dispose(); // sound devices closed, motor fields back
         _lighting.Dispose(); // stop animating before the sessions close
         _manager.Dispose(); // sessions send a neutral report (no rumble, triggers off)
     }

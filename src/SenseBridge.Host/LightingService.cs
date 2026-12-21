@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using SenseBridge.Devices;
+using SenseBridge.Haptics;
 using SenseBridge.Lighting;
 using SenseBridge.Protocol;
 using SenseBridge.Threading;
@@ -39,6 +40,10 @@ internal sealed class LightingService : IDisposable
         public bool HasGameLightbar;
         public byte GameR, GameG, GameB;
         public LightingEngine.Channel Channel;
+
+        /// <summary>Haptics from sound on this controller, and whether that sound is driving the actuators now.</summary>
+        public HapticsPlayer? Haptics;
+        public bool AudioHaptics;
     }
 
     public LightingService(in LightingParams parameters)
@@ -120,6 +125,19 @@ internal sealed class LightingService : IDisposable
         });
     }
 
+    /// <summary>Haptics from sound started (or stopped, null) on a wired controller.</summary>
+    public void SetHaptics(ControllerSession session, HapticsPlayer? player) => WithSlot(session, slot =>
+    {
+        slot.Haptics = player;
+        if (player is null) slot.AudioHaptics = false;
+    });
+
+    /// <summary>
+    /// Sound drives the actuators now (or stopped a second ago): the motor fields stay unmarked meanwhile, or the
+    /// controller would ignore the sound, and classic rumble plays through the sound instead (PROTOCOL.md §11).
+    /// </summary>
+    public void SetAudioHaptics(ControllerSession session, bool on) => WithSlot(session, slot => slot.AudioHaptics = on && slot.Haptics is not null);
+
     /// <summary>Emulation ended: no more game rumble, lightbar or triggers.</summary>
     public void ClearGame(ControllerSession session) => WithSlot(session, slot =>
     {
@@ -189,6 +207,15 @@ internal sealed class LightingService : IDisposable
         output.RumbleLeft = Math.Max(output.RumbleLeft, slot.GameLeft);
         output.RumbleRight = Math.Max(output.RumbleRight, slot.GameRight);
         if (slot.Clicking) output.RumbleRight = Math.Max(output.RumbleRight, (byte)90);
+        if (slot.Haptics is { } haptics)
+        {
+            haptics.SetRumble(slot.AudioHaptics ? output.RumbleLeft : (byte)0, slot.AudioHaptics ? output.RumbleRight : (byte)0);
+            if (slot.AudioHaptics)
+            {
+                output.AudioHaptics = true;
+                output.RumbleLeft = output.RumbleRight = 0;
+            }
+        }
         _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
         if (slot.HasGameLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (slot.GameR, slot.GameG, slot.GameB);
         ref readonly var game = ref slot.Game;
@@ -214,7 +241,8 @@ internal sealed class LightingService : IDisposable
         a.LightbarR == b.LightbarR && a.LightbarG == b.LightbarG && a.LightbarB == b.LightbarB &&
         a.PlayerLeds == b.PlayerLeds && a.MuteLed == b.MuteLed &&
         a.RumbleLeft == b.RumbleLeft && a.RumbleRight == b.RumbleRight &&
-        a.LeftTrigger.SequenceEquals(b.LeftTrigger) && a.RightTrigger.SequenceEquals(b.RightTrigger);
+        a.LeftTrigger.SequenceEquals(b.LeftTrigger) && a.RightTrigger.SequenceEquals(b.RightTrigger) &&
+        a.AudioHaptics == b.AudioHaptics;
 
     private double Now() => Stopwatch.GetElapsedTime(_start).TotalSeconds;
 

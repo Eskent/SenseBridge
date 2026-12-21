@@ -24,6 +24,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
 
     private readonly ProfileStore _store;
     private readonly LightingService _lighting;
+    private readonly HapticsService _haptics;
     private readonly EmulationService _emulation;
     private readonly IInputInjector _injector;
     private readonly Func<bool> _gamepadNavigation;
@@ -54,11 +55,12 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     private EmulationMode _emulationMode;
     private bool _emulationSuspended;
 
-    public ProfileService(ProfileStore store, LightingService lighting, EmulationService emulation, IInputInjector injector,
-        Func<bool> gamepadNavigation)
+    public ProfileService(ProfileStore store, LightingService lighting, HapticsService haptics, EmulationService emulation,
+        IInputInjector injector, Func<bool> gamepadNavigation)
     {
         _store = store;
         _lighting = lighting;
+        _haptics = haptics;
         _emulation = emulation;
         _injector = injector;
         _gamepadNavigation = gamepadNavigation;
@@ -325,7 +327,14 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         var profile = Find(_activeId);
         // A new compiled profile makes every controller let go of held keys: only when the mapping really changed,
         // not when a lighting edit was saved.
-        var key = _activeId + "|" + ProfileJson.Write(profile with { Name = "", Tags = [], Games = [], Lighting = new LightingSettings() });
+        var key = _activeId + "|" + ProfileJson.Write(profile with
+        {
+            Name = "",
+            Tags = [],
+            Games = [],
+            Lighting = new LightingSettings(),
+            Haptics = new Haptics.HapticsSettings(),
+        });
         if (key != _compiledKey)
         {
             _compiled = CompiledProfile.Compile(_activeId, profile);
@@ -339,6 +348,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         var lighting = profile.Lighting.ToParams();
         var current = _lighting.Parameters;
         if (!IpcProtocol.AsBytes(ref lighting).SequenceEqual(IpcProtocol.AsBytes(ref current))) _lighting.SetParameters(lighting);
+        _haptics.SetSettings(profile.Haptics);
 
         var mode = _compiled.Emulation;
         if (forceEmulation) _emulationSuspended = false;

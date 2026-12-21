@@ -11,8 +11,8 @@ namespace SenseBridge.Host;
 /// games only see the virtual one. A session gets its input from the controller's <see cref="InputPipeline"/>
 /// (through <paramref name="connect"/>), already mapped by the profile.
 /// </summary>
-internal sealed class EmulationService(HidHideService hidHide, LightingService output, Action<ControllerSession, IInputSink?> connect)
-    : IDisposable
+internal sealed class EmulationService(HidHideService hidHide, LightingService output, Action<ControllerSession, IInputSink?> connect,
+    Action<ControllerSession, UsbIp.DualSenseDevice?> gameSound) : IDisposable
 {
     private const int MaxSlots = 8;
     private readonly Lock _lock = new();
@@ -87,6 +87,7 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
             session.Detached += () => ThreadPool.QueueUserWorkItem(_ => Stop(controller.Id, "detached"));
             lock (_lock) _active[controller.Id] = (session, controller, slot);
             connect(controller, session);
+            if (session.DualSenseDevice is { } device) gameSound(controller, device);
             Changed?.Invoke(controller.Id, mode, session.Hidden, null);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or TimeoutException
@@ -133,6 +134,7 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
             (session, controller) = (a.Session, a.Controller);
         }
         connect(controller, null);
+        if (session.DualSenseDevice is not null) gameSound(controller, null);
         session.Dispose();
         Changed?.Invoke(controllerId, EmulationMode.Off, false, reason);
     }
