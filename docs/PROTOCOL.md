@@ -10,7 +10,10 @@ the section (e.g. `// PROTOCOL.md §2.3`).
 | **[LNX]** | Linux `drivers/hid/hid-playstation.c` (torvalds/linux `master`, read 2026-12-19). Cited by symbol name. | GPL-2.0 | Facts only, no code copied |
 | **[NLK]** | Nielk1, gist `6d54cc2c00d2201ccb8c2720ad7538db` "TriggerEffectGenerator" | MIT | Trigger effect byte packing, ported with attribution (see THIRD_PARTY.md) |
 | **[SAX]** | egormanga/SAxense `SAxense.c` | MPL-2.0 | Facts only (BT haptics report 0x32) |
-| **[DSZ]** | MaximumFreak/dsz README / wiki | MIT | Facts only (speaker 0x39, architecture) |
+| **[DSZ]** | MaximumFreak/dsz `6d60e23` (README, `crates/dsz/src/virt/usbip/*`, `crates/ds-proto/src/virtual_pad.rs`) | MIT | Speaker 0x39, architecture; Xbox 360 descriptors ported with attribution (THIRD_PARTY.md) |
+| **[UIP]** | vadimgrn/usbip-win2 `include/usbip/vhci.h`, `consts.h` (clone at 0.9.8.2); Linux `Documentation/usb/usbip_protocol.rst` | BSD-2 / GPL-2.0 docs | Facts only (USB/IP wire format, plug-in IOCTL) |
+| **[HHD]** | nefarius/HidHide `HidHide/src/ControlDevice.c`, `HidHideCLI` | MIT | Facts only (control device IOCTLs and access rights) |
+| **[XIN]** | Microsoft xinput.h (`XINPUT_GAMEPAD_*`) | Microsoft SDK | Button bits of the Xbox 360 report |
 | **[SDL]** | SDL `src/joystick/hidapi/SDL_hidapi_ps5.c` (libsdl-org/SDL), comment on the player LED byte | zlib | Facts only (bit 5 = no fade-in) |
 | **[DTP]** | dogtopus DualSense HID descriptor/report gist (linked from Ohjurot/DualSense-Windows README) | — | Field names in the 27 "reserved" bytes of the output report |
 | **[LAB]** | Measured on Bohdan's DualSense V1 (CFI-ZCT1) via Lab | — | Confirmation |
@@ -288,3 +291,48 @@ Headset: stereo Opus sub-packet `0x16`. Details in Phase 3.
 ## 11. USB audio (Phase 3)
 
 4 channels 48 kHz out: 1-2 speaker/headphones, 3-4 left/right actuator; mic in. (spec §6, to verify.)
+
+## 12. Virtual controllers (Phase 4)
+
+### 12.1 USB/IP wire format [UIP] [DSZ] ✅ [LAB]
+- Everything big-endian. Handshake: `op_common` = version `0x0111`, code (u16), status (u32). `OP_REQ_IMPORT` `0x8003`
+  + bus id[32] → `OP_REP_IMPORT` `0x0003` + `usbip_usb_device` (312 bytes: path[256], busid[32], busnum, devnum, speed,
+  idVendor, idProduct, bcdDevice, class/subclass/protocol, bConfigurationValue, bNumConfigurations, bNumInterfaces).
+  Status 2 = busy, 4 = no such device. Speed 2 = full, 3 = high.
+- URBs: 48-byte header. `CMD_SUBMIT` 1: seqnum@4, devid@8, direction@12 (0 out, 1 in), ep@16, transfer_flags@20,
+  length@24, start_frame@28, number_of_packets@32, interval@36, setup[8]@40; OUT data follows.
+  `RET_SUBMIT` 3: seqnum@4, status@20, actual_length@24, number_of_packets@32 (−1 when not isochronous); IN data
+  follows. `CMD_UNLINK` 2: victim seqnum@20 → `RET_UNLINK` 4: status@20 (−104 ECONNRESET when cancelled, 0 when
+  already done). Stall = status −32 (EPIPE).
+
+### 12.2 usbip-win2 plug-in [UIP] [DSZ] ✅ [LAB 0.9.8.1]
+- Interface `GUID_DEVINTERFACE_USBIP_VHCI` = `{B4030C06-DC5F-4FCC-87EB-E5515A0935C0}`. Device ACL
+  `SDDL_DEVOBJ_SYS_ALL_ADM_RWX_WORLD_RW_RES_R` (`drivers/ude/vhci.cpp`): no administrator rights needed.
+- `PLUGIN_HARDWARE_ONCE` = `CTL_CODE(0x22, 0x806, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)`;
+  `PLUGOUT_HARDWARE` = function `0x801` (request: size u32 = 8, port i32).
+- Request `plugin_hardware` by release (the size is checked first; the answer's port is at offset 4):
+  0.9.7.0–0.9.7.7 1100 bytes, bus id @8 · 0.9.7.8 refused (corrupts kernel memory, per its author [DSZ]) ·
+  0.9.8.0 1120, @8 · **0.9.8.1 1124, @12** ✅ [LAB] · 0.9.8.2 1120, @12 ⚠ (computed from `vhci.h`: size, port,
+  location_hash, busid[32], service[32], host[1025], serial[16], bool → 1118, aligned to 1120).
+  `service` = the server's port as text, `host` = `127.0.0.1`. Unknown releases are refused, never guessed: two
+  layouts share 1120 bytes with different offsets.
+- The driver waits for the import reply without a timeout and takes no other attach meanwhile [DSZ]: a second import
+  is refused at once. When our socket closes, the device goes away ✅ [LAB].
+
+### 12.3 Xbox 360 wired controller (`xusb22`) [DSZ] [XIN] ✅ [LAB]
+- Device 045E:028E, bcdDevice 0x0114, full speed, class FF/FF/FF, EP0 8 bytes; interface FF/5D/01 with the
+  17-byte vendor descriptor (type 0x21) the driver reads; EP 0x81 interrupt IN 32 bytes / 1 ms, EP 0x01 OUT 32 / 8 ms.
+- Capability requests: `C1 01 wValue 0000` → `00 08 00 FF FF 00 00 00` (both motors); `C1 01 wValue 0100` → input
+  mask `00 14 FF F7 FF FF` + `C0 FF` ×4 + zeros (20 bytes). Other vendor IN requests: zeros of the requested length.
+- Input (20 bytes): `00 14`, buttons u16 LE (`XINPUT_GAMEPAD_*` + Guide 0x0400), LT, RT, LX, LY, RX, RY (i16 LE,
+  up positive), 6 zero bytes. Sent only when it changes, like a real pad.
+- Output: rumble `00 08 00 large small …`; LED ring `01 03 pattern` (2–5 flash, 6–9 lit: player = pattern − 2 / − 6).
+- Windows lists it as "Xbox 360 Controller for Windows" (`USB\VID_045E&PID_028E\<serial>`), XInput slot 1 ✅ [LAB].
+
+### 12.4 HidHide control device [HHD] [DSZ] ✅ [LAB 1.5.230]
+- `\\.\HidHide`, ACL `SDDL_DEVOBJ_SYS_ALL_ADM_RWX_WORLD_RWX_RES_RWX` (no admin). One handle at a time.
+- `CTL_CODE(32769, f, METHOD_BUFFERED, FILE_READ_DATA)`: 2048 get / 2049 set allow list, 2050 get / 2051 set block
+  list, 2052 get / 2053 set active, 2054 get inverse. Lists are UTF-16 multi-strings; a query without a buffer
+  returns the size.
+- Block list: device instance ids (`HID\VID_054C&PID_0CE6&MI_03\…`). Allow list: image paths in device form
+  (`\Device\HarddiskVolumeN\…`, from `QueryDosDevice`); HidHideCLI shows them as drive paths.

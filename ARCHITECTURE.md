@@ -25,8 +25,9 @@ Packages are versioned centrally in `Directory.Packages.props`. All projects bui
 | ✔ Logging | `Logging/` | `AppLog` (Serilog, 10 MB × 5), `PrivacyMasker` |
 | ✔ Recovery | `Recovery/` | `CrashGuard` (crash reports, unclean-exit marker), `SystemJournal` (rollback journal) |
 | ✔ Diagnostics | `Diagnostics/` | rate / latency stats, report ring, session recorder + reader, demo generator, process metrics, Bluetooth check, driver check, diagnostics zip |
-| InputPipeline | `Input/` | Deadzones, curves, gyro, mapping, macros (Phase 4) |
-| OutputTargets | `Targets/` | Xbox 360, DS4, Virtual DualSense, keyboard/mouse, DSU (Phases 4, 5, 7, 8) |
+| ✔ Virtual | `Virtual/` | `UsbIpServer` (USB/IP device side), `Xbox360Device`, `UsbIpWin2` (driver plug-in), `HidHideService` (+ rollback), `EmulationSession`, `XInput` (Phase 4) |
+| ✔ Mapping | `Mapping/` | `DefaultMapping` (DualSense → Xbox 360); dead zones, curves, gyro, actions and macros next (Phase 4) |
+| OutputTargets | | DS4 and keyboard/mouse (Phase 4), Virtual DualSense (Phases 5, 7), DSU (Phase 8) |
 | HapticsEngine / AudioEngine | `Haptics/`, `Audio/` | Phase 6 |
 | LightingEngine, ProfileManager, ModApi | | Phases 4–9 |
 
@@ -98,7 +99,29 @@ later portable mode never touch a normal install.
 Every system change (HidHide entry, virtual device, audio capture) is written to `%LOCALAPPDATA%\SenseBridge\journal.json`
 **before** it is applied and removed after it is reverted (`SystemJournal`). On start, `CrashGuard` detects an unclean
 exit through `app.running`; leftover journal entries are reverted and the UI offers a diagnostics zip.
-`sensebridge panic-restore` reverts everything. Handlers for concrete change kinds arrive in Phase 4.
+`sensebridge panic-restore` and the window's Panic restore revert everything; leftovers are also reverted at start
+when another process (such as the CLI) left them. Handlers: `hidhide` (`HidHideService`: the devices it hid, hiding
+switched on, its own allow-list entry). Virtual devices need no entry: they vanish with the process.
+
+## Virtual devices (Phase 4)
+
+```
+DualSense ─HID─► ControllerSession read thread ─► InputSink: EmulationSession ─► DefaultMapping ─► XusbReport
+                                                                                        │ only on change
+usbip-win2 (UDE, kernel) ◄── TCP 127.0.0.1 ──► UsbIpServer ◄─────────────────────────────┘ SubmitInput
+      │ Windows binds xusb22 → XInput games   │ interrupt OUT: rumble, LED ring
+                                               └─► EmulationSession ─► host output composer ─► DualSense
+HidHide: the real controller is blocked for every program except SenseBridge.Host (allow list)
+```
+
+- SenseBridge **is** the USB device: it listens on a loopback port, asks the driver to attach it once
+  (`PLUGIN_HARDWARE_ONCE`) and answers every URB itself. No driver of ours, no administrator rights at run time.
+- The input path runs on the controller's read thread and allocates nothing: p50 1.1 µs, p99 48 µs, max 1.2 ms over
+  7449 reports (Release, USB, 30 s), 0 bytes allocated. Budget §7.1: ≤ 1 ms p99.
+- A killed process takes the virtual device with it (the connection breaks); HidHide stays until the journal
+  reverts it (next start or Panic restore).
+- Host: `EmulationService` (one session per controller, attaching off the pipe thread), IPC `SetEmulation` /
+  `Emulation`. CLI: `sensebridge emulate x360 [--no-hide]`, `sensebridge xinput`.
 
 ## Files on disk
 
