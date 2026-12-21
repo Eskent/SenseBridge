@@ -8,6 +8,7 @@ using SenseBridge.Protocol;
 using SenseBridge.Recovery;
 using SenseBridge.Threading;
 using SenseBridge.Triggers;
+using SenseBridge.Virtual;
 using Serilog;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -37,6 +38,8 @@ try
             o.RumbleRight = byte.Parse(a[1], CultureInfo.InvariantCulture);
         }, 2),
         "trigger" => WithController(args, ApplyTrigger, 2),
+        "emulate" => Emulate(args),
+        "xinput" => XInputWatch(),
         _ => Help(),
     };
 }
@@ -113,6 +116,79 @@ static void ApplyTrigger(ref OutputState o, string[] a)
     }
 }
 
+// Shows the first controller to games as a virtual Xbox 360 pad until Enter or Ctrl+C (SPEC §10.2). For checking
+// emulation without the window; close SenseBridge first, or both would read the controller.
+static int Emulate(string[] args)
+{
+    if (args.Length < 2 || !args[1].Equals("x360", StringComparison.OrdinalIgnoreCase)) return Help();
+    if (!OperatingSystem.IsWindows()) return 3;
+    var journal = Journal();
+    var leftover = journal.RevertAll("emulate: changes left from another run").Reverted;
+    if (leftover > 0) Console.WriteLine($"Undid {leftover} change(s) left from an earlier run.");
+
+    using var manager = new DeviceManager();
+    manager.Scan();
+    var controller = manager.Sessions.Count > 0 ? manager.Sessions[0] : null;
+    if (controller is null)
+    {
+        Console.Error.WriteLine("No controller could be opened. Run 'sensebridge status'.");
+        return 2;
+    }
+
+    var hide = !args.Contains("--no-hide");
+    var hidHide = new HidHideService(new HidHideDriver(), journal);
+    var output = controller.GetOutput();
+    using var session = EmulationSession.Start(controller, hide ? hidHide : null, Environment.ProcessPath!, 1, (left, right) =>
+    {
+        output.RumbleLeft = left;
+        output.RumbleRight = right;
+        controller.SetOutput(output);
+    });
+    Console.WriteLine($"{controller.Kind} ({controller.Transport}) is now a virtual Xbox 360 controller.");
+    Console.WriteLine(session.Hidden ? "The real controller is hidden from games." :
+        hide ? "HidHide is not installed: games also see the real controller." : "The real controller stays visible (--no-hide).");
+    Console.WriteLine("Check with 'sensebridge xinput' or joy.cpl. Press Enter to stop.");
+    using var stop = new ManualResetEventSlim();
+    Console.CancelKeyPress += (_, e) =>
+    {
+        e.Cancel = true;
+        stop.Set();
+    };
+    session.Detached += stop.Set;
+    _ = Task.Run(() =>
+    {
+        Console.ReadLine();
+        stop.Set();
+    });
+    stop.Wait();
+    Console.WriteLine("Stopping: the virtual controller goes away and the real one is shown again.");
+    return 0;
+}
+
+// What Windows reports through XInput for slots 1–4, as it changes, until Ctrl+C.
+static int XInputWatch()
+{
+    Console.WriteLine("XInput slots 1-4. Press Ctrl+C to stop.");
+    using var stop = new ManualResetEventSlim();
+    Console.CancelKeyPress += (_, e) =>
+    {
+        e.Cancel = true;
+        stop.Set();
+    };
+    var last = new string?[4];
+    while (!stop.Wait(50))
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            var line = XInput.Describe(i);
+            if (line == last[i]) continue;
+            last[i] = line;
+            Console.WriteLine($"{i + 1}: {line}");
+        }
+    }
+    return 0;
+}
+
 static int Help()
 {
     Console.WriteLine("""
@@ -129,6 +205,9 @@ static int Help()
                                                vibration POS AMP FREQ | bow START END STR SNAP |
                                                galloping START END FOOT1 FOOT2 FREQ |
                                                machine START END A B FREQ PERIOD   (holds 5 s)
+          emulate x360 [--no-hide]             Show the controller to games as a virtual Xbox 360 pad until
+                                               Enter (needs usbip-win2; hides the real one with HidHide)
+          xinput                               Watch what Windows sees through XInput (slots 1-4)
           diag [FILE.zip]                      Save a diagnostics zip (personal data masked, nothing is sent)
           bt-check                             Can this PC use a DualSense over Bluetooth? (radios, versions,
                                                gaming dongles that hide the controller)
@@ -175,9 +254,16 @@ static int BtCheck()
     return 0;
 }
 
-static int PanicRestore()
+static SystemJournal Journal()
 {
     var journal = new SystemJournal();
+    journal.RegisterHandler(new HidHideService(new HidHideDriver(), journal));
+    return journal;
+}
+
+static int PanicRestore()
+{
+    var journal = Journal();
     var pending = journal.Entries.Count;
     if (pending == 0)
     {
