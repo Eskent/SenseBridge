@@ -101,6 +101,15 @@ public sealed record GeneralSettings
 
     /// <summary>First-run onboarding finished (SPEC §8.8).</summary>
     public bool OnboardingDone { get; set; }
+
+    /// <summary>
+    /// The controller drives the window while it is in front (SPEC §8.10): D-pad and stick move, ✕ selects, ○ goes back,
+    /// L1/R1 switch pages. Keys and mouse from profiles pause meanwhile, so a press never does two things.
+    /// </summary>
+    public bool GamepadNavigation { get; set; }
+
+    /// <summary>A light haptic click for each step and press while the controller drives the window.</summary>
+    public bool UiHaptics { get; set; } = true;
 }
 
 public sealed record AppearanceSettings

@@ -36,6 +36,26 @@
 
             <Border Style="{StaticResource Section}">
                 <StackPanel>
+                    <TextBlock Text="{l:T Settings.ControllerInTheWindow}" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding GamepadNavigation}" AutomationProperties.Name="{l:T Settings.UseTheController}"
+                              AutomationProperties.HelpText="{l:T Settings.UseTheControllerHint}">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.UseTheController}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="{l:T Settings.UseTheControllerHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding UiHaptics}" AutomationProperties.Name="{l:T Settings.UiHaptics}"
+                              AutomationProperties.HelpText="{l:T Settings.UiHapticsHint}" IsEnabled="{Binding GamepadNavigation}">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.UiHaptics}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="{l:T Settings.UiHapticsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
                     <TextBlock Text="{l:T Settings.Language}" Style="{StaticResource SectionTitle}" />
                     <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Languages}"
                              SelectedItem="{Binding SelectedLanguage}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Settings.Language}" />

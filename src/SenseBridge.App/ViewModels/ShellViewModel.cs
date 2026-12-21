@@ -226,15 +226,49 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     // ── Navigation ─────────────────────────────────────────────────────────
 
+    private readonly Stack<string> _history = new();
+    private bool _goingBack;
+
     [RelayCommand]
     public void Navigate(string key)
     {
         var item = key == SettingsItem.Key ? SettingsItem : NavItems.FirstOrDefault(n => n.Key == key);
         if (item is null || item == CurrentPage) return;
+        if (CurrentPage is { } previous && !_goingBack)
+        {
+            _history.Push(previous.Key);
+            if (_history.Count > 32) _history.TrimExcess();
+        }
         foreach (var n in NavItems) n.IsSelected = n == item;
         SettingsItem.IsSelected = item == SettingsItem;
         CurrentPage = item;
         Navigated?.Invoke(item);
+    }
+
+    /// <summary>Back to the page before (the controller's ○). False when there is none.</summary>
+    public bool GoBack()
+    {
+        while (_history.Count > 0)
+        {
+            var key = _history.Pop();
+            if (key == CurrentPage?.Key) continue;
+            _goingBack = true;
+            Navigate(key);
+            _goingBack = false;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>The previous or next page in the list (the controller's L1 and R1).</summary>
+    public bool NavigateBy(int step)
+    {
+        IReadOnlyList<NavItem> pages = [.. NavItems, SettingsItem];
+        var i = CurrentPage is null ? -1 : pages.ToList().IndexOf(CurrentPage);
+        var next = Math.Clamp(i + step, 0, pages.Count - 1);
+        if (next == i) return false;
+        Navigate(pages[next].Key);
+        return true;
     }
 
     [RelayCommand]

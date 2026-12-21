@@ -1318,6 +1318,9 @@ The crash report could not be saved.</value>
   <data name="Settings.CheckForUpdates" xml:space="preserve">
     <value>Check for updates</value>
   </data>
+  <data name="Settings.ControllerInTheWindow" xml:space="preserve">
+    <value>Controller in the window</value>
+  </data>
   <data name="Settings.Data" xml:space="preserve">
     <value>Data: </value>
   </data>
@@ -1402,6 +1405,12 @@ The crash report could not be saved.</value>
   <data name="Settings.Transparency" xml:space="preserve">
     <value>Transparency</value>
   </data>
+  <data name="Settings.UiHaptics" xml:space="preserve">
+    <value>Haptic click</value>
+  </data>
+  <data name="Settings.UiHapticsHint" xml:space="preserve">
+    <value>A light tick on the controller with each step and press.</value>
+  </data>
   <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
     <value>Undoes every system change SenseBridge made: unplugs virtual controllers and shows hidden ones to games again.</value>
   </data>
@@ -1410,6 +1419,12 @@ The crash report could not be saved.</value>
   </data>
   <data name="Settings.UpTo6JustFor" xml:space="preserve">
     <value>Up to 6°, just for fun.</value>
+  </data>
+  <data name="Settings.UseTheController" xml:space="preserve">
+    <value>Use the controller in SenseBridge</value>
+  </data>
+  <data name="Settings.UseTheControllerHint" xml:space="preserve">
+    <value>While this window is in front: the D-pad or left stick moves, ✕ selects, ○ goes back, L1 and R1 switch pages, the right stick scrolls. Keys and mouse from profiles pause meanwhile.</value>
   </data>
   <data name="Settings.WhiteControllerDrawing" xml:space="preserve">
     <value>White controller drawing</value>

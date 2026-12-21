@@ -337,6 +337,9 @@ public sealed class HostClient : IDisposable
 
     public void PanicRestore() => Send(w => w.Begin(MessageType.PanicRestore));
 
+    /// <summary>A light haptic tick on the controller (the window's gamepad control, SPEC §8.10).</summary>
+    public void UiClick(IControllerView device) => Send(w => w.Begin(MessageType.UiClick).I32(device.Id));
+
     /// <summary>Makes a profile the user's choice; the answer comes as ProfileChanged.</summary>
     public void SetProfile(string id) => Send(w => w.Begin(MessageType.SetProfile).Str(id));
 

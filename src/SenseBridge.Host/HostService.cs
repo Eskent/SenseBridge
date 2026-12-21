@@ -60,7 +60,7 @@ internal sealed class HostService : IDisposable
         _emulation.Changed += (id, mode, hidden, error) =>
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
         IInputInjector injector = OperatingSystem.IsWindows() ? new SendInputInjector() : new NoInput();
-        _profiles = new ProfileService(profiles, _lighting, _emulation, injector);
+        _profiles = new ProfileService(profiles, _lighting, _emulation, injector, () => _settings.Current.General.GamepadNavigation);
         _profiles.Changed += (baseId, active, game) =>
             SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
@@ -217,6 +217,7 @@ internal sealed class HostService : IDisposable
                 _settings.Load();
                 AppLog.Masker.Enabled = _settings.Current.Privacy.MaskPersonalData;
                 HostText.SetLanguage(_settings.Current.Language);
+                _profiles.SettingsChanged();
                 SettingsReloaded?.Invoke();
                 break;
             case MessageType.SetProfile:
@@ -226,6 +227,12 @@ internal sealed class HostService : IDisposable
                 // Emulation can wait on the driver for seconds: the profile worker does it, not the pipe thread.
                 _profiles.Reload(r.Bool());
                 break;
+            case MessageType.UiClick:
+                {
+                    var s = Find(r.I32());
+                    if (s is not null) _lighting.Click(s);
+                    break;
+                }
             case MessageType.SetLighting:
                 _lighting.SetParameters(r.Struct<LightingParams>());
                 break;

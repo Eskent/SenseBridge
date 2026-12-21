@@ -31,6 +31,7 @@ internal sealed class LightingService : IDisposable
         public OutputState Sent;
         public bool HasSent;
         public byte GameLeft, GameRight;
+        public bool Clicking;
         public bool HasGameLightbar;
         public byte GameR, GameG, GameB;
         public LightingEngine.Channel Channel;
@@ -91,6 +92,13 @@ internal sealed class LightingService : IDisposable
         slot.HasGameLightbar = true;
         (slot.GameR, slot.GameG, slot.GameB) = (r, g, b);
     });
+
+    /// <summary>A light tick for the window's gamepad control (SPEC §8.10): the small motor for 25 ms.</summary>
+    public void Click(ControllerSession session)
+    {
+        WithSlot(session, slot => slot.Clicking = true);
+        _ = Task.Delay(25).ContinueWith(_ => WithSlot(session, slot => slot.Clicking = false), TaskScheduler.Default);
+    }
 
     /// <summary>Emulation ended: no more game rumble or lightbar.</summary>
     public void ClearGame(ControllerSession session) => WithSlot(session, slot =>
@@ -159,6 +167,7 @@ internal sealed class LightingService : IDisposable
         var output = slot.Requested;
         output.RumbleLeft = Math.Max(output.RumbleLeft, slot.GameLeft);
         output.RumbleRight = Math.Max(output.RumbleRight, slot.GameRight);
+        if (slot.Clicking) output.RumbleRight = Math.Max(output.RumbleRight, (byte)90);
         _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
         if (slot.HasGameLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (slot.GameR, slot.GameG, slot.GameB);
         if (slot.HasSent && Same(output, slot.Sent)) return;

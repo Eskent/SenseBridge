@@ -52,6 +52,9 @@ public enum MessageType : byte
 
     /// <summary>Profile files changed: Bool retry emulation even if its mode is the same.</summary>
     ReloadProfiles = 76,
+
+    /// <summary>A short haptic click for the window's gamepad control: I32 id.</summary>
+    UiClick = 77,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>

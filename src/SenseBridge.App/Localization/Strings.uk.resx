@@ -1318,6 +1318,9 @@
   <data name="Settings.CheckForUpdates" xml:space="preserve">
     <value>Перевіряти оновлення</value>
   </data>
+  <data name="Settings.ControllerInTheWindow" xml:space="preserve">
+    <value>Контролер у вікні</value>
+  </data>
   <data name="Settings.Data" xml:space="preserve">
     <value>Дані: </value>
   </data>
@@ -1402,6 +1405,12 @@
   <data name="Settings.Transparency" xml:space="preserve">
     <value>Прозорість</value>
   </data>
+  <data name="Settings.UiHaptics" xml:space="preserve">
+    <value>Тактильне клацання</value>
+  </data>
+  <data name="Settings.UiHapticsHint" xml:space="preserve">
+    <value>Легкий відгук на контролері на кожен крок і натискання.</value>
+  </data>
   <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
     <value>Скасовує всі зміни в системі, які зробив SenseBridge: від’єднує віртуальні контролери й знову показує іграм приховані.</value>
   </data>
@@ -1410,6 +1419,12 @@
   </data>
   <data name="Settings.UpTo6JustFor" xml:space="preserve">
     <value>До 6°, просто для розваги.</value>
+  </data>
+  <data name="Settings.UseTheController" xml:space="preserve">
+    <value>Керувати SenseBridge контролером</value>
+  </data>
+  <data name="Settings.UseTheControllerHint" xml:space="preserve">
+    <value>Поки це вікно попереду: хрестовина або лівий стик рухають, ✕ вибирає, ○ повертає назад, L1 і R1 перемикають сторінки, правий стик прокручує. Клавіші й миша з профілів тим часом на паузі.</value>
   </data>
   <data name="Settings.WhiteControllerDrawing" xml:space="preserve">
     <value>Білий малюнок контролера</value>

@@ -46,6 +46,8 @@ public partial class MainWindow : FluentWindow, IDisposable
     private readonly long _opened = Stopwatch.GetTimestamp();
     private HostPerfSample? _hostPerf;
     private FrameworkElement? _page;
+    private readonly GamepadNavigator _navigator;
+    private long _lastNavFrame;
     private bool _renderingHooked;
     private TimeSpan _lastRenderTime;
     private long _lastFrame;
@@ -68,6 +70,7 @@ public partial class MainWindow : FluentWindow, IDisposable
         _hostClient = hostClient;
         _createPage = createPage;
         hostClient.HostPerf += p => _hostPerf = p;
+        _navigator = new GamepadNavigator(this, shell, hostClient, settings, () => _page is null ? null : FindScroller(_page));
         InitializeComponent();
         // High contrast draws on a solid system colour. Set before the window handle exists: WPF-UI only applies it then.
         if (HighContrast.IsOn) WindowBackdropType = WindowBackdropType.None;
@@ -308,6 +311,13 @@ public partial class MainWindow : FluentWindow, IDisposable
             if (PerfOverlay.Visibility == Visibility.Visible) UpdateOverlay();
         }
 
+        // The controller drives the window when gamepad control is on (SPEC §8.10), on every page.
+        if (now - _lastNavFrame >= MinFrameTicks)
+        {
+            _lastNavFrame = now;
+            _navigator.OnFrame(_shell.Session);
+        }
+
         // Live drawing is capped at 60 Hz: smooth to the eye, half the CPU of a 144 Hz monitor (SPEC §7.1).
         if (now - _lastFrame < MinFrameTicks || _page is not ILivePage live) return;
         _lastFrame = now;
@@ -329,6 +339,15 @@ public partial class MainWindow : FluentWindow, IDisposable
             live.OnFrame(new LiveFrame(session, seconds, stateChanged, outputChanged, session.GetState(), session.GetOutput()));
         }
         _frameWork.RecordTicks(Stopwatch.GetTimestamp() - now);
+    }
+
+    /// <summary>The page's own scroll area, for the right stick.</summary>
+    private static ScrollViewer? FindScroller(DependencyObject root)
+    {
+        if (root is ScrollViewer found) return found;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            if (FindScroller(VisualTreeHelper.GetChild(root, i)) is { } inner) return inner;
+        return null;
     }
 
     // ── Performance overlay (Ctrl+Shift+P) ─────────────────────────────────

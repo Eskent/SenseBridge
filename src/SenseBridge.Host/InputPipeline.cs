@@ -10,14 +10,33 @@ namespace SenseBridge.Host;
 /// controller if one stands in for it (ARCHITECTURE.md "Virtual devices"). Runs on the controller's read thread and
 /// allocates nothing. A profile that changes nothing costs one reference compare.
 /// </summary>
-internal sealed class InputPipeline(IInputInjector injector, IProfileSwitcher? switcher, CompiledProfile profile) : IInputSink, IDisposable
+internal sealed class InputPipeline : IInputSink, IDisposable
 {
-    private readonly MappingEngine _engine = new(injector, switcher);
+    private readonly MappingEngine _engine;
+    private readonly PausableInjector _output;
     private readonly Lock _gate = new();
-    private volatile CompiledProfile _profile = profile;
+    private volatile CompiledProfile _profile;
     private volatile IInputSink? _virtual;
+    private volatile bool _pauseRequested;
     private ControllerState _mapped;
     private bool _disposed;
+
+    public InputPipeline(IInputInjector injector, IProfileSwitcher? switcher, CompiledProfile profile)
+    {
+        _output = new PausableInjector(injector);
+        _engine = new MappingEngine(_output, switcher);
+        _profile = profile;
+    }
+
+    /// <summary>
+    /// Keys and mouse from the profile pause while the window has the controller (SPEC §8.10). Whatever was held is let
+    /// go first, so nothing sticks. Set from any thread; applied on the next report.
+    /// </summary>
+    public bool KeysPaused
+    {
+        get => _pauseRequested;
+        set => _pauseRequested = value;
+    }
 
     /// <summary>The profile the next report is mapped with. Set from any thread.</summary>
     public CompiledProfile Profile
@@ -46,6 +65,12 @@ internal sealed class InputPipeline(IInputInjector injector, IProfileSwitcher? s
         lock (_gate)
         {
             if (_disposed) return;
+            var pause = _pauseRequested;
+            if (pause != _output.Paused)
+            {
+                if (pause) _engine.ReleaseAll();
+                _output.Paused = pause;
+            }
             _engine.Map(profile, state, ref _mapped, Stopwatch.GetTimestamp());
         }
         target?.OnInput(_mapped);
@@ -58,7 +83,34 @@ internal sealed class InputPipeline(IInputInjector injector, IProfileSwitcher? s
         {
             if (_disposed) return;
             _disposed = true;
+            _output.Paused = false;
             _engine.ReleaseAll();
+        }
+    }
+
+    /// <summary>Drops keyboard and mouse output while paused. Read thread only.</summary>
+    private sealed class PausableInjector(IInputInjector inner) : IInputInjector
+    {
+        public bool Paused;
+
+        public void Key(in KeyStroke key, bool down)
+        {
+            if (!Paused) inner.Key(key, down);
+        }
+
+        public void MouseButton(SenseBridge.Profiles.MouseAction button, bool down)
+        {
+            if (!Paused) inner.MouseButton(button, down);
+        }
+
+        public void Wheel(int notches)
+        {
+            if (!Paused) inner.Wheel(notches);
+        }
+
+        public void Move(int dx, int dy)
+        {
+            if (!Paused) inner.Move(dx, dy);
         }
     }
 }

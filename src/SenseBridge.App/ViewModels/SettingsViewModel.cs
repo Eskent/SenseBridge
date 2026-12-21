@@ -37,6 +37,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         _loading = true;
         var s = settings.Current;
         CloseToTray = s.General.CloseToTray;
+        GamepadNavigation = s.General.GamepadNavigation;
+        UiHaptics = s.General.UiHaptics;
         WhiteBody = s.Appearance.BodyColor == "white";
         FixedAccent = s.Appearance.FixedAccent;
         ReduceMotion = s.Appearance.ReduceMotion;
@@ -95,6 +97,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [ObservableProperty] private bool _closeToTray;
+    [ObservableProperty] private bool _gamepadNavigation;
+    [ObservableProperty] private bool _uiHaptics;
     [ObservableProperty] private bool _whiteBody;
     [ObservableProperty] private bool _fixedAccent;
     [ObservableProperty] private bool _reduceMotion;
@@ -104,6 +108,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _performanceOverlay;
 
     partial void OnCloseToTrayChanged(bool value) => Save(s => s with { General = s.General with { CloseToTray = value } });
+
+    partial void OnGamepadNavigationChanged(bool value)
+    {
+        if (_loading) return;
+        Save(s => s with { General = s.General with { GamepadNavigation = value } });
+        _host.ReloadSettings(); // the host pauses profile keys while the window has the controller
+    }
+
+    partial void OnUiHapticsChanged(bool value) => Save(s => s with { General = s.General with { UiHaptics = value } });
     partial void OnWhiteBodyChanged(bool value) => SaveAppearance(s => s with { Appearance = s.Appearance with { BodyColor = value ? "white" : "graphite" } });
     partial void OnFixedAccentChanged(bool value) => SaveAppearance(s => s with { Appearance = s.Appearance with { FixedAccent = value } });
     partial void OnReduceMotionChanged(bool value) => SaveAppearance(s => s with { Appearance = s.Appearance with { ReduceMotion = value } });

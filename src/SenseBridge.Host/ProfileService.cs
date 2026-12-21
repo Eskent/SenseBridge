@@ -20,10 +20,14 @@ namespace SenseBridge.Host;
 /// </summary>
 internal sealed class ProfileService : IProfileSwitcher, IDisposable
 {
+    private const string WindowExe = "SenseBridge.App.exe";
+
     private readonly ProfileStore _store;
     private readonly LightingService _lighting;
     private readonly EmulationService _emulation;
     private readonly IInputInjector _injector;
+    private readonly Func<bool> _gamepadNavigation;
+    private volatile bool _windowInFront;
     private readonly Dictionary<int, (ControllerSession Session, InputPipeline Pipeline)> _controllers = [];
     private readonly ConcurrentQueue<Action> _work = new();
     private readonly AutoResetEvent _wake = new(false);
@@ -50,12 +54,14 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     private EmulationMode _emulationMode;
     private bool _emulationSuspended;
 
-    public ProfileService(ProfileStore store, LightingService lighting, EmulationService emulation, IInputInjector injector)
+    public ProfileService(ProfileStore store, LightingService lighting, EmulationService emulation, IInputInjector injector,
+        Func<bool> gamepadNavigation)
     {
         _store = store;
         _lighting = lighting;
         _emulation = emulation;
         _injector = injector;
+        _gamepadNavigation = gamepadNavigation;
         _worker = new Thread(Work) { IsBackground = true, Name = "SB profiles" };
     }
 
@@ -101,6 +107,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         // A demo session replays recorded presses: it must never type or click on this PC, nor switch profiles.
         var pipeline = session.IsSimulated ? new InputPipeline(new NoInput(), null, _compiled) : new InputPipeline(_injector, this, _compiled);
         lock (_lock) _controllers[session.Id] = (session, pipeline);
+        pipeline.KeysPaused = KeysPaused;
         session.InputSink = pipeline;
         if (session.IsSimulated) return;
         // On the worker, so a profile switch in between cannot leave the wrong virtual controller behind.
@@ -221,8 +228,22 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
 
     // ── Games ──────────────────────────────────────────────────────────────
 
+    /// <summary>Settings were reloaded: gamepad control of the window may have been switched.</summary>
+    public void SettingsChanged() => Post(UpdateKeysPaused);
+
+    private bool KeysPaused => _windowInFront && _gamepadNavigation();
+
+    private void UpdateKeysPaused()
+    {
+        var paused = KeysPaused;
+        lock (_lock)
+            foreach (var c in _controllers.Values) c.Pipeline.KeysPaused = paused;
+    }
+
     private void OnForeground(int pid, string? path)
     {
+        _windowInFront = string.Equals(Path.GetFileName(path), WindowExe, StringComparison.OrdinalIgnoreCase);
+        UpdateKeysPaused();
         var match = GameMatch.Find(_profiles, path);
         if (match is not null)
         {
