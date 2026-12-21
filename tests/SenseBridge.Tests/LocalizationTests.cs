@@ -156,6 +156,16 @@ public sealed partial class LocalizationTests
         used.UnionWith(DriverCard().Matches(Read("SenseBridge.App/ViewModels/VirtualDevicesViewModel.cs"))
             .Select(m => $"Emulation.Driver.{m.Groups[1].Value}"));
 
+        // Mapping: control names and groups from the page's list, options from the profile enums.
+        foreach (Match m in MappingControl().Matches(Read("SenseBridge.App/ViewModels/MappingViewModel.cs")))
+        {
+            used.Add($"Control.{m.Groups[1].Value}");
+            used.Add($"Mapping.Group.{m.Groups[2].Value}");
+        }
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.MouseAction>().Select(n => $"Mapping.Mouse.{n}"));
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.StickOutput>().Select(n => $"Mapping.Stick.{n}"));
+        used.UnionWith(Enum.GetNames<SenseBridge.Profiles.DeadZoneShape>().Select(n => $"Mapping.Shape.{n}"));
+
         // Zone names come from TriggerEffects.TryGetZone in Core.
         var core = Read("SenseBridge.Core/Triggers/TriggerEffects.cs");
         var zone = core[core.IndexOf("TryGetZone", StringComparison.Ordinal)..core.IndexOf("public static void Off", StringComparison.Ordinal)];
@@ -205,4 +215,7 @@ public sealed partial class LocalizationTests
 
     [GeneratedRegex(@"new\(""(\w+)"", ""[^""]+"", \w+Page")]
     private static partial Regex DriverCard();
+
+    [GeneratedRegex(@"new\(""(\w+)"", ""(\w+)""\)")]
+    private static partial Regex MappingControl();
 }

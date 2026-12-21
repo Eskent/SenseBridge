@@ -36,6 +36,19 @@ public sealed partial class NavItem(string key, SymbolRegular icon, int? phase =
     [ObservableProperty] private bool _isSelected;
 }
 
+/// <summary>A profile in the header's switcher.</summary>
+public sealed class ProfileMenuItem(string id, string name, bool isChosen, bool isRunning)
+{
+    public string Id { get; } = id;
+    public string Name { get; } = name;
+
+    /// <summary>The user's choice (checked).</summary>
+    public bool IsChosen { get; } = isChosen;
+
+    /// <summary>Running now, but because a game is in front.</summary>
+    public bool IsRunningForGame { get; } = isRunning && !isChosen;
+}
+
 /// <summary>One connected controller in the header switcher and on Home.</summary>
 public sealed partial class DeviceItemViewModel(IControllerView session) : ObservableObject
 {
@@ -82,14 +95,16 @@ public sealed partial class DeviceItemViewModel(IControllerView session) : Obser
 public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly HostClient _host;
+    private readonly ProfileLibrary _profiles;
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(4) };
     private readonly DispatcherTimer _slowTimer = new(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(500) };
     private int _slowTicks;
 
-    public ShellViewModel(HostClient host, SettingsStore settings, StartupInfo startup)
+    public ShellViewModel(HostClient host, ProfileLibrary profiles, SettingsStore settings, StartupInfo startup)
     {
         _host = host;
+        _profiles = profiles;
         Settings = settings;
         Startup = startup;
         _dispatcher = Dispatcher.CurrentDispatcher;
@@ -100,8 +115,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new("lighting", SymbolRegular.Lightbulb24),
             new("triggers", SymbolRegular.Games24, 6),
             new("haptics", SymbolRegular.PhoneVibrate24, 6),
-            new("mapping", SymbolRegular.XboxController24, 4),
-            new("profiles", SymbolRegular.Layer24, 4),
+            new("mapping", SymbolRegular.XboxController24),
+            new("profiles", SymbolRegular.Layer24),
             new("virtual", SymbolRegular.PlugConnected24),
             new("mods", SymbolRegular.PuzzlePiece24, 8),
             new("lab", SymbolRegular.Beaker24),
@@ -122,6 +137,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _host.Notice += (kind, title, text, path) => _dispatcher.BeginInvoke(() => OnNotice(kind, title, text, path));
         _host.Bluetooth += b => _dispatcher.BeginInvoke(() => ShowBluetooth(b));
         _host.EmulationChanged += (d, error) => _dispatcher.BeginInvoke(() => OnEmulation(d, error));
+        profiles.Changed += UpdateProfile;
 
         foreach (var d in _host.Devices) OnConnected(d);
         IsDemo = _host.IsDemo;
@@ -129,6 +145,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         IsCrashBannerOpen = startup.PreviousRunCrashed;
         UpdateTexts();
+        UpdateProfile();
         Navigate("home");
         CheckConflicts();
     }
@@ -138,6 +155,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void OnLanguageChanged()
     {
         UpdateTexts();
+        UpdateProfile();
         foreach (var d in Devices) d.Refresh();
         if (_bluetooth is not null) ShowBluetooth(_bluetooth);
         CheckConflicts();
@@ -221,6 +239,33 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void ToggleNav() => IsNavCollapsed = !IsNavCollapsed;
+
+    // ── Profiles ───────────────────────────────────────────────────────────
+
+    public ProfileLibrary Profiles => _profiles;
+
+    /// <summary>The running profile's name.</summary>
+    [ObservableProperty] private string _profileName = "";
+
+    /// <summary>"Running for game.exe" while a game's profile runs, else null.</summary>
+    [ObservableProperty] private string? _profileGameText;
+
+    /// <summary>Home's profile line: the name, and the game that switched to it.</summary>
+    [ObservableProperty] private string _profileText = "";
+
+    [ObservableProperty] private IReadOnlyList<ProfileMenuItem> _profileMenu = [];
+
+    private void UpdateProfile()
+    {
+        var active = _profiles.Active;
+        ProfileName = active.Name;
+        ProfileGameText = _profiles.Game is { } game && active.Id != _profiles.BaseId ? Loc.F("Profiles.RunningFor", game) : null;
+        ProfileText = ProfileGameText is null ? active.Name : $"{active.Name} · {ProfileGameText}";
+        ProfileMenu = [.. _profiles.All.Select(p => new ProfileMenuItem(p.Id, p.Name, p.Id == _profiles.BaseId, p.Id == active.Id))];
+    }
+
+    [RelayCommand]
+    private void ChooseProfile(ProfileMenuItem item) => _profiles.Choose(item.Id);
 
     [RelayCommand]
     private void SelectDevice(DeviceItemViewModel device) => SelectedDevice = device;

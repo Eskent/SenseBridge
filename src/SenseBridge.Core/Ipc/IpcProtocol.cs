@@ -47,9 +47,6 @@ public enum MessageType : byte
     Quit = 72,
     SetLighting = 73,
 
-    /// <summary>Show a controller to games as a virtual one: I32 id, U8 <see cref="Virtual.EmulationMode"/>.</summary>
-    SetEmulation = 74,
-
     /// <summary>The user chose a profile: Str id.</summary>
     SetProfile = 75,
 

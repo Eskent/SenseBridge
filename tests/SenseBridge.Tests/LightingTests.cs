@@ -195,16 +195,19 @@ public class LightingTests
     }
 
     [Fact]
-    public void LightingSettingsSurviveSaveAndLoad()
+    public void LightingSurvivesSaveAndLoadInAProfile()
     {
         var dir = Path.Combine(Path.GetTempPath(), "sb-light-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var store = new SettingsStore(dir);
-            store.Load();
-            store.Update(s => s with { Lighting = new LightingSettings { Scene = "aurora", Effect = LightEffect.Aurora, Colors = ["#00FFC8"], PlayerLeds = PlayerLedMode.Wave } });
-            Assert.Contains("\"effect\": \"Aurora\"", File.ReadAllText(store.FilePath), StringComparison.Ordinal);
-            var loaded = new SettingsStore(dir).Load().Lighting;
+            var store = new SenseBridge.Profiles.ProfileStore(dir);
+            store.Save("default", new SenseBridge.Profiles.Profile
+            {
+                Lighting = new LightingSettings { Scene = "aurora", Effect = LightEffect.Aurora, Colors = ["#00FFC8"], PlayerLeds = PlayerLedMode.Wave },
+            });
+            Assert.Contains("\"effect\": \"Aurora\"", File.ReadAllText(store.PathOf("default")), StringComparison.Ordinal);
+            Assert.True(new SenseBridge.Profiles.ProfileStore(dir).TryLoad("default", out var profile));
+            var loaded = profile.Lighting;
             Assert.Equal(LightEffect.Aurora, loaded.Effect);
             Assert.Equal(PlayerLedMode.Wave, loaded.PlayerLeds);
             Assert.Equal(["#00FFC8"], loaded.Colors);

@@ -1,0 +1,243 @@
+<UserControl x:Class="SenseBridge.App.Views.ProfilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SenseBridge.App.Localization"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:SenseBridge.App.Controls"
+             xmlns:vm="clr-namespace:SenseBridge.App.ViewModels">
+    <!-- Profiles (SPEC §8.5 item 6, §10.7): cards by last use, search, and the selected profile's editor. -->
+    <UserControl.Resources>
+        <Style x:Key="Overline" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+            <Setter Property="Margin" Value="0,8,0,8" />
+        </Style>
+        <Style x:Key="Tag" TargetType="Border">
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{StaticResource Brush.Surface.3}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="1240" Margin="{StaticResource Pad.Page}">
+            <TextBlock Text="{l:T Nav.profiles}" Style="{StaticResource Text.Title}" Margin="0,16,0,4" />
+            <TextBlock Text="{l:T Profiles.Subtitle}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,20" />
+
+            <!-- Search and actions -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="360" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:T Profiles.SearchHint}"
+                            AutomationProperties.Name="{l:T Profiles.SearchHint}" ClearButtonEnabled="True">
+                    <ui:TextBox.Icon>
+                        <ui:SymbolIcon Symbol="Search24" />
+                    </ui:TextBox.Icon>
+                </ui:TextBox>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="{l:T Profiles.Import}" Style="{StaticResource Button.Subtle}" Command="{Binding ImportCommand}" Margin="0,0,8,0" />
+                    <Button Content="{l:T Profiles.FindGames}" Style="{StaticResource Button.Secondary}" Command="{Binding FindGamesCommand}" Margin="0,0,8,0" />
+                    <Button Content="{l:T Profiles.New}" Style="{StaticResource Button.Primary}" Command="{Binding NewCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Cards -->
+            <ItemsControl ItemsSource="{Binding Cards}" Focusable="False" KeyboardNavigation.TabNavigation="Once"
+                          KeyboardNavigation.DirectionalNavigation="Contained">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <controls:TileGrid MinTileWidth="250" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProfileCard}">
+                        <RadioButton Style="{StaticResource Card.Button}" GroupName="profile" Padding="16,14" MinHeight="112"
+                                     AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Details}"
+                                     Checked="Card_Checked" IsChecked="{Binding IsSelected, Mode=OneWay}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="12" Height="12" Fill="{Binding LightBrush}" Stroke="{StaticResource Brush.Stroke.Strong}" StrokeThickness="1"
+                                             VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <Border Grid.Column="2" Padding="8,2" CornerRadius="10" Margin="8,0,0,0" Background="{DynamicResource Brush.Accent.Soft}"
+                                            VerticalAlignment="Center" Visibility="{Binding Badge, Converter={StaticResource NotNullToVis}}">
+                                        <TextBlock Text="{Binding Badge}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Text.Primary}"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="140" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="{Binding Details}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,6" />
+                                <ItemsControl ItemsSource="{Binding Tags}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource Tag}">
+                                                <TextBlock Text="{Binding}" Style="{StaticResource Text.Caption}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding LastUsedText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{l:T Profiles.NoMatches}" Style="{StaticResource Text.Secondary}" Margin="0,8,0,0"
+                       Visibility="{Binding NoMatches, Converter={StaticResource BoolToVis}}" />
+
+            <!-- Installed games -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowInstalled, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Profiles.InstalledTitle}" Style="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Text="{l:T Profiles.InstalledHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Style="{StaticResource Button.Icon}" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding CloseInstalledCommand}"
+                                AutomationProperties.Name="{l:T Profiles.Close}" ToolTip="{l:T Profiles.Close}">
+                            <ui:SymbolIcon Symbol="Dismiss24" FontSize="16" />
+                        </Button>
+                    </Grid>
+                    <ui:TextBox Text="{Binding InstalledSearch, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:T Profiles.SearchGames}"
+                                AutomationProperties.Name="{l:T Profiles.SearchGames}" ClearButtonEnabled="True" MaxWidth="360" HorizontalAlignment="Left"
+                                Margin="0,12,0,8" MinWidth="280" />
+                    <TextBlock Text="{l:T Profiles.Scanning}" Style="{StaticResource Text.Secondary}" Margin="0,4,0,4"
+                               Visibility="{Binding Scanning, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{l:T Profiles.NoInstalled}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,4"
+                               Visibility="{Binding NoInstalled, Converter={StaticResource BoolToVis}}" />
+                    <ScrollViewer MaxHeight="380" VerticalScrollBarVisibility="Auto" Focusable="False" PanningMode="VerticalOnly">
+                    <ItemsControl ItemsSource="{Binding Installed}" Focusable="False" Margin="0,0,8,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:InstalledGameItem}">
+                                <Border Style="{StaticResource Panel.Inset}" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Text.Body}" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Store, Mode=OneWay}"
+                                                     Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Folder}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Accent}"
+                                                       Visibility="{Binding ProfileName, Converter={StaticResource NotNullToVis}}">
+                                                <Run Text="{l:T Profiles.InProfile}" /><Run Text=" " /><Run Text="{Binding ProfileName, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <Button Content="{l:T Profiles.AddToSelected}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.AddInstalledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Name}" />
+                                            <Button Content="{l:T Profiles.NewForGame}" Style="{StaticResource Button.Secondary}"
+                                                    Command="{Binding DataContext.CreateForInstalledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Name}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- The selected profile -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource Text.Subtitle}" TextTrimming="CharacterEllipsis" Margin="0,0,180,0" />
+                        <Button Content="{l:T Profiles.UseNow}" Style="{StaticResource Button.Primary}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Command="{Binding UseCommand}" IsEnabled="{Binding CanUse}" />
+                    </Grid>
+
+                    <Grid Margin="0,4,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Profiles.Name}" Style="{StaticResource Overline}" />
+                            <ui:TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T Profiles.Name}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{l:T Profiles.Tags}" Style="{StaticResource Overline}" />
+                            <ui:TextBox Text="{Binding EditTags, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:T Profiles.TagsHint}"
+                                        AutomationProperties.Name="{l:T Profiles.Tags}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{l:T Emulation.HowGamesSee}" Style="{StaticResource Overline}" Margin="0,16,0,8" />
+                    <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Modes}"
+                             SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}" />
+
+                    <TextBlock Text="{l:T Profiles.GamesTitle}" Style="{StaticResource Overline}" Margin="0,12,0,4" />
+                    <TextBlock Text="{l:T Profiles.GamesHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Games}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:GameEntry}">
+                                <Border Style="{StaticResource Panel.Inset}" Margin="0,0,0,6" Padding="12,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:SymbolIcon Symbol="Games24" FontSize="16" Foreground="{StaticResource Brush.Text.Secondary}" Margin="0,0,10,0"
+                                                       VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Folder}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding Folder, Converter={StaticResource NotNullToVis}}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Style="{StaticResource Button.Icon}" ToolTip="{l:T Profiles.RemoveGame}"
+                                                AutomationProperties.Name="{l:T Profiles.RemoveGame}" AutomationProperties.HelpText="{Binding Name}"
+                                                Command="{Binding DataContext.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <ui:SymbolIcon Symbol="Dismiss24" FontSize="14" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Content="{l:T Profiles.AddExe}" Style="{StaticResource Button.Secondary}" Command="{Binding AddExeCommand}" Margin="0,0,8,0" />
+                        <Button Content="{l:T Profiles.FromInstalled}" Style="{StaticResource Button.Subtle}" Command="{Binding FindGamesCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{l:T Profiles.ButtonsAndLighting}" Style="{StaticResource Overline}" Margin="0,20,0,4" />
+                    <TextBlock Text="{l:T Profiles.ButtonsAndLightingHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{l:T Profiles.EditButtons}" Style="{StaticResource Button.Secondary}" Command="{Binding EditButtonsCommand}" Margin="0,0,8,0" />
+                        <Button Content="{l:T Profiles.EditLighting}" Style="{StaticResource Button.Secondary}" Command="{Binding EditLightingCommand}" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{StaticResource Brush.Stroke.Subtle}" Margin="0,20,0,12" />
+                    <WrapPanel>
+                        <Button Content="{l:T Profiles.Duplicate}" Style="{StaticResource Button.Subtle}" Command="{Binding DuplicateCommand}" Margin="0,0,8,0" />
+                        <Button Content="{l:T Profiles.Export}" Style="{StaticResource Button.Subtle}" Command="{Binding ExportCommand}" Margin="0,0,8,0" />
+                        <Button Content="{l:T Profiles.Reset}" Style="{StaticResource Button.Subtle}" Command="{Binding ResetCommand}" Margin="0,0,8,0"
+                                ToolTip="{l:T Profiles.ResetHint}" />
+                        <Button Content="{Binding DeleteText}" Style="{StaticResource Button.Subtle}" Command="{Binding DeleteCommand}"
+                                Foreground="{StaticResource Brush.Status.Danger}" Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

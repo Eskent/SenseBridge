@@ -76,6 +76,81 @@ The crash report could not be saved.</value>
   <data name="Conflict.OneRunning" xml:space="preserve">
     <value>{0} is running</value>
   </data>
+  <data name="Control.Circle" xml:space="preserve">
+    <value>○ Circle</value>
+  </data>
+  <data name="Control.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Control.Cross" xml:space="preserve">
+    <value>✕ Cross</value>
+  </data>
+  <data name="Control.DpadDown" xml:space="preserve">
+    <value>D-pad down</value>
+  </data>
+  <data name="Control.DpadLeft" xml:space="preserve">
+    <value>D-pad left</value>
+  </data>
+  <data name="Control.DpadRight" xml:space="preserve">
+    <value>D-pad right</value>
+  </data>
+  <data name="Control.DpadUp" xml:space="preserve">
+    <value>D-pad up</value>
+  </data>
+  <data name="Control.FnLeft" xml:space="preserve">
+    <value>Left Fn</value>
+  </data>
+  <data name="Control.FnRight" xml:space="preserve">
+    <value>Right Fn</value>
+  </data>
+  <data name="Control.L1" xml:space="preserve">
+    <value>L1</value>
+  </data>
+  <data name="Control.L2" xml:space="preserve">
+    <value>L2</value>
+  </data>
+  <data name="Control.L3" xml:space="preserve">
+    <value>L3 (left stick press)</value>
+  </data>
+  <data name="Control.LeftStick" xml:space="preserve">
+    <value>Left stick</value>
+  </data>
+  <data name="Control.Mute" xml:space="preserve">
+    <value>Mute button</value>
+  </data>
+  <data name="Control.Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Control.PaddleLeft" xml:space="preserve">
+    <value>Left back button</value>
+  </data>
+  <data name="Control.PaddleRight" xml:space="preserve">
+    <value>Right back button</value>
+  </data>
+  <data name="Control.PS" xml:space="preserve">
+    <value>PS button</value>
+  </data>
+  <data name="Control.R1" xml:space="preserve">
+    <value>R1</value>
+  </data>
+  <data name="Control.R2" xml:space="preserve">
+    <value>R2</value>
+  </data>
+  <data name="Control.R3" xml:space="preserve">
+    <value>R3 (right stick press)</value>
+  </data>
+  <data name="Control.RightStick" xml:space="preserve">
+    <value>Right stick</value>
+  </data>
+  <data name="Control.Square" xml:space="preserve">
+    <value>◻ Square</value>
+  </data>
+  <data name="Control.Touchpad" xml:space="preserve">
+    <value>Touchpad press</value>
+  </data>
+  <data name="Control.Triangle" xml:space="preserve">
+    <value>△ Triangle</value>
+  </data>
   <data name="Crash.Text" xml:space="preserve">
     <value>SenseBridge did not close properly last time. A diagnostics zip helps find the cause.</value>
   </data>
@@ -229,6 +304,9 @@ The crash report could not be saved.</value>
   <data name="Emulation.PanicNote" xml:space="preserve">
     <value>Unplugs every virtual controller and shows the real ones to games again.</value>
   </data>
+  <data name="Emulation.SavedInProfile" xml:space="preserve">
+    <value>Saved in the profile “{0}”: a game's profile can choose its own.</value>
+  </data>
   <data name="Emulation.StatusOff" xml:space="preserve">
     <value>Games see the controller as it is.</value>
   </data>
@@ -258,9 +336,6 @@ The crash report could not be saved.</value>
   </data>
   <data name="Home.ConnectYourController" xml:space="preserve">
     <value>Connect your controller</value>
-  </data>
-  <data name="Home.DefaultProfilesArriveInPhase" xml:space="preserve">
-    <value>Default · profiles arrive in Phase 4</value>
   </data>
   <data name="Home.Diagnostics" xml:space="preserve">
     <value>Diagnostics</value>
@@ -550,6 +625,9 @@ The crash report could not be saved.</value>
   <data name="Lighting.EffectList" xml:space="preserve">
     <value>Effect</value>
   </data>
+  <data name="Lighting.ForProfile" xml:space="preserve">
+    <value>Lighting of the profile “{0}”.</value>
+  </data>
   <data name="Lighting.Green" xml:space="preserve">
     <value>Green</value>
   </data>
@@ -598,6 +676,231 @@ The crash report could not be saved.</value>
   <data name="Lighting.TheLightInTheMute" xml:space="preserve">
     <value>The light in the mute button. Phase 6 links it to the microphone.</value>
   </data>
+  <data name="Mapping.Action.Default" xml:space="preserve">
+    <value>As it is</value>
+  </data>
+  <data name="Mapping.Action.Disabled" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Mapping.Action.Gamepad" xml:space="preserve">
+    <value>Gamepad button</value>
+  </data>
+  <data name="Mapping.Action.Keys" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="Mapping.Action.Mouse" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Mapping.Action.Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Mapping.Activation.Hold" xml:space="preserve">
+    <value>While held</value>
+  </data>
+  <data name="Mapping.Activation.Switch" xml:space="preserve">
+    <value>Switch to it</value>
+  </data>
+  <data name="Mapping.Activation.Toggle" xml:space="preserve">
+    <value>Toggle</value>
+  </data>
+  <data name="Mapping.Activation.WhileHeld" xml:space="preserve">
+    <value>While held</value>
+  </data>
+  <data name="Mapping.AdminNote" xml:space="preserve">
+    <value>Keys and mouse don't reach programs running as administrator.</value>
+  </data>
+  <data name="Mapping.AsToggle" xml:space="preserve">
+    <value>{0} · toggle</value>
+  </data>
+  <data name="Mapping.ButtonGamesGet" xml:space="preserve">
+    <value>Button games get</value>
+  </data>
+  <data name="Mapping.ChooseHowGamesSee" xml:space="preserve">
+    <value>Choose how games see it</value>
+  </data>
+  <data name="Mapping.ClearKeys" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Mapping.ConnectToPress" xml:space="preserve">
+    <value>Connect a controller to pick controls by pressing them.</value>
+  </data>
+  <data name="Mapping.Controls" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="Mapping.Curve.Linear" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="Mapping.Curve.Precise" xml:space="preserve">
+    <value>Precise</value>
+  </data>
+  <data name="Mapping.Curve.Quick" xml:space="preserve">
+    <value>Quick</value>
+  </data>
+  <data name="Mapping.Curve.VeryPrecise" xml:space="preserve">
+    <value>Very precise</value>
+  </data>
+  <data name="Mapping.CurveCaption" xml:space="preserve">
+    <value>How far the game's stick moves for your travel.</value>
+  </data>
+  <data name="Mapping.CurveStrength" xml:space="preserve">
+    <value>Curve</value>
+  </data>
+  <data name="Mapping.DeadZone" xml:space="preserve">
+    <value>Dead zone</value>
+  </data>
+  <data name="Mapping.DeadZones" xml:space="preserve">
+    <value>Dead zones</value>
+  </data>
+  <data name="Mapping.EmulationOffText" xml:space="preserve">
+    <value>Gamepad changes start working once games see a virtual controller. Keys and mouse work now.</value>
+  </data>
+  <data name="Mapping.EmulationOffTitle" xml:space="preserve">
+    <value>Games see the real controller</value>
+  </data>
+  <data name="Mapping.FieldCaption" xml:space="preserve">
+    <value>Hollow: the stick. Filled: what the game gets.</value>
+  </data>
+  <data name="Mapping.GamepadNote" xml:space="preserve">
+    <value>Games see the real controller now, so this starts working with emulation on.</value>
+  </data>
+  <data name="Mapping.GoesTo" xml:space="preserve">
+    <value>Goes to</value>
+  </data>
+  <data name="Mapping.Group.Dpad" xml:space="preserve">
+    <value>D-pad</value>
+  </data>
+  <data name="Mapping.Group.Edge" xml:space="preserve">
+    <value>DualSense Edge</value>
+  </data>
+  <data name="Mapping.Group.Face" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="Mapping.Group.Shoulders" xml:space="preserve">
+    <value>Bumpers and triggers</value>
+  </data>
+  <data name="Mapping.Group.Sticks" xml:space="preserve">
+    <value>Sticks</value>
+  </data>
+  <data name="Mapping.Group.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Mapping.InvertX" xml:space="preserve">
+    <value>Swap left and right</value>
+  </data>
+  <data name="Mapping.InvertY" xml:space="preserve">
+    <value>Swap up and down</value>
+  </data>
+  <data name="Mapping.KeyBoxHint" xml:space="preserve">
+    <value>Click, then press a key or a combination</value>
+  </data>
+  <data name="Mapping.KeysTitle" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="Mapping.Mouse.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Mapping.Mouse.Forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="Mapping.Mouse.Left" xml:space="preserve">
+    <value>Left click</value>
+  </data>
+  <data name="Mapping.Mouse.Middle" xml:space="preserve">
+    <value>Middle click</value>
+  </data>
+  <data name="Mapping.Mouse.Right" xml:space="preserve">
+    <value>Right click</value>
+  </data>
+  <data name="Mapping.Mouse.WheelDown" xml:space="preserve">
+    <value>Wheel down</value>
+  </data>
+  <data name="Mapping.Mouse.WheelUp" xml:space="preserve">
+    <value>Wheel up</value>
+  </data>
+  <data name="Mapping.MouseSpeed" xml:space="preserve">
+    <value>Pointer speed</value>
+  </data>
+  <data name="Mapping.MouseTitle" xml:space="preserve">
+    <value>Mouse action</value>
+  </data>
+  <data name="Mapping.NoOtherProfiles" xml:space="preserve">
+    <value>There are no other profiles yet. Create one on the Profiles page.</value>
+  </data>
+  <data name="Mapping.OrAddKey" xml:space="preserve">
+    <value>Or add a key</value>
+  </data>
+  <data name="Mapping.OuterDeadZone" xml:space="preserve">
+    <value>Outer dead zone</value>
+  </data>
+  <data name="Mapping.PickHint" xml:space="preserve">
+    <value>Click a control here or press it on the controller.</value>
+  </data>
+  <data name="Mapping.PressKeys" xml:space="preserve">
+    <value>Press a key or a combination…</value>
+  </data>
+  <data name="Mapping.PressPoint" xml:space="preserve">
+    <value>As a button, it counts as pressed past {0} %.</value>
+  </data>
+  <data name="Mapping.ProfileTitle" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Mapping.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Mapping.ResetAll" xml:space="preserve">
+    <value>Reset all</value>
+  </data>
+  <data name="Mapping.Response" xml:space="preserve">
+    <value>Response</value>
+  </data>
+  <data name="Mapping.Shape.Axial" xml:space="preserve">
+    <value>Along the axes</value>
+  </data>
+  <data name="Mapping.Shape.Radial" xml:space="preserve">
+    <value>Round</value>
+  </data>
+  <data name="Mapping.Stick.Default" xml:space="preserve">
+    <value>As it is</value>
+  </data>
+  <data name="Mapping.Stick.Disabled" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Mapping.Stick.Dpad" xml:space="preserve">
+    <value>D-pad</value>
+  </data>
+  <data name="Mapping.Stick.LeftStick" xml:space="preserve">
+    <value>Left stick</value>
+  </data>
+  <data name="Mapping.Stick.Mouse" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Mapping.Stick.RightStick" xml:space="preserve">
+    <value>Right stick</value>
+  </data>
+  <data name="Mapping.StickPress" xml:space="preserve">
+    <value>Stick press</value>
+  </data>
+  <data name="Mapping.Subtitle" xml:space="preserve">
+    <value>What each button, stick and trigger does in the profile “{0}”. Changes are saved at once.</value>
+  </data>
+  <data name="Mapping.ToProfile" xml:space="preserve">
+    <value>Profile: {0}</value>
+  </data>
+  <data name="Mapping.Travel" xml:space="preserve">
+    <value>Travel</value>
+  </data>
+  <data name="Mapping.Tuned" xml:space="preserve">
+    <value>{0} · tuned</value>
+  </data>
+  <data name="Mapping.Unchanged" xml:space="preserve">
+    <value>As it is</value>
+  </data>
+  <data name="Mapping.WhatItDoes" xml:space="preserve">
+    <value>What it does</value>
+  </data>
+  <data name="Mapping.When" xml:space="preserve">
+    <value>When</value>
+  </data>
   <data name="Motion.Accel" xml:space="preserve">
     <value>Accelerometer · g</value>
   </data>
@@ -643,9 +946,6 @@ The crash report could not be saved.</value>
   <data name="Nav.mapping" xml:space="preserve">
     <value>Mapping</value>
   </data>
-  <data name="Nav.mapping.Blurb" xml:space="preserve">
-    <value>Click a button on the drawing to remap it; stick curves with a live dot; gyro to mouse or stick; touchpad zones.</value>
-  </data>
   <data name="Nav.mods" xml:space="preserve">
     <value>Mods &amp; API</value>
   </data>
@@ -654,9 +954,6 @@ The crash report could not be saved.</value>
   </data>
   <data name="Nav.profiles" xml:space="preserve">
     <value>Profiles</value>
-  </data>
-  <data name="Nav.profiles.Blurb" xml:space="preserve">
-    <value>Profile cards with tags, automatic switching by game, import and export.</value>
   </data>
   <data name="Nav.settings" xml:space="preserve">
     <value>Settings</value>
@@ -771,6 +1068,159 @@ The crash report could not be saved.</value>
   </data>
   <data name="Onboarding.YouReAllSet" xml:space="preserve">
     <value>You're all set</value>
+  </data>
+  <data name="Profiles.AddExe" xml:space="preserve">
+    <value>Add a game's exe…</value>
+  </data>
+  <data name="Profiles.AddToSelected" xml:space="preserve">
+    <value>Add to the selected profile</value>
+  </data>
+  <data name="Profiles.ButtonsAndLighting" xml:space="preserve">
+    <value>Buttons and lighting</value>
+  </data>
+  <data name="Profiles.ButtonsAndLightingHint" xml:space="preserve">
+    <value>They are set on their pages for the profile in use. These buttons turn this profile on first.</value>
+  </data>
+  <data name="Profiles.Changes" xml:space="preserve">
+    <value>Changes: {0}</value>
+  </data>
+  <data name="Profiles.Chosen" xml:space="preserve">
+    <value>Chosen</value>
+  </data>
+  <data name="Profiles.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Profiles.CopyName" xml:space="preserve">
+    <value>{0} (copy)</value>
+  </data>
+  <data name="Profiles.DefaultName" xml:space="preserve">
+    <value>Default profile</value>
+  </data>
+  <data name="Profiles.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Profiles.DeleteConfirm" xml:space="preserve">
+    <value>Delete? Click again</value>
+  </data>
+  <data name="Profiles.Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Profiles.EditButtons" xml:space="preserve">
+    <value>Set up buttons</value>
+  </data>
+  <data name="Profiles.EditLighting" xml:space="preserve">
+    <value>Set up lighting</value>
+  </data>
+  <data name="Profiles.ExeFilter" xml:space="preserve">
+    <value>Programs (*.exe)|*.exe</value>
+  </data>
+  <data name="Profiles.Export" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="Profiles.Exported" xml:space="preserve">
+    <value>Profile exported</value>
+  </data>
+  <data name="Profiles.ExportFailed" xml:space="preserve">
+    <value>Could not export: {0}</value>
+  </data>
+  <data name="Profiles.FindGames" xml:space="preserve">
+    <value>Find installed games</value>
+  </data>
+  <data name="Profiles.FromInstalled" xml:space="preserve">
+    <value>From installed games</value>
+  </data>
+  <data name="Profiles.Games" xml:space="preserve">
+    <value>Games: {0}</value>
+  </data>
+  <data name="Profiles.GamesHint" xml:space="preserve">
+    <value>The profile turns on by itself while one of these is in front: an exe or a whole game folder.</value>
+  </data>
+  <data name="Profiles.GamesTitle" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Profiles.Import" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="Profiles.ImportFailed" xml:space="preserve">
+    <value>Could not import: {0}</value>
+  </data>
+  <data name="Profiles.InProfile" xml:space="preserve">
+    <value>In the profile:</value>
+  </data>
+  <data name="Profiles.InstalledHint" xml:space="preserve">
+    <value>Found in Steam, Epic Games and GOG on this PC. Nothing is sent anywhere.</value>
+  </data>
+  <data name="Profiles.InstalledTitle" xml:space="preserve">
+    <value>Installed games</value>
+  </data>
+  <data name="Profiles.JsonFilter" xml:space="preserve">
+    <value>SenseBridge profile (*.json)|*.json</value>
+  </data>
+  <data name="Profiles.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Profiles.NeverUsed" xml:space="preserve">
+    <value>Not used yet</value>
+  </data>
+  <data name="Profiles.New" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Profiles.NewForGame" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Profiles.NewName" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Profiles.NoChanges" xml:space="preserve">
+    <value>Buttons as they are</value>
+  </data>
+  <data name="Profiles.NoInstalled" xml:space="preserve">
+    <value>No games found. Add a game's exe to a profile instead.</value>
+  </data>
+  <data name="Profiles.NoMatches" xml:space="preserve">
+    <value>No profile matches the search.</value>
+  </data>
+  <data name="Profiles.RemoveGame" xml:space="preserve">
+    <value>Remove the game</value>
+  </data>
+  <data name="Profiles.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Profiles.ResetHint" xml:space="preserve">
+    <value>Buttons, lighting and emulation go back to how a new profile starts. Name, tags and games stay.</value>
+  </data>
+  <data name="Profiles.RunningFor" xml:space="preserve">
+    <value>for {0}</value>
+  </data>
+  <data name="Profiles.Scanning" xml:space="preserve">
+    <value>Looking for games…</value>
+  </data>
+  <data name="Profiles.SearchGames" xml:space="preserve">
+    <value>Search games</value>
+  </data>
+  <data name="Profiles.SearchHint" xml:space="preserve">
+    <value>Search by name, tag or game</value>
+  </data>
+  <data name="Profiles.Subtitle" xml:space="preserve">
+    <value>Settings for each game: buttons, lighting and how games see the controller. A game's profile turns on by itself while the game is in front, and stays while it runs.</value>
+  </data>
+  <data name="Profiles.Tags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Profiles.TagsHint" xml:space="preserve">
+    <value>Separated by commas</value>
+  </data>
+  <data name="Profiles.UsedOn" xml:space="preserve">
+    <value>Used on {0}</value>
+  </data>
+  <data name="Profiles.UsedToday" xml:space="preserve">
+    <value>Used today at {0}</value>
+  </data>
+  <data name="Profiles.UsedYesterday" xml:space="preserve">
+    <value>Used yesterday at {0}</value>
+  </data>
+  <data name="Profiles.UseNow" xml:space="preserve">
+    <value>Use now</value>
   </data>
   <data name="Scene.aurora" xml:space="preserve">
     <value>Aurora</value>
@@ -970,20 +1420,26 @@ The crash report could not be saved.</value>
   <data name="Shell.Controller" xml:space="preserve">
     <value>Controller</value>
   </data>
-  <data name="Shell.DefaultProfile" xml:space="preserve">
-    <value>Default profile</value>
-  </data>
   <data name="Shell.DEMO" xml:space="preserve">
     <value>DEMO</value>
   </data>
   <data name="Shell.Dismiss" xml:space="preserve">
     <value>Dismiss</value>
   </data>
+  <data name="Shell.ManageProfiles" xml:space="preserve">
+    <value>Manage profiles</value>
+  </data>
   <data name="Shell.NoController" xml:space="preserve">
     <value>No controller</value>
   </data>
-  <data name="Shell.ProfilesArriveInPhase4" xml:space="preserve">
-    <value>Profiles arrive in Phase 4</value>
+  <data name="Shell.Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Shell.ProfileMenuTitle" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Shell.ProfileRunning" xml:space="preserve">
+    <value>running</value>
   </data>
   <data name="Shell.ShowInFolder" xml:space="preserve">
     <value>Show in folder</value>

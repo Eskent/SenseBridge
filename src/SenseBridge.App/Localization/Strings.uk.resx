@@ -76,6 +76,81 @@
   <data name="Conflict.OneRunning" xml:space="preserve">
     <value>{0} запущено</value>
   </data>
+  <data name="Control.Circle" xml:space="preserve">
+    <value>○ Коло</value>
+  </data>
+  <data name="Control.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Control.Cross" xml:space="preserve">
+    <value>✕ Хрестик</value>
+  </data>
+  <data name="Control.DpadDown" xml:space="preserve">
+    <value>Хрестовина вниз</value>
+  </data>
+  <data name="Control.DpadLeft" xml:space="preserve">
+    <value>Хрестовина вліво</value>
+  </data>
+  <data name="Control.DpadRight" xml:space="preserve">
+    <value>Хрестовина вправо</value>
+  </data>
+  <data name="Control.DpadUp" xml:space="preserve">
+    <value>Хрестовина вгору</value>
+  </data>
+  <data name="Control.FnLeft" xml:space="preserve">
+    <value>Ліва Fn</value>
+  </data>
+  <data name="Control.FnRight" xml:space="preserve">
+    <value>Права Fn</value>
+  </data>
+  <data name="Control.L1" xml:space="preserve">
+    <value>L1</value>
+  </data>
+  <data name="Control.L2" xml:space="preserve">
+    <value>L2</value>
+  </data>
+  <data name="Control.L3" xml:space="preserve">
+    <value>L3 (натискання лівого стика)</value>
+  </data>
+  <data name="Control.LeftStick" xml:space="preserve">
+    <value>Лівий стик</value>
+  </data>
+  <data name="Control.Mute" xml:space="preserve">
+    <value>Кнопка мікрофона</value>
+  </data>
+  <data name="Control.Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Control.PaddleLeft" xml:space="preserve">
+    <value>Ліва задня кнопка</value>
+  </data>
+  <data name="Control.PaddleRight" xml:space="preserve">
+    <value>Права задня кнопка</value>
+  </data>
+  <data name="Control.PS" xml:space="preserve">
+    <value>Кнопка PS</value>
+  </data>
+  <data name="Control.R1" xml:space="preserve">
+    <value>R1</value>
+  </data>
+  <data name="Control.R2" xml:space="preserve">
+    <value>R2</value>
+  </data>
+  <data name="Control.R3" xml:space="preserve">
+    <value>R3 (натискання правого стика)</value>
+  </data>
+  <data name="Control.RightStick" xml:space="preserve">
+    <value>Правий стик</value>
+  </data>
+  <data name="Control.Square" xml:space="preserve">
+    <value>◻ Квадрат</value>
+  </data>
+  <data name="Control.Touchpad" xml:space="preserve">
+    <value>Натискання тачпада</value>
+  </data>
+  <data name="Control.Triangle" xml:space="preserve">
+    <value>△ Трикутник</value>
+  </data>
   <data name="Crash.Text" xml:space="preserve">
     <value>Минулого разу SenseBridge закрився неправильно. Zip-архів із діагностикою допоможе знайти причину.</value>
   </data>
@@ -229,6 +304,9 @@
   <data name="Emulation.PanicNote" xml:space="preserve">
     <value>Від’єднує всі віртуальні контролери й знову показує іграм справжні.</value>
   </data>
+  <data name="Emulation.SavedInProfile" xml:space="preserve">
+    <value>Зберігається в профілі «{0}»: профіль гри може мати власний вибір.</value>
+  </data>
   <data name="Emulation.StatusOff" xml:space="preserve">
     <value>Ігри бачать контролер таким, який він є.</value>
   </data>
@@ -258,9 +336,6 @@
   </data>
   <data name="Home.ConnectYourController" xml:space="preserve">
     <value>Під’єднайте контролер</value>
-  </data>
-  <data name="Home.DefaultProfilesArriveInPhase" xml:space="preserve">
-    <value>Типовий · профілі з’являться у фазі 4</value>
   </data>
   <data name="Home.Diagnostics" xml:space="preserve">
     <value>Діагностика</value>
@@ -550,6 +625,9 @@
   <data name="Lighting.EffectList" xml:space="preserve">
     <value>Ефект</value>
   </data>
+  <data name="Lighting.ForProfile" xml:space="preserve">
+    <value>Підсвічування профілю «{0}».</value>
+  </data>
   <data name="Lighting.Green" xml:space="preserve">
     <value>Зелений</value>
   </data>
@@ -598,6 +676,231 @@
   <data name="Lighting.TheLightInTheMute" xml:space="preserve">
     <value>Вогник у кнопці вимкнення мікрофона. У фазі 6 його буде пов’язано з мікрофоном.</value>
   </data>
+  <data name="Mapping.Action.Default" xml:space="preserve">
+    <value>Як є</value>
+  </data>
+  <data name="Mapping.Action.Disabled" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Mapping.Action.Gamepad" xml:space="preserve">
+    <value>Кнопка геймпада</value>
+  </data>
+  <data name="Mapping.Action.Keys" xml:space="preserve">
+    <value>Клавіатура</value>
+  </data>
+  <data name="Mapping.Action.Mouse" xml:space="preserve">
+    <value>Миша</value>
+  </data>
+  <data name="Mapping.Action.Profile" xml:space="preserve">
+    <value>Профіль</value>
+  </data>
+  <data name="Mapping.Activation.Hold" xml:space="preserve">
+    <value>Поки утримується</value>
+  </data>
+  <data name="Mapping.Activation.Switch" xml:space="preserve">
+    <value>Перемкнути</value>
+  </data>
+  <data name="Mapping.Activation.Toggle" xml:space="preserve">
+    <value>Перемикач</value>
+  </data>
+  <data name="Mapping.Activation.WhileHeld" xml:space="preserve">
+    <value>Поки утримується</value>
+  </data>
+  <data name="Mapping.AdminNote" xml:space="preserve">
+    <value>Клавіші й миша не доходять до програм, запущених від імені адміністратора.</value>
+  </data>
+  <data name="Mapping.AsToggle" xml:space="preserve">
+    <value>{0} · перемикач</value>
+  </data>
+  <data name="Mapping.ButtonGamesGet" xml:space="preserve">
+    <value>Кнопка для ігор</value>
+  </data>
+  <data name="Mapping.ChooseHowGamesSee" xml:space="preserve">
+    <value>Вибрати, яким його бачать ігри</value>
+  </data>
+  <data name="Mapping.ClearKeys" xml:space="preserve">
+    <value>Очистити</value>
+  </data>
+  <data name="Mapping.ConnectToPress" xml:space="preserve">
+    <value>Під’єднайте контролер, щоб вибирати елементи натисканням.</value>
+  </data>
+  <data name="Mapping.Controls" xml:space="preserve">
+    <value>Елементи керування</value>
+  </data>
+  <data name="Mapping.Curve.Linear" xml:space="preserve">
+    <value>Лінійна</value>
+  </data>
+  <data name="Mapping.Curve.Precise" xml:space="preserve">
+    <value>Точна</value>
+  </data>
+  <data name="Mapping.Curve.Quick" xml:space="preserve">
+    <value>Швидка</value>
+  </data>
+  <data name="Mapping.Curve.VeryPrecise" xml:space="preserve">
+    <value>Дуже точна</value>
+  </data>
+  <data name="Mapping.CurveCaption" xml:space="preserve">
+    <value>Наскільки рухається стик у грі відповідно до вашого руху.</value>
+  </data>
+  <data name="Mapping.CurveStrength" xml:space="preserve">
+    <value>Крива</value>
+  </data>
+  <data name="Mapping.DeadZone" xml:space="preserve">
+    <value>Мертва зона</value>
+  </data>
+  <data name="Mapping.DeadZones" xml:space="preserve">
+    <value>Мертві зони</value>
+  </data>
+  <data name="Mapping.EmulationOffText" xml:space="preserve">
+    <value>Заміни кнопок геймпада запрацюють, коли ігри бачитимуть віртуальний контролер. Клавіші й миша працюють уже зараз.</value>
+  </data>
+  <data name="Mapping.EmulationOffTitle" xml:space="preserve">
+    <value>Ігри бачать справжній контролер</value>
+  </data>
+  <data name="Mapping.FieldCaption" xml:space="preserve">
+    <value>Порожня точка — стик. Заповнена — що отримує гра.</value>
+  </data>
+  <data name="Mapping.GamepadNote" xml:space="preserve">
+    <value>Зараз ігри бачать справжній контролер, тож це запрацює з увімкненою емуляцією.</value>
+  </data>
+  <data name="Mapping.GoesTo" xml:space="preserve">
+    <value>Куди йде</value>
+  </data>
+  <data name="Mapping.Group.Dpad" xml:space="preserve">
+    <value>Хрестовина</value>
+  </data>
+  <data name="Mapping.Group.Edge" xml:space="preserve">
+    <value>DualSense Edge</value>
+  </data>
+  <data name="Mapping.Group.Face" xml:space="preserve">
+    <value>Кнопки</value>
+  </data>
+  <data name="Mapping.Group.Shoulders" xml:space="preserve">
+    <value>Бампери й тригери</value>
+  </data>
+  <data name="Mapping.Group.Sticks" xml:space="preserve">
+    <value>Стики</value>
+  </data>
+  <data name="Mapping.Group.System" xml:space="preserve">
+    <value>Системні</value>
+  </data>
+  <data name="Mapping.InvertX" xml:space="preserve">
+    <value>Поміняти ліво й право</value>
+  </data>
+  <data name="Mapping.InvertY" xml:space="preserve">
+    <value>Поміняти верх і низ</value>
+  </data>
+  <data name="Mapping.KeyBoxHint" xml:space="preserve">
+    <value>Клацніть і натисніть клавішу або комбінацію</value>
+  </data>
+  <data name="Mapping.KeysTitle" xml:space="preserve">
+    <value>Клавіші</value>
+  </data>
+  <data name="Mapping.Mouse.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Mapping.Mouse.Forward" xml:space="preserve">
+    <value>Вперед</value>
+  </data>
+  <data name="Mapping.Mouse.Left" xml:space="preserve">
+    <value>Ліва кнопка</value>
+  </data>
+  <data name="Mapping.Mouse.Middle" xml:space="preserve">
+    <value>Середня кнопка</value>
+  </data>
+  <data name="Mapping.Mouse.Right" xml:space="preserve">
+    <value>Права кнопка</value>
+  </data>
+  <data name="Mapping.Mouse.WheelDown" xml:space="preserve">
+    <value>Коліщатко вниз</value>
+  </data>
+  <data name="Mapping.Mouse.WheelUp" xml:space="preserve">
+    <value>Коліщатко вгору</value>
+  </data>
+  <data name="Mapping.MouseSpeed" xml:space="preserve">
+    <value>Швидкість вказівника</value>
+  </data>
+  <data name="Mapping.MouseTitle" xml:space="preserve">
+    <value>Дія миші</value>
+  </data>
+  <data name="Mapping.NoOtherProfiles" xml:space="preserve">
+    <value>Інших профілів ще немає. Створіть профіль на сторінці «Профілі».</value>
+  </data>
+  <data name="Mapping.OrAddKey" xml:space="preserve">
+    <value>Або додайте клавішу</value>
+  </data>
+  <data name="Mapping.OuterDeadZone" xml:space="preserve">
+    <value>Зовнішня мертва зона</value>
+  </data>
+  <data name="Mapping.PickHint" xml:space="preserve">
+    <value>Клацніть елемент тут або натисніть його на контролері.</value>
+  </data>
+  <data name="Mapping.PressKeys" xml:space="preserve">
+    <value>Натисніть клавішу або комбінацію…</value>
+  </data>
+  <data name="Mapping.PressPoint" xml:space="preserve">
+    <value>Як кнопка він вважається натиснутим після {0} %.</value>
+  </data>
+  <data name="Mapping.ProfileTitle" xml:space="preserve">
+    <value>Профіль</value>
+  </data>
+  <data name="Mapping.Reset" xml:space="preserve">
+    <value>Скинути</value>
+  </data>
+  <data name="Mapping.ResetAll" xml:space="preserve">
+    <value>Скинути все</value>
+  </data>
+  <data name="Mapping.Response" xml:space="preserve">
+    <value>Відгук</value>
+  </data>
+  <data name="Mapping.Shape.Axial" xml:space="preserve">
+    <value>По осях</value>
+  </data>
+  <data name="Mapping.Shape.Radial" xml:space="preserve">
+    <value>Кругла</value>
+  </data>
+  <data name="Mapping.Stick.Default" xml:space="preserve">
+    <value>Як є</value>
+  </data>
+  <data name="Mapping.Stick.Disabled" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Mapping.Stick.Dpad" xml:space="preserve">
+    <value>Хрестовина</value>
+  </data>
+  <data name="Mapping.Stick.LeftStick" xml:space="preserve">
+    <value>Лівий стик</value>
+  </data>
+  <data name="Mapping.Stick.Mouse" xml:space="preserve">
+    <value>Миша</value>
+  </data>
+  <data name="Mapping.Stick.RightStick" xml:space="preserve">
+    <value>Правий стик</value>
+  </data>
+  <data name="Mapping.StickPress" xml:space="preserve">
+    <value>Натискання стика</value>
+  </data>
+  <data name="Mapping.Subtitle" xml:space="preserve">
+    <value>Що робить кожна кнопка, стик і тригер у профілі «{0}». Зміни зберігаються одразу.</value>
+  </data>
+  <data name="Mapping.ToProfile" xml:space="preserve">
+    <value>Профіль: {0}</value>
+  </data>
+  <data name="Mapping.Travel" xml:space="preserve">
+    <value>Хід</value>
+  </data>
+  <data name="Mapping.Tuned" xml:space="preserve">
+    <value>{0} · налаштовано</value>
+  </data>
+  <data name="Mapping.Unchanged" xml:space="preserve">
+    <value>Як є</value>
+  </data>
+  <data name="Mapping.WhatItDoes" xml:space="preserve">
+    <value>Що робить</value>
+  </data>
+  <data name="Mapping.When" xml:space="preserve">
+    <value>Коли</value>
+  </data>
   <data name="Motion.Accel" xml:space="preserve">
     <value>Акселерометр · g</value>
   </data>
@@ -643,9 +946,6 @@
   <data name="Nav.mapping" xml:space="preserve">
     <value>Керування</value>
   </data>
-  <data name="Nav.mapping.Blurb" xml:space="preserve">
-    <value>Клацніть кнопку на малюнку, щоб перепризначити її; криві стиків із точкою наживо; гіроскоп як миша або стик; зони сенсорної панелі.</value>
-  </data>
   <data name="Nav.mods" xml:space="preserve">
     <value>Моди та API</value>
   </data>
@@ -654,9 +954,6 @@
   </data>
   <data name="Nav.profiles" xml:space="preserve">
     <value>Профілі</value>
-  </data>
-  <data name="Nav.profiles.Blurb" xml:space="preserve">
-    <value>Картки профілів із тегами, автоматичне перемикання за грою, імпорт і експорт.</value>
   </data>
   <data name="Nav.settings" xml:space="preserve">
     <value>Налаштування</value>
@@ -771,6 +1068,159 @@
   </data>
   <data name="Onboarding.YouReAllSet" xml:space="preserve">
     <value>Усе готово</value>
+  </data>
+  <data name="Profiles.AddExe" xml:space="preserve">
+    <value>Додати exe-файл гри…</value>
+  </data>
+  <data name="Profiles.AddToSelected" xml:space="preserve">
+    <value>Додати до вибраного профілю</value>
+  </data>
+  <data name="Profiles.ButtonsAndLighting" xml:space="preserve">
+    <value>Кнопки й підсвічування</value>
+  </data>
+  <data name="Profiles.ButtonsAndLightingHint" xml:space="preserve">
+    <value>Їх налаштовують на їхніх сторінках для профілю, який працює. Ці кнопки спершу вмикають цей профіль.</value>
+  </data>
+  <data name="Profiles.Changes" xml:space="preserve">
+    <value>Змін: {0}</value>
+  </data>
+  <data name="Profiles.Chosen" xml:space="preserve">
+    <value>Вибраний</value>
+  </data>
+  <data name="Profiles.Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Profiles.CopyName" xml:space="preserve">
+    <value>{0} (копія)</value>
+  </data>
+  <data name="Profiles.DefaultName" xml:space="preserve">
+    <value>Типовий профіль</value>
+  </data>
+  <data name="Profiles.Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Profiles.DeleteConfirm" xml:space="preserve">
+    <value>Видалити? Клацніть ще раз</value>
+  </data>
+  <data name="Profiles.Duplicate" xml:space="preserve">
+    <value>Дублювати</value>
+  </data>
+  <data name="Profiles.EditButtons" xml:space="preserve">
+    <value>Налаштувати кнопки</value>
+  </data>
+  <data name="Profiles.EditLighting" xml:space="preserve">
+    <value>Налаштувати підсвічування</value>
+  </data>
+  <data name="Profiles.ExeFilter" xml:space="preserve">
+    <value>Програми (*.exe)|*.exe</value>
+  </data>
+  <data name="Profiles.Export" xml:space="preserve">
+    <value>Експорт…</value>
+  </data>
+  <data name="Profiles.Exported" xml:space="preserve">
+    <value>Профіль експортовано</value>
+  </data>
+  <data name="Profiles.ExportFailed" xml:space="preserve">
+    <value>Не вдалося експортувати: {0}</value>
+  </data>
+  <data name="Profiles.FindGames" xml:space="preserve">
+    <value>Знайти встановлені ігри</value>
+  </data>
+  <data name="Profiles.FromInstalled" xml:space="preserve">
+    <value>Зі встановлених ігор</value>
+  </data>
+  <data name="Profiles.Games" xml:space="preserve">
+    <value>Ігор: {0}</value>
+  </data>
+  <data name="Profiles.GamesHint" xml:space="preserve">
+    <value>Профіль вмикається сам, коли щось із цього на передньому плані: exe-файл або вся тека гри.</value>
+  </data>
+  <data name="Profiles.GamesTitle" xml:space="preserve">
+    <value>Ігри</value>
+  </data>
+  <data name="Profiles.Import" xml:space="preserve">
+    <value>Імпорт…</value>
+  </data>
+  <data name="Profiles.ImportFailed" xml:space="preserve">
+    <value>Не вдалося імпортувати: {0}</value>
+  </data>
+  <data name="Profiles.InProfile" xml:space="preserve">
+    <value>У профілі:</value>
+  </data>
+  <data name="Profiles.InstalledHint" xml:space="preserve">
+    <value>Знайдено в Steam, Epic Games і GOG на цьому ПК. Нічого нікуди не надсилається.</value>
+  </data>
+  <data name="Profiles.InstalledTitle" xml:space="preserve">
+    <value>Встановлені ігри</value>
+  </data>
+  <data name="Profiles.JsonFilter" xml:space="preserve">
+    <value>Профіль SenseBridge (*.json)|*.json</value>
+  </data>
+  <data name="Profiles.Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Profiles.NeverUsed" xml:space="preserve">
+    <value>Ще не використовувався</value>
+  </data>
+  <data name="Profiles.New" xml:space="preserve">
+    <value>Новий профіль</value>
+  </data>
+  <data name="Profiles.NewForGame" xml:space="preserve">
+    <value>Новий профіль</value>
+  </data>
+  <data name="Profiles.NewName" xml:space="preserve">
+    <value>Новий профіль</value>
+  </data>
+  <data name="Profiles.NoChanges" xml:space="preserve">
+    <value>Кнопки як є</value>
+  </data>
+  <data name="Profiles.NoInstalled" xml:space="preserve">
+    <value>Ігор не знайдено. Додайте до профілю exe-файл гри.</value>
+  </data>
+  <data name="Profiles.NoMatches" xml:space="preserve">
+    <value>Жоден профіль не відповідає пошуку.</value>
+  </data>
+  <data name="Profiles.RemoveGame" xml:space="preserve">
+    <value>Прибрати гру</value>
+  </data>
+  <data name="Profiles.Reset" xml:space="preserve">
+    <value>Скинути</value>
+  </data>
+  <data name="Profiles.ResetHint" xml:space="preserve">
+    <value>Кнопки, підсвічування й емуляція повертаються до початкових. Назва, теги та ігри лишаються.</value>
+  </data>
+  <data name="Profiles.RunningFor" xml:space="preserve">
+    <value>для {0}</value>
+  </data>
+  <data name="Profiles.Scanning" xml:space="preserve">
+    <value>Шукаю ігри…</value>
+  </data>
+  <data name="Profiles.SearchGames" xml:space="preserve">
+    <value>Пошук ігор</value>
+  </data>
+  <data name="Profiles.SearchHint" xml:space="preserve">
+    <value>Пошук за назвою, тегом або грою</value>
+  </data>
+  <data name="Profiles.Subtitle" xml:space="preserve">
+    <value>Налаштування для кожної гри: кнопки, підсвічування і те, яким ігри бачать контролер. Профіль гри вмикається сам, коли гра на передньому плані, і лишається, поки вона працює.</value>
+  </data>
+  <data name="Profiles.Tags" xml:space="preserve">
+    <value>Теги</value>
+  </data>
+  <data name="Profiles.TagsHint" xml:space="preserve">
+    <value>Через кому</value>
+  </data>
+  <data name="Profiles.UsedOn" xml:space="preserve">
+    <value>Використано {0}</value>
+  </data>
+  <data name="Profiles.UsedToday" xml:space="preserve">
+    <value>Використано сьогодні о {0}</value>
+  </data>
+  <data name="Profiles.UsedYesterday" xml:space="preserve">
+    <value>Використано вчора о {0}</value>
+  </data>
+  <data name="Profiles.UseNow" xml:space="preserve">
+    <value>Увімкнути</value>
   </data>
   <data name="Scene.aurora" xml:space="preserve">
     <value>Полярне сяйво</value>
@@ -970,20 +1420,26 @@
   <data name="Shell.Controller" xml:space="preserve">
     <value>Контролер</value>
   </data>
-  <data name="Shell.DefaultProfile" xml:space="preserve">
-    <value>Типовий профіль</value>
-  </data>
   <data name="Shell.DEMO" xml:space="preserve">
     <value>ДЕМО</value>
   </data>
   <data name="Shell.Dismiss" xml:space="preserve">
     <value>Закрити</value>
   </data>
+  <data name="Shell.ManageProfiles" xml:space="preserve">
+    <value>Керувати профілями</value>
+  </data>
   <data name="Shell.NoController" xml:space="preserve">
     <value>Немає контролера</value>
   </data>
-  <data name="Shell.ProfilesArriveInPhase4" xml:space="preserve">
-    <value>Профілі з’являться у фазі 4</value>
+  <data name="Shell.Profile" xml:space="preserve">
+    <value>Профіль</value>
+  </data>
+  <data name="Shell.ProfileMenuTitle" xml:space="preserve">
+    <value>Профілі</value>
+  </data>
+  <data name="Shell.ProfileRunning" xml:space="preserve">
+    <value>працює</value>
   </data>
   <data name="Shell.ShowInFolder" xml:space="preserve">
     <value>Показати в папці</value>

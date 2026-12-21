@@ -26,22 +26,23 @@ public sealed class DriverCard(string key, string product, string url, DriverSta
 }
 
 /// <summary>
-/// Virtual devices (SPEC §10.2, Phase 4): how games see the selected controller — as it is, as an Xbox 360 controller
-/// or as a DualShock 4 — the drivers that needs, and Panic restore. SenseBridge never installs drivers itself:
-/// the buttons open their official pages (Bohdan's decision, 2026-12-21).
+/// Virtual devices (SPEC §10.2, Phase 4): how games see the controllers — as they are, as Xbox 360 controllers or as
+/// DualShock 4s — the drivers that needs, and Panic restore. The choice belongs to the active profile, so a game's
+/// profile can bring its own. SenseBridge never installs drivers itself: the buttons open their official pages
+/// (Bohdan's decision, 2026-12-21).
 /// </summary>
 public sealed partial class VirtualDevicesViewModel : ObservableObject
 {
     private const string HidHidePage = "https://github.com/nefarius/HidHide/releases";
     private const string UsbIpPage = "https://github.com/vadimgrn/usbip-win2/releases";
 
-    private readonly HostClient _host;
+    private readonly ProfileLibrary _profiles;
     private bool _syncing;
 
-    public VirtualDevicesViewModel(ShellViewModel shell, HostClient host)
+    public VirtualDevicesViewModel(ShellViewModel shell, ProfileLibrary profiles)
     {
         Shell = shell;
-        _host = host;
+        _profiles = profiles;
         Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4)];
         shell.PropertyChanged += (_, e) =>
         {
@@ -52,10 +53,14 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
             if (ReferenceEquals(shell.Session, device)) Busy = false;
             Sync();
         };
+        profiles.Changed += Sync;
         Loc.Changed += UpdateStatus;
         CheckDrivers();
         Sync();
     }
+
+    /// <summary>"Saved in the profile …": where the choice goes.</summary>
+    [ObservableProperty] private string _profileText = "";
 
     public ShellViewModel Shell { get; }
 
@@ -74,7 +79,8 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
         if (_syncing || value is null || Shell.Session is not { } session) return;
         if (session is RemoteController remote && remote.Emulation == value.Mode) return;
         Busy = true;
-        _host.SetEmulation(session, value.Mode);
+        // Saved even when it is the same as the file says: then the host tries again (after a failure or Panic restore).
+        _profiles.Edit(_profiles.ActiveId, p => p.Emulation = value.Mode, retryEmulation: true);
     }
 
     /// <summary>Shows what the host says, not what was clicked: a failed start falls back to "as it is".</summary>
@@ -90,6 +96,7 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
 
     private void UpdateStatus()
     {
+        ProfileText = Loc.F("Emulation.SavedInProfile", _profiles.Active.Name);
         if (Shell.Session is not RemoteController device)
         {
             Status = Loc.T("Emulation.NoController");

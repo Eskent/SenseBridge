@@ -77,6 +77,12 @@ public sealed class HostClient : IDisposable
     public bool IsDemo { get; private set; }
     public bool HostCrashed { get; private set; }
     public int RolledBack { get; private set; }
+
+    /// <summary>The profile the user chose, the one running now, and the game that made it run (the latest Profile event).</summary>
+    public (string Base, string Active, string? Game) Profile { get; private set; } = ("default", "default", null);
+
+    /// <summary>The host switched profiles (on the pipe thread).</summary>
+    public event Action? ProfileChanged;
     public string? HostVersion { get; private set; }
 
     /// <summary>Delay between the host reading a state and the window receiving it (same-machine QPC clock).</summary>
@@ -271,6 +277,14 @@ public sealed class HostClient : IDisposable
                     HostPerf?.Invoke(new HostPerfSample(sample, on, ticks, lat));
                     break;
                 }
+            case MessageType.Profile:
+                {
+                    var b = r.Str() ?? "default";
+                    var a = r.Str() ?? b;
+                    Profile = (b, a, r.Str());
+                    ProfileChanged?.Invoke();
+                    break;
+                }
             case MessageType.Emulation:
                 {
                     var d = Get(r.I32());
@@ -323,9 +337,14 @@ public sealed class HostClient : IDisposable
 
     public void PanicRestore() => Send(w => w.Begin(MessageType.PanicRestore));
 
-    /// <summary>Shows the controller to games as a virtual one, or as it is (Off). The answer comes as EmulationChanged.</summary>
-    public void SetEmulation(IControllerView device, EmulationMode mode) =>
-        Send(w => w.Begin(MessageType.SetEmulation).I32(device.Id).U8((byte)mode));
+    /// <summary>Makes a profile the user's choice; the answer comes as ProfileChanged.</summary>
+    public void SetProfile(string id) => Send(w => w.Begin(MessageType.SetProfile).Str(id));
+
+    /// <summary>
+    /// Profile files changed. <paramref name="retryEmulation"/> asks the host to start emulation again even if the mode
+    /// is the same (after a failure or Panic restore); errors come as EmulationChanged.
+    /// </summary>
+    public void ReloadProfiles(bool retryEmulation = false) => Send(w => w.Begin(MessageType.ReloadProfiles).Bool(retryEmulation));
 
     public void SetPerfProbe(bool on) => Send(w => w.Begin(MessageType.SetPerfProbe).Bool(on));
 

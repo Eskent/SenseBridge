@@ -216,6 +216,14 @@ public partial class MainWindow : FluentWindow, IDisposable
 
     private void DeviceItem_Click(object sender, RoutedEventArgs e) => DeviceButton.IsChecked = false;
 
+    private void ProfileItem_Click(object sender, RoutedEventArgs e) => ProfileButton.IsChecked = false;
+
+    private void ManageProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        ProfileButton.IsChecked = false;
+        _shell.Navigate("profiles");
+    }
+
     /// <summary>Navigates when an item gets checked: by click, keyboard or UI Automation (screen readers select, they do not click).</summary>
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {

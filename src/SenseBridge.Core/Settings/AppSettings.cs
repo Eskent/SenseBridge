@@ -31,10 +31,15 @@ public sealed record AppSettings
 
     public UpdateSettings Updates { get; set; } = new();
 
-    public LightingSettings Lighting { get; set; } = new();
+    /// <summary>
+    /// Lighting from before profiles existed. Profiles own lighting since Phase 4: this only seeds the default profile
+    /// when it is created, and the window drops it on its next save.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LightingSettings? Lighting { get; set; }
 }
 
-/// <summary>Lightbar, player LEDs and mute LED for all controllers (profiles take this over in Phase 4).</summary>
+/// <summary>Lightbar, player LEDs and mute LED of a profile.</summary>
 public sealed record LightingSettings
 {
     /// <summary>Id of the chosen <see cref="LightingScenes"/> entry, or "custom" after edits.</summary>

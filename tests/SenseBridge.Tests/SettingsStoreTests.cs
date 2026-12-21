@@ -108,4 +108,17 @@ public sealed class SettingsStoreTests : IDisposable
         new SettingsStore(_dir).Load();
         Assert.Single(Directory.GetFiles(_dir, "settings.json.corrupt-*"));
     }
+
+    /// <summary>Lighting moved into profiles (Phase 4): old files still load it, new ones leave it out.</summary>
+    [Fact]
+    public void LegacyLightingLoadsAndIsDroppedOnSave()
+    {
+        var settings = new SettingsStore(_dir);
+        File.WriteAllText(settings.FilePath, """{ "schemaVersion": 1, "lighting": { "scene": "candle" } }""");
+        Assert.Equal("candle", settings.Load().Lighting?.Scene);
+
+        settings.Update(s => s with { Lighting = null });
+        Assert.DoesNotContain("lighting", File.ReadAllText(settings.FilePath), StringComparison.Ordinal);
+        Assert.Null(new SettingsStore(_dir).Load().Lighting);
+    }
 }

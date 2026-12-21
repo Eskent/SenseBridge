@@ -94,12 +94,15 @@ public partial class App : Application, IDisposable
         builder.Services.AddSingleton(startup);
         builder.Services.AddSingleton(_client);
         builder.Services.AddSingleton<AccentService>();
+        builder.Services.AddSingleton<ProfileLibrary>();
         builder.Services.AddSingleton<ShellViewModel>();
         builder.Services.AddSingleton<LightingViewModel>();
         builder.Services.AddSingleton<LabViewModel>();
         builder.Services.AddSingleton<HomeViewModel>();
         builder.Services.AddSingleton<SettingsViewModel>();
         builder.Services.AddSingleton<VirtualDevicesViewModel>();
+        builder.Services.AddSingleton<MappingViewModel>();
+        builder.Services.AddSingleton<ProfilesViewModel>();
         builder.Services.AddSingleton<OnboardingViewModel>();
         builder.Services.AddSingleton<Func<NavItem, FrameworkElement>>(sp => item => item.Key switch
         {
@@ -108,6 +111,8 @@ public partial class App : Application, IDisposable
             "lab" => new LabPage(sp.GetRequiredService<LabViewModel>(), sp.GetRequiredService<ShellViewModel>()),
             "settings" => new SettingsPage(sp.GetRequiredService<SettingsViewModel>()),
             "virtual" => new VirtualDevicesPage(sp.GetRequiredService<VirtualDevicesViewModel>()),
+            "mapping" => new MappingPage(sp.GetRequiredService<MappingViewModel>()),
+            "profiles" => new ProfilesPage(sp.GetRequiredService<ProfilesViewModel>()),
             _ => new ComingSoonPage(item, sp.GetRequiredService<ShellViewModel>()),
         });
         builder.Services.AddSingleton<MainWindow>();

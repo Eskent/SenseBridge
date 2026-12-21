@@ -109,14 +109,16 @@ public sealed partial class LedToggle(int index, Action changed) : LocalizedObje
 
 /// <summary>
 /// Lighting page (SPEC §8.5 item 4, §10.6): scenes, an editor for effect, colours, speed and brightness, player LEDs
-/// and the mute LED. Every change goes to the host at once (it animates the controller, also with the window closed)
-/// and is saved to settings.json after a short pause.
+/// and the mute LED of the active profile. Every change goes to the host at once (it animates the controller, also with
+/// the window closed) and is saved to the profile after a short pause. When another profile becomes active, the page
+/// shows its lighting.
 /// </summary>
 public sealed partial class LightingViewModel : ObservableObject, IDisposable
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     private readonly HostClient _host;
-    private readonly SettingsStore _settings;
+    private readonly ProfileLibrary _profiles;
+    private string _profileId;
     private readonly DispatcherTimer _save = new() { Interval = TimeSpan.FromMilliseconds(700) };
     private LightingEngine _engine;
     private LightingEngine.Channel _previewChannel;
@@ -124,10 +126,10 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
     private bool _editingColor;
     private double _hue, _sat, _val;
 
-    public LightingViewModel(HostClient host, SettingsStore settings)
+    public LightingViewModel(HostClient host, ProfileLibrary profiles)
     {
         _host = host;
-        _settings = settings;
+        _profiles = profiles;
         Scenes = [.. LightingScenes.All.Select(s => new SceneItem(s))];
         for (var i = 0; i < 5; i++) PatternLeds.Add(new LedToggle(i, Changed));
         _save.Tick += (_, _) =>
@@ -136,10 +138,44 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
             Save();
         };
 
-        var current = settings.Current.Lighting;
-        _engine = new LightingEngine(current.ToParams());
-        Load(current);
-        Loc.Changed += () => MarkScene(_sceneId);
+        var active = profiles.Active;
+        _profileId = active.Id;
+        ProfileName = active.Name;
+        _engine = new LightingEngine(active.Profile.Lighting.ToParams());
+        Load(active.Profile.Lighting);
+        profiles.Changed += OnProfilesChanged;
+        Loc.Changed += () =>
+        {
+            MarkScene(_sceneId);
+            ProfileName = _profiles.Get(_profileId).Name;
+            OnPropertyChanged(nameof(ProfileText));
+        };
+    }
+
+    /// <summary>The profile whose lighting the page shows and edits.</summary>
+    [ObservableProperty] private string _profileName = "";
+
+    public string ProfileText => Loc.F("Lighting.ForProfile", ProfileName);
+
+    partial void OnProfileNameChanged(string value) => OnPropertyChanged(nameof(ProfileText));
+
+    private void OnProfilesChanged()
+    {
+        var active = _profiles.Active;
+        ProfileName = active.Name;
+        if (active.Id == _profileId) return;
+        // Finish the edit of the profile that was active, then show the new one.
+        if (_save.IsEnabled)
+        {
+            _save.Stop();
+            Save();
+        }
+        _profileId = active.Id;
+        var lighting = active.Profile.Lighting;
+        _engine = new LightingEngine(lighting.ToParams());
+        _previewChannel = default;
+        Load(lighting);
+        OnPropertyChanged(nameof(KeyColor));
     }
 
     public IReadOnlyList<SceneItem> Scenes { get; }
@@ -483,7 +519,7 @@ public sealed partial class LightingViewModel : ObservableObject, IDisposable
     private void Save()
     {
         var s = Current();
-        _settings.Update(x => x with { Lighting = s });
+        if (_profiles.Exists(_profileId)) _profiles.Edit(_profileId, p => p.Lighting = s);
     }
 
     public void Dispose()

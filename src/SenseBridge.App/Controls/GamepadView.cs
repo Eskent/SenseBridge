@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using SenseBridge.App.Localization;
 using SenseBridge.App.Theme;
 using SenseBridge.Protocol;
 using SenseBridge.Triggers;
+using TouchPoint = SenseBridge.Protocol.TouchPoint;
 
 namespace SenseBridge.App.Controls;
 
@@ -20,6 +22,8 @@ namespace SenseBridge.App.Controls;
 /// <item>The lightbar strips show the controller's real colour, the player LEDs its real state, and the trigger scales
 /// analog travel with the zone of the current trigger effect.</item>
 /// <item>Tilts with the controller (accelerometer, ±6°) through RenderTransform only.</item>
+/// <item>On the Mapping page (<see cref="Interactive"/>) controls can be picked with the mouse: hover and selection
+/// outlines, and a dot on every control the profile changes.</item>
 /// </list>
 /// </summary>
 public sealed class GamepadView : FrameworkElement
@@ -79,7 +83,12 @@ public sealed class GamepadView : FrameworkElement
     private readonly RadialGradientBrush _accentGlow = new() { GradientStops = { new GradientStop(), new GradientStop { Offset = 1 } } };
     private readonly Pen _trailPen;
     private readonly Pen _ripplePen;
+    private readonly Pen _selectPen;
+    private Pen _hoverPen;
     private SolidColorBrush _accent = new(Color.FromRgb(0x5B, 0x8C, 0xFF));
+    private Matrix _fit = Matrix.Identity;
+    private string? _selected, _hovered;
+    private IReadOnlyCollection<string> _marked = [];
 
     private Palette _palette = HighContrast.IsOn ? Palette.HighContrast : Palette.Graphite;
     private ControllerState _state;
@@ -93,6 +102,8 @@ public sealed class GamepadView : FrameworkElement
         _children = new VisualCollection(this) { _body, _live };
         _trailPen = new Pen(_accent, 6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         _ripplePen = new Pen(_accent, 2);
+        _selectPen = new Pen(_accent, 2.5);
+        _hoverPen = Frozen(new Pen(_palette.Label, 1.5));
         RenderTransformOrigin = new Point(0.5, 0.5);
         RenderTransform = new TransformGroup { Children = { _tilt, _tiltShift } };
         SnapsToDevicePixels = true;
@@ -119,10 +130,136 @@ public sealed class GamepadView : FrameworkElement
             var p = HighContrast.IsOn ? Palette.HighContrast : value == "white" ? Palette.White : Palette.Graphite;
             if (ReferenceEquals(p, _palette)) return;
             _palette = p;
+            _hoverPen = Frozen(new Pen(p.Label, 1.5));
             ClearTextCache();
             RenderBody();
             RenderLive();
         }
+    }
+
+    // ── Picking controls (Mapping page) ────────────────────────────────────
+
+    /// <summary>Hovering outlines a control and a click raises <see cref="ControlClicked"/>.</summary>
+    public bool Interactive { get; set; }
+
+    /// <summary>The outlined control: a <see cref="Buttons"/> name, or "LeftStick" / "RightStick".</summary>
+    public string? SelectedControl
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value) return;
+            _selected = value;
+            RenderLive();
+        }
+    }
+
+    /// <summary>Controls marked with a dot: the ones the profile changes.</summary>
+    public IReadOnlyCollection<string> MarkedControls
+    {
+        get => _marked;
+        set
+        {
+            _marked = value ?? [];
+            RenderLive();
+        }
+    }
+
+    /// <summary>A control was clicked (same names as <see cref="SelectedControl"/>).</summary>
+    public event Action<string>? ControlClicked;
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (!Interactive) return;
+        var hit = HitControl(e.GetPosition(this));
+        if (hit == _hovered) return;
+        _hovered = hit;
+        Cursor = hit is null ? null : Cursors.Hand;
+        RenderLive();
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hovered is null) return;
+        _hovered = null;
+        Cursor = null;
+        RenderLive();
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (!Interactive || HitControl(e.GetPosition(this)) is not { } hit) return;
+        ControlClicked?.Invoke(hit);
+        e.Handled = true;
+    }
+
+    /// <summary>The control under a point in element coordinates, or null.</summary>
+    public string? HitControl(Point point)
+    {
+        if (!_fit.HasInverse) return null;
+        var inverse = _fit;
+        inverse.Invert();
+        var d = inverse.Transform(point);
+        if (L2Rect.Contains(d)) return nameof(Buttons.L2);
+        if (R2Rect.Contains(d)) return nameof(Buttons.R2);
+        if ((d - LeftStick).Length <= StickWell + 3) return "LeftStick";
+        if ((d - RightStick).Length <= StickWell + 3) return "RightStick";
+
+        string? nearest = null;
+        var best = 16.0;
+        for (var i = 0; i < (int)Btn.Count; i++)
+        {
+            var b = (Btn)i;
+            if (b is Btn.L3 or Btn.R3 or Btn.Touchpad) continue;
+            if (b is Btn.FnL or Btn.FnR or Btn.PaddleL or Btn.PaddleR && !_isEdge) continue;
+            var shape = Shapes[i];
+            if (shape.Geometry.FillContains(d)) return Flags[i].ToString();
+            // Small buttons get a little slack around them.
+            var bounds = shape.Geometry.Bounds;
+            var distance = Math.Max(0, (d - shape.Center).Length - Math.Min(bounds.Width, bounds.Height) / 2);
+            if (distance < best)
+            {
+                best = distance;
+                nearest = Flags[i].ToString();
+            }
+        }
+        if (nearest is not null) return nearest;
+        return PadRect.Contains(d) ? nameof(Buttons.Touchpad) : null;
+    }
+
+    /// <summary>The outline box of a control in design units.</summary>
+    private static Rect? BoundsOf(string name)
+    {
+        switch (name)
+        {
+            case nameof(Buttons.L2): return L2Rect;
+            case nameof(Buttons.R2): return R2Rect;
+            case "LeftStick": return new Rect(LeftStick.X - StickWell, LeftStick.Y - StickWell, StickWell * 2, StickWell * 2);
+            case "RightStick": return new Rect(RightStick.X - StickWell, RightStick.Y - StickWell, StickWell * 2, StickWell * 2);
+        }
+        if (!Enum.TryParse<Buttons>(name, out var flag)) return null;
+        var i = Array.IndexOf(Flags, flag);
+        return i < 0 ? null : Shapes[i].Geometry.Bounds;
+    }
+
+    private static void Outline(DrawingContext dc, string name, Pen pen)
+    {
+        if (BoundsOf(name) is not { } r) return;
+        r.Inflate(4, 4);
+        var radius = Math.Min(Math.Min(r.Width, r.Height) / 2, name is nameof(Buttons.L2) or nameof(Buttons.R2) ? 13 : 99);
+        dc.DrawRoundedRectangle(null, pen, r, radius, radius);
+    }
+
+    private void Mark(DrawingContext dc, string name)
+    {
+        if (BoundsOf(name) is not { } r) return;
+        var c = name is "LeftStick" or "RightStick"
+            ? new Point(r.X + r.Width * 0.85, r.Y + r.Height * 0.15)
+            : new Point(r.Right + 1, r.Top - 1);
+        dc.DrawEllipse(_accent, _palette.WellRim, c, 3.6, 3.6);
     }
 
     /// <summary>Instant presses, no trails, ripples or tilt (SPEC §8.6).</summary>
@@ -208,6 +345,7 @@ public sealed class GamepadView : FrameworkElement
         var k = Math.Min(finalSize.Width / W, finalSize.Height / H) * Fill;
         var fit = new MatrixTransform(k, 0, 0, k, (finalSize.Width - W * k) / 2, (finalSize.Height - H * k) / 2);
         fit.Freeze();
+        _fit = fit.Matrix;
         _body.Transform = fit;
         _live.Transform = fit;
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -336,6 +474,13 @@ public sealed class GamepadView : FrameworkElement
             dc.DrawGeometry(p.MuteOn, null, Shapes[(int)Btn.Mute].Geometry);
             dc.Pop();
         }
+
+        if (Interactive)
+        {
+            foreach (var name in _marked) Mark(dc, name);
+            if (_hovered is not null && _hovered != _selected) Outline(dc, _hovered, _hoverPen);
+            if (_selected is not null) Outline(dc, _selected, _selectPen);
+        }
     }
 
     private void Trigger(DrawingContext dc, Rect r, byte value, in TriggerEffect effect, string label)
@@ -418,6 +563,7 @@ public sealed class GamepadView : FrameworkElement
             _accent = accent;
             _trailPen.Brush = accent;
             _ripplePen.Brush = accent;
+            _selectPen.Brush = accent;
         }
         var c = _accent.Color;
         if (_accentGlow.GradientStops[0].Color.R == c.R && _accentGlow.GradientStops[0].Color.G == c.G &&
