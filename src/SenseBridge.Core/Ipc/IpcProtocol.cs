@@ -29,6 +29,9 @@ public enum MessageType : byte
     Activate = 11,
     HostExiting = 12,
 
+    /// <summary>A controller's emulation changed: I32 id, U8 <see cref="Virtual.EmulationMode"/>, Bool hidden, Str error.</summary>
+    Emulation = 13,
+
     // App → Host
     SetOutput = 64,
     StartRecording = 65,
@@ -40,6 +43,9 @@ public enum MessageType : byte
     ReloadSettings = 71,
     Quit = 72,
     SetLighting = 73,
+
+    /// <summary>Show a controller to games as a virtual one: I32 id, U8 <see cref="Virtual.EmulationMode"/>.</summary>
+    SetEmulation = 74,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>
@@ -52,7 +58,7 @@ public enum NoticeKind : byte
 
 public static class IpcProtocol
 {
-    public const int Version = 2;
+    public const int Version = 3;
     public const int MaxFrame = 64 * 1024;
 
     public static string PipeName { get; } = $"SenseBridge.Host.{AppPaths.InstanceName}";

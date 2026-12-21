@@ -20,13 +20,18 @@ AppLog.Masker.Enabled = settings.Current.Privacy.MaskPersonalData;
 HostText.SetLanguage(settings.Current.Language);
 
 var journal = new SystemJournal();
-var rolledBack = crashed ? journal.RevertAll("previous host run did not exit cleanly").Reverted : 0;
+// Handlers before any revert: leftovers from a crash (here, or of `sensebridge emulate`) are undone at start.
+var hidHide = new SenseBridge.Virtual.HidHideService(new SenseBridge.Virtual.HidHideDriver(), journal);
+journal.RegisterHandler(hidHide);
+var rolledBack = crashed || journal.Entries.Count > 0
+    ? journal.RevertAll(crashed ? "previous host run did not exit cleanly" : "changes left from another run").Reverted
+    : 0;
 
 var demo = DemoFile(args);
 ApplicationConfiguration.Initialize();
 Application.ThreadException += (_, e) => CrashGuard.WriteCrashReport(e.Exception, "Host UI thread");
 
-var host = new HostService(settings, journal, demo, crashed, rolledBack);
+var host = new HostService(settings, journal, hidHide, demo, crashed, rolledBack);
 try
 {
     host.Start();

@@ -7,8 +7,8 @@ using SenseBridge.Threading;
 namespace SenseBridge.Host;
 
 /// <summary>
-/// Composes what each controller shows: the output the window (or later an API) asked for, with lightbar, player
-/// LEDs and mute LED from the lighting settings. It is the only writer of every session's output, so the window,
+/// Composes what each controller shows: the output the window (or later an API) asked for, the rumble a game sends to
+/// a virtual controller standing in for it, and lightbar, player LEDs and mute LED from the lighting settings. It is the only writer of every session's output, so the window,
 /// the lighting animation and future sources never race. Animated scenes tick at 60 Hz; static ones cost nothing.
 /// Runs in the host, so lights keep animating while the window is closed. The tick allocates nothing.
 /// </summary>
@@ -30,6 +30,7 @@ internal sealed class LightingService : IDisposable
         public OutputState Requested = session.GetOutput();
         public OutputState Sent;
         public bool HasSent;
+        public byte GameLeft, GameRight;
         public LightingEngine.Channel Channel;
     }
 
@@ -71,6 +72,18 @@ internal sealed class LightingService : IDisposable
         {
             if (!_slots.TryGetValue(session.Id, out var slot)) return;
             slot.Requested = output;
+            Compose(slot, Now());
+        }
+    }
+
+    /// <summary>Rumble from a game through the virtual controller (Phase 4). The stronger of it and the window's wins.</summary>
+    public void SetGameRumble(ControllerSession session, byte left, byte right)
+    {
+        lock (_lock)
+        {
+            if (!_slots.TryGetValue(session.Id, out var slot)) return;
+            slot.GameLeft = left;
+            slot.GameRight = right;
             Compose(slot, Now());
         }
     }
@@ -123,6 +136,8 @@ internal sealed class LightingService : IDisposable
     private void Compose(Slot slot, double now)
     {
         var output = slot.Requested;
+        output.RumbleLeft = Math.Max(output.RumbleLeft, slot.GameLeft);
+        output.RumbleRight = Math.Max(output.RumbleRight, slot.GameRight);
         _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
         if (slot.HasSent && Same(output, slot.Sent)) return;
         slot.Sent = output;

@@ -10,6 +10,7 @@ using SenseBridge.Protocol;
 using SenseBridge.Recovery;
 using SenseBridge.Settings;
 using SenseBridge.Threading;
+using SenseBridge.Virtual;
 using Serilog;
 
 namespace SenseBridge.Host;
@@ -27,6 +28,7 @@ internal sealed class HostService : IDisposable
 
     private readonly DeviceManager _manager;
     private readonly LightingService _lighting;
+    private readonly EmulationService _emulation;
     private readonly SystemJournal _journal;
     private readonly SettingsStore _settings;
     private readonly ProcessMetrics _metrics = new();
@@ -42,7 +44,8 @@ internal sealed class HostService : IDisposable
     private SessionRecorder? _recorder;
     private RealtimeTicker? _probe;
 
-    public HostService(SettingsStore settings, SystemJournal journal, string? demoFile, bool crashed, int rolledBack)
+    public HostService(SettingsStore settings, SystemJournal journal, HidHideService hidHide, string? demoFile, bool crashed,
+        int rolledBack)
     {
         _settings = settings;
         _journal = journal;
@@ -50,6 +53,9 @@ internal sealed class HostService : IDisposable
         Crashed = crashed;
         RolledBack = rolledBack;
         _lighting = new LightingService(settings.Current.Lighting.ToParams());
+        _emulation = new EmulationService(hidHide, _lighting);
+        _emulation.Changed += (id, mode, hidden, error) =>
+            SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
         _manager.Connected += OnConnected;
         _manager.Disconnected += OnDisconnected;
@@ -83,7 +89,12 @@ internal sealed class HostService : IDisposable
     /// <summary>Asks a connected window to come to the front. Returns false if no window is connected.</summary>
     public bool ActivateClient() => SendEvent(w => w.Begin(MessageType.Activate));
 
-    public (int Reverted, int Failed) PanicRestore() => _journal.RevertAll("panic restore");
+    /// <summary>Unplugs every virtual controller, then undoes whatever the journal still holds.</summary>
+    public (int Reverted, int Failed) PanicRestore()
+    {
+        _emulation.StopAll();
+        return _journal.RevertAll("panic restore");
+    }
 
     // ── Pipe server ────────────────────────────────────────────────────────
 
@@ -140,7 +151,12 @@ internal sealed class HostService : IDisposable
         SendEvent(w => w.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
             .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
             .Str(AppInfo.Version));
-        foreach (var s in _manager.Sessions) SendDevice(s);
+        foreach (var s in _manager.Sessions)
+        {
+            SendDevice(s);
+            if (_emulation.ModeOf(s.Id) is var mode and not EmulationMode.Off)
+                SendEvent(w => w.Begin(MessageType.Emulation).I32(s.Id).U8((byte)mode).Bool(_emulation.HiddenOf(s.Id)).Str(null));
+        }
         SendBluetooth();
     }
 
@@ -193,6 +209,14 @@ internal sealed class HostService : IDisposable
                 HostText.SetLanguage(_settings.Current.Language);
                 SettingsReloaded?.Invoke();
                 break;
+            case MessageType.SetEmulation:
+                {
+                    var s = Find(r.I32());
+                    var mode = (EmulationMode)r.U8();
+                    // Attaching can wait on the driver for seconds: not on the pipe thread.
+                    if (s is not null) ThreadPool.QueueUserWorkItem(_ => _emulation.Set(s, mode));
+                    break;
+                }
             case MessageType.SetLighting:
                 _lighting.SetParameters(r.Struct<LightingParams>());
                 break;
@@ -314,6 +338,7 @@ internal sealed class HostService : IDisposable
     private void OnDisconnected(ControllerSession s, string reason)
     {
         if (_recorder is not null) StopRecording();
+        _emulation.Remove(s);
         _lighting.Detach(s);
         lock (_sentVersions)
         {
@@ -398,6 +423,7 @@ internal sealed class HostService : IDisposable
         StopRecording();
         _probe?.Dispose();
         _client?.Dispose();
+        _emulation.Dispose(); // virtual controllers out, real ones visible again
         _lighting.Dispose(); // stop animating before the sessions close
         _manager.Dispose(); // sessions send a neutral report (no rumble, triggers off)
     }
