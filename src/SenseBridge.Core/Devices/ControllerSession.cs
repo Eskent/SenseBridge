@@ -30,6 +30,7 @@ public sealed class ControllerSession : IControllerView, IDisposable
     private readonly CancellationTokenSource _cts = new();
     private Thread? _reader, _writer;
 
+    private volatile IInputSink? _sink;
     private bool _hasSequence;
     private byte _lastSequence;
     private int _disconnected;
@@ -74,6 +75,16 @@ public sealed class ControllerSession : IControllerView, IDisposable
 
     /// <summary>Changes whenever new input is published.</summary>
     public int StateVersion => _state.Version;
+
+    /// <summary>
+    /// Gets every parsed input report on the read thread, right after the snapshot (a virtual controller, Phase 4).
+    /// It must not block or allocate. Null to stop.
+    /// </summary>
+    public IInputSink? InputSink
+    {
+        get => _sink;
+        set => _sink = value;
+    }
 
     /// <summary>Changes whenever a new output state is set.</summary>
     public int OutputVersion => _output.Version;
@@ -150,6 +161,7 @@ public sealed class ControllerSession : IControllerView, IDisposable
                 if (!_protocol.TryParseInput(report, ref local)) continue;
 
                 _state.Write(local);
+                _sink?.OnInput(local);
                 ProcessingLatency.RecordTicks(Stopwatch.GetTimestamp() - received);
                 InputRate.Tick(CountLost(local.Sequence, local.SimpleMode));
 

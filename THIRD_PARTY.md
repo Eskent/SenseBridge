@@ -25,6 +25,7 @@ hidapi.dll SHA-256: `29E62F1C97C15656E396765795535A688A1A2E130D60F2FB6217AB3F0FD
 | From | License | Into | What |
 |---|---|---|---|
 | Nielk1 "TriggerEffectGenerator" gist (`6d54cc2c00d2201ccb8c2720ad7538db`), © 2021-2022 John "Nielk1" Klein | MIT | `src/SenseBridge.Core/Triggers/TriggerEffects.cs` | Trigger effect byte packing, rewritten in our style. MIT notice kept in the file header. |
+| MaximumFreak/dsz `6d60e23`, © 2026 DSZ contributors | MIT | `src/SenseBridge.Core/Virtual/UsbIp/Xbox360Device.cs` | Xbox 360 device and configuration descriptors and the driver's capability answers. MIT notice kept in the file header. |
 
 ## Reference only (no code copied)
 
@@ -34,7 +35,9 @@ hidapi.dll SHA-256: `29E62F1C97C15656E396765795535A688A1A2E130D60F2FB6217AB3F0FD
 | Windows SDK 10.0.26100 headers (bluetoothapis.h, bthdef.h, bthioctl.h) | Microsoft SDK | Struct layouts / IOCTL code for the Bluetooth check (facts) |
 | HidHide, usbip-win2, ViGEmBus INF files | MIT / BSD-2 / BSD-3 | Driver service names for the read-only driver check |
 | egormanga/SAxense | MPL-2.0 | BT haptics report 0x32 (facts) |
-| MaximumFreak/dsz | MIT | Architecture ideas, speaker 0x39 facts |
+| MaximumFreak/dsz | MIT | Architecture (serving virtual controllers over USB/IP to usbip-win2), speaker 0x39, usbip-win2 plug-in request layouts per release, HidHide control facts |
+| vadimgrn/usbip-win2 `include/usbip/vhci.h` | BSD-2-Clause | Plug-in IOCTL codes and request layout (facts) |
+| nefarius/HidHide | MIT | Control device IOCTL codes and its access rights (facts) |
 | dogtopus gists, Ohjurot/DualSense-Windows | various | Output report field names |
 | SDL `src/joystick/hidapi/SDL_hidapi_ps5.c` | zlib | Player LED byte bit 5: switch without fade-in (fact) |
 
