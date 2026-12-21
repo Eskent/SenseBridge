@@ -230,8 +230,12 @@ static int AudioList()
     {
         var defaultId = SenseBridge.Audio.AudioEndpoints.DefaultId(flow, SenseBridge.Audio.AudioRole.Multimedia);
         Console.WriteLine(flow == SenseBridge.Audio.AudioFlow.Render ? "Output devices:" : "Input devices:");
+        var mics = new SenseBridge.Audio.WindowsMicrophones();
         foreach (var e in SenseBridge.Audio.AudioEndpoints.List(flow))
-            Console.WriteLine($"  {(e.Id == defaultId ? "*" : " ")} {e.Name}  {PrivacyMasker.Default.Mask(e.UsbInstanceId ?? "(not USB)")}");
+        {
+            var muted = flow == SenseBridge.Audio.AudioFlow.Capture && mics.IsMuted(e.Id) == true ? "  (muted)" : "";
+            Console.WriteLine($"  {(e.Id == defaultId ? "*" : " ")} {e.Name}  {PrivacyMasker.Default.Mask(e.UsbInstanceId ?? "(not USB)")}{muted}");
+        }
     }
     return 0;
 }
@@ -280,7 +284,8 @@ static int Haptics(string[] args)
             return 2;
         }
         var self = string.Equals(id, endpoint.Id, StringComparison.OrdinalIgnoreCase);
-        capture = player.Listen(id, loopback: true, skipActuators: self);
+        // --speaker: the PC's sound on the controller's speaker too.
+        capture = player.Listen(id, loopback: true, skipActuators: self, haptics: true, speaker: args.Contains("--speaker") && !self);
         Console.WriteLine($"Source: what the PC plays ({capture.Channels} channels, {capture.SampleRate} Hz{(self ? ", the controller itself" : "")}). Play some music.");
     }
     else if (source == "test")
@@ -288,11 +293,10 @@ static int Haptics(string[] args)
         player.PlayTest(seconds > 0 ? seconds : 5);
         Console.WriteLine("Source: a 40-250 Hz sweep on both actuators.");
     }
-    // --listen opens the controller's microphone too (diagnostics: both of its sound streams at once).
+    // --listen: the controller's microphone too, its loudest sample printed each second (diagnostics).
     using var listen = args.Contains("--listen") && SenseBridge.Audio.AudioEndpoints.OfController(controller.Path, SenseBridge.Audio.AudioFlow.Capture) is { } heard
-        ? SenseBridge.Audio.AudioCapture.Open(heard.Id, loopback: false)
+        ? HapticsProbe.Listen(heard.Id)
         : null;
-    listen?.Start();
     HapticsProbe? probe = null;
     if (source == "measure")
     {
@@ -361,6 +365,7 @@ static int Haptics(string[] args)
         if (on != output.AudioHaptics || first)
         {
             output.AudioHaptics = on;
+            if (args.Contains("--speaker")) (output.Sound, output.SpeakerVolume) = (SoundRoute.Speaker, 100);
             controller.SetOutput(output);
             first = false;
         }
@@ -378,7 +383,7 @@ static int Haptics(string[] args)
             var t = player.TakeStats();
             var p = metrics.Sample();
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"L {t.PeakLeft:0.00} R {t.PeakRight:0.00}  latency {t.LatencyMs:0.0} ms (source {player.SourceDelayMs:0.0}, device {player.PendingMs:0.0})  underruns {t.Underruns}  dropped {t.Dropped}  {(t.Sounding ? "sound" : "quiet")}  CPU {p.CpuPercent:0.0} %"));
+                $"L {t.PeakLeft:0.00} R {t.PeakRight:0.00}  latency {t.LatencyMs:0.0} ms (source {player.SourceDelayMs:0.0}, device {player.PendingMs:0.0})  underruns {t.Underruns}  dropped {t.Dropped}  {(t.Sounding ? "sound" : "quiet")}  CPU {p.CpuPercent:0.0} %{(listen is null ? "" : $"  mic {listen.TakeLoudest():0.000}")}"));
         }
         if (seconds > 0 && elapsed >= seconds || probe is { Done: true }) break;
     }
@@ -444,9 +449,12 @@ static int Help()
                                                each second, records it with --wav, and with --haptics plays
                                                the game's haptics on the real controller (USB)
           xinput                               Watch what Windows sees through XInput (slots 1-4)
-          haptics [system|test|rumble]         Haptics from sound on a wired DualSense: what the PC plays,
+          haptics [system|test|rumble|measure] Haptics from sound on a wired DualSense: what the PC plays,
                   [--seconds N] [--gain G]     a test sweep, or classic rumble played on the actuators.
-                                               Prints levels, latency and CPU each second
+                  [--speaker] [--listen]       Prints levels, latency and CPU each second. --speaker plays
+                                               the PC's sound on the controller's speaker too, --listen
+                                               prints what its microphone hears; measure times pulses
+                                               with the microphone (--via button: button clicks)
           diag [FILE.zip]                      Save a diagnostics zip (personal data masked, nothing is sent)
           bt-check                             Can this PC use a DualSense over Bluetooth? (radios, versions,
                                                gaming dongles that hide the controller)
@@ -497,6 +505,8 @@ static SystemJournal Journal()
 {
     var journal = new SystemJournal();
     journal.RegisterHandler(new HidHideService(new HidHideDriver(), journal));
+    if (OperatingSystem.IsWindows())
+        journal.RegisterHandler(new SenseBridge.Audio.MicrophoneMute(new SenseBridge.Audio.WindowsMicrophones(), journal));
     return journal;
 }
 
