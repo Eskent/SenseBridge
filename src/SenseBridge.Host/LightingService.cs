@@ -3,6 +3,7 @@ using SenseBridge.Devices;
 using SenseBridge.Lighting;
 using SenseBridge.Protocol;
 using SenseBridge.Threading;
+using SenseBridge.Virtual;
 
 namespace SenseBridge.Host;
 
@@ -32,6 +33,9 @@ internal sealed class LightingService : IDisposable
         public bool HasSent;
         public byte GameLeft, GameRight;
         public bool Clicking;
+
+        /// <summary>What a game set through a virtual DualSense; each part stays until the game changes it.</summary>
+        public DualSenseGameOutput Game;
         public bool HasGameLightbar;
         public byte GameR, GameG, GameB;
         public LightingEngine.Channel Channel;
@@ -100,11 +104,28 @@ internal sealed class LightingService : IDisposable
         _ = Task.Delay(25).ContinueWith(_ => WithSlot(session, slot => slot.Clicking = false), TaskScheduler.Default);
     }
 
-    /// <summary>Emulation ended: no more game rumble or lightbar.</summary>
+    /// <summary>A game wrote to the virtual DualSense: its triggers, lights and rumble take over from the scene.</summary>
+    public void SetGameDualSense(ControllerSession session, in DualSenseGameOutput game)
+    {
+        var g = game;
+        WithSlot(session, slot =>
+        {
+            ref var s = ref slot.Game;
+            if (g.HasRumble) (slot.GameLeft, slot.GameRight) = (g.RumbleLeft, g.RumbleRight);
+            if (g.HasLeftTrigger) (s.HasLeftTrigger, s.LeftTrigger) = (true, g.LeftTrigger);
+            if (g.HasRightTrigger) (s.HasRightTrigger, s.RightTrigger) = (true, g.RightTrigger);
+            if (g.HasLightbar) (s.HasLightbar, s.LightbarR, s.LightbarG, s.LightbarB) = (true, g.LightbarR, g.LightbarG, g.LightbarB);
+            if (g.HasPlayerLeds) (s.HasPlayerLeds, s.PlayerLeds) = (true, g.PlayerLeds);
+            if (g.HasMuteLed) (s.HasMuteLed, s.MuteLed) = (true, g.MuteLed);
+        });
+    }
+
+    /// <summary>Emulation ended: no more game rumble, lightbar or triggers.</summary>
     public void ClearGame(ControllerSession session) => WithSlot(session, slot =>
     {
         slot.GameLeft = slot.GameRight = 0;
         slot.HasGameLightbar = false;
+        slot.Game = default;
     });
 
     private void WithSlot(ControllerSession session, Action<Slot> change)
@@ -170,6 +191,12 @@ internal sealed class LightingService : IDisposable
         if (slot.Clicking) output.RumbleRight = Math.Max(output.RumbleRight, (byte)90);
         _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
         if (slot.HasGameLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (slot.GameR, slot.GameG, slot.GameB);
+        ref readonly var game = ref slot.Game;
+        if (game.HasLeftTrigger) output.LeftTrigger = game.LeftTrigger;
+        if (game.HasRightTrigger) output.RightTrigger = game.RightTrigger;
+        if (game.HasLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (game.LightbarR, game.LightbarG, game.LightbarB);
+        if (game.HasPlayerLeds) output.PlayerLeds = game.PlayerLeds;
+        if (game.HasMuteLed) output.MuteLed = game.MuteLed;
         if (slot.HasSent && Same(output, slot.Sent)) return;
         slot.Sent = output;
         slot.HasSent = true;

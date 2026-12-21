@@ -23,6 +23,7 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
     {
         public void Rumble(byte large, byte small) => output.SetGameRumble(controller, large, small);
         public void Lightbar(byte r, byte g, byte b) => output.SetGameLightbar(controller, r, g, b);
+        public void DualSense(in DualSenseGameOutput game) => output.SetGameDualSense(controller, game);
         public void Clear() => output.ClearGame(controller);
     }
     private readonly HashSet<int> _starting = [];
@@ -77,8 +78,11 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
                 return;
             }
             var slot = FreeSlot();
+            // A virtual DualSense brings a sound device: Windows must not make it the PC's default.
+            var audioGuard = mode == EmulationMode.DualSense && OperatingSystem.IsWindows() ? SenseBridge.Audio.AudioDefaultsGuard.Snapshot() : null;
             var session = EmulationSession.Start(controller, mode, hidHide, Environment.ProcessPath!, slot,
                 new Feedback(output, controller), ownSink: false);
+            if (audioGuard is not null) WatchAudioDefaults(audioGuard);
             // The driver dropped the device (on its connection thread): clean up elsewhere.
             session.Detached += () => ThreadPool.QueueUserWorkItem(_ => Stop(controller.Id, "detached"));
             lock (_lock) _active[controller.Id] = (session, controller, slot);
@@ -96,6 +100,17 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
             lock (_lock) _starting.Remove(controller.Id);
         }
     }
+
+    /// <summary>Windows sets up the new sound device over a few seconds: put the defaults back whenever it moves them.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void WatchAudioDefaults(SenseBridge.Audio.AudioDefaultsGuard guard) => _ = Task.Run(async () =>
+    {
+        foreach (var delay in (int[])[500, 1000, 1500, 2000, 3000, 5000])
+        {
+            await Task.Delay(delay).ConfigureAwait(false);
+            if (guard.Restore() > 0) Log.Information("Windows made the virtual DualSense a default sound device; the previous one is back");
+        }
+    });
 
     /// <summary>The controller went away: its virtual one goes too.</summary>
     public void Remove(ControllerSession controller) => Stop(controller.Id, null);

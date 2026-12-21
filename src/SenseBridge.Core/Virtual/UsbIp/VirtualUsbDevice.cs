@@ -34,6 +34,24 @@ public abstract class VirtualUsbDevice
     /// <summary>Data the host sent to the interrupt OUT endpoint. Called on the connection thread.</summary>
     public abstract void InterruptOut(ReadOnlySpan<byte> data);
 
+    /// <summary>The device has isochronous endpoints (USB audio): the server keeps their 1 ms packet clock.</summary>
+    public virtual bool HasIsochronous => false;
+
+    /// <summary>
+    /// Isochronous OUT data (sound from the host) as it arrives, one packet per millisecond, packed one after another
+    /// with these lengths. Called on the connection thread.
+    /// </summary>
+    public virtual void IsochronousOut(uint endpoint, ReadOnlySpan<byte> data, ReadOnlySpan<int> packetLengths)
+    {
+    }
+
+    /// <summary>
+    /// Fills isochronous IN packets (sound to the host) when their time comes: at most <paramref name="packetLengths"/>
+    /// bytes each, packed into <paramref name="data"/>, with the bytes written per packet in <paramref name="actual"/>.
+    /// Called on the server's clock thread.
+    /// </summary>
+    public virtual void IsochronousIn(uint endpoint, ReadOnlySpan<int> packetLengths, Span<int> actual, Span<byte> data) => actual.Clear();
+
     /// <summary>A string descriptor (USB-IF: UTF-16LE with a 2-byte header).</summary>
     protected static byte[] StringDescriptor(string s)
     {

@@ -123,6 +123,26 @@ public sealed class ControllerSession : IControllerView, IDisposable
     /// <summary>Latest decoded input. Lock-free, safe from any thread.</summary>
     public ControllerState GetState() => _state.Read();
 
+    /// <summary>
+    /// Reads a feature report from the controller (id first), for a virtual DualSense that answers with the real one's
+    /// calibration, pairing and firmware. Null when the controller does not answer. Never writes anything.
+    /// </summary>
+    public byte[]? ReadFeature(byte id)
+    {
+        var buffer = new byte[64];
+        buffer[0] = id;
+        try
+        {
+            var n = _device.GetFeature(buffer);
+            return n > 0 ? buffer[..n] : null;
+        }
+        catch (Exception ex) when (ex is HidException or ObjectDisposedException)
+        {
+            Log.Debug("Feature report 0x{Id:X2} unavailable: {Error}", id, ex.Message);
+            return null;
+        }
+    }
+
     public OutputState GetOutput() => _output.Read();
 
     /// <summary>

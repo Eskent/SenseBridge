@@ -120,7 +120,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
     {
         Shell = shell;
         _profiles = profiles;
-        Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4)];
+        Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4), new(EmulationMode.DualSense)];
         _saveText.Tick += (_, _) => SaveText();
         _deleteTimeout.Tick += (_, _) =>
         {

@@ -9,8 +9,12 @@ public static class VirtualIds
     /// </summary>
     public static byte[] Ds4Mac(int number) => [0x02, 0x53, 0x42, 0x00, 0x00, (byte)number];
 
-    /// <summary>Serial prefix of our virtual pads ("025342…" for the DualShock 4, "SBX" for the Xbox 360 pad).</summary>
+    /// <summary>USB serial of a virtual DualSense: "SBV" and the pad number, so it is never read back as a real one.</summary>
+    public static string DualSenseSerial(int number) => "SBV" + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Serial prefix of our virtual pads ("025342…" DualShock 4, "SBX" Xbox 360, "SBV" DualSense).</summary>
     public static bool IsOurs(string? serial) =>
         serial is not null && (serial.StartsWith("025342", StringComparison.OrdinalIgnoreCase) ||
-                               serial.StartsWith("SBX", StringComparison.Ordinal));
+                               serial.StartsWith("SBX", StringComparison.Ordinal) ||
+                               serial.StartsWith("SBV", StringComparison.Ordinal));
 }

@@ -1,5 +1,8 @@
+using System.Buffers;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using SenseBridge.Threading;
 using Serilog;
 
 namespace SenseBridge.Virtual.UsbIp;
@@ -17,6 +20,11 @@ namespace SenseBridge.Virtual.UsbIp;
 /// One connection at a time. A second import while one is served is refused at once: usbip-win2 waits for the
 /// import reply without a timeout and takes no other attach meanwhile (as DSZ notes), so it must never be left
 /// unanswered.
+/// </para>
+/// <para>
+/// Isochronous transfers (USB audio) run on a clock: a URB of N one-millisecond packets is completed N ms after the
+/// previous one ended, so Windows' audio engine keeps real time. A queue that ran dry briefly is made up instead of
+/// losing sound; after a longer pause the clock starts again (the approach of DSZ's <c>IsoClock</c>, MIT).
 /// </para>
 /// </summary>
 public sealed class UsbIpServer : IDisposable
@@ -42,6 +50,43 @@ public sealed class UsbIpServer : IDisposable
 
     private volatile bool _disposed;
     private Thread? _sessionThread;
+    private Thread? _clockThread;
+
+    /// <summary>Made-up time limit: longer gaps restart the clock (DSZ issue 49: Windows queues 10–20 ms).</summary>
+    private static readonly long MakeUpTicks = Stopwatch.Frequency / 4;
+    private static readonly long MsTicks = Stopwatch.Frequency / 1000;
+
+    /// <summary>An isochronous URB waiting for its packets' time.</summary>
+    private sealed class IsoUrb
+    {
+        public uint Seq;
+        public uint Endpoint;
+        public bool In;
+        public int Packets;
+        public int[] Lengths = [];
+        public int[] Offsets = [];
+        public long Due;
+        public int StartFrame;
+    }
+
+    /// <summary>One direction's queue and where its next window starts.</summary>
+    private sealed class IsoQueue
+    {
+        public readonly List<IsoUrb> Urbs = [];
+        public long Cursor;
+    }
+
+    // Guarded by _gate.
+    private readonly IsoQueue _isoOut = new(), _isoIn = new();
+    private readonly long _epoch = Stopwatch.GetTimestamp();
+    private byte[] _sendIso = new byte[UsbIpWire.HeaderSize + 4096];
+    private readonly AutoResetEvent _isoWake = new(false);
+
+    /// <summary>Isochronous URBs completed, made up after a short gap, and clock restarts (diagnostics, any thread).</summary>
+    public (long Completed, long MadeUp, long Restarts) IsoStats => (Interlocked.Read(ref _isoCompleted), Interlocked.Read(ref _isoMadeUp),
+        Interlocked.Read(ref _isoRestarts));
+
+    private long _isoCompleted, _isoMadeUp, _isoRestarts;
 
     public UsbIpServer(VirtualUsbDevice device, string busId, int devNum)
     {
@@ -172,6 +217,11 @@ public sealed class UsbIpServer : IDisposable
             Priority = ThreadPriority.AboveNormal,
         };
         _sessionThread.Start();
+        if (_device.HasIsochronous && _clockThread is null)
+        {
+            _clockThread = new Thread(IsoClock) { IsBackground = true, Name = $"SB usbip clock {BusId}", Priority = ThreadPriority.Highest };
+            _clockThread.Start();
+        }
         return true;
     }
 
@@ -185,6 +235,7 @@ public sealed class UsbIpServer : IDisposable
     {
         var header = new byte[UsbIpWire.HeaderSize];
         var outData = new byte[4096];
+        var isoDescriptors = new byte[64 * UsbIpWire.IsoDescriptorSize];
         try
         {
             while (!_disposed)
@@ -203,7 +254,13 @@ public sealed class UsbIpServer : IDisposable
                 if (cmd.OutLength > outData.Length) outData = new byte[cmd.OutLength];
                 var data = outData.AsSpan(0, cmd.OutLength);
                 stream.ReadExactly(data);
-                if (cmd.IsoLength > 0) stream.ReadExactly(new byte[cmd.IsoLength]); // not used by our devices
+                if (cmd.IsoLength > 0)
+                {
+                    if (cmd.IsoLength > isoDescriptors.Length) isoDescriptors = new byte[cmd.IsoLength];
+                    stream.ReadExactly(isoDescriptors.AsSpan(0, cmd.IsoLength));
+                    Isochronous(cmd, data, isoDescriptors.AsSpan(0, cmd.IsoLength));
+                    continue;
+                }
 
                 if (cmd.Endpoint == 0) Control(cmd, data);
                 else if (cmd.Endpoint == _device.InputEndpoint && cmd.Direction == UsbIpWire.DirIn) QueueInput(cmd.Seq);
@@ -222,10 +279,152 @@ public sealed class UsbIpServer : IDisposable
         }
         finally
         {
-            lock (_gate) _stream = null;
+            lock (_gate)
+            {
+                _stream = null;
+                ClearIso(_isoOut);
+                ClearIso(_isoIn);
+            }
             client.Dispose();
             if (!_disposed) Disconnected?.Invoke();
         }
+    }
+
+    // ── Isochronous ──────────────────────────────────────────────────────────
+
+    /// <summary>An isochronous URB: OUT data goes to the device at once; the URB completes when its time has passed.</summary>
+    private void Isochronous(in UsbIpWire.Command cmd, ReadOnlySpan<byte> data, ReadOnlySpan<byte> descriptors)
+    {
+        var n = cmd.Packets;
+        var urb = new IsoUrb
+        {
+            Seq = cmd.Seq,
+            Endpoint = cmd.Endpoint,
+            In = cmd.Direction == UsbIpWire.DirIn,
+            Packets = n,
+            Lengths = ArrayPool<int>.Shared.Rent(n),
+            Offsets = ArrayPool<int>.Shared.Rent(n),
+        };
+        for (var i = 0; i < n; i++)
+        {
+            var d = descriptors.Slice(i * UsbIpWire.IsoDescriptorSize, UsbIpWire.IsoDescriptorSize);
+            urb.Offsets[i] = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(d);
+            urb.Lengths[i] = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(d[4..]);
+        }
+        if (!urb.In) _device.IsochronousOut(cmd.Endpoint, data, urb.Lengths.AsSpan(0, n));
+
+        lock (_gate)
+        {
+            var queue = urb.In ? _isoIn : _isoOut;
+            var now = Stopwatch.GetTimestamp();
+            long start;
+            if (queue.Cursor != 0 && queue.Cursor + MsTicks >= now) start = queue.Cursor;
+            else if (queue.Cursor != 0 && queue.Cursor + MakeUpTicks >= now)
+            {
+                start = queue.Cursor;
+                Interlocked.Increment(ref _isoMadeUp);
+            }
+            else
+            {
+                if (queue.Cursor != 0) Interlocked.Increment(ref _isoRestarts);
+                start = now;
+            }
+            urb.Due = start + MsTicks * Math.Max(1, n);
+            urb.StartFrame = (int)((start - _epoch) / MsTicks);
+            queue.Cursor = urb.Due;
+            queue.Urbs.Add(urb);
+        }
+        _isoWake.Set();
+    }
+
+    /// <summary>Completes isochronous URBs when their time comes; sleeps until the next one is due.</summary>
+    private void IsoClock()
+    {
+        using var timer = new HighResolutionTimer();
+        var actual = new int[64];
+        var inData = new byte[64 * 1024];
+        while (!_disposed)
+        {
+            long next = 0;
+            lock (_gate)
+            {
+                var now = Stopwatch.GetTimestamp();
+                next = Drain(_isoOut, now, actual, inData);
+                var nextIn = Drain(_isoIn, now, actual, inData);
+                if (nextIn != 0 && (next == 0 || nextIn < next)) next = nextIn;
+            }
+            if (next == 0) _isoWake.WaitOne(50);
+            else
+            {
+                var ms = (next - Stopwatch.GetTimestamp()) * 1000.0 / Stopwatch.Frequency;
+                if (ms > 0) timer.Wait(Math.Min(ms, 20));
+            }
+        }
+    }
+
+    /// <summary>Completes every due URB of one queue. Returns when the next one is due, or 0. Caller holds the gate.</summary>
+    private long Drain(IsoQueue queue, long now, int[] actual, byte[] inData)
+    {
+        while (queue.Urbs.Count > 0 && queue.Urbs[0].Due <= now)
+        {
+            var urb = queue.Urbs[0];
+            queue.Urbs.RemoveAt(0);
+            if (queue.Urbs.Count == 0 && queue.Cursor <= now) queue.Cursor = 0;
+            CompleteIso(urb, actual, inData);
+        }
+        return queue.Urbs.Count > 0 ? queue.Urbs[0].Due : 0;
+    }
+
+    private void CompleteIso(IsoUrb urb, int[] actual, byte[] inData)
+    {
+        var n = urb.Packets;
+        if (actual.Length < n) actual = new int[n];
+        var dataLength = 0;
+        if (urb.In)
+        {
+            var room = 0;
+            for (var i = 0; i < n; i++) room += urb.Lengths[i];
+            if (room > inData.Length) inData = new byte[room];
+            _device.IsochronousIn(urb.Endpoint, urb.Lengths.AsSpan(0, n), actual.AsSpan(0, n), inData);
+            for (var i = 0; i < n; i++) dataLength += actual[i];
+        }
+        else
+        {
+            for (var i = 0; i < n; i++) actual[i] = urb.Lengths[i];
+        }
+        var total = 0;
+        for (var i = 0; i < n; i++) total += actual[i];
+        var size = UsbIpWire.HeaderSize + dataLength + n * UsbIpWire.IsoDescriptorSize;
+        if (size > _sendIso.Length) _sendIso = new byte[size];
+        UsbIpWire.WriteRetSubmitIso(_sendIso, urb.Seq, total, urb.StartFrame, n);
+        if (dataLength > 0) inData.AsSpan(0, dataLength).CopyTo(_sendIso.AsSpan(UsbIpWire.HeaderSize));
+        var at = UsbIpWire.HeaderSize + dataLength;
+        for (var i = 0; i < n; i++, at += UsbIpWire.IsoDescriptorSize)
+            UsbIpWire.WriteIsoDescriptor(_sendIso.AsSpan(at), urb.Offsets[i], urb.Lengths[i], actual[i]);
+        Release(urb);
+        Interlocked.Increment(ref _isoCompleted);
+        try
+        {
+            _stream?.Write(_sendIso, 0, size);
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+        {
+            // The session thread sees the broken connection and ends it.
+        }
+    }
+
+    private static void Release(IsoUrb urb)
+    {
+        ArrayPool<int>.Shared.Return(urb.Lengths);
+        ArrayPool<int>.Shared.Return(urb.Offsets);
+        urb.Lengths = urb.Offsets = [];
+    }
+
+    private static void ClearIso(IsoQueue queue)
+    {
+        foreach (var urb in queue.Urbs) Release(urb);
+        queue.Urbs.Clear();
+        queue.Cursor = 0;
     }
 
     private void Control(in UsbIpWire.Command cmd, ReadOnlySpan<byte> outData)
@@ -289,6 +488,16 @@ public sealed class UsbIpServer : IDisposable
         var status = 0;
         lock (_gate)
         {
+            foreach (var queue in (IsoQueue[])[_isoOut, _isoIn])
+            {
+                var victim = cmd.UnlinkSeq;
+                var i = queue.Urbs.FindIndex(u => u.Seq == victim);
+                if (i < 0) continue;
+                Release(queue.Urbs[i]);
+                queue.Urbs.RemoveAt(i);
+                if (queue.Urbs.Count == 0) queue.Cursor = 0;
+                status = UsbIpWire.EConnReset;
+            }
             for (var i = 0; i < _pendingCount; i++)
             {
                 var at = (_pendingHead + i) % PendingCapacity;
@@ -332,5 +541,8 @@ public sealed class UsbIpServer : IDisposable
         // Dispose may come from a Disconnected handler on the connection thread itself.
         if (_acceptThread != Thread.CurrentThread) _acceptThread.Join(1000);
         if (_sessionThread is { } session && session != Thread.CurrentThread) session.Join(1000);
+        _isoWake.Set();
+        if (_clockThread is { } clock && clock != Thread.CurrentThread) clock.Join(1000);
+        _isoWake.Dispose();
     }
 }

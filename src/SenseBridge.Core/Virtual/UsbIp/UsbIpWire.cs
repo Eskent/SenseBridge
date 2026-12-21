@@ -129,6 +129,29 @@ internal static class UsbIpWire
         BinaryPrimitives.WriteInt32BigEndian(b[32..], -1); // number_of_packets: not isochronous
     }
 
+    /// <summary>
+    /// <c>RET_SUBMIT</c> of an isochronous transfer: the header, then IN data packed without gaps, then one 16-byte
+    /// descriptor per packet (offset into the host's buffer, its length, the bytes done, status).
+    /// </summary>
+    public static void WriteRetSubmitIso(Span<byte> b, uint seq, int actualLength, int startFrame, int packets)
+    {
+        b = b[..HeaderSize];
+        b.Clear();
+        BinaryPrimitives.WriteUInt32BigEndian(b, RetSubmit);
+        BinaryPrimitives.WriteUInt32BigEndian(b[4..], seq);
+        BinaryPrimitives.WriteInt32BigEndian(b[24..], actualLength);
+        BinaryPrimitives.WriteInt32BigEndian(b[28..], startFrame);
+        BinaryPrimitives.WriteInt32BigEndian(b[32..], packets);
+    }
+
+    public static void WriteIsoDescriptor(Span<byte> b, int offset, int length, int actual)
+    {
+        BinaryPrimitives.WriteInt32BigEndian(b, offset);
+        BinaryPrimitives.WriteInt32BigEndian(b[4..], length);
+        BinaryPrimitives.WriteInt32BigEndian(b[8..], actual);
+        BinaryPrimitives.WriteInt32BigEndian(b[12..], 0);
+    }
+
     public static void WriteRetUnlink(Span<byte> b, uint seq, int status)
     {
         b = b[..HeaderSize];

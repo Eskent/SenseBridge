@@ -43,7 +43,7 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     {
         Shell = shell;
         _profiles = profiles;
-        Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4)];
+        Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4), new(EmulationMode.DualSense)];
         shell.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ShellViewModel.SelectedDevice)) Sync();

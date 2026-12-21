@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using SenseBridge;
 using SenseBridge.Devices;
@@ -9,6 +10,7 @@ using SenseBridge.Recovery;
 using SenseBridge.Threading;
 using SenseBridge.Triggers;
 using SenseBridge.Virtual;
+using SenseBridge.Virtual.UsbIp;
 using Serilog;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -39,6 +41,7 @@ try
         }, 2),
         "trigger" => WithController(args, ApplyTrigger, 2),
         "emulate" => Emulate(args),
+        "audio" => AudioList(),
         "xinput" => XInputWatch(),
         _ => Help(),
     };
@@ -116,16 +119,21 @@ static void ApplyTrigger(ref OutputState o, string[] a)
     }
 }
 
-// Shows the first controller to games as a virtual Xbox 360 pad or DualShock 4 until Enter or Ctrl+C (SPEC §10.2).
-// For checking emulation without the window; close SenseBridge first, or both would read the controller.
+// Shows the first controller to games as a virtual Xbox 360 pad, DualShock 4 or DualSense until Enter, Ctrl+C or
+// --seconds (SPEC §10.2, §10.3). For checking emulation without the window; close SenseBridge first, or both would
+// read the controller. The virtual DualSense prints what happens to its sound each second (the Phase 5 measurements)
+// and can record it with --wav.
 static int Emulate(string[] args)
 {
     var mode = args.Length < 2 ? EmulationMode.Off : args[1].ToLowerInvariant() switch
     {
         "x360" => EmulationMode.Xbox360,
         "ds4" => EmulationMode.DualShock4,
+        "ds" or "dualsense" => EmulationMode.DualSense,
         _ => EmulationMode.Off,
     };
+    var seconds = Option(args, "--seconds") is { } s ? double.Parse(s, CultureInfo.InvariantCulture) : 0;
+    var wavPath = Option(args, "--wav");
     if (mode == EmulationMode.Off) return Help();
     if (!OperatingSystem.IsWindows()) return 3;
     var journal = Journal();
@@ -143,6 +151,8 @@ static int Emulate(string[] args)
 
     var hide = !args.Contains("--no-hide");
     var hidHide = new HidHideService(new HidHideDriver(), journal);
+    // A virtual DualSense brings a sound device: Windows must not make it the PC's default.
+    var audioGuard = mode == EmulationMode.DualSense ? SenseBridge.Audio.AudioDefaultsGuard.Snapshot() : null;
     using var session = EmulationSession.Start(controller, mode, hide ? hidHide : null, Environment.ProcessPath!, 1,
         new DirectFeedback(controller));
     Console.WriteLine($"{controller.Kind} ({controller.Transport}) is now a virtual {session.Name}.");
@@ -161,12 +171,48 @@ static int Emulate(string[] args)
         Console.ReadLine();
         stop.Set();
     });
-    stop.Wait();
+    using var wav = wavPath is not null && session.DualSenseDevice is { } dsDevice ? new WavWriter(wavPath, DualSenseDevice.RenderChannels, DualSenseDevice.SampleRate) : null;
+    if (wav is not null) session.DualSenseDevice!.RenderTap = wav.Append;
+    var started = Stopwatch.GetTimestamp();
+    var ticks = 0;
+    while (!stop.Wait(1000))
+    {
+        if (audioGuard is not null && ++ticks <= 8 && audioGuard.Restore() > 0)
+            Console.WriteLine("Windows made the virtual DualSense the default sound device; the previous one is back.");
+        if (session.Audio is { } audio)
+        {
+            PrintAudio(audio.Take(), session.IsoStats);
+            foreach (var click in audio.TakeClicks())
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"click received at {click:0.0} ms (system time)"));
+        }
+        if (seconds > 0 && Stopwatch.GetElapsedTime(started).TotalSeconds >= seconds) break;
+    }
+    if (session.Audio is { } final)
+    {
+        var t = final.Take();
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Sound in total: {t.Packets} packets ({t.Packets / Math.Max(1, Stopwatch.GetElapsedTime(started).TotalSeconds):0} per s over the run), {t.Bytes / 1024} KiB, {t.Urbs} URBs; microphone {t.CapturePackets} packets of silence."));
+    }
+    if (wav is not null) Console.WriteLine($"Sound recorded to {wavPath}.");
     // SPEC §7.1: input report → virtual controller ≤ 1 ms p99, nothing allocated on the read thread.
     var latency = controller.ProcessingLatency.Snapshot();
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
         $"Input report → virtual controller: p50 {latency.P50Ms * 1000:0.0} µs, p99 {latency.P99Ms * 1000:0.0} µs, max {latency.MaxMs * 1000:0.0} µs over {latency.Count} reports; read thread allocated {controller.ReaderAllocatedBytes} bytes."));
     Console.WriteLine("Stopping: the virtual controller goes away and the real one is shown again.");
+    return 0;
+}
+
+// Sound devices and the USB device each belongs to (finds the controller's own sound device).
+static int AudioList()
+{
+    if (!OperatingSystem.IsWindows()) return 3;
+    foreach (var flow in (SenseBridge.Audio.AudioFlow[])[SenseBridge.Audio.AudioFlow.Render, SenseBridge.Audio.AudioFlow.Capture])
+    {
+        var defaultId = SenseBridge.Audio.AudioEndpoints.DefaultId(flow, SenseBridge.Audio.AudioRole.Multimedia);
+        Console.WriteLine(flow == SenseBridge.Audio.AudioFlow.Render ? "Output devices:" : "Input devices:");
+        foreach (var e in SenseBridge.Audio.AudioEndpoints.List(flow))
+            Console.WriteLine($"  {(e.Id == defaultId ? "*" : " ")} {e.Name}  {PrivacyMasker.Default.Mask(e.UsbInstanceId ?? "(not USB)")}");
+    }
     return 0;
 }
 
@@ -210,9 +256,10 @@ static int Help()
                                                vibration POS AMP FREQ | bow START END STR SNAP |
                                                galloping START END FOOT1 FOOT2 FREQ |
                                                machine START END A B FREQ PERIOD   (holds 5 s)
-          emulate x360|ds4 [--no-hide]         Show the controller to games as a virtual Xbox 360 pad or
-                                               DualShock 4 until Enter (needs usbip-win2; hides the real
-                                               one with HidHide)
+          emulate x360|ds4|ds [--no-hide]      Show the controller to games as a virtual Xbox 360 pad,
+                  [--seconds N] [--wav FILE]   DualShock 4 or DualSense until Enter (needs usbip-win2; hides
+                                               the real one with HidHide). The DualSense prints its sound
+                                               each second and records it with --wav
           xinput                               Watch what Windows sees through XInput (slots 1-4)
           diag [FILE.zip]                      Save a diagnostics zip (personal data masked, nothing is sent)
           bt-check                             Can this PC use a DualSense over Bluetooth? (radios, versions,
@@ -368,7 +415,59 @@ static int Perf(string[] args)
     return 0;
 }
 
+// One line per second about the virtual DualSense's sound: is it open, how many 1 ms packets came (1000 is real
+// time), the longest pause between arrivals, the loudest sample per channel, and the USB/IP clock.
+static void PrintAudio(VirtualAudioStats.Snapshot a, (long Completed, long MadeUp, long Restarts) iso) =>
+    Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+        $"sound {(a.IntervalPackets > 0 ? "on " : "off")} {a.IntervalPackets,5} packets/s  max gap {a.MaxGapMs,6:0.0} ms  peaks {a.Peak1,5} {a.Peak2,5} {a.Peak3,5} {a.Peak4,5}  ISO done {iso.Completed} made up {iso.MadeUp} restarts {iso.Restarts}"));
+
 delegate void OutputEdit(ref OutputState output, string[] args);
+
+/// <summary>4-channel 16-bit PCM to a WAV file; the sizes are written when it is closed.</summary>
+internal sealed class WavWriter : IDisposable
+{
+    private readonly FileStream _file;
+    private readonly Lock _lock = new();
+    private long _bytes;
+
+    public WavWriter(string path, int channels, int rate)
+    {
+        _file = File.Create(path);
+        var h = new byte[44];
+        "RIFF"u8.CopyTo(h);
+        "WAVEfmt "u8.CopyTo(h.AsSpan(8));
+        BitConverter.TryWriteBytes(h.AsSpan(16), 16);
+        BitConverter.TryWriteBytes(h.AsSpan(20), (short)1);
+        BitConverter.TryWriteBytes(h.AsSpan(22), (short)channels);
+        BitConverter.TryWriteBytes(h.AsSpan(24), rate);
+        BitConverter.TryWriteBytes(h.AsSpan(28), rate * channels * 2);
+        BitConverter.TryWriteBytes(h.AsSpan(32), (short)(channels * 2));
+        BitConverter.TryWriteBytes(h.AsSpan(34), (short)16);
+        "data"u8.CopyTo(h.AsSpan(36));
+        _file.Write(h);
+    }
+
+    public void Append(ReadOnlySpan<byte> pcm)
+    {
+        lock (_lock)
+        {
+            _file.Write(pcm);
+            _bytes += pcm.Length;
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            _file.Position = 4;
+            _file.Write(BitConverter.GetBytes((int)(36 + _bytes)));
+            _file.Position = 40;
+            _file.Write(BitConverter.GetBytes((int)_bytes));
+            _file.Dispose();
+        }
+    }
+}
 
 /// <summary>Game rumble and lightbar straight to the controller (the CLI has no output composer).</summary>
 internal sealed class DirectFeedback(ControllerSession controller) : IGameFeedback
@@ -394,6 +493,29 @@ internal sealed class DirectFeedback(ControllerSession controller) : IGameFeedba
         o.RumbleLeft = o.RumbleRight = 0;
         return o;
     });
+
+    private long _lastPrint;
+
+    public void DualSense(in DualSenseGameOutput g)
+    {
+        var copy = g;
+        Change(o =>
+        {
+            if (copy.HasRumble) (o.RumbleLeft, o.RumbleRight) = (copy.RumbleLeft, copy.RumbleRight);
+            if (copy.HasLeftTrigger) o.LeftTrigger = copy.LeftTrigger;
+            if (copy.HasRightTrigger) o.RightTrigger = copy.RightTrigger;
+            if (copy.HasLightbar) (o.LightbarR, o.LightbarG, o.LightbarB) = (copy.LightbarR, copy.LightbarG, copy.LightbarB);
+            if (copy.HasPlayerLeds) o.PlayerLeds = copy.PlayerLeds;
+            if (copy.HasMuteLed) o.MuteLed = copy.MuteLed;
+            return o;
+        });
+        // At most a line a second, so a game writing at 250 Hz does not flood the console.
+        var now = Environment.TickCount64;
+        if (now - _lastPrint < 1000) return;
+        _lastPrint = now;
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"game output at {Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency:0.0} ms (system time): rumble {(copy.HasRumble ? $"{copy.RumbleLeft}/{copy.RumbleRight}" : "-")}  L2 {(copy.HasLeftTrigger ? $"mode 0x{copy.LeftTrigger[0]:X2}" : "-")}  R2 {(copy.HasRightTrigger ? $"mode 0x{copy.RightTrigger[0]:X2}" : "-")}  lightbar {(copy.HasLightbar ? $"#{copy.LightbarR:X2}{copy.LightbarG:X2}{copy.LightbarB:X2}" : "-")}"));
+    }
 
     private void Change(Func<OutputState, OutputState> edit)
     {

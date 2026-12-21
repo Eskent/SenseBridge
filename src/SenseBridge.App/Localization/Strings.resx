@@ -256,6 +256,9 @@ The crash report could not be saved.</value>
   <data name="Emulation.DemoNote" xml:space="preserve">
     <value>Not available in demo mode: there is no real controller to stand in for.</value>
   </data>
+  <data name="Emulation.Device.DualSense" xml:space="preserve">
+    <value>DualSense</value>
+  </data>
   <data name="Emulation.Device.DualShock4" xml:space="preserve">
     <value>DualShock 4</value>
   </data>
@@ -273,6 +276,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Emulation.DriversNote" xml:space="preserve">
     <value>SenseBridge never installs drivers itself. Install them from their official pages; this page notices them by itself.</value>
+  </data>
+  <data name="Emulation.DualSenseNote" xml:space="preserve">
+    <value>DualSense is an early test: games with native DualSense support get it with its triggers and lights, and SenseBridge receives the game's sound. Haptics and the speaker from games come in a later version.</value>
   </data>
   <data name="Emulation.ErrorDemo" xml:space="preserve">
     <value>Emulation needs a real controller; demo mode has none.</value>
@@ -303,6 +309,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Emulation.HowGamesSee" xml:space="preserve">
     <value>How games see it</value>
+  </data>
+  <data name="Emulation.Mode.DualSense" xml:space="preserve">
+    <value>DualSense (test)</value>
   </data>
   <data name="Emulation.Mode.DualShock4" xml:space="preserve">
     <value>DualShock 4</value>
@@ -342,9 +351,6 @@ The crash report could not be saved.</value>
   </data>
   <data name="Emulation.Switching" xml:space="preserve">
     <value>Switching…</value>
-  </data>
-  <data name="Emulation.VirtualDualSenseLater" xml:space="preserve">
-    <value>Virtual DualSense · phase 5</value>
   </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>All scenes</value>

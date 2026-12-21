@@ -36,18 +36,13 @@
                         <TextBlock Grid.Column="1" Text="{l:T Emulation.Switching}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
                                    Visibility="{Binding Busy, Converter={StaticResource BoolToVis}}" />
                     </Grid>
-                    <WrapPanel>
-                        <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Modes}"
-                                 SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}"
-                                 IsEnabled="{Binding CanEmulate}" />
-                        <Border Padding="12,6" Margin="0,0,8,8" CornerRadius="17" BorderThickness="1" BorderBrush="{StaticResource Brush.Stroke.Subtle}"
-                                VerticalAlignment="Top">
-                            <TextBlock Text="{l:T Emulation.VirtualDualSenseLater}" Style="{StaticResource Text.Caption}" />
-                        </Border>
-                    </WrapPanel>
+                    <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Modes}"
+                             SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}"
+                             IsEnabled="{Binding CanEmulate}" />
                     <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,2" />
                     <TextBlock Text="{Binding ProfileText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
                     <TextBlock Text="{l:T Emulation.Notes}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                    <TextBlock Text="{l:T Emulation.DualSenseNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
 

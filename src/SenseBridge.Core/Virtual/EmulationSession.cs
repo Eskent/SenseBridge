@@ -7,12 +7,15 @@ using Serilog;
 
 namespace SenseBridge.Virtual;
 
-/// <summary>How games see a controller (SPEC §10.2). Virtual DualSense arrives with Phase 5.</summary>
+/// <summary>How games see a controller (SPEC §10.2, §10.3).</summary>
 public enum EmulationMode : byte
 {
     Off = 0,
     Xbox360 = 1,
     DualShock4 = 2,
+
+    /// <summary>A wired DualSense with its sound device (Phase 5 prototype, SPEC §10.3).</summary>
+    DualSense = 3,
 }
 
 /// <summary>What a game sends back through the virtual controller.</summary>
@@ -23,6 +26,9 @@ public interface IGameFeedback
 
     /// <summary>A DualShock 4 game set the lightbar.</summary>
     void Lightbar(byte r, byte g, byte b);
+
+    /// <summary>A game wrote to the virtual DualSense: triggers, lights and rumble, whichever it marked valid.</summary>
+    void DualSense(in DualSenseGameOutput output);
 
     /// <summary>Emulation ended: the game's rumble and lightbar no longer apply.</summary>
     void Clear();
@@ -43,6 +49,8 @@ public sealed class EmulationSession : IInputSink, IDisposable
     private readonly IGameFeedback _feedback;
     private readonly UsbIpServer _server;
     private readonly DualShock4Device? _ds4;
+    private readonly DualSenseDevice? _dualSense;
+    private readonly byte[] _raw = new byte[Diagnostics.ReportRing.SlotSize];
     private readonly byte[] _report = new byte[64];
     private XusbState _pad, _sent;
     private bool _hasSent;
@@ -60,7 +68,13 @@ public sealed class EmulationSession : IInputSink, IDisposable
         _feedback = feedback;
         Mode = mode;
         VirtualUsbDevice device;
-        if (mode == EmulationMode.DualShock4)
+        if (mode == EmulationMode.DualSense)
+        {
+            _dualSense = new DualSenseDevice(slot, controller.ReadFeature);
+            _dualSense.Output += output => _feedback.DualSense(output);
+            device = _dualSense;
+        }
+        else if (mode == EmulationMode.DualShock4)
         {
             _ds4 = new DualShock4Device(slot, controller.Calibration);
             _ds4.Output += output =>
@@ -91,8 +105,17 @@ public sealed class EmulationSession : IInputSink, IDisposable
 
     public EmulationMode Mode { get; }
 
-    /// <summary>"Xbox 360 controller" or "DualShock 4", for logs.</summary>
+    /// <summary>"Xbox 360 controller", "DualShock 4" or "DualSense", for logs.</summary>
     public string Name { get; }
+
+    /// <summary>The virtual DualSense's sound counters, or null for other modes.</summary>
+    public VirtualAudioStats? Audio => _dualSense?.Audio;
+
+    /// <summary>The virtual DualSense's device, for taps on its sound (the CLI's WAV recording).</summary>
+    public DualSenseDevice? DualSenseDevice => _dualSense;
+
+    /// <summary>Isochronous URB counters of the USB/IP connection.</summary>
+    public (long Completed, long MadeUp, long Restarts) IsoStats => _server.IsoStats;
 
     /// <summary>The real controller is hidden from games.</summary>
     public bool Hidden => _hidHideEntry is not null;
@@ -152,6 +175,15 @@ public sealed class EmulationSession : IInputSink, IDisposable
     /// </summary>
     public void OnInput(in ControllerState state)
     {
+        if (_dualSense is not null)
+        {
+            // The real controller's own report, with the mapped controls written over it.
+            var n = _controller.Reports.CopyLatest(Diagnostics.ReportDirection.In, _raw);
+            DualSenseReport.WriteInput(_raw.AsSpan(0, n), state, _counter++, _report);
+            _dualSense.SetLatest(_report.AsSpan(0, DualSenseReport.InputLength));
+            _server.SubmitInput(_report.AsSpan(0, DualSenseReport.InputLength));
+            return;
+        }
         if (_ds4 is not null)
         {
             Ds4Report.WriteInput(state, _counter++, _report);
