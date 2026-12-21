@@ -98,6 +98,9 @@ public sealed class HapticsPlayer : IDisposable
     /// <summary>Sound written but not yet played, by the device's clock (ms; diagnostics).</summary>
     public double PendingMs => _renderer?.PendingMs ?? double.NaN;
 
+    /// <summary>The controller's sound device stopped working (unplugged, format changed): open a new player.</summary>
+    public bool Failed => _renderer?.Failed ?? false;
+
     /// <summary>The strongest the actuators are ever driven (0.1–1 of full scale); louder sound bends softly under it.</summary>
     public float Ceiling { get; set; } = 1;
 
@@ -222,6 +225,13 @@ public sealed class HapticsPlayer : IDisposable
         capture.Start();
         return capture;
     }
+
+    /// <summary>
+    /// Plays the haptics a game writes to the virtual DualSense: its sound channels 3 and 4. Clear the device's
+    /// <see cref="Virtual.UsbIp.DualSenseDevice.RenderTap"/> to stop.
+    /// </summary>
+    public void Follow(Virtual.UsbIp.DualSenseDevice game) =>
+        game.RenderTap = pcm => PushPcm16(pcm, Virtual.UsbIp.DualSenseDevice.RenderChannels, 2, 3);
 
     /// <summary>
     /// A game's 16-bit PCM at the controller's rate (the virtual DualSense's stream): its actuator channels play as

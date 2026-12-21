@@ -59,6 +59,12 @@ public sealed partial class AudioRenderer : IDisposable
         }
     }
 
+    /// <summary>
+    /// The stream stopped working: the device went away or changed its format (WASAPI answers
+    /// AUDCLNT_E_DEVICE_INVALIDATED), or it stopped asking for sound. Open a new one.
+    /// </summary>
+    public bool Failed { get; private set; }
+
     /// <summary>What the audio engine adds after the buffer, as Windows reports it (ms).</summary>
     public double StreamLatencyMs { get; private set; }
 
@@ -109,19 +115,30 @@ public sealed partial class AudioRenderer : IDisposable
 
     private void Run()
     {
-        while (!_stopping)
+        var silentWaits = 0;
+        while (!_stopping && !Failed)
         {
-            if (!_ready.WaitOne(200)) continue;
+            if (!_ready.WaitOne(200))
+            {
+                // A running stream asks every period: two seconds of nothing means the device is gone.
+                if (++silentWaits >= 10) Failed = true;
+                continue;
+            }
+            silentWaits = 0;
             Pump();
         }
     }
 
     private unsafe void Pump()
     {
-        if (_client.GetCurrentPadding(out var padding) != 0) return;
+        var hr = _client.GetCurrentPadding(out var padding);
+        if (hr < 0) Failed = true; // the device went away or changed its format
+        if (hr != 0) return;
         var frames = (int)(_bufferFrames - padding);
         if (frames <= 0) return;
-        if (_render.GetBuffer((uint)frames, out var data) != 0) return;
+        hr = _render.GetBuffer((uint)frames, out var data);
+        if (hr < 0) Failed = true;
+        if (hr != 0) return;
         var block = new Span<float>((void*)data, frames * Channels);
         block.Clear();
         Fill?.Invoke(block, frames);

@@ -183,6 +183,15 @@ internal sealed class HapticsService : IDisposable
         }
         if (now < slot.RetryAt) return;
 
+        // The sound device went away under us (the controller's sound restarted, its format changed): start over.
+        if (slot.Player is { Failed: true } || slot.Capture is { Failed: true })
+        {
+            Log.Information("Haptics: a sound device stopped working; reopening");
+            Close(slot);
+            slot.RetryAt = now + TimeSpan.FromSeconds(1);
+            return;
+        }
+
         // The controller's own sound device: Windows may still be setting it up right after the cable goes in.
         if (slot.Player is null)
         {
@@ -235,8 +244,7 @@ internal sealed class HapticsService : IDisposable
         {
             if (slot.Tapped is { } old) old.RenderTap = null;
             slot.Tapped = game;
-            // The game's actuator channels, 3 and 4 of the virtual DualSense's four.
-            if (game is not null) game.RenderTap = pcm => p.PushPcm16(pcm, DualSenseDevice.RenderChannels, 2, 3);
+            if (game is not null) p.Follow(game);
         }
         SetStatus(slot, settings.Source switch
         {

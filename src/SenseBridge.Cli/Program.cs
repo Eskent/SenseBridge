@@ -155,8 +155,8 @@ static int Emulate(string[] args)
     var hidHide = new HidHideService(new HidHideDriver(), journal);
     // A virtual DualSense brings a sound device: Windows must not make it the PC's default.
     var audioGuard = mode == EmulationMode.DualSense ? SenseBridge.Audio.AudioDefaultsGuard.Snapshot() : null;
-    using var session = EmulationSession.Start(controller, mode, hide ? hidHide : null, Environment.ProcessPath!, 1,
-        new DirectFeedback(controller));
+    var feedback = new DirectFeedback(controller);
+    using var session = EmulationSession.Start(controller, mode, hide ? hidHide : null, Environment.ProcessPath!, 1, feedback);
     Console.WriteLine($"{controller.Kind} ({controller.Transport}) is now a virtual {session.Name}.");
     Console.WriteLine(session.Hidden ? "The real controller is hidden from games." :
         hide ? "HidHide is not installed: games also see the real controller." : "The real controller stays visible (--no-hide).");
@@ -175,12 +175,30 @@ static int Emulate(string[] args)
     });
     using var wav = wavPath is not null && session.DualSenseDevice is { } dsDevice ? new WavWriter(wavPath, DualSenseDevice.RenderChannels, DualSenseDevice.SampleRate) : null;
     if (wav is not null) session.DualSenseDevice!.RenderTap = wav.Append;
+    // --haptics: the game's actuator channels go on to the real controller's (instead of a WAV file).
+    using var haptics = args.Contains("--haptics") && session.DualSenseDevice is { } game &&
+                        SenseBridge.Audio.AudioEndpoints.OfController(controller.Path, SenseBridge.Audio.AudioFlow.Render) is { } endpoint
+        ? HapticsPlayer.Open(endpoint.Id)
+        : null;
+    if (haptics is not null)
+    {
+        haptics.Follow(session.DualSenseDevice!);
+        haptics.SoundStarted += () => feedback.SetAudioHaptics(true);
+        Console.WriteLine("The game's haptics play on the controller.");
+    }
     var started = Stopwatch.GetTimestamp();
     var ticks = 0;
     while (!stop.Wait(1000))
     {
         if (audioGuard is not null && ++ticks <= 8 && audioGuard.Restore() > 0)
             Console.WriteLine("Windows made the virtual DualSense the default sound device; the previous one is back.");
+        if (haptics is not null)
+        {
+            var h = haptics.TakeStats();
+            if (!h.Sounding) feedback.SetAudioHaptics(false);
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"haptics: L {h.PeakLeft:0.00} R {h.PeakRight:0.00}, {(h.Sounding ? "sounding" : "quiet")}, underruns {h.Underruns}, dropped {h.Dropped}"));
+        }
         if (session.Audio is { } audio)
         {
             PrintAudio(audio.Take(), session.IsoStats);
@@ -422,8 +440,9 @@ static int Help()
                                                machine START END A B FREQ PERIOD   (holds 5 s)
           emulate x360|ds4|ds [--no-hide]      Show the controller to games as a virtual Xbox 360 pad,
                   [--seconds N] [--wav FILE]   DualShock 4 or DualSense until Enter (needs usbip-win2; hides
-                                               the real one with HidHide). The DualSense prints its sound
-                                               each second and records it with --wav
+                  [--haptics]                  the real one with HidHide). The DualSense prints its sound
+                                               each second, records it with --wav, and with --haptics plays
+                                               the game's haptics on the real controller (USB)
           xinput                               Watch what Windows sees through XInput (slots 1-4)
           haptics [system|test|rumble]         Haptics from sound on a wired DualSense: what the PC plays,
                   [--seconds N] [--gain G]     a test sweep, or classic rumble played on the actuators.
@@ -660,6 +679,20 @@ internal sealed class DirectFeedback(ControllerSession controller) : IGameFeedba
         o.RumbleLeft = o.RumbleRight = 0;
         return o;
     });
+
+    /// <summary>Sound drives the actuators: the motor fields stay unmarked meanwhile (PROTOCOL.md §11).</summary>
+    public void SetAudioHaptics(bool on)
+    {
+        lock (_lock)
+        {
+            if (_output.AudioHaptics == on) return;
+        }
+        Change(o =>
+        {
+            o.AudioHaptics = on;
+            return o;
+        });
+    }
 
     private long _lastPrint;
 

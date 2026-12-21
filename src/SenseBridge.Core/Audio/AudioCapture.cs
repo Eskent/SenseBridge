@@ -48,6 +48,9 @@ public sealed partial class AudioCapture : IDisposable
 
     public delegate void CaptureHandler(ReadOnlySpan<float> frames, int count, long capturedAt);
 
+    /// <summary>The device went away or changed its format: open a new capture.</summary>
+    public bool Failed { get; private set; }
+
     /// <summary>
     /// Opens a device for recording: what an output device plays (<paramref name="loopback"/>) or what an input device
     /// hears. Buffers about <paramref name="bufferMs"/>; <see cref="Start"/> starts it.
@@ -87,11 +90,17 @@ public sealed partial class AudioCapture : IDisposable
 
     private unsafe void Run()
     {
-        while (!_stopping)
+        while (!_stopping && !Failed)
         {
             Thread.Sleep(3);
-            while (!_stopping && _capture.GetNextPacketSize(out var next) == 0 && next > 0)
+            while (!_stopping)
             {
+                if (_capture.GetNextPacketSize(out var next) < 0)
+                {
+                    Failed = true; // the device went away or changed its format
+                    break;
+                }
+                if (next == 0) break;
                 if (_capture.GetBuffer(out var data, out var frames, out var flags, out _, out var qpc) != 0) break;
                 // The packet's capture time comes in 100 ns units of the performance counter.
                 var at = qpc != 0 ? (long)(qpc / 1e7 * Stopwatch.Frequency) : Stopwatch.GetTimestamp();
