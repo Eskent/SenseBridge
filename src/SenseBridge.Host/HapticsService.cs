@@ -45,6 +45,8 @@ internal sealed class HapticsService : IDisposable
         public DateTime RetryAt;
         public bool TestRequested;
         public DateTime TestUntil;
+        public InputHaptics Input { get; } = new();
+        public bool TriggerLevels;
     }
 
     public HapticsService(LightingService lighting)
@@ -63,8 +65,14 @@ internal sealed class HapticsService : IDisposable
 
     public void Attach(ControllerSession session)
     {
-        lock (_lock) _slots[session.Id] = new Slot(session);
+        lock (_lock) _slots[session.Id] = new Slot(session) { Input = { Settings = _settings } };
         _wake.Set();
+    }
+
+    /// <summary>Haptics from a controller's own buttons, triggers and sticks, for its input pipeline.</summary>
+    public InputHaptics? InputFor(ControllerSession session)
+    {
+        lock (_lock) return _slots.TryGetValue(session.Id, out var slot) ? slot.Input : null;
     }
 
     /// <summary>The controller went away: its sound closes on the worker, which owns every device.</summary>
@@ -84,7 +92,11 @@ internal sealed class HapticsService : IDisposable
         lock (_lock)
         {
             _settings = settings;
-            foreach (var slot in _slots.Values) slot.RetryAt = default;
+            foreach (var slot in _slots.Values)
+            {
+                slot.RetryAt = default;
+                slot.Input.Settings = settings;
+            }
         }
         _wake.Set();
     }
@@ -187,7 +199,8 @@ internal sealed class HapticsService : IDisposable
         var session = slot.Session;
         if (slot.TestRequested && slot.TestUntil < now) slot.TestUntil = now + TimeSpan.FromSeconds(2.5);
         // The controller's sound device is needed for haptics, a test, the PC's sound on it, or a game's speaker sound.
-        var needed = settings.Source != HapticsSource.Off || now < slot.TestUntil || sound.PcSound || slot.Game is not null;
+        var needed = settings.Source != HapticsSource.Off || now < slot.TestUntil || sound.PcSound || slot.Game is not null ||
+                     InputHaptics.Wanted(settings) || settings.HapticsToTriggers;
         string? status = null;
         if (!needed) status = "off";
         else if (session.Kind is not (ControllerKind.DualSense or ControllerKind.DualSenseEdge)) status = "unsupported";
@@ -224,6 +237,7 @@ internal sealed class HapticsService : IDisposable
             player.Settings = settings;
             player.SoundStarted += () => _wake.Set();
             slot.Player = player;
+            slot.Input.Player = player;
             slot.PlayerEndpoint = endpoint.Id;
             _lighting.SetHaptics(session, player);
         }
@@ -277,8 +291,22 @@ internal sealed class HapticsService : IDisposable
             slot.Tapped = game;
             if (game is not null) p.Follow(game);
         }
+        // The triggers follow the haptics' loudness, ten times a second.
+        if (settings.HapticsToTriggers)
+        {
+            var (left, right) = p.TakeSoundLevels();
+            _lighting.SetHapticsLevels(session, left, right);
+            slot.TriggerLevels = true;
+        }
+        else if (slot.TriggerLevels)
+        {
+            _lighting.SetHapticsLevels(session, 0, 0);
+            slot.TriggerLevels = false;
+        }
+
         SetStatus(slot, settings.Source switch
         {
+            HapticsSource.Off when InputHaptics.Wanted(settings) => null, // the controller's own clicks play
             HapticsSource.Off => "off", // only the test plays
             HapticsSource.Game when game is null => "no-game",
             _ => null,
@@ -316,6 +344,9 @@ internal sealed class HapticsService : IDisposable
         if (slot.Player is not null)
         {
             _lighting.SetHaptics(slot.Session, null);
+            slot.Input.Player = null;
+            if (slot.TriggerLevels) _lighting.SetHapticsLevels(slot.Session, 0, 0);
+            slot.TriggerLevels = false;
             slot.Player.Dispose();
             slot.Player = null;
             slot.PlayerEndpoint = null;

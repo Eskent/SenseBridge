@@ -112,6 +112,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         var pipeline = session.IsSimulated ? new InputPipeline(new NoInput(), null, _compiled) : new InputPipeline(_injector, this, _compiled);
         lock (_lock) _controllers[session.Id] = (session, pipeline);
         pipeline.KeysPaused = KeysPaused;
+        if (!session.IsSimulated) pipeline.Haptics = _haptics.InputFor(session);
         if (!session.IsSimulated) pipeline.MutePressed = _mutePressed;
         session.InputSink = pipeline;
         if (session.IsSimulated) return;
@@ -354,6 +355,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         if (!IpcProtocol.AsBytes(ref lighting).SequenceEqual(IpcProtocol.AsBytes(ref current))) _lighting.SetParameters(lighting);
         _haptics.SetSettings(profile.Haptics);
         _lighting.SetProfileTriggers(Effect(profile.AdaptiveTriggers.L2), Effect(profile.AdaptiveTriggers.R2));
+        _lighting.SetRumbleToTriggers(profile.Haptics.RumbleToTriggers);
 
         var mode = _compiled.Emulation;
         if (forceEmulation) _emulationSuspended = false;

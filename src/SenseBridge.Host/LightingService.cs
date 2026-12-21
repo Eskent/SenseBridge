@@ -29,6 +29,7 @@ internal sealed class LightingService : IDisposable
     private bool _micMuted;
     private TriggerEffect _profileL2, _profileR2;
     private bool _hasProfileL2, _hasProfileR2;
+    private bool _rumbleToTriggers;
     private volatile bool _stopping;
 
     private sealed class Slot(ControllerSession session)
@@ -50,6 +51,7 @@ internal sealed class LightingService : IDisposable
         public HapticsPlayer? Haptics;
         public bool AudioHaptics;
         public bool Headphones;
+        public float HapticLeft, HapticRight;
     }
 
     public LightingService(in LightingParams parameters)
@@ -151,6 +153,16 @@ internal sealed class LightingService : IDisposable
         (_hasProfileR2, _profileR2) = (r2.HasValue, r2 ?? default);
     });
 
+    /// <summary>The triggers vibrate with the composed rumble (the active profile's haptics settings).</summary>
+    public void SetRumbleToTriggers(bool on) => All(() => _rumbleToTriggers = on);
+
+    /// <summary>How loud the haptics are now, 0–1 per side: the triggers vibrate with it (zero: they stop).</summary>
+    public void SetHapticsLevels(ControllerSession session, float left, float right) => WithSlot(session, slot =>
+    {
+        slot.HapticLeft = left;
+        slot.HapticRight = right;
+    });
+
     /// <summary>Where the controllers' sound goes and how loud (Settings → sound).</summary>
     public void SetSound(SoundSettings sound) => All(() => _sound = sound);
 
@@ -243,6 +255,7 @@ internal sealed class LightingService : IDisposable
         output.RumbleLeft = Math.Max(output.RumbleLeft, slot.GameLeft);
         output.RumbleRight = Math.Max(output.RumbleRight, slot.GameRight);
         if (slot.Clicking) output.RumbleRight = Math.Max(output.RumbleRight, (byte)90);
+        var (heavy, light) = (output.RumbleLeft, output.RumbleRight);
         if (slot.Haptics is { } haptics)
         {
             haptics.SetRumble(slot.AudioHaptics ? output.RumbleLeft : (byte)0, slot.AudioHaptics ? output.RumbleRight : (byte)0);
@@ -257,6 +270,17 @@ internal sealed class LightingService : IDisposable
         // The profile's triggers, unless the window (Lab) asks for an effect of its own; a game's win over both.
         if (_hasProfileL2 && IsOff(output.LeftTrigger)) output.LeftTrigger = _profileL2;
         if (_hasProfileR2 && IsOff(output.RightTrigger)) output.RightTrigger = _profileR2;
+        // Rumble, or else the haptics' loudness, as trigger vibration (the profile's haptics settings).
+        if (_rumbleToTriggers && (heavy > 0 || light > 0))
+        {
+            TriggerVibration(ref output.LeftTrigger, heavy / 255f, 30);
+            TriggerVibration(ref output.RightTrigger, light / 255f, 45);
+        }
+        else if (slot.HapticLeft > 0.05f || slot.HapticRight > 0.05f)
+        {
+            TriggerVibration(ref output.LeftTrigger, slot.HapticLeft, 35);
+            TriggerVibration(ref output.RightTrigger, slot.HapticRight, 35);
+        }
         ref readonly var game = ref slot.Game;
         if (game.HasLeftTrigger) output.LeftTrigger = game.LeftTrigger;
         if (game.HasRightTrigger) output.RightTrigger = game.RightTrigger;
@@ -279,6 +303,13 @@ internal sealed class LightingService : IDisposable
     }
 
     private static bool IsOff(in TriggerEffect e) => e[0] is 0x00 or 0x05;
+
+    /// <summary>A trigger vibrating along its whole travel at a level of 0–1 (below a step: left as it is).</summary>
+    private static void TriggerVibration(ref TriggerEffect e, float level, int hz)
+    {
+        var amplitude = (int)MathF.Round(Math.Clamp(level, 0, 1) * 8);
+        if (amplitude > 0) Triggers.TriggerEffects.Vibration(ref e, 0, amplitude, hz);
+    }
 
     /// <summary>The sound route and volumes for a wired DualSense (PROTOCOL.md §4.4).</summary>
     private void ComposeSound(Slot slot, ref OutputState output)

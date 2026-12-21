@@ -46,6 +46,9 @@ internal sealed class InputPipeline : IInputSink, IDisposable
         set => _profile = value;
     }
 
+    /// <summary>Haptics from the controller's own buttons, triggers and sticks (raw input, before mapping).</summary>
+    public Haptics.InputHaptics? Haptics { get; set; }
+
     /// <summary>The Mute button went down while the profile leaves it alone (called on the read thread; must not block).</summary>
     public Action? MutePressed { get; set; }
 
@@ -63,6 +66,7 @@ internal sealed class InputPipeline : IInputSink, IDisposable
         var mute = (state.Buttons & Buttons.Mute) != 0;
         if (mute && !_muteDown && profile.MuteIsFree) MutePressed?.Invoke();
         _muteDown = mute;
+        Haptics?.OnInput(state);
         if (profile.IsIdentity && ReferenceEquals(_engine.Profile, profile))
         {
             target?.OnInput(state);
