@@ -38,7 +38,8 @@
 > [!WARNING]
 > **Early preview.** Verified on a DualSense over USB: lightbar colour, player and mute LEDs, adaptive triggers, rumble and the Lab.
 > Not yet verified on hardware: animated lighting scenes, Bluetooth, DualSense Edge and DualShock 4.
-> Not built yet: HD haptics, controller emulation, Virtual DualSense and mod support.
+> New and not yet verified in games: Xbox 360 and DualShock 4 emulation.
+> Not built yet: remapping, profiles, HD haptics, Virtual DualSense and mod support.
 
 ## Why SenseBridge
 
@@ -78,7 +79,7 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 | 🌐 | Interface in English and Ukrainian, switched live | ✅ | — |
 | ⌨️ | Keyboard navigation, names for Narrator, Windows high contrast | 🧪 | — |
 | 🌊 | HD haptics from system audio, rumble, buttons and triggers | 🗺 | 🗺 |
-| 🎮 | Xbox 360 and DualShock 4 emulation | 🗺 | 🗺 |
+| 🎮 | Xbox 360 and DualShock 4 emulation, the real controller hidden from games | 🧪 | 🧪 |
 | 🔁 | Virtual DualSense: native game triggers, haptics and speaker | 🗺 | 🗺 |
 | 🗂️ | Profiles with per-game switching | 🗺 | 🗺 |
 | 🧩 | Mods made for DSX (UDP), WebSocket API, DSU server | 🗺 | 🗺 |
@@ -117,6 +118,9 @@ Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · Dual
 - Windows 10 (1903 or newer) or Windows 11, x64. Tested on Windows 11.
 - A DualSense over USB. Bluetooth, DualSense Edge and DualShock 4 are implemented but not yet verified.
 - For Bluetooth: your PC's own Bluetooth, 5.0 or newer recommended.
+- For emulation: [usbip-win2](https://github.com/vadimgrn/usbip-win2/releases) and, to hide the real controller from
+  games, [HidHide](https://github.com/nefarius/HidHide/releases). You install them from their official pages;
+  SenseBridge never installs drivers itself.
 
 > [!IMPORTANT]
 > Adapters that pair the controller themselves, such as 8BitDo USB adapters, don't work: Windows never sees a DualSense
@@ -160,9 +164,10 @@ flowchart LR
 SenseBridge reads and writes the controller's HID reports through [hidapi](https://github.com/libusb/hidapi) in user mode,
 with no kernel driver of its own. A background process owns the controller: it reads input, composes what the
 controller shows (your triggers and rumble plus the lighting scene) and keeps running in the tray. The window only draws
-and sends requests over a pipe that other accounts can't open. Today SenseBridge changes nothing in your system. Later
-features that do, such as hiding the controller from games, record every change and undo it on exit, after a crash
-or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+and sends requests over a pipe that other accounts can't open. Emulation plugs in a virtual USB controller that
+SenseBridge serves itself over USB/IP on your own PC (127.0.0.1); when the process ends, Windows unplugs it. The one
+change SenseBridge makes in your system is hiding the real controller from games while emulation is on: it is written
+to a journal first and undone on exit, after a crash or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
 
@@ -183,8 +188,17 @@ or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 <details>
 <summary><b>Does it work with games that use anti-cheat?</b></summary>
 <br>
-Today SenseBridge only talks to your own controller, like any app that reads a gamepad. Virtual controllers (planned) can
-upset some anti-cheat systems; those games will be able to run with emulation off.
+With emulation off, SenseBridge only talks to your own controller, like any app that reads a gamepad. Virtual
+controllers can upset some anti-cheat systems, so emulation is off by default: keep it off for those games.
+</details>
+
+<details>
+<summary><b>How do I make a game see an Xbox controller?</b></summary>
+<br>
+Install usbip-win2 and HidHide from their official pages (Virtual devices → Drivers has the links), then choose
+Xbox 360 on the Virtual devices page. Games see a wired Xbox 360 controller, and the DualSense is hidden from them, so
+they don't see two controllers. Lighting and triggers keep working; rumble from the game reaches the DualSense.
+Choose "As it is" or close SenseBridge to undo everything.
 </details>
 
 <details>

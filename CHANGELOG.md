@@ -5,6 +5,27 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Emulation.** Games can see the controller as a wired Xbox 360 controller or a DualShock 4, chosen per controller
+  on the new Virtual devices page. SenseBridge serves the virtual controller itself over USB/IP on your own PC through
+  the usbip-win2 driver, and hides the real one from games with HidHide. Rumble, the player LED and the DS4 lightbar
+  colour from games reach the DualSense. Off by default. Not yet verified in games.
+- **Drivers card.** Shows whether usbip-win2 and HidHide are installed, with buttons to their official release pages.
+  SenseBridge never installs drivers itself.
+- CLI: `emulate x360|ds4 [--no-hide]` and `xinput`, which shows what games read through XInput.
+
+### Changed
+
+- Hiding the controller is written to the rollback journal before it is applied, and undone on exit, at the next start
+  after a crash and by Panic restore.
+- Home shows how games see the controller; onboarding points to the Virtual devices page.
+- Diagnostics show the installed package version of drivers.
+
+### Fixed
+
+- A service key left behind by an uninstalled driver no longer counts as an installed driver.
+
 ## [0.1.0-preview.2] - 2026-12-20
 
 Ukrainian, keyboard and screen reader support, Windows high contrast, and a fix for a blank page at start-up when
