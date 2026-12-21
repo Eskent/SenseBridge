@@ -16,11 +16,15 @@ public sealed partial class AudioRenderer : IDisposable
     private const uint ClsctxAll = 0x17;
     private static readonly Guid AudioClientId = new("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2");
     private static readonly Guid RenderClientId = new("F294ACFC-3146-4483-A7BF-ADDCA7C260E2");
+    private static readonly Guid ClockId = new("CD63314F-3FBA-4A1B-812C-EF96358728E7");
 
     private readonly IAudioClient _client;
     private readonly IAudioRenderClient _render;
     private readonly AutoResetEvent _ready = new(false);
     private readonly uint _bufferFrames;
+    private IAudioClock? _clock;
+    private ulong _clockFrequency;
+    private long _written;
     private Thread? _thread;
     private volatile bool _stopping;
 
@@ -38,6 +42,25 @@ public sealed partial class AudioRenderer : IDisposable
 
     /// <summary>Frames of sound queued in the device right now (the stream's latency, at most one buffer).</summary>
     public int QueuedFrames => _client.GetCurrentPadding(out var padding) == 0 ? (int)padding : 0;
+
+    /// <summary>The stream's buffer, in frames: the most that can wait in it.</summary>
+    public int BufferFrames => (int)_bufferFrames;
+
+    /// <summary>
+    /// Sound written but not yet played by the device, as its clock says (ms): our buffer plus whatever Windows and
+    /// the driver hold. NaN when the device has no clock.
+    /// </summary>
+    public double PendingMs
+    {
+        get
+        {
+            if (_clock is null || _clockFrequency == 0 || _clock.GetPosition(out var position, out _) != 0) return double.NaN;
+            return (Interlocked.Read(ref _written) / (double)SampleRate - position / (double)_clockFrequency) * 1000;
+        }
+    }
+
+    /// <summary>What the audio engine adds after the buffer, as Windows reports it (ms).</summary>
+    public double StreamLatencyMs { get; private set; }
 
     /// <summary>
     /// Called on the stream's thread with room for some frames: fill <c>frames × Channels</c> interleaved floats.
@@ -63,6 +86,10 @@ public sealed partial class AudioRenderer : IDisposable
             var renderId = RenderClientId;
             Check(client.GetService(ref renderId, out var service), "GetService");
             var stream = new AudioRenderer(client, (IAudioRenderClient)service, channels, rate, frames);
+            if (client.GetStreamLatency(out var latency) == 0) stream.StreamLatencyMs = latency / 10_000.0;
+            var clockId = ClockId;
+            if (client.GetService(ref clockId, out var clock) == 0 && clock is IAudioClock c && c.GetFrequency(out var frequency) == 0)
+                (stream._clock, stream._clockFrequency) = (c, frequency);
             Check(client.SetEventHandle(stream._ready.SafeWaitHandle.DangerousGetHandle()), "SetEventHandle");
             return stream;
         }
@@ -99,6 +126,7 @@ public sealed partial class AudioRenderer : IDisposable
         block.Clear();
         Fill?.Invoke(block, frames);
         _render.ReleaseBuffer((uint)frames, 0);
+        Interlocked.Add(ref _written, frames);
     }
 
     private static void Check(int hr, string what)
@@ -130,6 +158,14 @@ public sealed partial class AudioRenderer : IDisposable
         [PreserveSig] int Reset();
         [PreserveSig] int SetEventHandle(nint handle);
         [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
+    }
+
+    [ComImport, Guid("CD63314F-3FBA-4A1B-812C-EF96358728E7"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioClock
+    {
+        [PreserveSig] int GetFrequency(out ulong frequency);
+        [PreserveSig] int GetPosition(out ulong position, out ulong qpcPosition);
+        [PreserveSig] int GetCharacteristics(out uint characteristics);
     }
 
     [ComImport, Guid("F294ACFC-3146-4483-A7BF-ADDCA7C260E2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

@@ -1,0 +1,292 @@
+using SenseBridge.Haptics;
+using SenseBridge.Profiles;
+using SenseBridge.Protocol;
+using SenseBridge.Protocol.DualSense;
+
+namespace SenseBridge.Tests;
+
+/// <summary>Haptics from sound (SPEC §10.4): filters, the mix into two actuators, the player's ring, report flags.</summary>
+[System.Runtime.Versioning.SupportedOSPlatform("windows")] // the player is; these tests use it without a sound device
+public class HapticsTests
+{
+    private const int Rate = 48_000;
+
+    [Theory]
+    [InlineData(400, 20, 1.0, 0.03)]
+    [InlineData(400, 400, 0.707, 0.03)]
+    [InlineData(400, 4000, 0.0, 0.01)]
+    public void LowPassFollowsItsCutoff(double cutoff, double hz, double expected, double tolerance)
+    {
+        var f = Biquad.LowPass(Rate, cutoff);
+        Assert.InRange(f.Response(Rate, hz), expected - tolerance, expected + tolerance);
+    }
+
+    [Theory]
+    [InlineData(20, 5, 0.06)]
+    [InlineData(20, 20, 0.707)]
+    [InlineData(20, 200, 1.0)]
+    public void HighPassFollowsItsCutoff(double cutoff, double hz, double expected)
+    {
+        var f = Biquad.HighPass(Rate, cutoff);
+        Assert.InRange(f.Response(Rate, hz), expected - 0.03, expected + 0.03);
+    }
+
+    [Fact]
+    public void FilteringASineGivesTheResponseItPromises()
+    {
+        var f = Biquad.LowPass(Rate, 200);
+        var expected = f.Response(Rate, 400);
+        float peak = 0;
+        for (var i = 0; i < Rate; i++)
+        {
+            var y = f.Process(MathF.Sin(MathF.Tau * 400 * i / Rate));
+            if (i > Rate / 2) peak = MathF.Max(peak, MathF.Abs(y));
+        }
+        Assert.InRange(peak, expected * 0.97, expected * 1.03);
+    }
+
+    [Fact]
+    public void SoftClipIsUntouchedBelowTheKneeAndNeverReachesFullScale()
+    {
+        Assert.Equal(0.5f, SoftClip.Apply(0.5f));
+        Assert.Equal(-0.8f, SoftClip.Apply(-0.8f));
+        var last = 0f;
+        for (var x = 0.8f; x < 20; x += 0.05f)
+        {
+            var y = SoftClip.Apply(x);
+            Assert.True(y >= last && y < 1, $"{x} → {y}");
+            Assert.Equal(-y, SoftClip.Apply(-x));
+            last = y;
+        }
+    }
+
+    [Fact]
+    public void StereoGoesLeftAndRight()
+    {
+        var w = HapticsMix.Weights(2, 0);
+        Assert.Equal([1f, 0f, 0f, 1f], w);
+    }
+
+    [Fact]
+    public void SurroundFoldsIntoTwoSides()
+    {
+        // 5.1: front left, front right, centre, bass, back left, back right.
+        var w = HapticsMix.Weights(6, 0x3F);
+        Assert.Equal((1f, 0f), (w[0], w[1]));
+        Assert.Equal((0f, 1f), (w[2], w[3]));
+        Assert.Equal((0.7f, 0.7f), (w[4], w[5]));
+        Assert.Equal((1f, 1f), (w[6], w[7]));
+        Assert.Equal((0.7f, 0f), (w[8], w[9]));
+        Assert.Equal((0f, 0.7f), (w[10], w[11]));
+    }
+
+    [Fact]
+    public void TheControllersOwnActuatorChannelsCanBeLeftOut()
+    {
+        // Its four channels as quadraphonic: front pair (speaker), back pair (actuators).
+        var w = HapticsMix.Weights(4, 0x33, skip: 0b1100);
+        Assert.Equal([1f, 0f, 0f, 1f, 0f, 0f, 0f, 0f], w);
+    }
+
+    [Fact]
+    public void MonoDrivesBoth() => Assert.Equal([1f, 1f], HapticsMix.Weights(1, 0));
+
+    private static float[] Sine(double hz, float amplitude, int frames, int channels = 2, int rate = Rate, int channel = -1)
+    {
+        var a = new float[frames * channels];
+        for (var i = 0; i < frames; i++)
+        {
+            var v = amplitude * MathF.Sin((float)(2 * Math.PI * hz * i / rate));
+            for (var c = 0; c < channels; c++)
+                if (channel < 0 || channel == c) a[i * channels + c] = v;
+        }
+        return a;
+    }
+
+    /// <summary>Pushes in 10 ms packets and renders in step, as the two threads do; returns the last block.</summary>
+    private static float[] Play(HapticsPlayer p, float[] source, int sourceRate = Rate, int channels = 2, float[]? weights = null)
+    {
+        weights ??= HapticsMix.Weights(channels, 0);
+        var packet = sourceRate / 100;
+        var block = new float[Rate / 100 * 4];
+        for (var at = 0; at + packet <= source.Length / channels; at += packet)
+        {
+            p.Push(source.AsSpan(at * channels, packet * channels), channels, packet, sourceRate, weights,
+                System.Diagnostics.Stopwatch.GetTimestamp());
+            Array.Clear(block);
+            p.Fill(block, Rate / 100);
+        }
+        return block;
+    }
+
+    private static (float Left, float Right, float Speaker) Peaks(float[] block)
+    {
+        float l = 0, r = 0, s = 0;
+        for (var i = 0; i < block.Length; i += 4)
+        {
+            s = MathF.Max(s, MathF.Max(MathF.Abs(block[i]), MathF.Abs(block[i + 1])));
+            l = MathF.Max(l, MathF.Abs(block[i + 2]));
+            r = MathF.Max(r, MathF.Abs(block[i + 3]));
+        }
+        return (l, r, s);
+    }
+
+    [Fact]
+    public void MusicInTheBandReachesTheActuatorsAndNotTheSpeaker()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var (l, r, s) = Peaks(Play(p, Sine(100, 0.5f, Rate / 2)));
+        Assert.InRange(l, 0.45f, 0.55f);
+        Assert.InRange(r, 0.45f, 0.55f);
+        Assert.Equal(0, s);
+        Assert.True(p.Sounding);
+    }
+
+    [Fact]
+    public void SoundAboveTheHighCutIsDropped()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var (l, _, _) = Peaks(Play(p, Sine(3000, 0.5f, Rate / 2)));
+        Assert.True(l < 0.02f, $"{l}");
+    }
+
+    [Fact]
+    public void GainMonoAndBalanceShapeTheSides()
+    {
+        var p = new HapticsPlayer(Rate, 4) { Settings = new HapticsSettings { Gain = 0.5, Stereo = false } };
+        var (l, r, _) = Peaks(Play(p, Sine(100, 0.8f, Rate / 2, channel: 0)));
+        // Left only, mixed to both sides at half, at half gain.
+        Assert.InRange(l, 0.18f, 0.22f);
+        Assert.InRange(r, 0.18f, 0.22f);
+
+        p.Settings = new HapticsSettings { Balance = -1 };
+        (l, r, _) = Peaks(Play(p, Sine(100, 0.5f, Rate / 2)));
+        Assert.InRange(l, 0.45f, 0.55f);
+        Assert.Equal(0, r);
+    }
+
+    [Fact]
+    public void ADifferentRateIsResampled()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var source = Sine(100, 0.5f, 44_100, rate: 44_100);
+        var (l, _, _) = Peaks(Play(p, source, sourceRate: 44_100));
+        Assert.InRange(l, 0.45f, 0.55f);
+        Assert.Equal(0, p.TakeStats().Underruns);
+    }
+
+    [Fact]
+    public void ASourceThatRunsAheadIsTrimmedBackToTheBuffer()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var weights = HapticsMix.Weights(2, 0);
+        var burst = Sine(100, 0.5f, Rate / 5); // 200 ms at once, after a stall
+        p.Push(burst, 2, Rate / 5, Rate, weights, System.Diagnostics.Stopwatch.GetTimestamp());
+        var block = new float[480 * 4];
+        p.Fill(block, 480);
+        Assert.True(p.TakeStats().Dropped > Rate / 10);
+    }
+
+    [Fact]
+    public void QuietSourceIsNotSounding()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        Play(p, new float[Rate / 2 * 2]);
+        Assert.False(p.Sounding);
+    }
+
+    [Fact]
+    public void GameHapticsPlayAsTheyAre()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        // Four 16-bit channels: speaker silent, actuators at a quarter and a half.
+        var pcm = new byte[480 * 8];
+        for (var i = 0; i < 480; i++)
+        {
+            BitConverter.TryWriteBytes(pcm.AsSpan(i * 8 + 4), (short)8192);
+            BitConverter.TryWriteBytes(pcm.AsSpan(i * 8 + 6), (short)-16384);
+        }
+        p.PushPcm16(pcm, 4, 2, 3);
+        var block = new float[480 * 4];
+        p.Fill(block, 480);
+        Assert.Equal(0.25f, block[2], 3);
+        Assert.Equal(-0.5f, block[3], 3);
+        Assert.True(p.Sounding);
+    }
+
+    [Fact]
+    public void RumbleIsSynthesizedHeavyLeftLightRight()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        p.SetRumble(255, 0);
+        var block = new float[Rate / 10 * 4];
+        p.Fill(block, Rate / 10);
+        var (l, r, _) = Peaks(block);
+        Assert.InRange(l, 0.7f, 0.85f);
+        Assert.Equal(0, r);
+        // Rumble alone does not count as sound: the motors can stay with the controller.
+        Assert.False(p.Sounding);
+    }
+
+    [Fact]
+    public void TheCeilingHoldsLoudSoundUnderIt()
+    {
+        var p = new HapticsPlayer(Rate, 4) { Ceiling = 0.5f, Settings = new HapticsSettings { Gain = 2 } };
+        var (l, _, _) = Peaks(Play(p, Sine(100, 1f, Rate / 2)));
+        Assert.InRange(l, 0.45f, 0.5f);
+    }
+
+    [Fact]
+    public void PushAndFillAllocateNothing()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var source = Sine(100, 0.5f, 480);
+        var weights = HapticsMix.Weights(2, 0);
+        var block = new float[480 * 4];
+        p.SetRumble(100, 50);
+        for (var i = 0; i < 50; i++)
+        {
+            p.Push(source, 2, 480, Rate, weights, 0);
+            p.Fill(block, 480);
+        }
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++)
+        {
+            p.Push(source, 2, 480, Rate, weights, 0);
+            p.Fill(block, 480);
+        }
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    [Fact]
+    public void WhileSoundDrivesTheActuatorsTheMotorFieldsAreUnmarked()
+    {
+        var o = new OutputState { RumbleLeft = 0x80, RumbleRight = 0x40, AudioHaptics = true };
+        var c = new byte[47];
+        DualSenseProtocol.WriteCommon(o, c, vibrationV2: false, lightbarSetup: false);
+        Assert.Equal(0x0C, c[0]); // triggers only: no compatible vibration, no haptics select
+        DualSenseProtocol.WriteCommon(o, c, vibrationV2: true, lightbarSetup: false);
+        Assert.Equal(0x0C, c[0]);
+        Assert.Equal(0, c[38] & 0x04); // no vibration v2
+
+        o.AudioHaptics = false;
+        DualSenseProtocol.WriteCommon(o, c, vibrationV2: false, lightbarSetup: false);
+        Assert.Equal(0x0F, c[0]);
+    }
+
+    [Fact]
+    public void ProfilesKeepTheirHaptics()
+    {
+        var profile = new Profile
+        {
+            Haptics = new HapticsSettings { Source = HapticsSource.Device, Device = "{0.0.0.00000000}.{x}", Gain = 1.5, LowPass = 250, Stereo = false },
+        };
+        var back = ProfileJson.Parse(ProfileJson.Write(profile));
+        Assert.Equal(profile.Haptics, back.Haptics);
+        Assert.Contains("\"source\": \"Device\"", ProfileJson.Write(profile), StringComparison.Ordinal);
+
+        // Older files have no haptics section: they get the defaults (off).
+        var old = ProfileJson.Parse("""{ "schemaVersion": 1, "name": "Old" }""");
+        Assert.Equal(new HapticsSettings(), old.Haptics);
+    }
+}

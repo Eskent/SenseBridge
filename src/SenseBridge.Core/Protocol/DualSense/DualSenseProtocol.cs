@@ -260,11 +260,12 @@ public sealed class DualSenseProtocol(ControllerKind kind, Transport transport) 
     /// <summary>Fills the 47-byte common block. PROTOCOL.md §4.2, §4.3.</summary>
     internal static void WriteCommon(in OutputState o, Span<byte> c, bool vibrationV2, bool lightbarSetup)
     {
-        c[DS.OutFlag0] = (byte)(DS.Flag0HapticsSelect | DS.Flag0RightTrigger | DS.Flag0LeftTrigger |
-                                (vibrationV2 ? 0 : DS.Flag0CompatibleVibration));
+        // Rumble fields are marked only when no sound drives the actuators (PROTOCOL.md §11).
+        var rumble = o.AudioHaptics ? 0 : DS.Flag0HapticsSelect | (vibrationV2 ? 0 : DS.Flag0CompatibleVibration);
+        c[DS.OutFlag0] = (byte)(rumble | DS.Flag0RightTrigger | DS.Flag0LeftTrigger);
         c[DS.OutFlag1] = DS.Flag1MicMuteLed | DS.Flag1Lightbar | DS.Flag1PlayerLeds;
         byte flag2 = 0;
-        if (vibrationV2) flag2 |= DS.Flag2CompatibleVibration2;
+        if (vibrationV2 && !o.AudioHaptics) flag2 |= DS.Flag2CompatibleVibration2;
         if (lightbarSetup)
         {
             flag2 |= DS.Flag2LightbarSetup;

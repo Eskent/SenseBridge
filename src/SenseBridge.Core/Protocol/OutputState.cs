@@ -50,6 +50,13 @@ public struct OutputState
     public TriggerEffect LeftTrigger;
     public TriggerEffect RightTrigger;
 
+    /// <summary>
+    /// Sound drives the actuators (HD haptics through the controller's sound device, USB): the motor fields are left
+    /// unmarked, because a report that marks them, even at zero, puts the firmware into rumble emulation and the
+    /// actuators then ignore the sound (PROTOCOL.md §11; DSZ). Rumble values are not sent meanwhile.
+    /// </summary>
+    public bool AudioHaptics;
+
     public static OutputState Default
     {
         get

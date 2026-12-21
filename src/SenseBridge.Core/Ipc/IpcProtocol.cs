@@ -35,6 +35,15 @@ public enum MessageType : byte
     /// <summary>The profile changed: Str base (the user's choice), Str active, Str game exe that made it active or null.</summary>
     Profile = 14,
 
+    /// <summary>A controller's haptics from sound: I32 id, Str status (null while sound plays; see HapticsService).</summary>
+    Haptics = 15,
+
+    /// <summary>
+    /// While a controller's haptics are open, 10 times a second: I32 id, F64 left peak, F64 right peak (0–1), F64 latency ms,
+    /// I64 underruns, Bool sounding (sound drives the actuators now).
+    /// </summary>
+    HapticsLevels = 16,
+
     // App → Host
     SetOutput = 64,
     StartRecording = 65,
@@ -55,6 +64,9 @@ public enum MessageType : byte
 
     /// <summary>A short haptic click for the window's gamepad control: I32 id.</summary>
     UiClick = 77,
+
+    /// <summary>A two-second sweep on a controller's actuators: I32 id.</summary>
+    TestHaptics = 78,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>
@@ -67,7 +79,7 @@ public enum NoticeKind : byte
 
 public static class IpcProtocol
 {
-    public const int Version = 4;
+    public const int Version = 5;
     public const int MaxFrame = 64 * 1024;
 
     public static string PipeName { get; } = $"SenseBridge.Host.{AppPaths.InstanceName}";

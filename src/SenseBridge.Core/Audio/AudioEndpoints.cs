@@ -48,6 +48,19 @@ public static partial class AudioEndpoints
         return result;
     }
 
+    /// <summary>
+    /// The sound device of the wired controller behind a HID path (its HID and sound functions share one USB device),
+    /// or null: Bluetooth, a recording, a controller without sound, or Windows has not set it up yet.
+    /// </summary>
+    public static AudioEndpoint? OfController(string hidPath, AudioFlow flow)
+    {
+        if (Virtual.Win32Device.InstanceIdOfInterface(hidPath) is not { } instance) return null;
+        if (UsbParent(instance) is not { } usb) return null;
+        foreach (var endpoint in List(flow))
+            if (string.Equals(endpoint.UsbInstanceId, usb, StringComparison.OrdinalIgnoreCase)) return endpoint;
+        return null;
+    }
+
     /// <summary>The default device's id for a direction and role, or null when there is none.</summary>
     public static string? DefaultId(AudioFlow flow, AudioRole role)
     {
@@ -98,12 +111,15 @@ public static partial class AudioEndpoints
         }
     }
 
-    /// <summary>The first USB device above an endpoint in the device tree (endpoint → audio function → USB device).</summary>
-    private static unsafe string? UsbParent(string endpointInstance)
+    /// <summary>
+    /// The first USB device above a device in the tree: endpoint → audio function → USB device, or HID collection →
+    /// HID function → the same USB device.
+    /// </summary>
+    private static unsafe string? UsbParent(string instance)
     {
-        if (endpointInstance.Length == 0) return null;
+        if (instance.Length == 0) return null;
         var buffer = stackalloc char[512];
-        fixed (char* p = endpointInstance)
+        fixed (char* p = instance)
         {
             if (CM_Locate_DevNodeW(out var node, p, 0) != 0) return null;
             for (var depth = 0; depth < 4; depth++)

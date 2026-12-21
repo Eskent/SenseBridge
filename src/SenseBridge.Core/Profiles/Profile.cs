@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using SenseBridge.Haptics;
 using SenseBridge.Settings;
 using SenseBridge.Virtual;
 
@@ -35,6 +36,9 @@ public sealed record Profile
     public EmulationMode Emulation { get; set; } = EmulationMode.Off;
 
     public LightingSettings Lighting { get; set; } = new();
+
+    /// <summary>Haptics from sound: the source and how it is shaped (SPEC §10.4).</summary>
+    public HapticsSettings Haptics { get; set; } = new();
 
     /// <summary>Changed buttons by control name (<see cref="Protocol.Buttons"/> names: "Cross", "L2", "PaddleLeft"…).</summary>
     public Dictionary<string, ButtonMapping> Buttons { get; set; } = [];
