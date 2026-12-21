@@ -50,6 +50,7 @@ public sealed class EmulationSession : IInputSink, IDisposable
     private string? _hidHideEntry;
     private int _vhciPort;
     private int _disposed;
+    private bool _ownSink;
 
     private EmulationSession(ControllerSession controller, EmulationMode mode, HidHideService? hidHide, int slot,
         IGameFeedback feedback)
@@ -98,11 +99,13 @@ public sealed class EmulationSession : IInputSink, IDisposable
 
     /// <summary>
     /// Starts emulating. <paramref name="slot"/> (1–8) makes the bus id, serial and MAC unique per controller.
-    /// <paramref name="allowedExe"/> keeps seeing the hidden controller (the process that reads it). Throws with a
-    /// plain message when usbip-win2 is missing or cannot attach; nothing is left changed then.
+    /// <paramref name="allowedExe"/> keeps seeing the hidden controller (the process that reads it). With
+    /// <paramref name="ownSink"/> the session reads the controller itself; otherwise the caller feeds
+    /// <see cref="OnInput"/> (the host maps input first). Throws with a plain message when usbip-win2 is missing or
+    /// cannot attach; nothing is left changed then.
     /// </summary>
     public static EmulationSession Start(ControllerSession controller, EmulationMode mode, HidHideService? hidHide,
-        string allowedExe, int slot, IGameFeedback feedback)
+        string allowedExe, int slot, IGameFeedback feedback, bool ownSink = true)
     {
         if (mode == EmulationMode.Off) throw new ArgumentOutOfRangeException(nameof(mode));
         var state = UsbIpWin2.State(out var version);
@@ -114,7 +117,7 @@ public sealed class EmulationSession : IInputSink, IDisposable
                 _ => $"usbip-win2 {version} is a release SenseBridge does not know yet.",
             });
 
-        var session = new EmulationSession(controller, mode, hidHide, slot, feedback);
+        var session = new EmulationSession(controller, mode, hidHide, slot, feedback) { _ownSink = ownSink };
         try
         {
             session.Begin(allowedExe);
@@ -136,15 +139,16 @@ public sealed class EmulationSession : IInputSink, IDisposable
 
         // The current state first, so the driver's first request is answered at once.
         OnInput(_controller.GetState());
-        _controller.InputSink = this;
+        if (_ownSink) _controller.InputSink = this;
         _vhciPort = UsbIpWin2.Attach(_server.BusId, _server.Port);
         Log.Information("Virtual {Device} for {Kind} plugged in (usbip-win2 port {Port}, hidden: {Hidden})", Name,
             _controller.Kind, _vhciPort, Hidden);
     }
 
     /// <summary>
-    /// Controller read thread, no allocations. The Xbox 360 pad reports only changes, like a real one; the
-    /// DualShock 4 streams every report, as Sony pads do.
+    /// Controller read thread, no allocations: <paramref name="state"/> is what the virtual controller shows, in
+    /// DualSense terms (the host has mapped it already). The Xbox 360 pad takes buttons by position and reports only
+    /// changes, like a real one; the DualShock 4 streams every report, as Sony pads do.
     /// </summary>
     public void OnInput(in ControllerState state)
     {

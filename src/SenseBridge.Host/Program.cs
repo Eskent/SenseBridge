@@ -31,7 +31,11 @@ var demo = DemoFile(args);
 ApplicationConfiguration.Initialize();
 Application.ThreadException += (_, e) => CrashGuard.WriteCrashReport(e.Exception, "Host UI thread");
 
-var host = new HostService(settings, journal, hidHide, demo, crashed, rolledBack);
+// Lighting moved from settings into profiles (Phase 4): the default profile starts with the old lighting.
+var profiles = new SenseBridge.Profiles.ProfileStore(settings.ProfilesDirectory);
+profiles.EnsureDefault(settings.Current.Lighting);
+
+var host = new HostService(settings, profiles, journal, hidHide, demo, crashed, rolledBack);
 try
 {
     host.Start();

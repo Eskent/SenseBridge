@@ -6,15 +6,17 @@ using UsbIp = SenseBridge.Virtual.UsbIp;
 namespace SenseBridge.Host;
 
 /// <summary>
-/// Virtual controllers in the host (SPEC §10.2): one <see cref="EmulationSession"/> per controller that the window
-/// (or Panic restore) switched. The host's own exe stays on HidHide's allow list, so it keeps reading the real
-/// controller while games only see the virtual one.
+/// Virtual controllers in the host (SPEC §10.2): one <see cref="EmulationSession"/> per controller, as the active
+/// profile asks. The host's own exe stays on HidHide's allow list, so it keeps reading the real controller while
+/// games only see the virtual one. A session gets its input from the controller's <see cref="InputPipeline"/>
+/// (through <paramref name="connect"/>), already mapped by the profile.
 /// </summary>
-internal sealed class EmulationService(HidHideService hidHide, LightingService output) : IDisposable
+internal sealed class EmulationService(HidHideService hidHide, LightingService output, Action<ControllerSession, IInputSink?> connect)
+    : IDisposable
 {
     private const int MaxSlots = 8;
     private readonly Lock _lock = new();
-    private readonly Dictionary<int, (EmulationSession Session, int Slot)> _active = [];
+    private readonly Dictionary<int, (EmulationSession Session, ControllerSession Controller, int Slot)> _active = [];
 
     /// <summary>The game's rumble and lightbar for one controller, into the host's output composer.</summary>
     private sealed class Feedback(LightingService output, ControllerSession controller) : IGameFeedback
@@ -76,10 +78,11 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
             }
             var slot = FreeSlot();
             var session = EmulationSession.Start(controller, mode, hidHide, Environment.ProcessPath!, slot,
-                new Feedback(output, controller));
+                new Feedback(output, controller), ownSink: false);
             // The driver dropped the device (on its connection thread): clean up elsewhere.
             session.Detached += () => ThreadPool.QueueUserWorkItem(_ => Stop(controller.Id, "detached"));
-            lock (_lock) _active[controller.Id] = (session, slot);
+            lock (_lock) _active[controller.Id] = (session, controller, slot);
+            connect(controller, session);
             Changed?.Invoke(controller.Id, mode, session.Hidden, null);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or TimeoutException
@@ -108,11 +111,13 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
     private void Stop(int controllerId, string? reason)
     {
         EmulationSession? session;
+        ControllerSession controller;
         lock (_lock)
         {
             if (!_active.Remove(controllerId, out var a)) return;
-            session = a.Session;
+            (session, controller) = (a.Session, a.Controller);
         }
+        connect(controller, null);
         session.Dispose();
         Changed?.Invoke(controllerId, EmulationMode.Off, false, reason);
     }

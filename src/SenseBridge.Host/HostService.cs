@@ -6,6 +6,8 @@ using SenseBridge.Diagnostics;
 using SenseBridge.Ipc;
 using SenseBridge.Lighting;
 using SenseBridge.Logging;
+using SenseBridge.Mapping;
+using SenseBridge.Profiles;
 using SenseBridge.Protocol;
 using SenseBridge.Recovery;
 using SenseBridge.Settings;
@@ -29,6 +31,7 @@ internal sealed class HostService : IDisposable
     private readonly DeviceManager _manager;
     private readonly LightingService _lighting;
     private readonly EmulationService _emulation;
+    private readonly ProfileService _profiles;
     private readonly SystemJournal _journal;
     private readonly SettingsStore _settings;
     private readonly ProcessMetrics _metrics = new();
@@ -44,18 +47,22 @@ internal sealed class HostService : IDisposable
     private SessionRecorder? _recorder;
     private RealtimeTicker? _probe;
 
-    public HostService(SettingsStore settings, SystemJournal journal, HidHideService hidHide, string? demoFile, bool crashed,
-        int rolledBack)
+    public HostService(SettingsStore settings, ProfileStore profiles, SystemJournal journal, HidHideService hidHide, string? demoFile,
+        bool crashed, int rolledBack)
     {
         _settings = settings;
         _journal = journal;
         DemoFile = demoFile;
         Crashed = crashed;
         RolledBack = rolledBack;
-        _lighting = new LightingService(settings.Current.Lighting.ToParams());
-        _emulation = new EmulationService(hidHide, _lighting);
+        _lighting = new LightingService(new LightingSettings().ToParams());
+        _emulation = new EmulationService(hidHide, _lighting, (s, sink) => _profiles!.ConnectVirtual(s, sink));
         _emulation.Changed += (id, mode, hidden, error) =>
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
+        IInputInjector injector = OperatingSystem.IsWindows() ? new SendInputInjector() : new NoInput();
+        _profiles = new ProfileService(profiles, _lighting, _emulation, injector);
+        _profiles.Changed += (baseId, active, game) =>
+            SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
         _manager.Connected += OnConnected;
         _manager.Disconnected += OnDisconnected;
@@ -79,6 +86,7 @@ internal sealed class HostService : IDisposable
 
     public void Start()
     {
+        _profiles.Start(); // lighting and mapping are ready before the first controller connects
         _manager.Start();
         _serverThread = new Thread(ServeLoop) { IsBackground = true, Name = "SB ipc server" };
         _serverThread.Start();
@@ -92,6 +100,7 @@ internal sealed class HostService : IDisposable
     /// <summary>Unplugs every virtual controller, then undoes whatever the journal still holds.</summary>
     public (int Reverted, int Failed) PanicRestore()
     {
+        _profiles.SuspendEmulation();
         _emulation.StopAll();
         return _journal.RevertAll("panic restore");
     }
@@ -158,6 +167,8 @@ internal sealed class HostService : IDisposable
                 SendEvent(w => w.Begin(MessageType.Emulation).I32(s.Id).U8((byte)mode).Bool(_emulation.HiddenOf(s.Id)).Str(null));
         }
         SendBluetooth();
+        var (baseId, active, game) = _profiles.Current;
+        SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
     }
 
     private void Handle(MessageType type, ReadOnlySpan<byte> payload)
@@ -205,18 +216,16 @@ internal sealed class HostService : IDisposable
             case MessageType.ReloadSettings:
                 _settings.Load();
                 AppLog.Masker.Enabled = _settings.Current.Privacy.MaskPersonalData;
-                _lighting.SetParameters(_settings.Current.Lighting.ToParams());
                 HostText.SetLanguage(_settings.Current.Language);
                 SettingsReloaded?.Invoke();
                 break;
-            case MessageType.SetEmulation:
-                {
-                    var s = Find(r.I32());
-                    var mode = (EmulationMode)r.U8();
-                    // Attaching can wait on the driver for seconds: not on the pipe thread.
-                    if (s is not null) ThreadPool.QueueUserWorkItem(_ => _emulation.Set(s, mode));
-                    break;
-                }
+            case MessageType.SetProfile:
+                _profiles.Choose(r.Str() ?? Profile.DefaultId);
+                break;
+            case MessageType.ReloadProfiles:
+                // Emulation can wait on the driver for seconds: the profile worker does it, not the pipe thread.
+                _profiles.Reload(r.Bool());
+                break;
             case MessageType.SetLighting:
                 _lighting.SetParameters(r.Struct<LightingParams>());
                 break;
@@ -332,6 +341,7 @@ internal sealed class HostService : IDisposable
         // Real-time sessions: no blocking gen2 collections while a controller is connected (SPEC §7.2).
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
         _lighting.Attach(s);
+        _profiles.Attach(s);
         SendDevice(s);
     }
 
@@ -339,6 +349,7 @@ internal sealed class HostService : IDisposable
     {
         if (_recorder is not null) StopRecording();
         _emulation.Remove(s);
+        _profiles.Detach(s);
         _lighting.Detach(s);
         lock (_sentVersions)
         {
@@ -423,8 +434,18 @@ internal sealed class HostService : IDisposable
         StopRecording();
         _probe?.Dispose();
         _client?.Dispose();
+        _profiles.Dispose(); // keys and mouse buttons let go
         _emulation.Dispose(); // virtual controllers out, real ones visible again
         _lighting.Dispose(); // stop animating before the sessions close
         _manager.Dispose(); // sessions send a neutral report (no rumble, triggers off)
     }
+}
+
+/// <summary>No keyboard or mouse output (not Windows).</summary>
+internal sealed class NoInput : IInputInjector
+{
+    public void Key(in KeyStroke key, bool down) { }
+    public void MouseButton(MouseAction button, bool down) { }
+    public void Wheel(int notches) { }
+    public void Move(int dx, int dy) { }
 }
