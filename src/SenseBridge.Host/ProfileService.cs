@@ -337,6 +337,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
             Games = [],
             Lighting = new LightingSettings(),
             Haptics = new Haptics.HapticsSettings(),
+            AdaptiveTriggers = new AdaptiveTriggerSettings(),
         });
         if (key != _compiledKey)
         {
@@ -352,6 +353,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         var current = _lighting.Parameters;
         if (!IpcProtocol.AsBytes(ref lighting).SequenceEqual(IpcProtocol.AsBytes(ref current))) _lighting.SetParameters(lighting);
         _haptics.SetSettings(profile.Haptics);
+        _lighting.SetProfileTriggers(Effect(profile.AdaptiveTriggers.L2), Effect(profile.AdaptiveTriggers.R2));
 
         var mode = _compiled.Emulation;
         if (forceEmulation) _emulationSuspended = false;
@@ -367,6 +369,16 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         Log.Information("Profile {Id} active ({Reason}): emulation {Mode}, {Changes}", _activeId, reason, mode,
             _compiled.IsIdentity ? "no mapping" : "mapping on");
         RaiseChanged();
+    }
+
+    /// <summary>A profile's trigger effect as the controller gets it; null for none or one that cannot be built.</summary>
+    private static Protocol.TriggerEffect? Effect(TriggerEffectSettings? s)
+    {
+        if (s is null || s.Mode == "off") return null;
+        var e = Protocol.TriggerEffect.Off;
+        if (Triggers.TriggerModes.TryBuild(s.Mode, s.Values, ref e)) return e;
+        Log.Warning("Trigger effect {Mode} in the profile cannot be built; ignored", s.Mode);
+        return null;
     }
 
     private void RaiseChanged()

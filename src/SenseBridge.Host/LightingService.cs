@@ -27,6 +27,8 @@ internal sealed class LightingService : IDisposable
     private LightingEngine _engine;
     private SoundSettings _sound = new();
     private bool _micMuted;
+    private TriggerEffect _profileL2, _profileR2;
+    private bool _hasProfileL2, _hasProfileR2;
     private volatile bool _stopping;
 
     private sealed class Slot(ControllerSession session)
@@ -142,6 +144,13 @@ internal sealed class LightingService : IDisposable
     /// </summary>
     public void SetAudioHaptics(ControllerSession session, bool on) => WithSlot(session, slot => slot.AudioHaptics = on && slot.Haptics is not null);
 
+    /// <summary>The active profile's trigger effects (null: none): they hold while the window and games ask for none.</summary>
+    public void SetProfileTriggers(TriggerEffect? l2, TriggerEffect? r2) => All(() =>
+    {
+        (_hasProfileL2, _profileL2) = (l2.HasValue, l2 ?? default);
+        (_hasProfileR2, _profileR2) = (r2.HasValue, r2 ?? default);
+    });
+
     /// <summary>Where the controllers' sound goes and how loud (Settings → sound).</summary>
     public void SetSound(SoundSettings sound) => All(() => _sound = sound);
 
@@ -245,6 +254,9 @@ internal sealed class LightingService : IDisposable
         }
         _engine.Apply(now, slot.Session.GetState(), ref slot.Channel, ref output);
         if (slot.HasGameLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (slot.GameR, slot.GameG, slot.GameB);
+        // The profile's triggers, unless the window (Lab) asks for an effect of its own; a game's win over both.
+        if (_hasProfileL2 && IsOff(output.LeftTrigger)) output.LeftTrigger = _profileL2;
+        if (_hasProfileR2 && IsOff(output.RightTrigger)) output.RightTrigger = _profileR2;
         ref readonly var game = ref slot.Game;
         if (game.HasLeftTrigger) output.LeftTrigger = game.LeftTrigger;
         if (game.HasRightTrigger) output.RightTrigger = game.RightTrigger;
@@ -265,6 +277,8 @@ internal sealed class LightingService : IDisposable
             // Unplugged between the check and the write; Detach follows.
         }
     }
+
+    private static bool IsOff(in TriggerEffect e) => e[0] is 0x00 or 0x05;
 
     /// <summary>The sound route and volumes for a wired DualSense (PROTOCOL.md §4.4).</summary>
     private void ComposeSound(Slot slot, ref OutputState output)
