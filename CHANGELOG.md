@@ -37,6 +37,10 @@ All notable changes to SenseBridge are documented here. The format follows
   a game's classic rumble plays on the actuators meanwhile. The Haptics page shows both actuators' levels, the
   latency while sound plays, and has a Test button. `sensebridge haptics` does the same from the command line and
   measures pulses end to end with the controller's microphone.
+- **Triggers page.** L2 and R2 side by side: each effect drawn along the trigger's travel (resistance and vibration),
+  a line that follows the trigger as you pull it, the modes with their parameters, and presets (light and heavy
+  resistance, pistol, bow, brake, engine, machine gun, galloping). Effects belong to the profile and stay on the
+  controller while no game sets its own.
 - **Speaker, headset and microphone.** Choose where a wired controller's sound plays (automatic, speaker or
   headset) and how loud, play the PC's sound on the controller, and let the Mute button mute the PC's microphone
   (its light shows it; SenseBridge unmutes it again when it closes, after a crash or with Panic restore). A game's

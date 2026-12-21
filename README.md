@@ -73,7 +73,7 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 |---|---|:---:|:---:|
 | 🌈 | Lighting scenes, custom effects, player LED animations | 🧪 | 🧪 |
 | 💡 | Lightbar colour, player LEDs and mute LED | ✅ | 🧪 |
-| 🎯 | Adaptive triggers: SDK and legacy modes, live editor in Lab | ✅ | 🧪 |
+| 🎯 | Adaptive triggers: SDK and legacy modes, per-profile effects with presets on the Triggers page, live editor in Lab | ✅ | 🧪 |
 | 📳 | Classic rumble | ✅ | 🧪 |
 | 🔬 | Lab: inputs, motion sensors, touchpad, raw reports, session recording | ✅ | 🧪 |
 | 🔌 | Instant hotplug, several controllers at once | 🧪 | 🧪 |

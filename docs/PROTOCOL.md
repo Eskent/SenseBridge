@@ -201,6 +201,9 @@ Rumble [LNX] `dualsense_play_effect`: v1 → flag0 `0x01|0x02`; v2 → flag0 `0x
 flag0 bit 1 (haptics select) is read from every report: a report without it leaves rumble mode and the actuators
 follow sound again [DTS] ✅ [LAB, §11].
 
+At startup [LNX] `dualsense_reset_leds`: send flag2 `0x02` + lightbar_setup `0x02` to take the lightbar from the
+BT-pairing blue animation.
+
 ### 4.4 Sound route and volumes [LNX] `dualsense_output_worker`, [DTS], [DSZ]
 
 | Field | Meaning |
@@ -217,9 +220,6 @@ SenseBridge sends, for a wired DualSense, either nothing (*don't change*), the s
 `0x80`, path 3, preamp 2) or the headset (flag0 `0x10|0x20|0x80`, speaker volume 0, path 0), in every report while
 set. After power-on the path is 0: without this the speaker stays silent ✅ [LAB: the PC's sound copied to channels
 1–2 with path 3 is heard by the controller's own microphone at 0.4–0.7 peak; without the route, nothing].
-
-At startup [LNX] `dualsense_reset_leds`: send flag2 `0x02` + lightbar_setup `0x02` to take the lightbar from the
-BT-pairing blue animation.
 
 ## 5. Trigger effects (11 bytes per trigger) [NLK]
 
