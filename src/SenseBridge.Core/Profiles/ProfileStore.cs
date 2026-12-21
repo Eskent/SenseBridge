@@ -1,0 +1,222 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using SenseBridge.Settings;
+using Serilog;
+
+namespace SenseBridge.Profiles;
+
+/// <summary>Upgrade steps for profile JSON, like <see cref="SettingsMigrations"/>: step N turns version N into N+1.</summary>
+public static class ProfileMigrations
+{
+    public static IReadOnlyDictionary<int, Action<JsonObject>> Steps { get; } = new Dictionary<int, Action<JsonObject>>
+    {
+        // Version 0: hand-written files without schemaVersion; nothing to rename yet.
+        [0] = _ => { },
+    };
+
+    public static void Upgrade(JsonObject doc, IReadOnlyDictionary<int, Action<JsonObject>>? steps = null)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        steps ??= Steps;
+        var version = doc["schemaVersion"]?.GetValue<int>() ?? 0;
+        if (version > Profile.CurrentSchemaVersion)
+            throw new InvalidDataException($"The profile was written by a newer SenseBridge (schema {version}).");
+        while (version < Profile.CurrentSchemaVersion)
+        {
+            if (!steps.TryGetValue(version, out var step))
+                throw new InvalidDataException($"No profile migration from schema {version}.");
+            step(doc);
+            version++;
+            doc["schemaVersion"] = version;
+        }
+    }
+}
+
+/// <summary>Profile JSON in and out, with migrations.</summary>
+public static class ProfileJson
+{
+    public static Profile Parse(string json)
+    {
+        if (JsonNode.Parse(json) is not JsonObject doc) throw new InvalidDataException("A profile must be a JSON object.");
+        ProfileMigrations.Upgrade(doc);
+        var profile = doc.Deserialize(ProfileJsonContext.Default.Profile) ?? throw new InvalidDataException("Empty profile.");
+        // Hand-edited files can hold nulls where the code expects a value.
+        profile.Name ??= "";
+        profile.Tags ??= [];
+        profile.Games ??= [];
+        profile.Lighting ??= new LightingSettings();
+        profile.Buttons ??= [];
+        profile.LeftStick ??= new StickMapping();
+        profile.RightStick ??= new StickMapping();
+        profile.LeftTrigger ??= new TriggerMapping();
+        profile.RightTrigger ??= new TriggerMapping();
+        return profile;
+    }
+
+    public static string Write(Profile profile) =>
+        JsonSerializer.Serialize(profile with { SchemaVersion = Profile.CurrentSchemaVersion }, ProfileJsonContext.Default.Profile);
+}
+
+/// <summary>What the host remembers about profiles: the one the user chose, and when each was last used.</summary>
+public sealed record ProfileState
+{
+    /// <summary>The profile chosen in the window or with a controller button; game profiles take over while a game runs.</summary>
+    public string Active { get; set; } = Profile.DefaultId;
+
+    public Dictionary<string, DateTimeOffset> LastUsed { get; set; } = [];
+}
+
+/// <summary>
+/// Profile files (SPEC §6: one file per profile, schemaVersion, migrations, atomic writes). The window writes
+/// profiles; the host reads them and writes only <see cref="StatePath"/>. A write goes to a temporary file first and
+/// replaces the old one in one step, keeping it as <c>.bak</c>, so a reader never sees half a file.
+/// </summary>
+public sealed class ProfileStore
+{
+    private const string Extension = ".json";
+
+    public ProfileStore(string directory)
+    {
+        Directory = directory;
+        System.IO.Directory.CreateDirectory(directory);
+    }
+
+    public string Directory { get; }
+
+    /// <summary>Host-owned state, beside the profiles folder so it is never taken for a profile.</summary>
+    public string StatePath => Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Directory))!, "profiles-state.json");
+
+    public string PathOf(string id) => Path.Combine(Directory, id + Extension);
+
+    /// <summary>Ids are file names: lower-case letters, digits and dashes.</summary>
+    public static bool IsValidId(string? id) =>
+        id is { Length: > 0 and <= 40 } && id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-');
+
+    public bool Exists(string id) => IsValidId(id) && File.Exists(PathOf(id));
+
+    /// <summary>Every readable profile, default first. Unreadable files are logged and skipped, never deleted.</summary>
+    public IReadOnlyList<(string Id, Profile Profile)> LoadAll()
+    {
+        var result = new List<(string, Profile)>();
+        foreach (var file in System.IO.Directory.EnumerateFiles(Directory, "*" + Extension))
+        {
+            var id = Path.GetFileNameWithoutExtension(file);
+            if (!IsValidId(id)) continue;
+            if (TryLoad(id, out var profile)) result.Add((id, profile));
+        }
+        result.Sort((a, b) => a.Item1 == Profile.DefaultId ? -1 : b.Item1 == Profile.DefaultId ? 1 : string.CompareOrdinal(a.Item1, b.Item1));
+        return result;
+    }
+
+    public bool TryLoad(string id, out Profile profile)
+    {
+        profile = new Profile();
+        if (!IsValidId(id)) return false;
+        try
+        {
+            profile = ProfileJson.Parse(File.ReadAllText(PathOf(id)));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException
+                                       or InvalidOperationException or FormatException)
+        {
+            Log.Warning("Profile {Id} is unreadable: {Error}", id, ex.Message);
+            return false;
+        }
+    }
+
+    public void Save(string id, Profile profile)
+    {
+        if (!IsValidId(id)) throw new ArgumentException($"'{id}' is not a profile id.", nameof(id));
+        ArgumentNullException.ThrowIfNull(profile);
+        WriteAtomic(PathOf(id), ProfileJson.Write(profile));
+    }
+
+    /// <summary>Deletes a profile file (its backup stays). The default profile cannot be deleted, only reset.</summary>
+    public bool Delete(string id)
+    {
+        if (id == Profile.DefaultId || !Exists(id)) return false;
+        File.Delete(PathOf(id));
+        return true;
+    }
+
+    /// <summary>A new id that no file uses yet.</summary>
+    public string NewId()
+    {
+        while (true)
+        {
+            var id = "p-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
+            if (!File.Exists(PathOf(id))) return id;
+        }
+    }
+
+    /// <summary>
+    /// Creates the default profile when it is missing. Its lighting comes from settings schema 1, which kept lighting
+    /// for all controllers before profiles existed. Both processes call this at start; the first one wins.
+    /// </summary>
+    public void EnsureDefault(LightingSettings? legacyLighting)
+    {
+        var path = PathOf(Profile.DefaultId);
+        if (File.Exists(path)) return;
+        var json = ProfileJson.Write(new Profile { Lighting = legacyLighting ?? new LightingSettings() });
+        try
+        {
+            using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            using var writer = new StreamWriter(stream);
+            writer.Write(json);
+        }
+        catch (IOException) when (File.Exists(path))
+        {
+            // The other process created it first.
+        }
+    }
+
+    /// <summary>Reads a profile file from anywhere and saves it under a new id. Returns the id.</summary>
+    public string Import(string path)
+    {
+        var profile = ProfileJson.Parse(File.ReadAllText(path));
+        if (string.IsNullOrWhiteSpace(profile.Name)) profile.Name = Path.GetFileNameWithoutExtension(path);
+        var id = NewId();
+        Save(id, profile);
+        return id;
+    }
+
+    public void Export(string id, string path)
+    {
+        if (!TryLoad(id, out var profile)) throw new FileNotFoundException($"Profile {id} is missing or unreadable.");
+        File.WriteAllText(path, ProfileJson.Write(profile));
+    }
+
+    public ProfileState LoadState()
+    {
+        try
+        {
+            if (!File.Exists(StatePath)) return new ProfileState();
+            var state = JsonSerializer.Deserialize(File.ReadAllText(StatePath), ProfileJsonContext.Default.ProfileState) ?? new ProfileState();
+            state.Active = IsValidId(state.Active) ? state.Active : Profile.DefaultId;
+            state.LastUsed ??= [];
+            return state;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            Log.Warning("Profile state is unreadable: {Error}", ex.Message);
+            return new ProfileState();
+        }
+    }
+
+    public void SaveState(ProfileState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        WriteAtomic(StatePath, JsonSerializer.Serialize(state, ProfileJsonContext.Default.ProfileState));
+    }
+
+    private static void WriteAtomic(string path, string text)
+    {
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, text);
+        using (var fs = new FileStream(temp, FileMode.Open, FileAccess.Read)) fs.Flush(flushToDisk: true);
+        if (File.Exists(path)) File.Replace(temp, path, path + ".bak", ignoreMetadataErrors: true);
+        else File.Move(temp, path);
+    }
+}
