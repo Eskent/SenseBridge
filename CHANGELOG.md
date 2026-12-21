@@ -22,6 +22,14 @@ All notable changes to SenseBridge are documented here. The format follows
   key or a combination, a mouse button or the wheel, or a profile switch, while held or as a toggle. Sticks get dead
   zones (round or per axis), response curves and inversion, and can drive the other stick, the mouse or the D-pad;
   triggers get dead zones. Changing profiles never leaves a key stuck.
+- **Gyro and touchpad.** Turning the controller moves the pointer or a stick: always, while a button is held (aim
+  with L2) or toggled, with sensitivity, acceleration and a dead zone. The touchpad can be a mouse (click: left, two
+  fingers: right) or split its click into halves or corners, each with its own action.
+- **Macros.** Record keys with their real timing, or add pauses, gamepad presses, clicks and keys; play once per
+  press or repeat while held. Everything a macro pressed is let go at the end.
+- **Controller in the window.** Settings → Controller in the window: the D-pad or left stick moves, ✕ selects, ○
+  goes back, L1/R1 switch pages, the right stick scrolls, with an optional haptic click. Keys from profiles pause
+  meanwhile.
 
 ### Changed
 

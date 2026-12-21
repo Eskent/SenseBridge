@@ -134,8 +134,16 @@ HidHide: the real controller is blocked for every program except SenseBridge.Hos
   pad takes buttons by position) plus keys and mouse through `SendInput`. Remaps, keys, combinations, mouse buttons and
   wheel, hold or toggle, profile buttons (while held or switch), dead zones (inner, outer; round or per axis), response
   curves, inversion, sticks to the other stick, the mouse or the D-pad. Zero allocations per report (test).
+- **Gyro, touchpad, macros.** Gyro (Y yaw, X pitch, deg/s) moves the pointer or adds to a stick; the touchpad moves
+  the pointer or splits its click into zones, which are bindings on spare source bits; macros are compiled into at
+  most 64 steps and timed by the reports (4 ms on USB), keeping a bit per step still held so their end lets go of
+  everything.
 - **No stuck keys.** On a profile change, a disconnect or exit the engine lets go of everything it holds, and every
   control still held is ignored until it is released. A demo session never types or clicks.
+- **Controller in the window** (SPEC §8.10). `GamepadNavigator` in the window reads the selected controller once per
+  frame while the window is active: up and down move focus in Tab order, left, right, ✕ (Space or Enter) and ○
+  (Escape) go through WPF's own keyboard input (`InputManager.ProcessInput`), L1/R1 switch pages. The host pauses
+  the profile's keys and mouse while `SenseBridge.App.exe` is in front (foreground hook) and releases what they held.
 - **Auto-profile** (`ProfileService` in the host). `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` on its own thread tells
   which program is in front; a profile lists exe names, exe paths or install folders (the most specific entry wins). A
   game's profile stays while the game runs, so switching to a browser mid-game does not unplug its virtual controller;
