@@ -16,6 +16,7 @@ the section (e.g. `// PROTOCOL.md §2.3`).
 | **[XIN]** | Microsoft xinput.h (`XINPUT_GAMEPAD_*`) | Microsoft SDK | Button bits of the Xbox 360 report |
 | **[SDL]** | SDL `src/joystick/hidapi/SDL_hidapi_ps5.c` (libsdl-org/SDL), comment on the player LED byte | zlib | Facts only (bit 5 = no fade-in) |
 | **[DTP]** | dogtopus DualSense HID descriptor/report gist (linked from Ohjurot/DualSense-Windows README) | — | Field names in the 27 "reserved" bytes of the output report |
+| **[DTS]** | nsfm/dualsense-ts `src/hid/command.ts` | LGPL-3.0 | Facts only (audio flags, power save bits, rumble-mode note) |
 | **[LAB]** | Measured on Bohdan's DualSense V1 (CFI-ZCT1) via Lab | — | Confirmation |
 
 Status column: ✅ confirmed by two sources or by [LAB]; ⚠ single source, verify in Lab; ❓ sources disagree.
@@ -197,6 +198,25 @@ Formulas:
 | flag2 | 2 `0x04` | compatible vibration v2 (firmware update_version ≥ 2.21, always on Edge) |
 
 Rumble [LNX] `dualsense_play_effect`: v1 → flag0 `0x01|0x02`; v2 → flag0 `0x02`, flag2 `0x04`.
+flag0 bit 1 (haptics select) is read from every report: a report without it leaves rumble mode and the actuators
+follow sound again [DTS] ✅ [LAB, §11].
+
+### 4.4 Sound route and volumes [LNX] `dualsense_output_worker`, [DTS], [DSZ]
+
+| Field | Meaning |
+|---|---|
+| flag0 `0x10` | headphone volume valid [DTS] [DSZ] |
+| byte 4 | headphone volume `0x00..0x7F` |
+| byte 5 | speaker volume, accepted `0x3D..0x64` [LNX] |
+| byte 7 bits 5:4 | output path: 0 = L+R to the headset, 1 = L to the headset (mono), 2 = L headset + R speaker, 3 = R to the speaker, headset muted [LNX] [DTS] |
+| byte 7 bits 0–3, 6–7 | microphone select (1 internal, 2 headset), echo / noise cancellation, mic mode [DTS] ⚠ |
+| byte 9 | power save: `0x10` mute mic, `0x20` mute speaker, `0x40` mute headset, `0x80` mute haptics [DTS] ⚠ (mic mute also [LNX]) |
+| byte 37 bits 2:0 | speaker preamp gain (Linux sets 2 = +6 dB) [LNX]; bit 4 beam forming [DTS] ⚠ |
+
+SenseBridge sends, for a wired DualSense, either nothing (*don't change*), the speaker (flag0 `0x20|0x80`, flag1
+`0x80`, path 3, preamp 2) or the headset (flag0 `0x10|0x20|0x80`, speaker volume 0, path 0), in every report while
+set. After power-on the path is 0: without this the speaker stays silent ✅ [LAB: the PC's sound copied to channels
+1–2 with path 3 is heard by the controller's own microphone at 0.4–0.7 peak; without the route, nothing].
 
 At startup [LNX] `dualsense_reset_leds`: send flag2 `0x02` + lightbar_setup `0x02` to take the lightbar from the
 BT-pairing blue animation.

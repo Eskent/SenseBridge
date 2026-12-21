@@ -41,7 +41,8 @@
 > New and not yet verified in games: Xbox 360 and DualShock 4 emulation, remapping, macros, gyro and touchpad as a
 > mouse, and per-game profiles.
 > New and not yet verified by feel: HD haptics from the PC's sound on a USB cable.
-> Not built yet: haptics over Bluetooth, the speaker and microphone, and mod support.
+> New: the controller's speaker and headset settings, and the Mute button as the PC's microphone mute.
+> Not built yet: haptics and the speaker over Bluetooth, and mod support.
 
 ## Why SenseBridge
 
@@ -81,6 +82,7 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 | 🌐 | Interface in English and Ukrainian, switched live | ✅ | — |
 | ⌨️ | Keyboard navigation, names for Narrator, Windows high contrast | 🧪 | — |
 | 🌊 | HD haptics from the PC's sound, a chosen sound device or a game, with game rumble played as haptics | 🧪 | 🗺 |
+| 🔊 | Speaker and headset: route, volume, the PC's sound on the controller; the Mute button mutes the PC's microphone | ✅ speaker / 🧪 | 🗺 |
 | 🎮 | Xbox 360 and DualShock 4 emulation, the real controller hidden from games | 🧪 | 🧪 |
 | 🕹️ | Remapping: buttons to buttons, keys, mouse, macros or profiles; stick dead zones and curves | 🧪 | 🧪 |
 | 🧭 | Gyro and touchpad as a mouse or a stick, touchpad click zones | 🧪 | 🧪 |
@@ -184,7 +186,7 @@ to a journal first and undone on exit, after a crash or with Panic restore. Deta
 - [ ] Bluetooth verified on hardware
 - [x] Controller emulation (Xbox 360, DualShock 4), remapping and profiles (verification in games pending)
 - [x] Virtual DualSense prototype over USB/IP (go: sound arrives in real time)
-- [ ] HD haptics and audio (haptics from sound on USB done; speaker, microphone and Bluetooth next)
+- [ ] HD haptics and audio (on USB: haptics from sound, speaker, headset, microphone mute; Bluetooth next)
 - [ ] Mods made for DSX, WebSocket API, DSU
 - [ ] 0.1-alpha: installer and signed builds
 

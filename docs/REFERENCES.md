@@ -11,7 +11,7 @@ Cloned 2026-12-19.
 | `refs/SAxense` | github.com/egormanga/SAxense | `6fd1648` | 2026-01-29 | MPL-2.0 | Facts only (BT haptics 0x32) |
 | `refs/dsz` | github.com/MaximumFreak/dsz | `6d60e23` | 2026-11-27 | MIT | Architecture, 0x32 / 0x39, USB/IP |
 | `refs/DualSenseY-v2` | github.com/WujekFoliarz/DualSenseY-v2 | `43622c8` | 2026-11-17 | MIT | Audio-to-haptics, DSX mod support |
-| `refs/dualsense-ts` | github.com/nsfm/dualsense-ts | `2abad2a` | 2026-12-15 | LGPL — facts only | Triggers, BT haptics |
+| `refs/dualsense-ts` | github.com/nsfm/dualsense-ts | `2abad2a` | 2026-12-15 | LGPL — facts only | Triggers, BT haptics, audio flags (PROTOCOL.md §4.4) |
 | `refs/DualSense-Windows` | github.com/Ohjurot/DualSense-Windows | `a78fbab` | 2025-03-10 | MIT | Output report field names |
 | `refs/DualSenseX` | github.com/Paliverse/DualSenseX | `8741cb4` | 2026-12-07 | no license file — facts only (UDP format) | UDP mod instruction format only |
 | `refs/usbip-win2` | github.com/vadimgrn/usbip-win2 | `77a781e` | 2026-11-08 | BSD-2-Clause | USB/IP client (virtual devices) |

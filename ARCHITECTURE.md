@@ -200,6 +200,12 @@ HapticsService: "sounding?" ─► LightingService: motor fields unmarked, rumbl
 - The output composer (`LightingService`) leaves the motor fields unmarked while the player's sound is sounding and
   for a second after (PROTOCOL.md §11), and hands the composed rumble to the player as tones meanwhile.
 - The window gets a status per controller and, ten times a second, levels and the latency.
+- Channels 1–2 carry speaker or headset sound on a second ring of the same player: a game's speaker channels from the
+  virtual DualSense, and the PC's sound when Settings → sound asks for it. One capture per sound device feeds haptics,
+  the speaker or both. The composer adds the sound route and volumes (PROTOCOL.md §4.4) to every report of a wired
+  DualSense, following a headset plugged into it when set to automatic (checked four times a second).
+- `Host/MicService`: the Mute button (when the profile gives it no other job) mutes the PC's default recording devices
+  through `Core/Audio/MicrophoneMute`, journaled before it happens (kind `mic-mute`), and every mute light shows it.
 
 ## Data path to the real controller (Phase 7 target)
 
