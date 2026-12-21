@@ -296,4 +296,75 @@ public class HapticsTests
         Assert.Equal("weapon", parsed.R2!.Mode);
         Assert.Equal([3, 6, 6], parsed.R2.Values);
     }
+
+    private static (float Left, float Right) Play(InputHaptics input, HapticsPlayer p, in ControllerState state)
+    {
+        input.OnInput(state);
+        var block = new float[480 * 4];
+        p.Fill(block, 480);
+        var (l, r, _) = Peaks(block);
+        return (l, r);
+    }
+
+    [Fact]
+    public void ButtonsClickOnTheirOwnSide()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var input = new InputHaptics { Player = p, Settings = new HapticsSettings { ButtonClicks = 1 } };
+        var (l, r) = Play(input, p, new ControllerState { Buttons = Buttons.Cross });
+        Assert.Equal(0, l);
+        Assert.True(r > 0.3f, $"{r}");
+
+        (l, r) = Play(input, p, new ControllerState { Buttons = Buttons.Cross | Buttons.DpadUp });
+        Assert.True(l > 0.3f && r < 0.3f, $"{l} {r}"); // only the new press clicks; the cross click has faded
+
+        // Held, nothing new: once the click's tail is over, silence.
+        Play(input, p, new ControllerState { Buttons = Buttons.Cross | Buttons.DpadUp });
+        (l, r) = Play(input, p, new ControllerState { Buttons = Buttons.Cross | Buttons.DpadUp });
+        Assert.Equal((0f, 0f), (l, r));
+    }
+
+    [Fact]
+    public void TriggersTickAsTheyTravelAndSticksBumpAtTheEdge()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var input = new InputHaptics { Player = p, Settings = new HapticsSettings { TriggerTicks = 1, StickBumps = 1 } };
+        var centred = new ControllerState { LeftX = 128, LeftY = 128, RightX = 128, RightY = 128 };
+        Play(input, p, centred);
+        var pulled = centred with { };
+        pulled.R2 = 60;
+        var (l, r) = Play(input, p, pulled);
+        Assert.Equal(0, l);
+        Assert.True(r > 0.1f, $"{r}");
+
+        var edge = centred;
+        edge.LeftX = 255;
+        (l, r) = Play(input, p, edge);
+        Assert.True(l > 0.1f && r == 0, $"{l} {r}");
+    }
+
+    [Fact]
+    public void InputHapticsAreQuietWhenOffAndAllocateNothing()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        var input = new InputHaptics { Player = p };
+        Assert.Equal((0f, 0f), Play(input, p, new ControllerState { Buttons = Buttons.Cross }));
+        Assert.False(InputHaptics.Wanted(new HapticsSettings()));
+
+        input.Settings = new HapticsSettings { ButtonClicks = 1, TriggerTicks = 1, StickBumps = 1 };
+        var a = new ControllerState { Buttons = Buttons.Cross, L2 = 200, LeftX = 255, LeftY = 128, RightX = 128, RightY = 128 };
+        var b = new ControllerState { LeftX = 128, LeftY = 128, RightX = 128, RightY = 128 };
+        for (var i = 0; i < 20; i++)
+        {
+            input.OnInput(a);
+            input.OnInput(b);
+        }
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++)
+        {
+            input.OnInput(a);
+            input.OnInput(b);
+        }
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
 }

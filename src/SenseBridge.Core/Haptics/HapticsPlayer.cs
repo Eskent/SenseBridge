@@ -34,7 +34,7 @@ public sealed class HapticsPlayer : IDisposable
     private HapticsSettings _settings = new();
     private Biquad _hpL, _hpR, _lpL, _lpR;
     private int _filterRate;
-    private float _peakL, _peakR;
+    private float _peakL, _peakR, _soundL, _soundR;
     private long _underruns;
     private double _sourceDelayMs, _latencyMs;
     private Resampler _hapticsRate, _speakerRate;
@@ -346,6 +346,8 @@ public sealed class HapticsPlayer : IDisposable
             for (var i = 0; i < frames; i++)
             {
                 if (!_ring.Read(out var l, out var r) && active) _underruns++;
+                _soundL = MathF.Max(_soundL, MathF.Abs(l));
+                _soundR = MathF.Max(_soundR, MathF.Abs(r));
                 var (rl, rr) = _rumble.Next();
                 l += rl * rumbleGain;
                 r += rr * rumbleGain;
@@ -392,6 +394,17 @@ public sealed class HapticsPlayer : IDisposable
             }
         }
         if (testing) Interlocked.Exchange(ref _lastSound, now);
+    }
+
+    /// <summary>The source's own sound (no rumble, pulses or test) since the last call, 0–1 per side: for the triggers.</summary>
+    public (float Left, float Right) TakeSoundLevels()
+    {
+        lock (_lock)
+        {
+            var levels = (_soundL, _soundR);
+            _soundL = _soundR = 0;
+            return levels;
+        }
     }
 
     /// <summary>Peaks since the last call, the latency (source → controller's sound device), counters.</summary>

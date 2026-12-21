@@ -48,4 +48,19 @@ public sealed record HapticsSettings
 
     /// <summary>How much sound waits for the controller, in ms (5–60): less is quicker, more survives a busy PC.</summary>
     public int BufferMs { get; set; } = 10;
+
+    /// <summary>A click on the actuators when a button goes down, 0 (off) – 1.</summary>
+    public double ButtonClicks { get; set; }
+
+    /// <summary>Ticks on the actuators as a trigger travels, like a ratchet, 0 (off) – 1.</summary>
+    public double TriggerTicks { get; set; }
+
+    /// <summary>A bump on the actuators when a stick reaches its edge, 0 (off) – 1.</summary>
+    public double StickBumps { get; set; }
+
+    /// <summary>The triggers vibrate with a game's classic rumble: L2 with the heavy motor, R2 with the light one.</summary>
+    public bool RumbleToTriggers { get; set; }
+
+    /// <summary>The triggers vibrate with the haptics' loudness: L2 with the left actuator, R2 with the right.</summary>
+    public bool HapticsToTriggers { get; set; }
 }
