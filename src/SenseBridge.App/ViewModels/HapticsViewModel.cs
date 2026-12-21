@@ -177,6 +177,11 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _stereo = true;
     [ObservableProperty] private double _balance;
     [ObservableProperty] private double _rumble = 100;
+    [ObservableProperty] private double _buttonClicks;
+    [ObservableProperty] private double _triggerTicks;
+    [ObservableProperty] private double _stickBumps;
+    [ObservableProperty] private bool _rumbleToTriggers;
+    [ObservableProperty] private bool _hapticsToTriggers;
 
     [ObservableProperty] private string _profileName = "";
     [ObservableProperty] private string _status = "";
@@ -209,6 +214,11 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     partial void OnStereoChanged(bool value) => Changed();
     partial void OnBalanceChanged(double value) => Changed();
     partial void OnRumbleChanged(double value) => Changed();
+    partial void OnButtonClicksChanged(double value) => Changed();
+    partial void OnTriggerTicksChanged(double value) => Changed();
+    partial void OnStickBumpsChanged(double value) => Changed();
+    partial void OnRumbleToTriggersChanged(bool value) => Changed();
+    partial void OnHapticsToTriggersChanged(bool value) => Changed();
 
     partial void OnHighPassChanged(double value)
     {
@@ -326,6 +336,11 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         Stereo = s.Stereo;
         Balance = Math.Clamp(s.Balance, -1, 1) * 100;
         Rumble = Math.Clamp(s.Rumble, 0, 2) * 100;
+        ButtonClicks = Math.Clamp(s.ButtonClicks, 0, 1) * 100;
+        TriggerTicks = Math.Clamp(s.TriggerTicks, 0, 1) * 100;
+        StickBumps = Math.Clamp(s.StickBumps, 0, 1) * 100;
+        RumbleToTriggers = s.RumbleToTriggers;
+        HapticsToTriggers = s.HapticsToTriggers;
         _loading = false;
         DrawResponse();
     }
@@ -341,6 +356,11 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         Balance = Math.Round(Balance) / 100,
         Rumble = Math.Round(Rumble) / 100,
         BufferMs = SelectedBuffer.Ms,
+        ButtonClicks = Math.Round(ButtonClicks) / 100,
+        TriggerTicks = Math.Round(TriggerTicks) / 100,
+        StickBumps = Math.Round(StickBumps) / 100,
+        RumbleToTriggers = RumbleToTriggers,
+        HapticsToTriggers = HapticsToTriggers,
     };
 
     private void Changed()

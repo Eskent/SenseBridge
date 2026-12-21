@@ -252,6 +252,52 @@
                                      SelectedItem="{Binding SelectedBuffer}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Haptics.Buffer}" />
                         </StackPanel>
                     </Border>
+
+                    <!-- From the controller itself, and onto the triggers -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Haptics.FromController}" Style="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Text="{l:T Haptics.FromControllerHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="132" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="36" />
+                                    <RowDefinition Height="36" />
+                                    <RowDefinition Height="36" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{l:T Haptics.ButtonClicks}" Style="{StaticResource Label}" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="100" Value="{Binding ButtonClicks}"
+                                        SmallChange="1" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T Haptics.ButtonClicks}" />
+                                <TextBlock Grid.Column="2" Text="{Binding ButtonClicks, StringFormat={}{0:0} %}" Style="{StaticResource Value}" />
+                                <TextBlock Grid.Row="1" Text="{l:T Haptics.TriggerTicks}" Style="{StaticResource Label}" />
+                                <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="100" Value="{Binding TriggerTicks}"
+                                        SmallChange="1" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T Haptics.TriggerTicks}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TriggerTicks, StringFormat={}{0:0} %}" Style="{StaticResource Value}" />
+                                <TextBlock Grid.Row="2" Text="{l:T Haptics.StickBumps}" Style="{StaticResource Label}" />
+                                <Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource Slider}" Minimum="0" Maximum="100" Value="{Binding StickBumps}"
+                                        SmallChange="1" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T Haptics.StickBumps}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding StickBumps, StringFormat={}{0:0} %}" Style="{StaticResource Value}" />
+                            </Grid>
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RumbleToTriggers}" Margin="0,12,0,0"
+                                      AutomationProperties.Name="{l:T Haptics.RumbleToTriggers}" AutomationProperties.HelpText="{l:T Haptics.RumbleToTriggersHint}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Haptics.RumbleToTriggers}" Style="{StaticResource Text.Body}" />
+                                    <TextBlock Text="{l:T Haptics.RumbleToTriggersHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HapticsToTriggers}" Margin="0,12,0,0"
+                                      AutomationProperties.Name="{l:T Haptics.HapticsToTriggers}" AutomationProperties.HelpText="{l:T Haptics.HapticsToTriggersHint}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Haptics.HapticsToTriggers}" Style="{StaticResource Text.Body}" />
+                                    <TextBlock Text="{l:T Haptics.HapticsToTriggersHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
         </StackPanel>

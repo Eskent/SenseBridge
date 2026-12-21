@@ -376,6 +376,9 @@ The crash report could not be saved.</value>
   <data name="Haptics.BufferHint" xml:space="preserve">
     <value>Shorter is quicker; longer survives a busy PC without crackle.</value>
   </data>
+  <data name="Haptics.ButtonClicks" xml:space="preserve">
+    <value>Button clicks</value>
+  </data>
   <data name="Haptics.Device" xml:space="preserve">
     <value>Sound device</value>
   </data>
@@ -388,6 +391,12 @@ The crash report could not be saved.</value>
   <data name="Haptics.ForProfile" xml:space="preserve">
     <value>Haptics of the profile “{0}”.</value>
   </data>
+  <data name="Haptics.FromController" xml:space="preserve">
+    <value>From the controller</value>
+  </data>
+  <data name="Haptics.FromControllerHint" xml:space="preserve">
+    <value>Feel your own presses on the actuators, and let the triggers vibrate along. On a USB cable, in this profile.</value>
+  </data>
   <data name="Haptics.GameNeedsVirtual" xml:space="preserve">
     <value>Games send their haptics to a DualSense they can see: choose “DualSense” for this profile on Virtual devices.</value>
   </data>
@@ -396,6 +405,12 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.GameRumbleHint" xml:space="preserve">
     <value>Classic rumble from games plays on the actuators while sound drives them.</value>
+  </data>
+  <data name="Haptics.HapticsToTriggers" xml:space="preserve">
+    <value>Haptics on the triggers</value>
+  </data>
+  <data name="Haptics.HapticsToTriggersHint" xml:space="preserve">
+    <value>The triggers vibrate with the sound the actuators play: L2 with the left, R2 with the right.</value>
   </data>
   <data name="Haptics.HeadsetVolume" xml:space="preserve">
     <value>Headset volume</value>
@@ -447,6 +462,12 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.RightActuator" xml:space="preserve">
     <value>Right actuator level</value>
+  </data>
+  <data name="Haptics.RumbleToTriggers" xml:space="preserve">
+    <value>Rumble on the triggers</value>
+  </data>
+  <data name="Haptics.RumbleToTriggersHint" xml:space="preserve">
+    <value>While a game rumbles, L2 vibrates with the heavy motor and R2 with the light one.</value>
   </data>
   <data name="Haptics.Shape" xml:space="preserve">
     <value>Processing</value>
@@ -532,6 +553,9 @@ The crash report could not be saved.</value>
   <data name="Haptics.StereoHint" xml:space="preserve">
     <value>The left and right actuators follow their own channels. Off: both get the mix.</value>
   </data>
+  <data name="Haptics.StickBumps" xml:space="preserve">
+    <value>Stick edge</value>
+  </data>
   <data name="Haptics.Strength" xml:space="preserve">
     <value>Strength</value>
   </data>
@@ -543,6 +567,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.TestHint" xml:space="preserve">
     <value>Two seconds of a tone rising from low to high on both actuators.</value>
+  </data>
+  <data name="Haptics.TriggerTicks" xml:space="preserve">
+    <value>Trigger ticks</value>
   </data>
   <data name="Haptics.UsbOnly" xml:space="preserve">
     <value>Haptics from sound work over a USB cable for now; over Bluetooth they come in a later version.</value>

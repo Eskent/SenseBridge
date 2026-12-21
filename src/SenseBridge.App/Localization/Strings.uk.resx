@@ -376,6 +376,9 @@
   <data name="Haptics.BufferHint" xml:space="preserve">
     <value>Коротший — швидше; довший витримує завантажений ПК без потріскувань.</value>
   </data>
+  <data name="Haptics.ButtonClicks" xml:space="preserve">
+    <value>Клацання кнопок</value>
+  </data>
   <data name="Haptics.Device" xml:space="preserve">
     <value>Звуковий пристрій</value>
   </data>
@@ -388,6 +391,12 @@
   <data name="Haptics.ForProfile" xml:space="preserve">
     <value>Вібровідгук профілю «{0}».</value>
   </data>
+  <data name="Haptics.FromController" xml:space="preserve">
+    <value>Від самого контролера</value>
+  </data>
+  <data name="Haptics.FromControllerHint" xml:space="preserve">
+    <value>Відчувайте власні натискання на актуаторах, а тригери нехай вібрують разом зі звуком. Через USB-кабель, у цьому профілі.</value>
+  </data>
   <data name="Haptics.GameNeedsVirtual" xml:space="preserve">
     <value>Ігри надсилають вібровідгук DualSense, який бачать: виберіть «DualSense» для цього профілю на сторінці «Емуляція».</value>
   </data>
@@ -396,6 +405,12 @@
   </data>
   <data name="Haptics.GameRumbleHint" xml:space="preserve">
     <value>Звичайна вібрація з ігор грає на актуаторах, поки ними керує звук.</value>
+  </data>
+  <data name="Haptics.HapticsToTriggers" xml:space="preserve">
+    <value>Вібровідгук на тригерах</value>
+  </data>
+  <data name="Haptics.HapticsToTriggersHint" xml:space="preserve">
+    <value>Тригери вібрують зі звуком, який грають актуатори: L2 з лівим, R2 з правим.</value>
   </data>
   <data name="Haptics.HeadsetVolume" xml:space="preserve">
     <value>Гучність навушників</value>
@@ -447,6 +462,12 @@
   </data>
   <data name="Haptics.RightActuator" xml:space="preserve">
     <value>Рівень правого актуатора</value>
+  </data>
+  <data name="Haptics.RumbleToTriggers" xml:space="preserve">
+    <value>Вібрація гри на тригерах</value>
+  </data>
+  <data name="Haptics.RumbleToTriggersHint" xml:space="preserve">
+    <value>Поки гра вібрує, L2 вібрує з важким мотором, а R2 — з легким.</value>
   </data>
   <data name="Haptics.Shape" xml:space="preserve">
     <value>Обробка</value>
@@ -532,6 +553,9 @@
   <data name="Haptics.StereoHint" xml:space="preserve">
     <value>Лівий і правий актуатори йдуть за своїми каналами. Вимкнено: обидва отримують суміш.</value>
   </data>
+  <data name="Haptics.StickBumps" xml:space="preserve">
+    <value>Край стіка</value>
+  </data>
   <data name="Haptics.Strength" xml:space="preserve">
     <value>Сила</value>
   </data>
@@ -543,6 +567,9 @@
   </data>
   <data name="Haptics.TestHint" xml:space="preserve">
     <value>Дві секунди тону, що росте від низького до високого, на обох актуаторах.</value>
+  </data>
+  <data name="Haptics.TriggerTicks" xml:space="preserve">
+    <value>Клацання тригерів</value>
   </data>
   <data name="Haptics.UsbOnly" xml:space="preserve">
     <value>Поки що вібровідгук від звуку працює через USB-кабель; через Bluetooth — у наступній версії.</value>
