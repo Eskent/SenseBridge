@@ -3,6 +3,7 @@ using System.Globalization;
 using SenseBridge;
 using SenseBridge.Devices;
 using SenseBridge.Diagnostics;
+using SenseBridge.Haptics;
 using SenseBridge.Hid;
 using SenseBridge.Logging;
 using SenseBridge.Protocol;
@@ -42,6 +43,7 @@ try
         "trigger" => WithController(args, ApplyTrigger, 2),
         "emulate" => Emulate(args),
         "audio" => AudioList(),
+        "haptics" => OperatingSystem.IsWindows() ? Haptics(args) : 3,
         "xinput" => XInputWatch(),
         _ => Help(),
     };
@@ -216,6 +218,168 @@ static int AudioList()
     return 0;
 }
 
+// Haptics from sound on a wired DualSense (SPEC §10.4) until Enter, Ctrl+C or --seconds: what the PC plays (system),
+// a test sweep (test), or synthesized classic rumble (rumble). Prints levels, latency and CPU each second. Close
+// SenseBridge first, or both would drive the controller.
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+static int Haptics(string[] args)
+{
+    var source = args.Length > 1 && !args[1].StartsWith("--", StringComparison.Ordinal) ? args[1].ToLowerInvariant() : "system";
+    if (source is not ("system" or "test" or "rumble" or "measure")) return Help();
+    // --motors keeps the motor fields marked, as without haptics: the controller should then ignore the sound.
+    var motors = args.Contains("--motors");
+    var seconds = Option(args, "--seconds") is { } s ? double.Parse(s, CultureInfo.InvariantCulture) : 0;
+    var gain = Option(args, "--gain") is { } g ? double.Parse(g, CultureInfo.InvariantCulture) : 1;
+    using var manager = new DeviceManager();
+    manager.Scan();
+    var controller = manager.Sessions.FirstOrDefault(c => c.Kind is ControllerKind.DualSense or ControllerKind.DualSenseEdge);
+    if (controller is null)
+    {
+        Console.Error.WriteLine("No DualSense could be opened. Run 'sensebridge status'.");
+        return 2;
+    }
+    var endpoint = SenseBridge.Audio.AudioEndpoints.OfController(controller.Path, SenseBridge.Audio.AudioFlow.Render);
+    if (endpoint is null)
+    {
+        Console.Error.WriteLine("The controller's sound device was not found: haptics from sound need a USB cable.");
+        return 2;
+    }
+    using var player = HapticsPlayer.Open(endpoint.Id);
+    player.Settings = new HapticsSettings { Gain = gain };
+    if (Option(args, "--ceiling") is { } ceiling) player.Ceiling = float.Parse(ceiling, CultureInfo.InvariantCulture);
+    var (bufferMs, engineMs) = player.DeviceLatency;
+    Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+        $"Haptics on '{endpoint.Name}' ({player.SampleRate} Hz, buffer {bufferMs:0.0} ms, engine {engineMs:0.0} ms)."));
+    var stop = new ManualResetEventSlim();
+
+    SenseBridge.Audio.AudioCapture? capture = null;
+    if (source == "system")
+    {
+        var id = SenseBridge.Audio.AudioEndpoints.DefaultId(SenseBridge.Audio.AudioFlow.Render, SenseBridge.Audio.AudioRole.Multimedia);
+        if (id is null)
+        {
+            Console.Error.WriteLine("Windows has no default sound device.");
+            return 2;
+        }
+        var self = string.Equals(id, endpoint.Id, StringComparison.OrdinalIgnoreCase);
+        capture = player.Listen(id, loopback: true, skipActuators: self);
+        Console.WriteLine($"Source: what the PC plays ({capture.Channels} channels, {capture.SampleRate} Hz{(self ? ", the controller itself" : "")}). Play some music.");
+    }
+    else if (source == "test")
+    {
+        player.PlayTest(seconds > 0 ? seconds : 5);
+        Console.WriteLine("Source: a 40-250 Hz sweep on both actuators.");
+    }
+    // --listen opens the controller's microphone too (diagnostics: both of its sound streams at once).
+    using var listen = args.Contains("--listen") && SenseBridge.Audio.AudioEndpoints.OfController(controller.Path, SenseBridge.Audio.AudioFlow.Capture) is { } heard
+        ? SenseBridge.Audio.AudioCapture.Open(heard.Id, loopback: false)
+        : null;
+    listen?.Start();
+    HapticsProbe? probe = null;
+    if (source == "measure")
+    {
+        var mic = SenseBridge.Audio.AudioEndpoints.OfController(controller.Path, SenseBridge.Audio.AudioFlow.Capture);
+        if (mic is null)
+        {
+            Console.Error.WriteLine("The controller's microphone was not found.");
+            return 2;
+        }
+        var pulses = Option(args, "--pulses") is { } n ? int.Parse(n, CultureInfo.InvariantCulture) : 20;
+        if (Option(args, "--via") == "button")
+        {
+            // A button's click against its input report: what the microphone's own path adds.
+            probe = HapticsProbe.ListenToButtons(controller, mic.Id, pulses);
+            Console.WriteLine($"Press a face button {pulses} times, about a second apart, firmly enough to click.");
+        }
+        else if (Option(args, "--via") == "rumble")
+        {
+            // The same pulses as classic rumble (output reports): what the microphone's own path adds.
+            motors = true;
+            var rumble = controller.GetOutput();
+            probe = HapticsProbe.Start(() =>
+            {
+                rumble.RumbleLeft = rumble.RumbleRight = 255;
+                controller.SetOutput(rumble);
+                Thread.Sleep(40);
+                rumble.RumbleLeft = rumble.RumbleRight = 0;
+                controller.SetOutput(rumble);
+            }, mic.Id, pulses);
+        }
+        else probe = HapticsProbe.Start(HapticsProbe.HapticsPulse(player), mic.Id, pulses);
+        Console.WriteLine($"Pulses on both actuators, heard by '{mic.Name}'. Keep the controller still and the room quiet.");
+    }
+    Console.WriteLine("Press Enter to stop.");
+
+    Console.CancelKeyPress += (_, e) =>
+    {
+        e.Cancel = true;
+        stop.Set();
+    };
+    _ = Task.Run(() =>
+    {
+        Console.ReadLine();
+        stop.Set();
+    });
+    var gone = false;
+    manager.Disconnected += (s, reason) =>
+    {
+        if (s != controller) return;
+        gone = true;
+        Console.WriteLine($"The controller disconnected ({reason}).");
+        stop.Set();
+    };
+    // While sound drives the actuators the motor fields stay unmarked, or the controller ignores the sound (PROTOCOL.md §11).
+    var output = controller.GetOutput();
+    var metrics = new ProcessMetrics();
+    metrics.Sample();
+    var started = Stopwatch.GetTimestamp();
+    var lastPrint = started;
+    var first = true;
+    var rumbleStep = -1;
+    while (!stop.Wait(20))
+    {
+        var elapsed = Stopwatch.GetElapsedTime(started).TotalSeconds;
+        var on = !motors && (source is "rumble" or "measure" || player.Sounding);
+        if (on != output.AudioHaptics || first)
+        {
+            output.AudioHaptics = on;
+            controller.SetOutput(output);
+            first = false;
+        }
+        if (source == "rumble" && (int)elapsed != rumbleStep)
+        {
+            // Heavy, light, both, off: one second each.
+            rumbleStep = (int)elapsed;
+            var (heavy, light) = ((int)elapsed % 4) switch { 0 => (255, 0), 1 => (0, 255), 2 => (160, 160), _ => (0, 0) };
+            player.SetRumble((byte)heavy, (byte)light);
+            Console.WriteLine($"Rumble: heavy {heavy}, light {light}");
+        }
+        if (Stopwatch.GetElapsedTime(lastPrint).TotalSeconds >= 1)
+        {
+            lastPrint = Stopwatch.GetTimestamp();
+            var t = player.TakeStats();
+            var p = metrics.Sample();
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"L {t.PeakLeft:0.00} R {t.PeakRight:0.00}  latency {t.LatencyMs:0.0} ms (source {player.SourceDelayMs:0.0}, device {player.PendingMs:0.0})  underruns {t.Underruns}  dropped {t.Dropped}  {(t.Sounding ? "sound" : "quiet")}  CPU {p.CpuPercent:0.0} %"));
+        }
+        if (seconds > 0 && elapsed >= seconds || probe is { Done: true }) break;
+    }
+    capture?.Dispose();
+    if (probe is not null)
+    {
+        probe.Dispose();
+        var r = probe.Results.Order().ToArray();
+        Console.WriteLine(r.Length == 0
+            ? $"The microphone heard none of the pulses (loudest sample {probe.Loudest:0.000}). Is it muted?"
+            : string.Create(CultureInfo.InvariantCulture,
+                $"Pulse → actuators heard: {r.Length} pulses, min {r[0]:0.0} ms, median {r[r.Length / 2]:0.0} ms, max {r[^1]:0.0} ms; missed {probe.Missed}; loudest {probe.Loudest:0.00}."));
+    }
+    if (gone) return 2;
+    output.AudioHaptics = false;
+    controller.SetOutput(output);
+    return 0;
+}
+
 // What Windows reports through XInput for slots 1–4, as it changes, until Ctrl+C.
 static int XInputWatch()
 {
@@ -261,6 +425,9 @@ static int Help()
                                                the real one with HidHide). The DualSense prints its sound
                                                each second and records it with --wav
           xinput                               Watch what Windows sees through XInput (slots 1-4)
+          haptics [system|test|rumble]         Haptics from sound on a wired DualSense: what the PC plays,
+                  [--seconds N] [--gain G]     a test sweep, or classic rumble played on the actuators.
+                                               Prints levels, latency and CPU each second
           diag [FILE.zip]                      Save a diagnostics zip (personal data masked, nothing is sent)
           bt-check                             Can this PC use a DualSense over Bluetooth? (radios, versions,
                                                gaming dongles that hide the controller)
