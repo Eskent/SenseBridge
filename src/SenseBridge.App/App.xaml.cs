@@ -32,6 +32,7 @@ public partial class App : Application, IDisposable
     private bool _reopening;
     private string[] _args = [];
     private DispatcherTimer? _contrastCheck;
+    private bool _windowShown;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -127,6 +128,7 @@ public partial class App : Application, IDisposable
 
         MainWindow = window;
         window.Show();
+        _windowShown = true;
         _instance.Listen(() => Dispatcher.BeginInvoke(window.BringToFront));
         _client.ActivateRequested += () => Dispatcher.BeginInvoke(window.BringToFront);
         _client.Disconnected += () => Dispatcher.BeginInvoke(() =>
@@ -199,16 +201,23 @@ public partial class App : Application, IDisposable
             report is null ? Loc.F("App.CrashNoReport", e.Exception.Message) : Loc.F("App.Crash", e.Exception.Message, AppLog.Masker.Mask(report)),
             "SenseBridge", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
+        // A crash before the window showed leaves nothing to run: quit instead of staying alive without a window.
+        if (!_windowShown) Shutdown(1);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         if (_host is not null)
         {
-            _host.Services.GetService<LightingViewModel>()?.Dispose(); // saves a pending lighting change
-            _host.Services.GetService<LabViewModel>()?.Dispose();
-            _host.Services.GetService<ShellViewModel>()?.Dispose();
-            _host.Services.GetService<AccentService>()?.Dispose();
+            // Only what the window created: asking for a service here would build it, and after a startup crash
+            // building it may fail again.
+            if (_windowShown)
+            {
+                _host.Services.GetService<LightingViewModel>()?.Dispose(); // saves a pending lighting change
+                _host.Services.GetService<LabViewModel>()?.Dispose();
+                _host.Services.GetService<ShellViewModel>()?.Dispose();
+                _host.Services.GetService<AccentService>()?.Dispose();
+            }
             _host.StopAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
             _host.Dispose();
         }
