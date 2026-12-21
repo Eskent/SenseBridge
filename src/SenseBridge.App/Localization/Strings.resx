@@ -1342,9 +1342,6 @@ The crash report could not be saved.</value>
   <data name="Nav.triggers" xml:space="preserve">
     <value>Triggers</value>
   </data>
-  <data name="Nav.triggers.Blurb" xml:space="preserve">
-    <value>A large L2/R2 view with effect zones and a force graph, effect cards with presets, and a live preview on the controller. Until then, triggers can be tried in Lab.</value>
-  </data>
   <data name="Nav.virtual" xml:space="preserve">
     <value>Virtual devices</value>
   </data>
@@ -1974,6 +1971,69 @@ The crash report could not be saved.</value>
   </data>
   <data name="Trigger.Param.strength" xml:space="preserve">
     <value>Strength</value>
+  </data>
+  <data name="Triggers.Chart" xml:space="preserve">
+    <value>The effect along the trigger's travel</value>
+  </data>
+  <data name="Triggers.ChartHint" xml:space="preserve">
+    <value>Solid bars resist, light bars vibrate; from released on the left to fully pulled on the right.</value>
+  </data>
+  <data name="Triggers.ForProfile" xml:space="preserve">
+    <value>Triggers of the profile “{0}”.</value>
+  </data>
+  <data name="Triggers.Legend" xml:space="preserve">
+    <value>Solid: resistance · light: vibration · the line below follows your trigger.</value>
+  </data>
+  <data name="Triggers.Mode" xml:space="preserve">
+    <value>Effect</value>
+  </data>
+  <data name="Triggers.Note" xml:space="preserve">
+    <value>Games with DualSense support set their own effects through the virtual DualSense; these come back when the game lets go. The Lab's trigger editor tries effects without saving them.</value>
+  </data>
+  <data name="Triggers.Position" xml:space="preserve">
+    <value>Where the trigger is now</value>
+  </data>
+  <data name="Triggers.Preset.bow" xml:space="preserve">
+    <value>Bow</value>
+  </data>
+  <data name="Triggers.Preset.brake" xml:space="preserve">
+    <value>Brake</value>
+  </data>
+  <data name="Triggers.Preset.engine" xml:space="preserve">
+    <value>Engine</value>
+  </data>
+  <data name="Triggers.Preset.galloping" xml:space="preserve">
+    <value>Galloping</value>
+  </data>
+  <data name="Triggers.Preset.heavy" xml:space="preserve">
+    <value>Heavy resistance</value>
+  </data>
+  <data name="Triggers.Preset.light" xml:space="preserve">
+    <value>Light resistance</value>
+  </data>
+  <data name="Triggers.Preset.machinegun" xml:space="preserve">
+    <value>Machine gun</value>
+  </data>
+  <data name="Triggers.Preset.none" xml:space="preserve">
+    <value>No resistance</value>
+  </data>
+  <data name="Triggers.Preset.pistol" xml:space="preserve">
+    <value>Pistol</value>
+  </data>
+  <data name="Triggers.Presets" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="Triggers.Pulled" xml:space="preserve">
+    <value>Pulled</value>
+  </data>
+  <data name="Triggers.Released" xml:space="preserve">
+    <value>Released</value>
+  </data>
+  <data name="Triggers.Subtitle" xml:space="preserve">
+    <value>Resistance and vibration in L2 and R2 while no game sets its own.</value>
+  </data>
+  <data name="Triggers.Travel" xml:space="preserve">
+    <value>Travel</value>
   </data>
   <data name="Zone.Bow" xml:space="preserve">
     <value>Bow</value>

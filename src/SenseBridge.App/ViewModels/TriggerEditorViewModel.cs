@@ -21,6 +21,16 @@ public sealed partial class TriggerParamViewModel(TriggerParam param, Action cha
     public void RefreshName() => OnPropertyChanged(nameof(Name));
 }
 
+/// <summary>One zone of a trigger's travel as the force chart draws it: a bar of resistance or of vibration.</summary>
+public sealed partial class TriggerZoneItem : ObservableObject
+{
+    /// <summary>Bar height for resistance (0 when the zone vibrates), 0–1.</summary>
+    [ObservableProperty] private double _solid;
+
+    /// <summary>Bar height for vibration, 0–1.</summary>
+    [ObservableProperty] private double _vibration;
+}
+
 /// <summary>Mode + parameters for one trigger; produces the 11-byte effect block.</summary>
 public sealed partial class TriggerEditorViewModel : ObservableObject
 {
@@ -29,6 +39,7 @@ public sealed partial class TriggerEditorViewModel : ObservableObject
     public TriggerEditorViewModel(string name)
     {
         Name = name;
+        for (var i = 0; i < 10; i++) Zones.Add(new TriggerZoneItem());
         _selectedMode = TriggerMode.All[0];
         Loc.Changed += () =>
         {
@@ -40,6 +51,12 @@ public sealed partial class TriggerEditorViewModel : ObservableObject
     public string Name { get; }
     public IReadOnlyList<TriggerMode> Modes { get; } = TriggerMode.All;
     public ObservableCollection<TriggerParamViewModel> Parameters { get; } = [];
+
+    /// <summary>The effect along the travel, zone 0 (released) to 9 (pulled fully).</summary>
+    public ObservableCollection<TriggerZoneItem> Zones { get; } = [];
+
+    /// <summary>The parameter values as the profile stores them.</summary>
+    public int[] Values => [.. Parameters.Select(p => (int)Math.Round(p.Value))];
     public TriggerEffect Effect { get; private set; } = TriggerEffect.Off;
 
     /// <summary>Raised when <see cref="Effect"/> changed because the user edited something.</summary>
@@ -65,7 +82,13 @@ public sealed partial class TriggerEditorViewModel : ObservableObject
     private void Apply()
     {
         if (_loading) return;
-        var values = Parameters.Select(p => (int)Math.Round(p.Value)).ToArray();
+        var values = Values;
+        var zones = SelectedMode.Def.Zones(values);
+        for (var i = 0; i < Zones.Count && i < zones.Length; i++)
+        {
+            Zones[i].Solid = zones[i].Vibrates ? 0 : zones[i].Force;
+            Zones[i].Vibration = zones[i].Vibrates ? zones[i].Force : 0;
+        }
         var effect = TriggerEffect.Off;
         if (!SelectedMode.Build(ref effect, values))
         {
@@ -74,7 +97,23 @@ public sealed partial class TriggerEditorViewModel : ObservableObject
         }
         Effect = effect;
         BytesText = Hex(effect);
-        EffectChanged?.Invoke();
+        if (!_silent) EffectChanged?.Invoke();
+    }
+
+    private bool _silent;
+
+    /// <summary>Shows a stored effect (a profile's) without raising <see cref="EffectChanged"/>. Unknown modes show as off.</summary>
+    public void Load(string? mode, IReadOnlyList<int>? values)
+    {
+        _silent = true;
+        SelectedMode = Modes.FirstOrDefault(m => m.Id == mode) ?? Modes[0];
+        Rebuild();
+        _loading = true;
+        for (var i = 0; i < Parameters.Count && values is not null && i < values.Count; i++)
+            Parameters[i].Value = Math.Clamp(values[i], Parameters[i].Min, Parameters[i].Max);
+        _loading = false;
+        Apply();
+        _silent = false;
     }
 
     /// <summary>Shows an effect that came from the controller state without raising <see cref="EffectChanged"/>.</summary>

@@ -1342,9 +1342,6 @@
   <data name="Nav.triggers" xml:space="preserve">
     <value>Тригери</value>
   </data>
-  <data name="Nav.triggers.Blurb" xml:space="preserve">
-    <value>Великий вигляд L2/R2 із зонами ефектів і графіком сили, картки ефектів із пресетами та попередній перегляд наживо на контролері. А поки тригери можна спробувати в лабораторії.</value>
-  </data>
   <data name="Nav.virtual" xml:space="preserve">
     <value>Емуляція</value>
   </data>
@@ -1974,6 +1971,69 @@
   </data>
   <data name="Trigger.Param.strength" xml:space="preserve">
     <value>Сила</value>
+  </data>
+  <data name="Triggers.Chart" xml:space="preserve">
+    <value>Ефект уздовж ходу тригера</value>
+  </data>
+  <data name="Triggers.ChartHint" xml:space="preserve">
+    <value>Суцільні стовпчики — опір, світлі — вібрація; від відпущеного ліворуч до повністю натиснутого праворуч.</value>
+  </data>
+  <data name="Triggers.ForProfile" xml:space="preserve">
+    <value>Тригери профілю «{0}».</value>
+  </data>
+  <data name="Triggers.Legend" xml:space="preserve">
+    <value>Суцільні — опір · світлі — вібрація · смужка внизу йде за вашим тригером.</value>
+  </data>
+  <data name="Triggers.Mode" xml:space="preserve">
+    <value>Ефект</value>
+  </data>
+  <data name="Triggers.Note" xml:space="preserve">
+    <value>Ігри з підтримкою DualSense задають власні ефекти через віртуальний DualSense; ці повертаються, коли гра їх відпускає. Редактор тригерів у «Лабораторії» пробує ефекти без збереження.</value>
+  </data>
+  <data name="Triggers.Position" xml:space="preserve">
+    <value>Де зараз тригер</value>
+  </data>
+  <data name="Triggers.Preset.bow" xml:space="preserve">
+    <value>Лук</value>
+  </data>
+  <data name="Triggers.Preset.brake" xml:space="preserve">
+    <value>Гальмо</value>
+  </data>
+  <data name="Triggers.Preset.engine" xml:space="preserve">
+    <value>Двигун</value>
+  </data>
+  <data name="Triggers.Preset.galloping" xml:space="preserve">
+    <value>Галоп</value>
+  </data>
+  <data name="Triggers.Preset.heavy" xml:space="preserve">
+    <value>Сильний опір</value>
+  </data>
+  <data name="Triggers.Preset.light" xml:space="preserve">
+    <value>Легкий опір</value>
+  </data>
+  <data name="Triggers.Preset.machinegun" xml:space="preserve">
+    <value>Кулемет</value>
+  </data>
+  <data name="Triggers.Preset.none" xml:space="preserve">
+    <value>Без опору</value>
+  </data>
+  <data name="Triggers.Preset.pistol" xml:space="preserve">
+    <value>Пістолет</value>
+  </data>
+  <data name="Triggers.Presets" xml:space="preserve">
+    <value>Готові ефекти</value>
+  </data>
+  <data name="Triggers.Pulled" xml:space="preserve">
+    <value>Натиснуто</value>
+  </data>
+  <data name="Triggers.Released" xml:space="preserve">
+    <value>Відпущено</value>
+  </data>
+  <data name="Triggers.Subtitle" xml:space="preserve">
+    <value>Опір і вібрація L2 та R2, поки гра не задає власні.</value>
+  </data>
+  <data name="Triggers.Travel" xml:space="preserve">
+    <value>Хід</value>
   </data>
   <data name="Zone.Bow" xml:space="preserve">
     <value>Лук</value>

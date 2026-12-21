@@ -143,7 +143,7 @@ public sealed partial class LocalizationTests
             if (m.Groups[2].Success) used.Add($"Nav.{m.Groups[1].Value}.Blurb");
         }
         used.UnionWith(Swatch().Matches(Read("SenseBridge.App/ViewModels/LightingViewModel.cs")).Select(m => $"Swatch.{m.Groups[1].Value}"));
-        var modes = Read("SenseBridge.App/TriggerModes.cs");
+        var modes = Read("SenseBridge.Core/Triggers/TriggerModes.cs");
         used.UnionWith(TriggerMode().Matches(modes).Select(m => $"Trigger.Mode.{m.Groups[1].Value}"));
         used.UnionWith(TriggerParam().Matches(modes).Select(m => $"Trigger.Param.{m.Groups[1].Value}"));
 
@@ -177,6 +177,7 @@ public sealed partial class LocalizationTests
             used.Add($"Haptics.Source.{source}.Hint");
         }
         used.UnionWith(Enum.GetNames<SenseBridge.Settings.SoundOutput>().Select(n => $"Sound.Output.{n}"));
+        used.UnionWith(TriggerPreset().Matches(Read("SenseBridge.App/ViewModels/TriggersViewModel.cs")).Select(m => $"Triggers.Preset.{m.Groups[1].Value}"));
         var haptics = Read("SenseBridge.App/ViewModels/HapticsViewModel.cs");
         used.UnionWith(HapticsBuffer().Matches(haptics).Select(m => $"Haptics.Buffer.{m.Groups[1].Value}"));
         used.UnionWith(HapticsStatus().Matches(haptics).Select(m => $"Haptics.Status.{m.Groups[1].Value}"));
@@ -209,6 +210,9 @@ public sealed partial class LocalizationTests
 
     [GeneratedRegex(@"new\(""(\w+)"", \d+\)")]
     private static partial Regex HapticsBuffer();
+
+    [GeneratedRegex(@"new\(""(\w+)"", ""\w+"", \[")]
+    private static partial Regex TriggerPreset();
 
     [GeneratedRegex(@"=> ""([A-Z]\w+)"",")]
     private static partial Regex HapticsStatus();
