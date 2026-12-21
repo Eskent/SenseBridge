@@ -328,13 +328,33 @@ public sealed class MappingTests
             p.LeftStick = new StickMapping { DeadZone = 0.1, Curve = 1.6 };
             p.RightStick = new StickMapping { Output = StickOutput.Mouse };
             p.LeftTrigger = new TriggerMapping { DeadZone = 0.1 };
+            p.Gyro = new GyroMapping { Output = GyroOutput.Mouse, Activation = GyroActivation.Toggle, Button = "R2", Acceleration = 1 };
+            p.Touchpad = new TouchpadMapping { Mode = TouchpadMode.Mouse };
+            p.Macros =
+            [
+                new Macro
+                {
+                    Id = "m",
+                    RepeatWhileHeld = true,
+                    Steps =
+                    [
+                        new MacroStep { Kind = MacroStepKind.KeyDown, Key = "Q" },
+                        new MacroStep { Kind = MacroStepKind.Wait, Ms = 5 },
+                        new MacroStep { Kind = MacroStepKind.KeyUp, Key = "Q" },
+                    ],
+                },
+            ];
+            p.Buttons["Square"] = new ButtonMapping { Action = MapAction.Macro, Macro = "m" };
         });
         var engine = new MappingEngine(new NullInjector(), new NullSwitcher());
         var states = new ControllerState[4];
         for (var i = 0; i < states.Length; i++)
         {
             states[i] = Neutral();
-            states[i].Buttons = (i & 1) == 0 ? Buttons.Cross | Buttons.R1 | Buttons.L3 | Buttons.DpadDown : Buttons.None;
+            states[i].Buttons = (i & 1) == 0 ? Buttons.Cross | Buttons.R1 | Buttons.L3 | Buttons.DpadDown | Buttons.Square | Buttons.Touchpad : Buttons.None;
+            states[i].Gyro = new Vector3S { X = 10 * i, Y = -20 * i };
+            states[i].R2 = (byte)(i * 80);
+            states[i].Touch0 = new TouchPoint { Active = i < 3, Id = 1, X = (ushort)(400 * i), Y = (ushort)(100 * i) };
             states[i].LeftX = (byte)(60 * i);
             states[i].RightY = (byte)(255 - 50 * i);
             states[i].L2 = (byte)(70 * i);
@@ -359,6 +379,157 @@ public sealed class MappingTests
     private sealed class NullSwitcher : IProfileSwitcher
     {
         public void Request(ProfileRequest kind, string? profileId) { }
+    }
+
+    // ── Gyro, touchpad, macros ─────────────────────────────────────────────
+
+    [Fact]
+    public void TurningMovesThePointerOnlyWhileTheButtonIsHeld()
+    {
+        var profile = Compile(p => p.Gyro = new GyroMapping
+        {
+            Output = GyroOutput.Mouse,
+            Activation = GyroActivation.WhileHeld,
+            Button = "L2",
+            Sensitivity = 10,
+            DeadZone = 1,
+        });
+        var output = new Recorder();
+        var engine = new MappingEngine(output);
+        var turning = Neutral();
+        turning.Gyro = new Vector3S { Y = 50 }; // turning left at 50 deg/s
+
+        for (var i = 0; i < 25; i++) Map(engine, profile, turning); // not held: nothing
+        Assert.Empty(output.Events);
+
+        turning.L2 = 255;
+        for (var i = 0; i < 25; i++) Map(engine, profile, turning); // 100 ms at 50 deg/s and 10 px/deg: 50 px left
+        var dx = output.Events.Sum(e => int.Parse(e.Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture));
+        Assert.InRange(dx, -52, -46);
+
+        output.Events.Clear();
+        var drift = Neutral();
+        drift.L2 = 255;
+        drift.Gyro = new Vector3S { Y = 0.6f, X = 0.3f }; // inside the dead zone
+        for (var i = 0; i < 50; i++) Map(engine, profile, drift);
+        Assert.Empty(output.Events);
+    }
+
+    [Fact]
+    public void GyroOnAStickAddsToIt()
+    {
+        var profile = Compile(p => p.Gyro = new GyroMapping { Output = GyroOutput.RightStick, Sensitivity = 10 });
+        var s = Neutral();
+        s.Gyro = new Vector3S { X = 15 }; // tilting up: 150 of 300, half a stick up
+        var mapped = Map(new MappingEngine(new Recorder()), profile, s);
+        Assert.InRange(mapped.RightY, 60, 68);
+        Assert.Equal(128, mapped.RightX);
+    }
+
+    [Fact]
+    public void TheTouchpadCanBeAMouse()
+    {
+        var profile = Compile(p => p.Touchpad = new TouchpadMapping { Mode = TouchpadMode.Mouse, Sensitivity = 0.5 });
+        var output = new Recorder();
+        var engine = new MappingEngine(output);
+        var s = Neutral();
+        s.Touch0 = new TouchPoint { Active = true, Id = 3, X = 1000, Y = 500 };
+        Map(engine, profile, s);
+        s.Touch0.X = 1100;
+        s.Touch0.Y = 460;
+        Map(engine, profile, s);
+        Assert.Equal(["move 50 -20"], output.Events);
+
+        s.Buttons = Buttons.Touchpad;
+        var mapped = Map(engine, profile, s);
+        Assert.Equal(Buttons.None, mapped.Buttons & Buttons.Touchpad); // the game does not get the click too
+        s.Buttons = Buttons.None;
+        Map(engine, profile, s);
+        Assert.Equal(["move 50 -20", "down Left", "up Left"], output.Events);
+    }
+
+    [Fact]
+    public void ATouchpadClickDoesWhatItsZoneSays()
+    {
+        var profile = Compile(p => p.Touchpad = new TouchpadMapping
+        {
+            Mode = TouchpadMode.Zones,
+            Zones = { ["Left"] = new ButtonMapping { Action = MapAction.Gamepad, Button = "Create" } },
+        });
+        var engine = new MappingEngine(new Recorder());
+        var s = Neutral();
+        s.Buttons = Buttons.Touchpad;
+        s.Touch0 = new TouchPoint { Active = true, X = 300, Y = 500 };
+        Assert.Equal(Buttons.Create, Map(engine, profile, s).Buttons);
+
+        s.Buttons = Buttons.None;
+        Map(engine, profile, s);
+        s.Buttons = Buttons.Touchpad;
+        s.Touch0.X = 1500; // the right half has no action: it stays a touchpad click
+        Assert.Equal(Buttons.Touchpad, Map(engine, profile, s).Buttons);
+    }
+
+    [Fact]
+    public void AMacroPlaysItsStepsWithPausesAndLetsGo()
+    {
+        var profile = Compile(p =>
+        {
+            p.Macros =
+            [
+                new Macro
+                {
+                    Id = "m1",
+                    Steps =
+                    [
+                        new MacroStep { Kind = MacroStepKind.KeyDown, Key = "LeftShift" },
+                        new MacroStep { Kind = MacroStepKind.KeyDown, Key = "A" },
+                        new MacroStep { Kind = MacroStepKind.KeyUp, Key = "A" },
+                        new MacroStep { Kind = MacroStepKind.Wait, Ms = 20 },
+                        new MacroStep { Kind = MacroStepKind.PadDown, Button = "Cross" },
+                        new MacroStep { Kind = MacroStepKind.Wait, Ms = 20 },
+                    ],
+                },
+            ];
+            p.Buttons["R3"] = new ButtonMapping { Action = MapAction.Macro, Macro = "m1" };
+        });
+        var output = new Recorder();
+        var engine = new MappingEngine(output);
+
+        Map(engine, profile, With(Buttons.R3));
+        Assert.Equal(["down LeftShift", "down A", "up A"], output.Events);
+        var cross = false;
+        for (var i = 0; i < 20; i++) cross |= (Map(engine, profile, With(Buttons.None)).Buttons & Buttons.Cross) != 0;
+
+        Assert.True(cross); // the gamepad press showed up after the pause
+        Assert.Equal(["down LeftShift", "down A", "up A", "up LeftShift"], output.Events); // Shift let go at the end
+        Assert.Equal(Buttons.None, Map(engine, profile, With(Buttons.None)).Buttons);
+    }
+
+    [Fact]
+    public void ARepeatingMacroStopsWhenLetGo()
+    {
+        var profile = Compile(p =>
+        {
+            p.Macros =
+            [
+                new Macro
+                {
+                    Id = "spam",
+                    RepeatWhileHeld = true,
+                    Steps = [new MacroStep { Kind = MacroStepKind.Wheel, Mouse = MouseAction.WheelUp }, new MacroStep { Kind = MacroStepKind.Wait, Ms = 8 }],
+                },
+            ];
+            p.Buttons["L1"] = new ButtonMapping { Action = MapAction.Macro, Macro = "spam" };
+        });
+        var output = new Recorder();
+        var engine = new MappingEngine(output);
+
+        for (var i = 0; i < 25; i++) Map(engine, profile, With(Buttons.L1)); // 100 ms
+        var whileHeld = output.Events.Count;
+        for (var i = 0; i < 25; i++) Map(engine, profile, With(Buttons.None));
+
+        Assert.InRange(whileHeld, 8, 14);
+        Assert.InRange(output.Events.Count - whileHeld, 0, 1); // at most the round already under way
     }
 
     [Fact]

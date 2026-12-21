@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using SenseBridge.Settings;
@@ -51,11 +53,22 @@ public static class ProfileJson
         profile.RightStick ??= new StickMapping();
         profile.LeftTrigger ??= new TriggerMapping();
         profile.RightTrigger ??= new TriggerMapping();
+        profile.Gyro ??= new GyroMapping();
+        profile.Touchpad ??= new TouchpadMapping();
+        profile.Touchpad.Zones ??= [];
+        profile.Macros ??= [];
+        foreach (var macro in profile.Macros) macro.Steps ??= [];
         return profile;
     }
 
-    public static string Write(Profile profile) =>
-        JsonSerializer.Serialize(profile with { SchemaVersion = Profile.CurrentSchemaVersion }, ProfileJsonContext.Default.Profile);
+    /// <summary>Names stay readable in the file, Ukrainian ones too, instead of escape sequences.</summary>
+    public static string Write(Profile profile)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
+            JsonSerializer.Serialize(writer, profile with { SchemaVersion = Profile.CurrentSchemaVersion }, ProfileJsonContext.Default.Profile);
+        return Encoding.UTF8.GetString(stream.ToArray());
+    }
 }
 
 /// <summary>What the host remembers about profiles: the one the user chose, and when each was last used.</summary>

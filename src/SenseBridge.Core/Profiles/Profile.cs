@@ -47,6 +47,13 @@ public sealed record Profile
 
     public TriggerMapping RightTrigger { get; set; } = new();
 
+    public GyroMapping Gyro { get; set; } = new();
+
+    public TouchpadMapping Touchpad { get; set; } = new();
+
+    /// <summary>Sequences a control can play (<see cref="MapAction.Macro"/>).</summary>
+    public List<Macro> Macros { get; set; } = [];
+
     /// <summary>A deep copy (records copy lists and dictionaries by reference).</summary>
     public Profile Copy() => ProfileJson.Parse(ProfileJson.Write(this));
 }
@@ -70,6 +77,9 @@ public enum MapAction
 
     /// <summary>Another profile, while held or until switched back.</summary>
     Profile,
+
+    /// <summary>A recorded or written sequence of keys, mouse and gamepad presses with pauses.</summary>
+    Macro,
 }
 
 /// <summary>When a mapped action is on.</summary>
@@ -109,6 +119,9 @@ public sealed record ButtonMapping
 
     /// <summary>For <see cref="MapAction.Profile"/>: the profile id.</summary>
     public string? Profile { get; set; }
+
+    /// <summary>For <see cref="MapAction.Macro"/>: the macro's id in this profile.</summary>
+    public string? Macro { get; set; }
 }
 
 /// <summary>Where a stick goes.</summary>
@@ -155,6 +168,145 @@ public sealed record StickMapping
 
     /// <summary>For <see cref="StickOutput.Mouse"/>: pointer speed at full tilt, pixels per second (100–5000).</summary>
     public double MouseSpeed { get; set; } = 1200;
+}
+
+/// <summary>Where turning the controller goes.</summary>
+public enum GyroOutput
+{
+    Off = 0,
+    Mouse,
+    RightStick,
+    LeftStick,
+}
+
+/// <summary>When the gyro moves anything.</summary>
+public enum GyroActivation
+{
+    Always = 0,
+
+    /// <summary>While <see cref="GyroMapping.Button"/> is held (aim with L2, for example).</summary>
+    WhileHeld,
+
+    /// <summary>Each press of <see cref="GyroMapping.Button"/> turns it on or off.</summary>
+    Toggle,
+}
+
+/// <summary>Turning the controller as a mouse or a stick (SPEC §10.7). Turning left moves left; tilting up moves up.</summary>
+public sealed record GyroMapping
+{
+    public GyroOutput Output { get; set; }
+
+    public GyroActivation Activation { get; set; }
+
+    /// <summary>The control for <see cref="GyroActivation.WhileHeld"/> and <see cref="GyroActivation.Toggle"/>.</summary>
+    public string Button { get; set; } = "L2";
+
+    /// <summary>Mouse: pixels per degree turned (1–60). Stick: how fast a turn tilts it fully (same scale).</summary>
+    public double Sensitivity { get; set; } = 12;
+
+    /// <summary>0–2: quick turns go further than slow ones, so aim stays fine and flicks reach far.</summary>
+    public double Acceleration { get; set; }
+
+    /// <summary>Turning slower than this (degrees per second, 0–10) is ignored: hand tremor and drift.</summary>
+    public double DeadZone { get; set; } = 0.5;
+
+    public bool InvertX { get; set; }
+
+    public bool InvertY { get; set; }
+}
+
+/// <summary>What the touchpad does besides its click.</summary>
+public enum TouchpadMode
+{
+    /// <summary>Games get the touches (DualShock 4); the click is a button.</summary>
+    Default = 0,
+
+    /// <summary>A finger moves the pointer; the click is a left click, with two fingers a right click.</summary>
+    Mouse,
+
+    /// <summary>The click does what the zone under the finger says.</summary>
+    Zones,
+}
+
+/// <summary>The touchpad's click zones by layout.</summary>
+public static class TouchZones
+{
+    public static IReadOnlyList<string> Halves { get; } = ["Left", "Right"];
+
+    public static IReadOnlyList<string> Quadrants { get; } = ["TopLeft", "TopRight", "BottomLeft", "BottomRight"];
+
+    public static bool InLayout(string zone, TouchZoneLayout layout) =>
+        (layout == TouchZoneLayout.Halves ? Halves : Quadrants).Contains(zone);
+}
+
+public enum TouchZoneLayout
+{
+    /// <summary>Left and right.</summary>
+    Halves = 0,
+
+    /// <summary>Four corners.</summary>
+    Quadrants,
+}
+
+public sealed record TouchpadMapping
+{
+    public TouchpadMode Mode { get; set; }
+
+    /// <summary>Mouse: pointer pixels per touchpad unit (the pad is 1920 units wide), 0.1–3.</summary>
+    public double Sensitivity { get; set; } = 0.6;
+
+    public TouchZoneLayout Layout { get; set; }
+
+    /// <summary>Zone name ("Left", "Right" or "TopLeft", "TopRight", "BottomLeft", "BottomRight") → what its click does.</summary>
+    public Dictionary<string, ButtonMapping> Zones { get; set; } = [];
+}
+
+public enum MacroStepKind
+{
+    KeyDown = 0,
+    KeyUp,
+    MouseDown,
+    MouseUp,
+    Wheel,
+
+    /// <summary>A virtual controller button goes down (it stays down until its PadUp or the macro ends).</summary>
+    PadDown,
+    PadUp,
+    Wait,
+}
+
+/// <summary>One step of a macro.</summary>
+public sealed record MacroStep
+{
+    public MacroStepKind Kind { get; set; }
+
+    /// <summary>KeyDown, KeyUp: a <see cref="Mapping.KeyCatalog"/> name.</summary>
+    public string? Key { get; set; }
+
+    /// <summary>MouseDown, MouseUp (buttons) and Wheel (WheelUp, WheelDown).</summary>
+    public MouseAction? Mouse { get; set; }
+
+    /// <summary>PadDown, PadUp: a gamepad button by DualSense name.</summary>
+    public string? Button { get; set; }
+
+    /// <summary>Wait: milliseconds (1–10000).</summary>
+    public int Ms { get; set; }
+}
+
+/// <summary>A sequence a control plays: everything it pressed is let go at the end.</summary>
+public sealed record Macro
+{
+    /// <summary>Steps past this are left out when the macro runs.</summary>
+    public const int MaxSteps = 64;
+
+    public string Id { get; set; } = "";
+
+    public string Name { get; set; } = "";
+
+    public List<MacroStep> Steps { get; set; } = [];
+
+    /// <summary>Plays again and again while its control is held; otherwise once per press.</summary>
+    public bool RepeatWhileHeld { get; set; }
 }
 
 public sealed record TriggerMapping

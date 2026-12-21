@@ -45,6 +45,14 @@ public sealed class ProfileTests : IDisposable
     }
 
     [Fact]
+    public void NamesStayReadableInTheFile()
+    {
+        var store = Store();
+        store.Save("p-uk", new Profile { Name = "Гонки" });
+        Assert.Contains("\"name\": \"Гонки\"", File.ReadAllText(store.PathOf("p-uk")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AMinimalHandWrittenFileLoads()
     {
         var store = Store();

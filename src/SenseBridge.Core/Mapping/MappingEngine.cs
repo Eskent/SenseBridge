@@ -29,20 +29,35 @@ public interface IProfileSwitcher
 /// report, so it allocates nothing; one instance per controller, not thread-safe.
 /// <para>No stuck keys: when the profile changes everything this engine holds is released, and every control still
 /// held is ignored until it is let go, so the new profile never acts on half a press.</para>
+/// <para>Gyro and touchpad as a mouse, touchpad click zones and macros run here too, timed by the reports
+/// (a USB DualSense reports every 4 ms).</para>
 /// </summary>
 public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switcher = null)
 {
     private const int MaxBindings = 32;
     private const double WheelDelayMs = 350, WheelRepeatMs = 80, MaxStepMs = 50;
 
+    /// <summary>Gyro to stick: this many "pixels per second" at the chosen sensitivity tilt the stick fully.</summary>
+    private const float GyroFullTilt = 300;
+
     private readonly bool[] _on = new bool[MaxBindings];
     private readonly bool[] _toggled = new bool[MaxBindings];
     private readonly long[] _wheelNext = new long[MaxBindings];
+    private readonly bool[] _macroRunning = new bool[MaxBindings];
+    private readonly int[] _macroStep = new int[MaxBindings];
+    private readonly long[] _macroNext = new long[MaxBindings];
+    private readonly ulong[] _macroDown = new ulong[MaxBindings];
+    private readonly Buttons[] _macroPad = new Buttons[MaxBindings];
     private CompiledProfile _profile = CompiledProfile.Identity;
-    private Buttons _previous, _latched, _holdSource;
+    private Buttons _previous, _latched, _holdSource, _zoneHeld;
     private float _mouseX, _mouseY;
     private long _lastTimestamp;
     private bool _started;
+    private bool _gyroOn, _gyroButtonWas;
+    private bool _touching, _touchClick;
+    private byte _touchId;
+    private ushort _touchX, _touchY;
+    private MouseAction _touchButton;
 
     public CompiledProfile Profile => _profile;
 
@@ -58,6 +73,7 @@ public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switc
         _lastTimestamp = timestamp;
 
         var pressed = Pressed(p, input);
+        if (p.Touch.Mode == TouchpadMode.Zones) pressed = Zones(p, input, pressed);
         _latched &= pressed;
         var effective = pressed & ~_latched;
 
@@ -78,8 +94,11 @@ public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switc
         for (var i = 0; i < bindings.Length && i < MaxBindings; i++)
             Apply(i, bindings[i], p, input, effective, ref mapped, timestamp);
         _previous = effective;
+        RunMacros(bindings, ref mapped, timestamp);
 
         Sticks(p, input, ref mapped, dtMs);
+        Gyro(p, input, pressed, ref mapped, dtMs);
+        if (p.Touch.Mode == TouchpadMode.Mouse) TouchMouse(p, input, effective, ref mapped);
     }
 
     /// <summary>Lets go of every key and mouse button this engine holds (profile change, disconnect, exit).</summary>
@@ -89,8 +108,13 @@ public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switc
         for (var i = 0; i < bindings.Length && i < MaxBindings; i++)
         {
             if (_on[i]) Release(bindings[i]);
+            if (_macroRunning[i]) StopMacro(i, bindings[i]);
             _on[i] = _toggled[i] = false;
         }
+        if (_touchClick) output.MouseButton(_touchButton, false);
+        _touchClick = _touching = false;
+        _gyroOn = _gyroButtonWas = false;
+        _zoneHeld = Buttons.None;
         _mouseX = _mouseY = 0;
     }
 
@@ -161,6 +185,15 @@ public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switc
                 }
                 else Release(b);
                 break;
+            case MapAction.Macro when b.Macro is { } macro:
+                // Starts on a press; a toggle or a repeating macro keeps going while it is on.
+                if (on && !_on[i] && !_macroRunning[i])
+                {
+                    _macroRunning[i] = true;
+                    _macroStep[i] = 0;
+                    _macroNext[i] = timestamp;
+                }
+                break;
             case MapAction.Mouse:
                 if (b.Mouse is MouseAction.WheelUp or MouseAction.WheelDown)
                 {
@@ -188,6 +221,223 @@ public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switc
             output.MouseButton(b.Mouse, false);
         }
     }
+
+    // ── Macros ─────────────────────────────────────────────────────────────
+
+    private void RunMacros(Binding[] bindings, ref ControllerState mapped, long timestamp)
+    {
+        for (var i = 0; i < bindings.Length && i < MaxBindings; i++)
+        {
+            if (!_macroRunning[i] || bindings[i].Macro is not { } macro) continue;
+            var ops = macro.Ops;
+            while (_macroRunning[i] && timestamp >= _macroNext[i])
+            {
+                if (_macroStep[i] >= ops.Length)
+                {
+                    // The end: let go of what it pressed, then play again only while it is still wanted.
+                    var again = _on[i] && (macro.Repeat || bindings[i].Activation == Activation.Toggle);
+                    StopMacro(i, bindings[i]);
+                    if (again)
+                    {
+                        _macroRunning[i] = true;
+                        _macroStep[i] = 0;
+                        _macroNext[i] = timestamp + Stopwatch.Frequency / 1000; // at least a millisecond between rounds
+                    }
+                    break;
+                }
+                var step = _macroStep[i]++;
+                var op = ops[step];
+                switch (op.Kind)
+                {
+                    case MacroStepKind.KeyDown:
+                        output.Key(op.Key, true);
+                        _macroDown[i] |= 1UL << step;
+                        break;
+                    case MacroStepKind.KeyUp:
+                        output.Key(op.Key, false);
+                        ClearDown(i, ops, MacroStepKind.KeyDown, op);
+                        break;
+                    case MacroStepKind.MouseDown:
+                        output.MouseButton(op.Mouse, true);
+                        _macroDown[i] |= 1UL << step;
+                        break;
+                    case MacroStepKind.MouseUp:
+                        output.MouseButton(op.Mouse, false);
+                        ClearDown(i, ops, MacroStepKind.MouseDown, op);
+                        break;
+                    case MacroStepKind.Wheel:
+                        output.Wheel(op.Mouse == MouseAction.WheelUp ? 1 : -1);
+                        break;
+                    case MacroStepKind.PadDown:
+                        _macroPad[i] |= op.Pad;
+                        break;
+                    case MacroStepKind.PadUp:
+                        _macroPad[i] &= ~op.Pad;
+                        break;
+                    case MacroStepKind.Wait:
+                        _macroNext[i] = timestamp + (long)op.Ms * Stopwatch.Frequency / 1000;
+                        break;
+                }
+            }
+            var pad = _macroPad[i];
+            if (pad == Buttons.None) continue;
+            mapped.Buttons |= pad;
+            if ((pad & Buttons.L2) != 0) mapped.L2 = 255;
+            if ((pad & Buttons.R2) != 0) mapped.R2 = 255;
+        }
+    }
+
+    /// <summary>A key or mouse button let go by the macro itself: its earlier presses are no longer held.</summary>
+    private void ClearDown(int i, MacroOp[] ops, MacroStepKind downKind, in MacroOp up)
+    {
+        var down = _macroDown[i];
+        for (var j = 0; down != 0 && j < ops.Length; j++)
+        {
+            if ((down & (1UL << j)) == 0 || ops[j].Kind != downKind) continue;
+            if (downKind == MacroStepKind.KeyDown ? ops[j].Key == up.Key : ops[j].Mouse == up.Mouse) down &= ~(1UL << j);
+        }
+        _macroDown[i] = down;
+    }
+
+    /// <summary>Ends a macro and lets go of every key, mouse button and gamepad button it still holds.</summary>
+    private void StopMacro(int i, Binding b)
+    {
+        var down = _macroDown[i];
+        if (down != 0 && b.Macro is { } macro)
+        {
+            var ops = macro.Ops;
+            for (var j = ops.Length - 1; j >= 0; j--)
+            {
+                if ((down & (1UL << j)) == 0) continue;
+                if (ops[j].Kind == MacroStepKind.KeyDown) output.Key(ops[j].Key, false);
+                else if (ops[j].Kind == MacroStepKind.MouseDown) output.MouseButton(ops[j].Mouse, false);
+            }
+        }
+        _macroDown[i] = 0;
+        _macroPad[i] = Buttons.None;
+        _macroRunning[i] = false;
+    }
+
+    // ── Touchpad ───────────────────────────────────────────────────────────
+
+    /// <summary>A touchpad click becomes the zone under the finger, kept until the click ends.</summary>
+    private Buttons Zones(CompiledProfile p, in ControllerState s, Buttons pressed)
+    {
+        if ((pressed & Buttons.Touchpad) == 0)
+        {
+            _zoneHeld = Buttons.None;
+            return pressed;
+        }
+        if (_zoneHeld == Buttons.None)
+        {
+            var zone = ZoneAt(p.Touch.Layout, s.Touch0.Active ? s.Touch0 : s.Touch1);
+            _zoneHeld = (zone & p.ZoneMask) != 0 ? zone : Buttons.Touchpad;
+        }
+        return (pressed & ~Buttons.Touchpad) | _zoneHeld;
+    }
+
+    private static Buttons ZoneAt(TouchZoneLayout layout, in TouchPoint t)
+    {
+        if (!t.Active) return Buttons.None;
+        var right = t.X >= 960;
+        var zones = CompiledProfile.ZoneSources;
+        if (layout == TouchZoneLayout.Halves) return right ? zones[1].Bit : zones[0].Bit;
+        var bottom = t.Y >= 540;
+        return (bottom, right) switch
+        {
+            (false, false) => zones[2].Bit,
+            (false, true) => zones[3].Bit,
+            (true, false) => zones[4].Bit,
+            _ => zones[5].Bit,
+        };
+    }
+
+    /// <summary>One finger moves the pointer; the click is a left click, with two fingers a right click.</summary>
+    private void TouchMouse(CompiledProfile p, in ControllerState s, Buttons effective, ref ControllerState mapped)
+    {
+        var t = s.Touch0;
+        if (t.Active)
+        {
+            if (_touching && t.Id == _touchId)
+            {
+                _mouseX += (t.X - _touchX) * p.Touch.Sensitivity;
+                _mouseY += (t.Y - _touchY) * p.Touch.Sensitivity;
+                MoveMouse();
+            }
+            _touching = true;
+            _touchId = t.Id;
+            (_touchX, _touchY) = (t.X, t.Y);
+        }
+        else _touching = false;
+
+        if (p.TouchpadBound) return; // the click has its own action
+        var down = (effective & Buttons.Touchpad) != 0;
+        if (down && !_touchClick) _touchButton = s.Touch1.Active ? MouseAction.Right : MouseAction.Left;
+        if (down != _touchClick) output.MouseButton(_touchButton, down);
+        _touchClick = down;
+        mapped.Buttons &= ~Buttons.Touchpad;
+    }
+
+    // ── Gyro ───────────────────────────────────────────────────────────────
+
+    /// <summary>Turning left moves left, tilting the far end up moves up (gyro Y is yaw, X is pitch; PROTOCOL.md §3).</summary>
+    private void Gyro(CompiledProfile p, in ControllerState s, Buttons pressed, ref ControllerState mapped, double dtMs)
+    {
+        var g = p.Gyro;
+        if (g.Output == GyroOutput.Off) return;
+        var held = (pressed & g.Button) != 0;
+        if (g.Activation == GyroActivation.Toggle && held && !_gyroButtonWas) _gyroOn = !_gyroOn;
+        _gyroButtonWas = held;
+        var active = g.Activation switch
+        {
+            GyroActivation.WhileHeld => held,
+            GyroActivation.Toggle => _gyroOn,
+            _ => true,
+        };
+        if (!active) return;
+
+        float yaw = s.Gyro.Y, pitch = s.Gyro.X;
+        var speed = MathF.Sqrt(yaw * yaw + pitch * pitch);
+        if (speed <= g.DeadZone) return;
+        var gain = g.Sensitivity * (1 + g.Acceleration * MathF.Min(speed / 180, 1));
+        var x = -yaw * gain;
+        var y = -pitch * gain;
+        if (g.InvertX) x = -x;
+        if (g.InvertY) y = -y;
+
+        if (g.Output == GyroOutput.Mouse)
+        {
+            _mouseX += (float)(x * dtMs / 1000);
+            _mouseY += (float)(y * dtMs / 1000);
+            MoveMouse();
+            return;
+        }
+        // On a stick the gyro adds to what the stick already does.
+        if (g.Output == GyroOutput.RightStick)
+        {
+            mapped.RightX = AddToStick(mapped.RightX, x / GyroFullTilt);
+            mapped.RightY = AddToStick(mapped.RightY, y / GyroFullTilt);
+        }
+        else
+        {
+            mapped.LeftX = AddToStick(mapped.LeftX, x / GyroFullTilt);
+            mapped.LeftY = AddToStick(mapped.LeftY, y / GyroFullTilt);
+        }
+    }
+
+    private static byte AddToStick(byte current, float add) => StickMath.ToByte(Math.Clamp(StickMath.Normalize(current) + add, -1, 1));
+
+    private void MoveMouse()
+    {
+        var dx = (int)_mouseX;
+        var dy = (int)_mouseY;
+        if (dx == 0 && dy == 0) return;
+        _mouseX -= dx;
+        _mouseY -= dy;
+        output.Move(dx, dy);
+    }
+
+    // ── Sticks ─────────────────────────────────────────────────────────────
 
     private void Sticks(CompiledProfile p, in ControllerState input, ref ControllerState mapped, double dtMs)
     {
@@ -220,14 +470,7 @@ public sealed class MappingEngine(IInputInjector output, IProfileSwitcher? switc
             case StickOutput.Mouse:
                 _mouseX += (float)(x * c.MouseSpeed * dtMs / 1000);
                 _mouseY += (float)(y * c.MouseSpeed * dtMs / 1000);
-                var dx = (int)_mouseX;
-                var dy = (int)_mouseY;
-                if (dx != 0 || dy != 0)
-                {
-                    _mouseX -= dx;
-                    _mouseY -= dy;
-                    output.Move(dx, dy);
-                }
+                MoveMouse();
                 break;
             case StickOutput.Dpad:
                 if (y < -0.5f) mapped.Buttons |= Buttons.DpadUp;
