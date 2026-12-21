@@ -288,9 +288,29 @@ Headset: stereo Opus sub-packet `0x16`. Details in Phase 3.
 - HCI/LMP version numbers: 6 = 4.0, 7 = 4.1, 8 = 4.2, 9 = 5.0, 10 = 5.1, 11 = 5.2, 12 = 5.3, 13 = 5.4, 14 = 6.0 (Bluetooth Core assigned numbers).
 - Gaming dongles that hide the controller: 8BitDo VID `0x2DC8` ✅ [LAB] (`USB\VID_2DC8&PID_6013`, "8BitDo Ultimate 2").
 
-## 11. USB audio (Phase 3)
+## 11. USB audio (Phases 3, 6)
 
-4 channels 48 kHz out: 1-2 speaker/headphones, 3-4 left/right actuator; mic in. (spec §6, to verify.)
+- A wired DualSense is also a USB Audio Class 1 sound device: four output channels at 48 kHz — 1–2 speaker or
+  headset, 3–4 left and right actuator — and a microphone ✅ [DSZ] [LAB: Windows mixes it as 4 ch 48 kHz float;
+  pulses written to channels 3–4 are heard by the controller's own microphone].
+- **Motor fields off while sound drives the actuators** ✅ [DSZ] [LAB]: output reports must leave flag0 bit 0
+  (compatible vibration), flag0 bit 1 (haptics select) and flag2 bit 2 (vibration v2) unmarked. One report that marks
+  them, even with both motors at zero, puts the firmware into rumble emulation and the actuators ignore the sound
+  (LAB: the same pulses with the fields marked were not heard at all, loudest sample 0.002 against 0.06). Unmarking
+  them again hands the actuators back to the sound. SenseBridge keeps them unmarked while its sound is sounding and
+  for one second after, and plays a game's classic rumble as sound meanwhile.
+- The controller's sound device is found through the USB tree: its HID interface
+  `HID\VID_054C&PID_0CE6&MI_03\…` → `USB\…&MI_03\…` → composite `USB\VID_054C&PID_0CE6\…`, the same composite
+  that owns the sound endpoints (`SWD\MMDEVAPI\<id>` → `…&MI_00\…`) ✅ [LAB].
+- Timing ✅ [LAB, DualSense V1 on USB, Debug build]: with a 22 ms shared-mode buffer the device's clock
+  (`IAudioClock`) plays what we write 33–41 ms later. WASAPI loopback stamps each packet with the moment the PC's
+  device plays it, about 19.5 ms after we receive it on a USB headset, so *PC sound heard → sound at the
+  controller's device* is about 23 ms; the controller's own time comes on top. Pulses are heard by the controller's
+  microphone 214–225 ms after they are written, which includes the microphone's own path (not yet measured:
+  `sensebridge haptics measure --via button` times button clicks for that) ⚠.
+- Rumble as sound (our design, after DSZ's approach): the heavy motor is a 36–52 Hz tone on the left at up to 0.8 of
+  full scale, the light motor a 90–120 Hz tone on the right at up to 0.4; pitch rises with the level, attack 10 ms,
+  release 60 ms, weak levels lifted to the mean of the level and its square root.
 
 ## 12. Virtual controllers (Phase 4)
 

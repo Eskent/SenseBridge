@@ -31,6 +31,12 @@ All notable changes to SenseBridge are documented here. The format follows
   their trigger effects, lights and rumble reach the real controller, and SenseBridge receives the game's sound in
   real time (sending it on as haptics and speaker sound comes later). Windows' habit of making the new sound device
   the default is undone at once. `sensebridge emulate ds` and the new `tools/SenseBridge.TestGame` measure it.
+- **Haptics.** On a USB cable the DualSense's actuators can follow sound: what the PC plays, one chosen sound device
+  (also a microphone or a virtual cable), or the haptics a game makes for the virtual DualSense. Per profile:
+  strength up to 200 %, low cut and high cut, balance, stereo or mono, a buffer from 5 to 30 ms, and how strongly
+  a game's classic rumble plays on the actuators meanwhile. The Haptics page shows both actuators' levels, the
+  latency while sound plays, and has a Test button. `sensebridge haptics` does the same from the command line and
+  measures pulses end to end with the controller's microphone.
 - **Controller in the window.** Settings → Controller in the window: the D-pad or left stick moves, ✕ selects, ○
   goes back, L1/R1 switch pages, the right stick scrolls, with an optional haptic click. Keys from profiles pause
   meanwhile.

@@ -28,7 +28,8 @@ Packages are versioned centrally in `Directory.Packages.props`. All projects bui
 | ✔ Virtual | `Virtual/` | `UsbIpServer` (USB/IP device side), `Xbox360Device`, `UsbIpWin2` (driver plug-in), `HidHideService` (+ rollback), `EmulationSession`, `XInput` (Phase 4) |
 | ✔ Mapping | `Mapping/` | `DefaultMapping` (DualSense → Xbox 360); dead zones, curves, gyro, actions and macros next (Phase 4) |
 | OutputTargets | | DS4 and keyboard/mouse (Phase 4), Virtual DualSense (Phases 5, 7), DSU (Phase 8) |
-| HapticsEngine / AudioEngine | `Haptics/`, `Audio/` | Phase 6 |
+| ✔ Audio | `Audio/` | Windows sound devices and their USB owners, default-device guard, WASAPI render and capture (loopback) |
+| ✔ Haptics | `Haptics/` | Filters and mix (`HapticsDsp`), `HapticsPlayer` (actuator channels, rumble as sound), `HapticsProbe` (latency by microphone), per-profile `HapticsSettings` (Phase 6) |
 | LightingEngine, ProfileManager, ModApi | | Phases 4–9 |
 
 Windows-only code (hotplug, timers, MMCSS, Bluetooth, registry) lives in Core for now behind small classes;
@@ -181,6 +182,24 @@ real DualSense ─0x01─► InputPipeline (mapping) ─► real report with map
 | `%LOCALAPPDATA%\SenseBridge\crashes\` | Crash reports (masked) |
 | `%LOCALAPPDATA%\SenseBridge\sessions\` | Recorded session logs |
 | `%LOCALAPPDATA%\SenseBridge\journal.json` | Pending system changes |
+
+## Haptics from sound (Phase 6)
+
+```
+PC sound ─WASAPI loopback─┐
+a sound device ───────────┼─► HapticsPlayer: mix → high-pass → low-pass → gain, balance ─► ring (drift) ─┐
+virtual DualSense ch 3–4 ─┘                         classic rumble → tones ─┐                            ▼
+                                                                            └──► controller's sound device ch 3–4
+HapticsService: "sounding?" ─► LightingService: motor fields unmarked, rumble handed to the player
+```
+
+- `Host/HapticsService` owns one `HapticsPlayer` per wired DualSense, on the controller's own sound device (found
+  through the USB tree), and the source the active profile asks for. One worker thread opens and closes devices and
+  retries while Windows sets the sound device up; the sound runs on the capture and render threads and allocates
+  nothing (tested).
+- The output composer (`LightingService`) leaves the motor fields unmarked while the player's sound is sounding and
+  for a second after (PROTOCOL.md §11), and hands the composed rumble to the player as tones meanwhile.
+- The window gets a status per controller and, ten times a second, levels and the latency.
 
 ## Data path to the real controller (Phase 7 target)
 
