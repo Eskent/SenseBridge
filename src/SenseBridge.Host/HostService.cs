@@ -31,6 +31,7 @@ internal sealed class HostService : IDisposable
     private readonly DeviceManager _manager;
     private readonly LightingService _lighting;
     private readonly HapticsService _haptics;
+    private readonly MicService _mic;
     private readonly EmulationService _emulation;
     private readonly ProfileService _profiles;
     private readonly SystemJournal _journal;
@@ -48,8 +49,8 @@ internal sealed class HostService : IDisposable
     private SessionRecorder? _recorder;
     private RealtimeTicker? _probe;
 
-    public HostService(SettingsStore settings, ProfileStore profiles, SystemJournal journal, HidHideService hidHide, string? demoFile,
-        bool crashed, int rolledBack)
+    public HostService(SettingsStore settings, ProfileStore profiles, SystemJournal journal, HidHideService hidHide,
+        SenseBridge.Audio.MicrophoneMute microphone, string? demoFile, bool crashed, int rolledBack)
     {
         _settings = settings;
         _journal = journal;
@@ -57,13 +58,18 @@ internal sealed class HostService : IDisposable
         Crashed = crashed;
         RolledBack = rolledBack;
         _lighting = new LightingService(new LightingSettings().ToParams());
+        _lighting.SetSound(settings.Current.Sound);
+        _mic = new MicService(microphone, _lighting, () => _settings.Current.Sound.MuteButtonMutesMic);
+        _mic.Changed += muted => SendEvent(w => w.Begin(MessageType.Microphone).Bool(muted));
         _haptics = new HapticsService(_lighting);
+        _haptics.SetSound(settings.Current.Sound);
         _haptics.Changed += (id, status) => SendEvent(w => w.Begin(MessageType.Haptics).I32(id).Str(status));
         _emulation = new EmulationService(hidHide, _lighting, (s, sink) => _profiles!.ConnectVirtual(s, sink), _haptics.SetGame);
         _emulation.Changed += (id, mode, hidden, error) =>
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
         IInputInjector injector = OperatingSystem.IsWindows() ? new SendInputInjector() : new NoInput();
-        _profiles = new ProfileService(profiles, _lighting, _haptics, _emulation, injector, () => _settings.Current.General.GamepadNavigation);
+        _profiles = new ProfileService(profiles, _lighting, _haptics, _emulation, injector, () => _settings.Current.General.GamepadNavigation,
+            _mic.Pressed);
         _profiles.Changed += (baseId, active, game) =>
             SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
@@ -171,6 +177,7 @@ internal sealed class HostService : IDisposable
                 SendEvent(w => w.Begin(MessageType.Emulation).I32(s.Id).U8((byte)mode).Bool(_emulation.HiddenOf(s.Id)).Str(null));
         }
         SendBluetooth();
+        SendEvent(w => w.Begin(MessageType.Microphone).Bool(_mic.Muted));
         var (baseId, active, game) = _profiles.Current;
         SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
     }
@@ -222,6 +229,9 @@ internal sealed class HostService : IDisposable
                 AppLog.Masker.Enabled = _settings.Current.Privacy.MaskPersonalData;
                 HostText.SetLanguage(_settings.Current.Language);
                 _profiles.SettingsChanged();
+                _lighting.SetSound(_settings.Current.Sound);
+                _haptics.SetSound(_settings.Current.Sound);
+                _mic.SettingsChanged();
                 SettingsReloaded?.Invoke();
                 break;
             case MessageType.SetProfile:
@@ -459,6 +469,7 @@ internal sealed class HostService : IDisposable
         _profiles.Dispose(); // keys and mouse buttons let go
         _emulation.Dispose(); // virtual controllers out, real ones visible again
         _haptics.Dispose(); // sound devices closed, motor fields back
+        _mic.Dispose(); // the microphone unmuted
         _lighting.Dispose(); // stop animating before the sessions close
         _manager.Dispose(); // sessions send a neutral report (no rumble, triggers off)
     }

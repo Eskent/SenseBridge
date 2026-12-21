@@ -28,6 +28,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     private readonly EmulationService _emulation;
     private readonly IInputInjector _injector;
     private readonly Func<bool> _gamepadNavigation;
+    private readonly Action _mutePressed;
     private volatile bool _windowInFront;
     private readonly Dictionary<int, (ControllerSession Session, InputPipeline Pipeline)> _controllers = [];
     private readonly ConcurrentQueue<Action> _work = new();
@@ -56,8 +57,9 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     private bool _emulationSuspended;
 
     public ProfileService(ProfileStore store, LightingService lighting, HapticsService haptics, EmulationService emulation,
-        IInputInjector injector, Func<bool> gamepadNavigation)
+        IInputInjector injector, Func<bool> gamepadNavigation, Action mutePressed)
     {
+        _mutePressed = mutePressed;
         _store = store;
         _lighting = lighting;
         _haptics = haptics;
@@ -110,6 +112,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
         var pipeline = session.IsSimulated ? new InputPipeline(new NoInput(), null, _compiled) : new InputPipeline(_injector, this, _compiled);
         lock (_lock) _controllers[session.Id] = (session, pipeline);
         pipeline.KeysPaused = KeysPaused;
+        if (!session.IsSimulated) pipeline.MutePressed = _mutePressed;
         session.InputSink = pipeline;
         if (session.IsSimulated) return;
         // On the worker, so a profile switch in between cannot leave the wrong virtual controller behind.

@@ -2,6 +2,7 @@ using SenseBridge.Audio;
 using SenseBridge.Devices;
 using SenseBridge.Haptics;
 using SenseBridge.Protocol;
+using SenseBridge.Settings;
 using SenseBridge.Virtual;
 using SenseBridge.Virtual.UsbIp;
 using Serilog;
@@ -9,11 +10,13 @@ using Serilog;
 namespace SenseBridge.Host;
 
 /// <summary>
-/// Haptics from sound in the host (SPEC §10.4): for every wired DualSense it opens the controller's own sound device and
-/// plays the active profile's source into the actuator channels — what the PC plays, a chosen device, or the haptics a
-/// game writes to the virtual DualSense. While that sound is sounding the output composer leaves the motor fields
-/// unmarked and hands it the classic rumble to play as sound instead (PROTOCOL.md §11). One worker thread opens and
-/// closes devices; the sound itself runs on the capture and render threads and allocates nothing.
+/// The controller's sound in the host (SPEC §10.4, §10.8): for every wired DualSense it opens the controller's own
+/// sound device and plays the active profile's haptics source into its actuator channels — what the PC plays, a chosen
+/// device, or the haptics a game writes to the virtual DualSense — and speaker sound into the first two: a game's
+/// sound for the controller's speaker, and what the PC plays when Settings → sound asks for it. While haptic sound is
+/// sounding the output composer leaves the motor fields unmarked and hands it the classic rumble to play as sound
+/// instead (PROTOCOL.md §11). One worker thread opens and closes devices; the sound itself runs on the capture and
+/// render threads and allocates nothing.
 /// </summary>
 internal sealed class HapticsService : IDisposable
 {
@@ -26,6 +29,7 @@ internal sealed class HapticsService : IDisposable
     private readonly AutoResetEvent _wake = new(false);
     private readonly Thread _thread;
     private HapticsSettings _settings = new();
+    private SoundSettings _sound = new();
     private volatile bool _stopping;
 
     private sealed class Slot(ControllerSession session)
@@ -33,8 +37,7 @@ internal sealed class HapticsService : IDisposable
         public ControllerSession Session { get; } = session;
         public HapticsPlayer? Player;
         public string? PlayerEndpoint;
-        public AudioCapture? Capture;
-        public string? CaptureEndpoint;
+        public readonly List<(string Key, AudioCapture Capture)> Captures = [];
         public DualSenseDevice? Game;
         public DualSenseDevice? Tapped;
         public bool AudioOn;
@@ -81,6 +84,17 @@ internal sealed class HapticsService : IDisposable
         lock (_lock)
         {
             _settings = settings;
+            foreach (var slot in _slots.Values) slot.RetryAt = default;
+        }
+        _wake.Set();
+    }
+
+    /// <summary>Where the controllers' sound goes, and whether the PC's sound plays on them too.</summary>
+    public void SetSound(SoundSettings sound)
+    {
+        lock (_lock)
+        {
+            _sound = sound;
             foreach (var slot in _slots.Values) slot.RetryAt = default;
         }
         _wake.Set();
@@ -138,19 +152,21 @@ internal sealed class HapticsService : IDisposable
             }
             Slot[] slots, closing;
             HapticsSettings settings;
+            SoundSettings sound;
             lock (_lock)
             {
                 slots = [.. _slots.Values];
                 closing = [.. _closing];
                 _closing.Clear();
                 settings = _settings;
+                sound = _sound;
             }
             foreach (var slot in closing) Close(slot);
             foreach (var slot in slots)
             {
                 try
                 {
-                    Reconcile(slot, settings, defaultRender, now);
+                    Reconcile(slot, settings, sound, defaultRender, now);
                 }
                 catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException
                                                or System.Runtime.InteropServices.COMException or InvalidCastException)
@@ -166,12 +182,14 @@ internal sealed class HapticsService : IDisposable
     }
 
     /// <summary>Brings one controller's sound in line with the settings. On the worker.</summary>
-    private void Reconcile(Slot slot, HapticsSettings settings, string? defaultRender, DateTime now)
+    private void Reconcile(Slot slot, HapticsSettings settings, SoundSettings sound, string? defaultRender, DateTime now)
     {
         var session = slot.Session;
         if (slot.TestRequested && slot.TestUntil < now) slot.TestUntil = now + TimeSpan.FromSeconds(2.5);
+        // The controller's sound device is needed for haptics, a test, the PC's sound on it, or a game's speaker sound.
+        var needed = settings.Source != HapticsSource.Off || now < slot.TestUntil || sound.PcSound || slot.Game is not null;
         string? status = null;
-        if (settings.Source == HapticsSource.Off && now >= slot.TestUntil) status = "off";
+        if (!needed) status = "off";
         else if (session.Kind is not (ControllerKind.DualSense or ControllerKind.DualSenseEdge)) status = "unsupported";
         else if (session.IsSimulated) status = "off";
         else if (session.Transport != Transport.Usb) status = "bluetooth";
@@ -184,7 +202,7 @@ internal sealed class HapticsService : IDisposable
         if (now < slot.RetryAt) return;
 
         // The sound device went away under us (the controller's sound restarted, its format changed): start over.
-        if (slot.Player is { Failed: true } || slot.Capture is { Failed: true })
+        if (slot.Player is { Failed: true } || slot.Captures.Any(c => c.Capture.Failed))
         {
             Log.Information("Haptics: a sound device stopped working; reopening");
             Close(slot);
@@ -217,29 +235,42 @@ internal sealed class HapticsService : IDisposable
             p.PlayTest(2);
         }
 
-        // The source.
-        string? listen = settings.Source switch
+        // The speaker plays the right channel only: speaker sound goes there as a mono mix (PROTOCOL.md §4.4).
+        var headset = sound.Output == SoundOutput.Headset || sound.Output == SoundOutput.Auto && session.GetState().HeadphonesConnected;
+        p.SpeakerMono = !headset;
+
+        // The sources: one capture per device, feeding haptics, the speaker or both.
+        var haptics = settings.Source switch
         {
             HapticsSource.System => defaultRender,
             HapticsSource.Device => settings.Device,
             _ => null,
         };
-        if (!string.Equals(listen, slot.CaptureEndpoint, StringComparison.OrdinalIgnoreCase))
+        // The PC's sound on the controller, unless the controller already is where the PC plays.
+        var speaker = sound.PcSound && defaultRender is not null && !Same(defaultRender, slot.PlayerEndpoint) ? defaultRender : null;
+        var want = new List<(string Endpoint, bool Haptics, bool Speaker)>(2);
+        if (haptics is not null) want.Add((haptics, true, Same(haptics, speaker)));
+        if (speaker is not null && !Same(haptics, speaker)) want.Add((speaker, false, true));
+        var keys = want.Select(w => $"{w.Endpoint}|{w.Haptics}|{w.Speaker}").ToList();
+        if (!keys.SequenceEqual(slot.Captures.Select(c => c.Key), StringComparer.OrdinalIgnoreCase))
         {
-            slot.Capture?.Dispose();
-            slot.Capture = null;
-            slot.CaptureEndpoint = null;
-            if (listen is not null)
+            CloseCaptures(slot);
+            var inputs = AudioEndpoints.List(AudioFlow.Capture);
+            for (var i = 0; i < want.Count; i++)
             {
-                var input = AudioEndpoints.List(AudioFlow.Capture).Any(e => string.Equals(e.Id, listen, StringComparison.OrdinalIgnoreCase));
+                var (endpoint, toHaptics, toSpeaker) = want[i];
+                var input = inputs.Any(e => Same(e.Id, endpoint));
                 // The controller itself plays the PC's sound: its actuator channels are ours, only its speaker's count.
-                var self = string.Equals(listen, slot.PlayerEndpoint, StringComparison.OrdinalIgnoreCase);
-                slot.Capture = p.Listen(listen, loopback: !input, skipActuators: self);
-                slot.CaptureEndpoint = listen;
-                Log.Information("Haptics follow {What}", input ? "a recording device" : self ? "the controller's own sound" : "what the PC plays");
+                var self = Same(endpoint, slot.PlayerEndpoint);
+                slot.Captures.Add((keys[i], p.Listen(endpoint, loopback: !input, skipActuators: self, toHaptics, toSpeaker)));
+                Log.Information("Controller sound follows {What} ({Use})", input ? "a recording device" : self ? "the controller's own sound" : "what the PC plays",
+                    toHaptics && toSpeaker ? "haptics and speaker" : toHaptics ? "haptics" : "speaker");
             }
         }
-        var game = settings.Source == HapticsSource.Game ? slot.Game : null;
+
+        // A virtual DualSense: its speaker channels always go on; its actuator channels when they are the source.
+        p.GameHaptics = settings.Source == HapticsSource.Game;
+        var game = slot.Game;
         if (!ReferenceEquals(game, slot.Tapped))
         {
             if (slot.Tapped is { } old) old.RenderTap = null;
@@ -262,6 +293,14 @@ internal sealed class HapticsService : IDisposable
         }
     }
 
+    private static bool Same(string? a, string? b) => a is not null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    private static void CloseCaptures(Slot slot)
+    {
+        foreach (var (_, capture) in slot.Captures) capture.Dispose();
+        slot.Captures.Clear();
+    }
+
     private void SetStatus(Slot slot, string? status)
     {
         if (slot.Status == status) return;
@@ -273,9 +312,7 @@ internal sealed class HapticsService : IDisposable
     {
         if (slot.Tapped is { } tapped) tapped.RenderTap = null;
         slot.Tapped = null;
-        slot.Capture?.Dispose();
-        slot.Capture = null;
-        slot.CaptureEndpoint = null;
+        CloseCaptures(slot);
         if (slot.Player is not null)
         {
             _lighting.SetHaptics(slot.Session, null);

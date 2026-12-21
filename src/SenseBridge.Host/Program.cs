@@ -23,6 +23,8 @@ var journal = new SystemJournal();
 // Handlers before any revert: leftovers from a crash (here, or of `sensebridge emulate`) are undone at start.
 var hidHide = new SenseBridge.Virtual.HidHideService(new SenseBridge.Virtual.HidHideDriver(), journal);
 journal.RegisterHandler(hidHide);
+var microphone = new SenseBridge.Audio.MicrophoneMute(new SenseBridge.Audio.WindowsMicrophones(), journal);
+journal.RegisterHandler(microphone);
 var rolledBack = crashed || journal.Entries.Count > 0
     ? journal.RevertAll(crashed ? "previous host run did not exit cleanly" : "changes left from another run").Reverted
     : 0;
@@ -35,7 +37,7 @@ Application.ThreadException += (_, e) => CrashGuard.WriteCrashReport(e.Exception
 var profiles = new SenseBridge.Profiles.ProfileStore(settings.ProfilesDirectory);
 profiles.EnsureDefault(settings.Current.Lighting);
 
-var host = new HostService(settings, profiles, journal, hidHide, demo, crashed, rolledBack);
+var host = new HostService(settings, profiles, journal, hidHide, microphone, demo, crashed, rolledBack);
 try
 {
     host.Start();

@@ -20,6 +20,7 @@ internal sealed class InputPipeline : IInputSink, IDisposable
     private volatile bool _pauseRequested;
     private ControllerState _mapped;
     private bool _disposed;
+    private bool _muteDown;
 
     public InputPipeline(IInputInjector injector, IProfileSwitcher? switcher, CompiledProfile profile)
     {
@@ -45,6 +46,9 @@ internal sealed class InputPipeline : IInputSink, IDisposable
         set => _profile = value;
     }
 
+    /// <summary>The Mute button went down while the profile leaves it alone (called on the read thread; must not block).</summary>
+    public Action? MutePressed { get; set; }
+
     /// <summary>The virtual controller (an emulation session), or null when games see the real one.</summary>
     public IInputSink? Virtual
     {
@@ -56,6 +60,9 @@ internal sealed class InputPipeline : IInputSink, IDisposable
     {
         var profile = _profile;
         var target = _virtual;
+        var mute = (state.Buttons & Buttons.Mute) != 0;
+        if (mute && !_muteDown && profile.MuteIsFree) MutePressed?.Invoke();
+        _muteDown = mute;
         if (profile.IsIdentity && ReferenceEquals(_engine.Profile, profile))
         {
             target?.OnInput(state);

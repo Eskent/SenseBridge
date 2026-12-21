@@ -3,6 +3,7 @@ using SenseBridge.Devices;
 using SenseBridge.Haptics;
 using SenseBridge.Lighting;
 using SenseBridge.Protocol;
+using SenseBridge.Settings;
 using SenseBridge.Threading;
 using SenseBridge.Virtual;
 
@@ -24,6 +25,8 @@ internal sealed class LightingService : IDisposable
     private readonly long _start = Stopwatch.GetTimestamp();
     private readonly Thread _thread;
     private LightingEngine _engine;
+    private SoundSettings _sound = new();
+    private bool _micMuted;
     private volatile bool _stopping;
 
     private sealed class Slot(ControllerSession session)
@@ -44,6 +47,7 @@ internal sealed class LightingService : IDisposable
         /// <summary>Haptics from sound on this controller, and whether that sound is driving the actuators now.</summary>
         public HapticsPlayer? Haptics;
         public bool AudioHaptics;
+        public bool Headphones;
     }
 
     public LightingService(in LightingParams parameters)
@@ -138,6 +142,22 @@ internal sealed class LightingService : IDisposable
     /// </summary>
     public void SetAudioHaptics(ControllerSession session, bool on) => WithSlot(session, slot => slot.AudioHaptics = on && slot.Haptics is not null);
 
+    /// <summary>Where the controllers' sound goes and how loud (Settings → sound).</summary>
+    public void SetSound(SoundSettings sound) => All(() => _sound = sound);
+
+    /// <summary>The Mute button muted the PC's microphone: every mute light shows it.</summary>
+    public void SetMicMuted(bool muted) => All(() => _micMuted = muted);
+
+    private void All(Action change)
+    {
+        lock (_lock)
+        {
+            change();
+            var now = Now();
+            foreach (var slot in _slots.Values) Compose(slot, now);
+        }
+    }
+
     /// <summary>Emulation ended: no more game rumble, lightbar or triggers.</summary>
     public void ClearGame(ControllerSession session) => WithSlot(session, slot =>
     {
@@ -182,7 +202,14 @@ internal sealed class LightingService : IDisposable
             lock (_lock) animate = _engine.IsAnimated && _slots.Count > 0;
             if (!animate)
             {
-                _wake.WaitOne();
+                // Four times a second: a headset plugged into the controller moves its sound (Settings → sound: auto).
+                _wake.WaitOne(250);
+                lock (_lock)
+                {
+                    var now = Now();
+                    foreach (var slot in _slots.Values)
+                        if (slot.Session.GetState().HeadphonesConnected != slot.Headphones) Compose(slot, now);
+                }
                 next = Stopwatch.GetTimestamp();
                 continue;
             }
@@ -224,6 +251,8 @@ internal sealed class LightingService : IDisposable
         if (game.HasLightbar) (output.LightbarR, output.LightbarG, output.LightbarB) = (game.LightbarR, game.LightbarG, game.LightbarB);
         if (game.HasPlayerLeds) output.PlayerLeds = game.PlayerLeds;
         if (game.HasMuteLed) output.MuteLed = game.MuteLed;
+        if (_micMuted) output.MuteLed = MuteLed.On;
+        ComposeSound(slot, ref output);
         if (slot.HasSent && Same(output, slot.Sent)) return;
         slot.Sent = output;
         slot.HasSent = true;
@@ -237,12 +266,30 @@ internal sealed class LightingService : IDisposable
         }
     }
 
+    /// <summary>The sound route and volumes for a wired DualSense (PROTOCOL.md §4.4).</summary>
+    private void ComposeSound(Slot slot, ref OutputState output)
+    {
+        var session = slot.Session;
+        slot.Headphones = session.GetState().HeadphonesConnected;
+        if (session.Kind is not (ControllerKind.DualSense or ControllerKind.DualSenseEdge) || session.Transport != Transport.Usb) return;
+        output.Sound = _sound.Output switch
+        {
+            SoundOutput.Auto => slot.Headphones ? SoundRoute.Headset : SoundRoute.Speaker,
+            SoundOutput.Speaker => SoundRoute.Speaker,
+            SoundOutput.Headset => SoundRoute.Headset,
+            _ => SoundRoute.Untouched,
+        };
+        output.SpeakerVolume = (byte)Math.Clamp(_sound.SpeakerVolume, 0, 100);
+        output.HeadsetVolume = (byte)Math.Clamp(_sound.HeadsetVolume, 0, 100);
+    }
+
     private static bool Same(in OutputState a, in OutputState b) =>
         a.LightbarR == b.LightbarR && a.LightbarG == b.LightbarG && a.LightbarB == b.LightbarB &&
         a.PlayerLeds == b.PlayerLeds && a.MuteLed == b.MuteLed &&
         a.RumbleLeft == b.RumbleLeft && a.RumbleRight == b.RumbleRight &&
         a.LeftTrigger.SequenceEquals(b.LeftTrigger) && a.RightTrigger.SequenceEquals(b.RightTrigger) &&
-        a.AudioHaptics == b.AudioHaptics;
+        a.AudioHaptics == b.AudioHaptics && a.Sound == b.Sound && a.SpeakerVolume == b.SpeakerVolume &&
+        a.HeadsetVolume == b.HeadsetVolume;
 
     private double Now() => Stopwatch.GetElapsedTime(_start).TotalSeconds;
 
