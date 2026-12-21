@@ -97,6 +97,7 @@ public partial class App : Application, IDisposable
         builder.Services.AddSingleton<ProfileLibrary>();
         builder.Services.AddSingleton<ShellViewModel>();
         builder.Services.AddSingleton<LightingViewModel>();
+        builder.Services.AddSingleton<HapticsViewModel>();
         builder.Services.AddSingleton<LabViewModel>();
         builder.Services.AddSingleton<HomeViewModel>();
         builder.Services.AddSingleton<SettingsViewModel>();
@@ -108,6 +109,7 @@ public partial class App : Application, IDisposable
         {
             "home" => new HomePage(sp.GetRequiredService<HomeViewModel>()),
             "lighting" => new LightingPage(sp.GetRequiredService<LightingViewModel>()),
+            "haptics" => new HapticsPage(sp.GetRequiredService<HapticsViewModel>()),
             "lab" => new LabPage(sp.GetRequiredService<LabViewModel>(), sp.GetRequiredService<ShellViewModel>()),
             "settings" => new SettingsPage(sp.GetRequiredService<SettingsViewModel>()),
             "virtual" => new VirtualDevicesPage(sp.GetRequiredService<VirtualDevicesViewModel>()),

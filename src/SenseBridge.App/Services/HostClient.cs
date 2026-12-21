@@ -34,6 +34,12 @@ public sealed class RemoteController(int id, ControllerKind kind, Transport tran
     /// <summary>The real controller is hidden from games while a virtual one stands in.</summary>
     public bool Hidden { get; internal set; }
 
+    /// <summary>Haptics from sound: null while sound plays, otherwise why not (a code from the host's HapticsService).</summary>
+    public string? HapticsStatus { get; internal set; } = "off";
+
+    /// <summary>The latest levels and latency while haptics are open, whether sound drives the actuators, and when they came (Environment.TickCount64).</summary>
+    public (double Left, double Right, double LatencyMs, long Underruns, bool Sounding, long At) HapticsLevels { get; internal set; }
+
     public ControllerState GetState() => _state.Read();
 
     public OutputState GetOutput() => _output.Read();
@@ -71,6 +77,9 @@ public sealed class HostClient : IDisposable
 
     /// <summary>A controller's emulation changed; the string is an error code or null (see the host's EmulationService).</summary>
     public event Action<RemoteController, string?>? EmulationChanged;
+
+    /// <summary>A controller's haptics status changed (on the pipe thread).</summary>
+    public event Action<RemoteController>? HapticsChanged;
     public event Action? ActivateRequested;
     public event Action? Disconnected;
 
@@ -297,6 +306,22 @@ public sealed class HostClient : IDisposable
                     EmulationChanged?.Invoke(d, error);
                     break;
                 }
+            case MessageType.Haptics:
+                {
+                    var d = Get(r.I32());
+                    var status = r.Str();
+                    if (d is null) break;
+                    d.HapticsStatus = status;
+                    HapticsChanged?.Invoke(d);
+                    break;
+                }
+            case MessageType.HapticsLevels:
+                {
+                    var d = Get(r.I32());
+                    var levels = (r.F64(), r.F64(), r.F64(), r.I64(), r.Bool(), Environment.TickCount64);
+                    if (d is not null) d.HapticsLevels = levels;
+                    break;
+                }
             case MessageType.Activate:
                 ActivateRequested?.Invoke();
                 break;
@@ -339,6 +364,9 @@ public sealed class HostClient : IDisposable
 
     /// <summary>A light haptic tick on the controller (the window's gamepad control, SPEC §8.10).</summary>
     public void UiClick(IControllerView device) => Send(w => w.Begin(MessageType.UiClick).I32(device.Id));
+
+    /// <summary>A two-second sweep on the controller's actuators.</summary>
+    public void TestHaptics(IControllerView device) => Send(w => w.Begin(MessageType.TestHaptics).I32(device.Id));
 
     /// <summary>Makes a profile the user's choice; the answer comes as ProfileChanged.</summary>
     public void SetProfile(string id) => Send(w => w.Begin(MessageType.SetProfile).Str(id));

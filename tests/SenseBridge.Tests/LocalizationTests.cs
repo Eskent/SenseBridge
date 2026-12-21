@@ -170,6 +170,16 @@ public sealed partial class LocalizationTests
         used.UnionWith(Enum.GetNames<SenseBridge.Profiles.TouchpadMode>().Select(n => $"Mapping.Touch.{n}"));
         used.UnionWith(Enum.GetNames<SenseBridge.Profiles.TouchZoneLayout>().Select(n => $"Mapping.Zones.{n}"));
 
+        // Haptics: sources by HapticsSource, buffers and statuses as the page names them.
+        foreach (var source in Enum.GetNames<SenseBridge.Haptics.HapticsSource>())
+        {
+            used.Add($"Haptics.Source.{source}");
+            used.Add($"Haptics.Source.{source}.Hint");
+        }
+        var haptics = Read("SenseBridge.App/ViewModels/HapticsViewModel.cs");
+        used.UnionWith(HapticsBuffer().Matches(haptics).Select(m => $"Haptics.Buffer.{m.Groups[1].Value}"));
+        used.UnionWith(HapticsStatus().Matches(haptics).Select(m => $"Haptics.Status.{m.Groups[1].Value}"));
+
         // Zone names come from TriggerEffects.TryGetZone in Core.
         var core = Read("SenseBridge.Core/Triggers/TriggerEffects.cs");
         var zone = core[core.IndexOf("TryGetZone", StringComparison.Ordinal)..core.IndexOf("public static void Off", StringComparison.Ordinal)];
@@ -195,6 +205,12 @@ public sealed partial class LocalizationTests
 
     [GeneratedRegex(@"\{l:T\s+([\w.]+)\}")]
     private static partial Regex XamlKey();
+
+    [GeneratedRegex(@"new\(""(\w+)"", \d+\)")]
+    private static partial Regex HapticsBuffer();
+
+    [GeneratedRegex(@"=> ""([A-Z]\w+)"",")]
+    private static partial Regex HapticsStatus();
 
     [GeneratedRegex(@"""([A-Z][A-Za-z]*\.[A-Za-z][\w.]*)""")]
     private static partial Regex KeyLiteral();

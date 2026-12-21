@@ -352,6 +352,168 @@ The crash report could not be saved.</value>
   <data name="Emulation.Switching" xml:space="preserve">
     <value>Switching…</value>
   </data>
+  <data name="Haptics.Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Haptics.Band" xml:space="preserve">
+    <value>Frequencies that reach the actuators</value>
+  </data>
+  <data name="Haptics.BandHint" xml:space="preserve">
+    <value>Low cut and high cut set the edges of this band.</value>
+  </data>
+  <data name="Haptics.Buffer" xml:space="preserve">
+    <value>Buffer</value>
+  </data>
+  <data name="Haptics.Buffer.Normal" xml:space="preserve">
+    <value>Normal (10 ms)</value>
+  </data>
+  <data name="Haptics.Buffer.Short" xml:space="preserve">
+    <value>Short (5 ms)</value>
+  </data>
+  <data name="Haptics.Buffer.Stable" xml:space="preserve">
+    <value>Stable (30 ms)</value>
+  </data>
+  <data name="Haptics.BufferHint" xml:space="preserve">
+    <value>Shorter is quicker; longer survives a busy PC without crackle.</value>
+  </data>
+  <data name="Haptics.Device" xml:space="preserve">
+    <value>Sound device</value>
+  </data>
+  <data name="Haptics.Device.Hears" xml:space="preserve">
+    <value>{0} (what it hears)</value>
+  </data>
+  <data name="Haptics.Device.Plays" xml:space="preserve">
+    <value>{0} (what it plays)</value>
+  </data>
+  <data name="Haptics.ForProfile" xml:space="preserve">
+    <value>Haptics of the profile “{0}”.</value>
+  </data>
+  <data name="Haptics.GameNeedsVirtual" xml:space="preserve">
+    <value>Games send their haptics to a DualSense they can see: choose “DualSense” for this profile on Virtual devices.</value>
+  </data>
+  <data name="Haptics.GameRumble" xml:space="preserve">
+    <value>Game rumble</value>
+  </data>
+  <data name="Haptics.GameRumbleHint" xml:space="preserve">
+    <value>Classic rumble from games plays on the actuators while sound drives them.</value>
+  </data>
+  <data name="Haptics.HighCut" xml:space="preserve">
+    <value>High cut</value>
+  </data>
+  <data name="Haptics.HighCutHint" xml:space="preserve">
+    <value>Sound above this is dropped, so voices and hiss do not buzz.</value>
+  </data>
+  <data name="Haptics.Latency" xml:space="preserve">
+    <value>Latency about {0} ms (sound → controller)</value>
+  </data>
+  <data name="Haptics.Left" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="Haptics.LeftActuator" xml:space="preserve">
+    <value>Left actuator level</value>
+  </data>
+  <data name="Haptics.LowCut" xml:space="preserve">
+    <value>Low cut</value>
+  </data>
+  <data name="Haptics.LowCutHint" xml:space="preserve">
+    <value>Deep bass below this is dropped: the actuators only buzz at it.</value>
+  </data>
+  <data name="Haptics.OnYourController" xml:space="preserve">
+    <value>On your controller</value>
+  </data>
+  <data name="Haptics.RefreshDevices" xml:space="preserve">
+    <value>Refresh the list</value>
+  </data>
+  <data name="Haptics.Right" xml:space="preserve">
+    <value>R</value>
+  </data>
+  <data name="Haptics.RightActuator" xml:space="preserve">
+    <value>Right actuator level</value>
+  </data>
+  <data name="Haptics.Shape" xml:space="preserve">
+    <value>Processing</value>
+  </data>
+  <data name="Haptics.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Haptics.Source.Device" xml:space="preserve">
+    <value>A sound device</value>
+  </data>
+  <data name="Haptics.Source.Device.Hint" xml:space="preserve">
+    <value>What one sound device plays, or what a microphone or a virtual cable hears.</value>
+  </data>
+  <data name="Haptics.Source.Game" xml:space="preserve">
+    <value>The game</value>
+  </data>
+  <data name="Haptics.Source.Game.Hint" xml:space="preserve">
+    <value>The haptics a game makes for the DualSense, through the virtual DualSense, as they are.</value>
+  </data>
+  <data name="Haptics.Source.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Haptics.Source.Off.Hint" xml:space="preserve">
+    <value>Only classic rumble, which the controller makes itself.</value>
+  </data>
+  <data name="Haptics.Source.System" xml:space="preserve">
+    <value>PC sound</value>
+  </data>
+  <data name="Haptics.Source.System.Hint" xml:space="preserve">
+    <value>Whatever the PC plays on its default sound device: music, films, games.</value>
+  </data>
+  <data name="Haptics.Status.Bluetooth" xml:space="preserve">
+    <value>Over Bluetooth this comes in a later version. Connect a USB cable.</value>
+  </data>
+  <data name="Haptics.Status.Channels" xml:space="preserve">
+    <value>Set the controller's sound device to 4 channels (Quadraphonic) in Windows Sound settings: its actuators are channels 3 and 4.</value>
+  </data>
+  <data name="Haptics.Status.Failed" xml:space="preserve">
+    <value>Haptics could not start: {0}</value>
+  </data>
+  <data name="Haptics.Status.NoController" xml:space="preserve">
+    <value>Connect a DualSense with a USB cable.</value>
+  </data>
+  <data name="Haptics.Status.NoDevice" xml:space="preserve">
+    <value>The controller's sound device was not found. Check that the cable carries data and that Windows Sound settings list “DualSense Wireless Controller”.</value>
+  </data>
+  <data name="Haptics.Status.NoGame" xml:space="preserve">
+    <value>Waiting for the virtual DualSense: choose “DualSense” on Virtual devices.</value>
+  </data>
+  <data name="Haptics.Status.Off" xml:space="preserve">
+    <value>Off in this profile: the controller makes classic rumble itself.</value>
+  </data>
+  <data name="Haptics.Status.Playing" xml:space="preserve">
+    <value>Sound drives the actuators.</value>
+  </data>
+  <data name="Haptics.Status.Ready" xml:space="preserve">
+    <value>Ready: the actuators follow the source as soon as it makes sound.</value>
+  </data>
+  <data name="Haptics.Status.Starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="Haptics.Status.Unsupported" xml:space="preserve">
+    <value>Haptics from sound need a DualSense.</value>
+  </data>
+  <data name="Haptics.Stereo" xml:space="preserve">
+    <value>Stereo</value>
+  </data>
+  <data name="Haptics.StereoHint" xml:space="preserve">
+    <value>The left and right actuators follow their own channels. Off: both get the mix.</value>
+  </data>
+  <data name="Haptics.Strength" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="Haptics.Subtitle" xml:space="preserve">
+    <value>Sound becomes vibration in the DualSense's actuators: music, films, or a game's own haptics.</value>
+  </data>
+  <data name="Haptics.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="Haptics.TestHint" xml:space="preserve">
+    <value>Two seconds of a tone rising from low to high on both actuators.</value>
+  </data>
+  <data name="Haptics.UsbOnly" xml:space="preserve">
+    <value>Haptics from sound work over a USB cable for now; over Bluetooth they come in a later version.</value>
+  </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>All scenes</value>
   </data>
@@ -1116,9 +1278,6 @@ The crash report could not be saved.</value>
   </data>
   <data name="Nav.haptics" xml:space="preserve">
     <value>Haptics</value>
-  </data>
-  <data name="Nav.haptics.Blurb" xml:space="preserve">
-    <value>HD haptics from system sound, one app or files, with a live spectrum, equaliser, gain and a latency meter.</value>
   </data>
   <data name="Nav.home" xml:space="preserve">
     <value>Home</value>

@@ -352,6 +352,168 @@
   <data name="Emulation.Switching" xml:space="preserve">
     <value>Перемикаю…</value>
   </data>
+  <data name="Haptics.Balance" xml:space="preserve">
+    <value>Баланс</value>
+  </data>
+  <data name="Haptics.Band" xml:space="preserve">
+    <value>Частоти, що доходять до актуаторів</value>
+  </data>
+  <data name="Haptics.BandHint" xml:space="preserve">
+    <value>Межі цієї смуги задають «Зріз низьких» і «Зріз високих».</value>
+  </data>
+  <data name="Haptics.Buffer" xml:space="preserve">
+    <value>Буфер</value>
+  </data>
+  <data name="Haptics.Buffer.Normal" xml:space="preserve">
+    <value>Звичайний (10 мс)</value>
+  </data>
+  <data name="Haptics.Buffer.Short" xml:space="preserve">
+    <value>Короткий (5 мс)</value>
+  </data>
+  <data name="Haptics.Buffer.Stable" xml:space="preserve">
+    <value>Стабільний (30 мс)</value>
+  </data>
+  <data name="Haptics.BufferHint" xml:space="preserve">
+    <value>Коротший — швидше; довший витримує завантажений ПК без потріскувань.</value>
+  </data>
+  <data name="Haptics.Device" xml:space="preserve">
+    <value>Звуковий пристрій</value>
+  </data>
+  <data name="Haptics.Device.Hears" xml:space="preserve">
+    <value>{0} (що чує)</value>
+  </data>
+  <data name="Haptics.Device.Plays" xml:space="preserve">
+    <value>{0} (що грає)</value>
+  </data>
+  <data name="Haptics.ForProfile" xml:space="preserve">
+    <value>Вібровідгук профілю «{0}».</value>
+  </data>
+  <data name="Haptics.GameNeedsVirtual" xml:space="preserve">
+    <value>Ігри надсилають вібровідгук DualSense, який бачать: виберіть «DualSense» для цього профілю на сторінці «Емуляція».</value>
+  </data>
+  <data name="Haptics.GameRumble" xml:space="preserve">
+    <value>Вібрація гри</value>
+  </data>
+  <data name="Haptics.GameRumbleHint" xml:space="preserve">
+    <value>Звичайна вібрація з ігор грає на актуаторах, поки ними керує звук.</value>
+  </data>
+  <data name="Haptics.HighCut" xml:space="preserve">
+    <value>Зріз високих</value>
+  </data>
+  <data name="Haptics.HighCutHint" xml:space="preserve">
+    <value>Звук вище цієї частоти відкидається, щоб голоси й шум не дзижчали.</value>
+  </data>
+  <data name="Haptics.Latency" xml:space="preserve">
+    <value>Затримка близько {0} мс (звук → контролер)</value>
+  </data>
+  <data name="Haptics.Left" xml:space="preserve">
+    <value>Л</value>
+  </data>
+  <data name="Haptics.LeftActuator" xml:space="preserve">
+    <value>Рівень лівого актуатора</value>
+  </data>
+  <data name="Haptics.LowCut" xml:space="preserve">
+    <value>Зріз низьких</value>
+  </data>
+  <data name="Haptics.LowCutHint" xml:space="preserve">
+    <value>Глибокий бас нижче цієї частоти відкидається: актуатори на ньому лише дзижчать.</value>
+  </data>
+  <data name="Haptics.OnYourController" xml:space="preserve">
+    <value>На вашому контролері</value>
+  </data>
+  <data name="Haptics.RefreshDevices" xml:space="preserve">
+    <value>Оновити список</value>
+  </data>
+  <data name="Haptics.Right" xml:space="preserve">
+    <value>П</value>
+  </data>
+  <data name="Haptics.RightActuator" xml:space="preserve">
+    <value>Рівень правого актуатора</value>
+  </data>
+  <data name="Haptics.Shape" xml:space="preserve">
+    <value>Обробка</value>
+  </data>
+  <data name="Haptics.Source" xml:space="preserve">
+    <value>Джерело</value>
+  </data>
+  <data name="Haptics.Source.Device" xml:space="preserve">
+    <value>Звуковий пристрій</value>
+  </data>
+  <data name="Haptics.Source.Device.Hint" xml:space="preserve">
+    <value>Те, що грає один звуковий пристрій, або те, що чує мікрофон чи віртуальний кабель.</value>
+  </data>
+  <data name="Haptics.Source.Game" xml:space="preserve">
+    <value>Гра</value>
+  </data>
+  <data name="Haptics.Source.Game.Hint" xml:space="preserve">
+    <value>Вібровідгук, який гра робить для DualSense, через віртуальний DualSense — без змін.</value>
+  </data>
+  <data name="Haptics.Source.Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Haptics.Source.Off.Hint" xml:space="preserve">
+    <value>Лише звичайна вібрація, яку контролер робить сам.</value>
+  </data>
+  <data name="Haptics.Source.System" xml:space="preserve">
+    <value>Звук ПК</value>
+  </data>
+  <data name="Haptics.Source.System.Hint" xml:space="preserve">
+    <value>Усе, що ПК грає на звуковому пристрої за замовчуванням: музика, фільми, ігри.</value>
+  </data>
+  <data name="Haptics.Status.Bluetooth" xml:space="preserve">
+    <value>Через Bluetooth це з’явиться в наступній версії. Під’єднайте USB-кабель.</value>
+  </data>
+  <data name="Haptics.Status.Channels" xml:space="preserve">
+    <value>Увімкніть 4 канали (Quadraphonic) для звукового пристрою контролера в параметрах звуку Windows: актуатори — це канали 3 і 4.</value>
+  </data>
+  <data name="Haptics.Status.Failed" xml:space="preserve">
+    <value>Вібровідгук не запустився: {0}</value>
+  </data>
+  <data name="Haptics.Status.NoController" xml:space="preserve">
+    <value>Під’єднайте DualSense USB-кабелем.</value>
+  </data>
+  <data name="Haptics.Status.NoDevice" xml:space="preserve">
+    <value>Звуковий пристрій контролера не знайдено. Перевірте, що кабель передає дані і що в параметрах звуку Windows є «DualSense Wireless Controller».</value>
+  </data>
+  <data name="Haptics.Status.NoGame" xml:space="preserve">
+    <value>Очікую віртуальний DualSense: виберіть «DualSense» на сторінці «Емуляція».</value>
+  </data>
+  <data name="Haptics.Status.Off" xml:space="preserve">
+    <value>Вимкнено в цьому профілі: контролер сам робить звичайну вібрацію.</value>
+  </data>
+  <data name="Haptics.Status.Playing" xml:space="preserve">
+    <value>Звук керує актуаторами.</value>
+  </data>
+  <data name="Haptics.Status.Ready" xml:space="preserve">
+    <value>Готово: актуатори підхоплять джерело, щойно воно зазвучить.</value>
+  </data>
+  <data name="Haptics.Status.Starting" xml:space="preserve">
+    <value>Запуск…</value>
+  </data>
+  <data name="Haptics.Status.Unsupported" xml:space="preserve">
+    <value>Для вібровідгуку від звуку потрібен DualSense.</value>
+  </data>
+  <data name="Haptics.Stereo" xml:space="preserve">
+    <value>Стерео</value>
+  </data>
+  <data name="Haptics.StereoHint" xml:space="preserve">
+    <value>Лівий і правий актуатори йдуть за своїми каналами. Вимкнено: обидва отримують суміш.</value>
+  </data>
+  <data name="Haptics.Strength" xml:space="preserve">
+    <value>Сила</value>
+  </data>
+  <data name="Haptics.Subtitle" xml:space="preserve">
+    <value>Звук стає вібрацією в актуаторах DualSense: музика, фільми або власний вібровідгук гри.</value>
+  </data>
+  <data name="Haptics.Test" xml:space="preserve">
+    <value>Перевірити</value>
+  </data>
+  <data name="Haptics.TestHint" xml:space="preserve">
+    <value>Дві секунди тону, що росте від низького до високого, на обох актуаторах.</value>
+  </data>
+  <data name="Haptics.UsbOnly" xml:space="preserve">
+    <value>Поки що вібровідгук від звуку працює через USB-кабель; через Bluetooth — у наступній версії.</value>
+  </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>Усі сцени</value>
   </data>
@@ -1116,9 +1278,6 @@
   </data>
   <data name="Nav.haptics" xml:space="preserve">
     <value>Вібровідгук</value>
-  </data>
-  <data name="Nav.haptics.Blurb" xml:space="preserve">
-    <value>HD‑вібровідгук від системного звуку, однієї програми чи файлів, зі спектром наживо, еквалайзером, підсиленням і вимірюванням затримки.</value>
   </data>
   <data name="Nav.home" xml:space="preserve">
     <value>Головна</value>

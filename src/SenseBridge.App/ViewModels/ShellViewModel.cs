@@ -114,7 +114,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new("home", SymbolRegular.Home24),
             new("lighting", SymbolRegular.Lightbulb24),
             new("triggers", SymbolRegular.Games24, 6),
-            new("haptics", SymbolRegular.PhoneVibrate24, 6),
+            new("haptics", SymbolRegular.PhoneVibrate24),
             new("mapping", SymbolRegular.XboxController24),
             new("profiles", SymbolRegular.Layer24),
             new("virtual", SymbolRegular.PlugConnected24),
