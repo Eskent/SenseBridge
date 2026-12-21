@@ -40,6 +40,9 @@ public sealed record Profile
     /// <summary>Haptics from sound: the source and how it is shaped (SPEC §10.4).</summary>
     public HapticsSettings Haptics { get; set; } = new();
 
+    /// <summary>Resistance and vibration of L2 and R2 while no game sets its own (SPEC §10.5).</summary>
+    public AdaptiveTriggerSettings AdaptiveTriggers { get; set; } = new();
+
     /// <summary>Changed buttons by control name (<see cref="Protocol.Buttons"/> names: "Cross", "L2", "PaddleLeft"…).</summary>
     public Dictionary<string, ButtonMapping> Buttons { get; set; } = [];
 
@@ -311,6 +314,23 @@ public sealed record Macro
 
     /// <summary>Plays again and again while its control is held; otherwise once per press.</summary>
     public bool RepeatWhileHeld { get; set; }
+}
+
+/// <summary>An adaptive trigger effect: a mode of <see cref="Triggers.TriggerModes"/> and its parameter values.</summary>
+public sealed record TriggerEffectSettings
+{
+    public string Mode { get; set; } = "off";
+
+    /// <summary>In the mode's parameter order; missing ones take the mode's defaults.</summary>
+    public List<int> Values { get; set; } = [];
+}
+
+/// <summary>The profile's trigger effects; null leaves a trigger free (no resistance unless a game sets one).</summary>
+public sealed record AdaptiveTriggerSettings
+{
+    public TriggerEffectSettings? L2 { get; set; }
+
+    public TriggerEffectSettings? R2 { get; set; }
 }
 
 public sealed record TriggerMapping

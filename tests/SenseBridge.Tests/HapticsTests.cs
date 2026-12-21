@@ -288,5 +288,12 @@ public class HapticsTests
         // Older files have no haptics section: they get the defaults (off).
         var old = ProfileJson.Parse("""{ "schemaVersion": 1, "name": "Old" }""");
         Assert.Equal(new HapticsSettings(), old.Haptics);
+        Assert.Null(old.AdaptiveTriggers.L2);
+
+        var triggers = new Profile { AdaptiveTriggers = new AdaptiveTriggerSettings { R2 = new TriggerEffectSettings { Mode = "weapon", Values = [3, 6, 6] } } };
+        var parsed = ProfileJson.Parse(ProfileJson.Write(triggers)).AdaptiveTriggers;
+        Assert.Null(parsed.L2);
+        Assert.Equal("weapon", parsed.R2!.Mode);
+        Assert.Equal([3, 6, 6], parsed.R2.Values);
     }
 }

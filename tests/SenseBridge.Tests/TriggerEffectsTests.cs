@@ -140,4 +140,49 @@ public class TriggerEffectsTests
 
         Assert.False(TriggerEffects.TryGetZone(TriggerEffect.Off, out _, out _, out _));
     }
+
+    [Fact]
+    public void ProfilesBuildTheirEffectsByModeAndValues()
+    {
+        var byName = new TriggerEffect();
+        Assert.True(TriggerModes.TryBuild("weapon", [3, 6, 6], ref byName));
+        var direct = new TriggerEffect();
+        TriggerEffects.Weapon(ref direct, 3, 6, 6);
+        Assert.Equal(Bytes(direct), Bytes(byName));
+
+        // Missing values take the mode's defaults; unknown modes and values out of range build nothing.
+        var defaults = new TriggerEffect();
+        Assert.True(TriggerModes.TryBuild("feedback", [], ref defaults));
+        Assert.False(TriggerModes.TryBuild("laser", [1], ref defaults));
+        Assert.False(TriggerModes.TryBuild("feedback", [12, 3], ref defaults));
+    }
+
+    [Fact]
+    public void ZonesShowWhereAnEffectActs()
+    {
+        var weapon = TriggerModes.Find("weapon")!.Zones([3, 6, 8]);
+        Assert.Equal(10, weapon.Length);
+        Assert.Equal(0, weapon[2].Force);
+        Assert.All(weapon[3..7], z => Assert.Equal((1.0, false), (z.Force, z.Vibrates)));
+        Assert.Equal(0, weapon[7].Force);
+
+        var engine = TriggerModes.Find("vibration")!.Zones([4, 4, 40]);
+        Assert.Equal((0.5, true), (engine[9].Force, engine[9].Vibrates));
+        Assert.Equal(0, engine[3].Force);
+
+        var brake = TriggerModes.Find("slope")!.Zones([0, 9, 1, 8]);
+        Assert.True(brake[0].Force < brake[5].Force && brake[5].Force < brake[9].Force);
+        Assert.Equal(1.0, brake[9].Force);
+    }
+
+    [Fact]
+    public void EveryModesDefaultsBuild()
+    {
+        foreach (var mode in TriggerModes.All)
+        {
+            var e = new TriggerEffect();
+            Assert.True(mode.Build(ref e, mode.Defaults), mode.Id);
+            Assert.Equal(10, mode.Zones(mode.Defaults).Length);
+        }
+    }
 }
