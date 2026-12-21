@@ -257,6 +257,32 @@ public sealed class DualSenseProtocol(ControllerKind kind, Transport transport) 
             Crc32.Append(Crc32.OutputSeed, report);
     }
 
+    /// <summary>The sound route and volumes (PROTOCOL.md §4.4); nothing when untouched.</summary>
+    private static void WriteSound(in OutputState o, Span<byte> c)
+    {
+        switch (o.Sound)
+        {
+            case SoundRoute.Speaker when o.SpeakerVolume > 0:
+                c[DS.OutFlag0] |= DS.Flag0SpeakerVolume | DS.Flag0AudioControl;
+                c[DS.OutFlag1] |= DS.Flag1AudioControl2;
+                c[DS.OutSpeakerVolume] = (byte)(DS.SpeakerVolumeMin + (DS.SpeakerVolumeMax - DS.SpeakerVolumeMin) * Math.Min((int)o.SpeakerVolume, 100) / 100);
+                c[DS.OutAudioControl] = DS.AudioPathSpeaker;
+                c[DS.OutAudioControl2] = DS.SpeakerPreamp;
+                break;
+            case SoundRoute.Headset:
+                c[DS.OutFlag0] |= DS.Flag0HeadphoneVolume | DS.Flag0SpeakerVolume | DS.Flag0AudioControl;
+                c[DS.OutHeadphoneVolume] = (byte)(DS.HeadphoneVolumeMax * Math.Min((int)o.HeadsetVolume, 100) / 100);
+                c[DS.OutSpeakerVolume] = 0;
+                c[DS.OutAudioControl] = 0;
+                break;
+            case SoundRoute.Speaker:
+            case SoundRoute.Muted:
+                c[DS.OutFlag0] |= DS.Flag0AudioControl;
+                c[DS.OutAudioControl] = 0; // path 0 with nothing on the headset: silence
+                break;
+        }
+    }
+
     /// <summary>Fills the 47-byte common block. PROTOCOL.md §4.2, §4.3.</summary>
     internal static void WriteCommon(in OutputState o, Span<byte> c, bool vibrationV2, bool lightbarSetup)
     {
@@ -279,6 +305,7 @@ public sealed class DualSenseProtocol(ControllerKind kind, Transport transport) 
         ((ReadOnlySpan<byte>)o.RightTrigger).CopyTo(c.Slice(DS.OutRightTrigger, TriggerEffect.Size));
         ((ReadOnlySpan<byte>)o.LeftTrigger).CopyTo(c.Slice(DS.OutLeftTrigger, TriggerEffect.Size));
         c[DS.OutPlayerLeds] = (byte)(o.PlayerLeds & 0x3F); // bit 5: instant, no fade (⚠ untested)
+        WriteSound(o, c);
         c[DS.OutLightbarR] = o.LightbarR;
         c[DS.OutLightbarG] = o.LightbarG;
         c[DS.OutLightbarB] = o.LightbarB;

@@ -31,6 +31,22 @@ public enum MuteLed : byte
     Pulse = 2,
 }
 
+/// <summary>Where a wired DualSense plays sound (PROTOCOL.md §4.4).</summary>
+public enum SoundRoute : byte
+{
+    /// <summary>No audio fields: the controller keeps what it has (after power-on: the headset jack).</summary>
+    Untouched = 0,
+
+    /// <summary>The right channel to the built-in speaker, the headset jack muted.</summary>
+    Speaker,
+
+    /// <summary>Both channels to the headset jack, the speaker silent.</summary>
+    Headset,
+
+    /// <summary>Nothing plays.</summary>
+    Muted,
+}
+
 /// <summary>Everything we can set on the controller. Builders turn this into a report.</summary>
 public struct OutputState
 {
@@ -56,6 +72,11 @@ public struct OutputState
     /// actuators then ignore the sound (PROTOCOL.md §11; DSZ). Rumble values are not sent meanwhile.
     /// </summary>
     public bool AudioHaptics;
+
+    /// <summary>Where sound plays (USB DualSense), and how loud the speaker and the headset are, 0–100.</summary>
+    public SoundRoute Sound;
+
+    public byte SpeakerVolume, HeadsetVolume;
 
     public static OutputState Default
     {

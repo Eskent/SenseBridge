@@ -27,7 +27,7 @@ public sealed class HapticsProbe : IDisposable
     private double _noise;    // mean |x| of the quiet before it
     private long _noiseSamples;
     private double _noiseSum;
-    private float _loudest;
+    private float _loudest, _recent;
 
     private HapticsProbe(Action? pulse, AudioCapture mic, int count)
     {
@@ -124,6 +124,17 @@ public sealed class HapticsProbe : IDisposable
     /// <summary>The loudest sample the microphone took (0–1): near 0 means it is muted or hears nothing.</summary>
     public float Loudest => _loudest;
 
+    /// <summary>The loudest sample since the last call.</summary>
+    public float TakeLoudest()
+    {
+        lock (_lock)
+        {
+            var loudest = _recent;
+            _recent = 0;
+            return loudest;
+        }
+    }
+
     private void Run()
     {
         Thread.Sleep(300); // the microphone's first packets, and the quiet to measure
@@ -158,6 +169,7 @@ public sealed class HapticsProbe : IDisposable
             {
                 var x = MathF.Abs(frames[i * channels]);
                 if (x > _loudest) _loudest = x;
+                if (x > _recent) _recent = x;
                 if (_issuedAt == 0)
                 {
                     _noiseSum += x;

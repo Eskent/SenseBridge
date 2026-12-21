@@ -197,6 +197,9 @@ public sealed class CompiledProfile
     /// <summary>Nothing changes: the host can pass input straight to the virtual controller.</summary>
     public bool IsIdentity { get; }
 
+    /// <summary>The Mute button keeps its own job (the profile gives it no action): it can mute the microphone.</summary>
+    public bool MuteIsFree => (Passthrough & Buttons.Mute) != 0;
+
     public bool UsesKeyboardOrMouse { get; }
 
     internal Binding[] Bindings { get; }

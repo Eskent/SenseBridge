@@ -33,8 +33,10 @@ internal static class DS
     // §4.2 output common offsets
     public const int OutFlag0 = 0, OutFlag1 = 1;
     public const int OutMotorRight = 2, OutMotorLeft = 3;
+    public const int OutHeadphoneVolume = 4, OutSpeakerVolume = 5, OutAudioControl = 7;
     public const int OutMuteLed = 8;
     public const int OutRightTrigger = 10, OutLeftTrigger = 21;
+    public const int OutAudioControl2 = 37;
     public const int OutFlag2 = 38;
     public const int OutLightbarSetup = 41;
     public const int OutPlayerLeds = 43;
@@ -46,13 +48,23 @@ internal static class DS
     public const byte Flag0HapticsSelect = 0x02;
     public const byte Flag0RightTrigger = 0x04;
     public const byte Flag0LeftTrigger = 0x08;
+    public const byte Flag0HeadphoneVolume = 0x10;
+    public const byte Flag0SpeakerVolume = 0x20;
+    public const byte Flag0AudioControl = 0x80;
     public const byte Flag1MicMuteLed = 0x01;
     public const byte Flag1Lightbar = 0x04;
     public const byte Flag1ReleaseLeds = 0x08;
     public const byte Flag1PlayerLeds = 0x10;
+    public const byte Flag1AudioControl2 = 0x80;
     public const byte Flag2LightbarSetup = 0x02;
     public const byte Flag2CompatibleVibration2 = 0x04;
     public const byte LightbarSetupLightOut = 0x02;
+
+    // §4.4 sound route
+    public const byte AudioPathSpeaker = 0x30;    // output path 3: the right channel to the speaker, headset muted
+    public const byte SpeakerVolumeMin = 0x3D, SpeakerVolumeMax = 0x64;
+    public const byte HeadphoneVolumeMax = 0x7F;
+    public const byte SpeakerPreamp = 0x02;       // +6 dB
 
     // §3.7
     public const ushort VibrationV2MinUpdateVersion = 0x0215; // 2.21

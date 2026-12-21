@@ -10,12 +10,13 @@ namespace SenseBridge.Haptics;
 public readonly record struct HapticsStats(float PeakLeft, float PeakRight, double LatencyMs, long Underruns, long Dropped, bool Sounding);
 
 /// <summary>
-/// Plays haptics through the DualSense's own sound device on a cable (SPEC §10.4): channels 3–4 of its four drive the
-/// left and right actuators (PROTOCOL.md §11), channels 1–2 (the speaker) stay silent. Sound arrives from a source
+/// Plays through the DualSense's own sound device on a cable (SPEC §10.4, §10.8): channels 3–4 of its four drive the
+/// left and right actuators (PROTOCOL.md §11), channels 1–2 the speaker or headset. Haptic sound arrives from a source
 /// (<see cref="Push"/>, <see cref="PushPcm16"/>), is mixed, filtered and gained, and waits in a short ring that
-/// absorbs the two devices' clock drift. Classic rumble is synthesized on top (<see cref="SetRumble"/>), because while
-/// sound drives the actuators the controller ignores its motor fields; <see cref="Sounding"/> tells when that is.
-/// The render thread allocates nothing.
+/// absorbs the two devices' clock drift; speaker sound (<see cref="PushSpeaker"/>, a game's channels 1–2) has a ring
+/// of its own. Classic rumble is synthesized on top (<see cref="SetRumble"/>), because while sound drives the actuators
+/// the controller ignores its motor fields; <see cref="Sounding"/> tells when that is. The render thread allocates
+/// nothing.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class HapticsPlayer : IDisposable
@@ -26,19 +27,17 @@ public sealed class HapticsPlayer : IDisposable
     private readonly AudioRenderer? _renderer;
     private readonly int _channels;
     private readonly Lock _lock = new();
-    private readonly float[] _ring;
+    private readonly StereoRing _ring, _speaker;
     private readonly int _rate;
     private readonly long _holdTicks = Stopwatch.Frequency; // sound keeps the motors off for 1 s after it stops
     private readonly long _activeTicks = Stopwatch.Frequency / 20;
-    private int _read, _count;
     private HapticsSettings _settings = new();
     private Biquad _hpL, _hpR, _lpL, _lpR;
     private int _filterRate;
     private float _peakL, _peakR;
-    private long _underruns, _dropped;
+    private long _underruns;
     private double _sourceDelayMs, _latencyMs;
-    private double _phase;
-    private float _lastL, _lastR;
+    private Resampler _hapticsRate, _speakerRate;
     private long _lastPush, _lastSound = long.MinValue / 2;
     private Rumble _rumble;
     private readonly PulseVoice[] _pulses = new PulseVoice[MaxPulses];
@@ -57,7 +56,8 @@ public sealed class HapticsPlayer : IDisposable
     {
         _rate = rate;
         _channels = channels;
-        _ring = new float[_rate / 4 * 2]; // 250 ms of stereo
+        _ring = new StereoRing(_rate / 4); // 250 ms
+        _speaker = new StereoRing(_rate / 4);
         _rumble = new Rumble(_rate);
     }
 
@@ -100,6 +100,18 @@ public sealed class HapticsPlayer : IDisposable
 
     /// <summary>The controller's sound device stopped working (unplugged, format changed): open a new player.</summary>
     public bool Failed => _renderer?.Failed ?? false;
+
+    /// <summary>
+    /// The speaker plays only the right channel (PROTOCOL.md §4.4): speaker sound is mixed to mono for it. Off for a
+    /// headset, which plays stereo.
+    /// </summary>
+    public bool SpeakerMono { get; set; } = true;
+
+    /// <summary>A game's channels 1–2 (its sound for the controller's speaker) play on the real one.</summary>
+    public bool GameSpeaker { get; set; } = true;
+
+    /// <summary>A game's channels 3–4 drive the actuators (the profile's source is the game).</summary>
+    public bool GameHaptics { get; set; } = true;
 
     /// <summary>The strongest the actuators are ever driven (0.1–1 of full scale); louder sound bends softly under it.</summary>
     public float Ceiling { get; set; } = 1;
@@ -190,20 +202,8 @@ public sealed class HapticsPlayer : IDisposable
                 l *= gainL;
                 r *= gainR;
                 if (MathF.Abs(l) > Audible || MathF.Abs(r) > Audible) sounded = true;
-                if (sourceRate == _rate)
-                {
-                    Write(l, r);
-                    continue;
-                }
-                // Linear interpolation between the previous frame and this one, at the controller's rate.
-                while (_phase < 1)
-                {
-                    var t = (float)_phase;
-                    Write(_lastL + (l - _lastL) * t, _lastR + (r - _lastR) * t);
-                    _phase += step;
-                }
-                _phase -= 1;
-                (_lastL, _lastR) = (l, r);
+                if (sourceRate == _rate) _ring.Write(l, r);
+                else _hapticsRate.Feed(l, r, step, _ring);
             }
             var delay = (now - capturedAt) * 1000.0 / Stopwatch.Frequency;
             _sourceDelayMs = _lastPush == 0 ? delay : _sourceDelayMs * 0.9 + delay * 0.1;
@@ -213,29 +213,66 @@ public sealed class HapticsPlayer : IDisposable
     }
 
     /// <summary>
-    /// Plays what a sound device plays (<paramref name="loopback"/>) or hears, until the returned capture is disposed.
-    /// <paramref name="skipActuators"/> leaves out channels 3–4, for the controller's own device: they are ours.
+    /// Speaker or headset sound (channels 1–2): interleaved float frames of any layout and rate, folded to stereo by
+    /// <paramref name="weights"/>, and to mono while <see cref="SpeakerMono"/>. On the source's thread.
     /// </summary>
-    public AudioCapture Listen(string endpointId, bool loopback, bool skipActuators)
+    public void PushSpeaker(ReadOnlySpan<float> frames, int channels, int count, int sourceRate, ReadOnlySpan<float> weights)
+    {
+        lock (_lock)
+        {
+            var mono = SpeakerMono;
+            var step = sourceRate / (double)_rate;
+            for (var i = 0; i < count; i++)
+            {
+                float l = 0, r = 0;
+                if (!frames.IsEmpty)
+                {
+                    var o = i * channels;
+                    for (var c = 0; c < channels; c++)
+                    {
+                        var x = frames[o + c];
+                        l += x * weights[c * 2];
+                        r += x * weights[c * 2 + 1];
+                    }
+                }
+                if (mono) l = r = (l + r) * 0.5f;
+                if (sourceRate == _rate) _speaker.Write(l, r);
+                else _speakerRate.Feed(l, r, step, _speaker);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Plays what a sound device plays (<paramref name="loopback"/>) or hears, until the returned capture is disposed:
+    /// as haptics, on the speaker, or both. <paramref name="skipActuators"/> leaves out channels 3–4, for the
+    /// controller's own device: they are ours.
+    /// </summary>
+    public AudioCapture Listen(string endpointId, bool loopback, bool skipActuators, bool haptics = true, bool speaker = false)
     {
         var capture = AudioCapture.Open(endpointId, loopback);
         var weights = HapticsMix.Weights(capture.Channels, capture.ChannelMask, skipActuators ? 0b1100u : 0);
+        var stereo = HapticsMix.Weights(capture.Channels, capture.ChannelMask);
         var (channels, rate) = (capture.Channels, capture.SampleRate);
-        capture.Data = (frames, count, at) => Push(frames, channels, count, rate, weights, at);
+        capture.Data = (frames, count, at) =>
+        {
+            if (haptics) Push(frames, channels, count, rate, weights, at);
+            if (speaker) PushSpeaker(frames, channels, count, rate, stereo);
+        };
         capture.Start();
         return capture;
     }
 
     /// <summary>
-    /// Plays the haptics a game writes to the virtual DualSense: its sound channels 3 and 4. Clear the device's
-    /// <see cref="Virtual.UsbIp.DualSenseDevice.RenderTap"/> to stop.
+    /// Plays what a game writes to the virtual DualSense: channels 3 and 4 on the actuators, and 1 and 2 on the speaker
+    /// while <see cref="GameSpeaker"/>. Clear the device's <see cref="Virtual.UsbIp.DualSenseDevice.RenderTap"/> to stop.
     /// </summary>
     public void Follow(Virtual.UsbIp.DualSenseDevice game) =>
         game.RenderTap = pcm => PushPcm16(pcm, Virtual.UsbIp.DualSenseDevice.RenderChannels, 2, 3);
 
     /// <summary>
     /// A game's 16-bit PCM at the controller's rate (the virtual DualSense's stream): its actuator channels play as
-    /// they are, with the gain and balance only, because the game made them for the actuators.
+    /// they are, with the gain and balance only, because the game made them for the actuators. With four channels the
+    /// first two are the game's speaker sound.
     /// </summary>
     public void PushPcm16(ReadOnlySpan<byte> pcm, int channels, int leftChannel, int rightChannel)
     {
@@ -245,15 +282,29 @@ public sealed class HapticsPlayer : IDisposable
         lock (_lock)
         {
             var (gainL, gainR) = Gains(_settings);
+            var speaker = GameSpeaker && channels >= 4;
+            var haptics = GameHaptics;
+            var mono = SpeakerMono;
             for (var at = 0; at + frameBytes <= pcm.Length; at += frameBytes)
             {
-                var l = BinaryPrimitives.ReadInt16LittleEndian(pcm[(at + leftChannel * 2)..]) / 32768f * gainL;
-                var r = BinaryPrimitives.ReadInt16LittleEndian(pcm[(at + rightChannel * 2)..]) / 32768f * gainR;
-                if (MathF.Abs(l) > Audible || MathF.Abs(r) > Audible) sounded = true;
-                Write(l, r);
+                if (haptics)
+                {
+                    var l = BinaryPrimitives.ReadInt16LittleEndian(pcm[(at + leftChannel * 2)..]) / 32768f * gainL;
+                    var r = BinaryPrimitives.ReadInt16LittleEndian(pcm[(at + rightChannel * 2)..]) / 32768f * gainR;
+                    if (MathF.Abs(l) > Audible || MathF.Abs(r) > Audible) sounded = true;
+                    _ring.Write(l, r);
+                }
+                if (!speaker) continue;
+                var sl = BinaryPrimitives.ReadInt16LittleEndian(pcm[at..]) / 32768f;
+                var sr = BinaryPrimitives.ReadInt16LittleEndian(pcm[(at + 2)..]) / 32768f;
+                if (mono) sl = sr = (sl + sr) * 0.5f;
+                _speaker.Write(sl, sr);
             }
-            _sourceDelayMs = 0;
-            _lastPush = now;
+            if (haptics)
+            {
+                _sourceDelayMs = 0;
+                _lastPush = now;
+            }
         }
         if (sounded) MarkSound(now);
     }
@@ -271,30 +322,13 @@ public sealed class HapticsPlayer : IDisposable
         if (now - before >= _holdTicks) SoundStarted?.Invoke();
     }
 
-    /// <summary>Into the ring. Under the lock.</summary>
-    private void Write(float l, float r)
-    {
-        var capacity = _ring.Length / 2;
-        if (_count == capacity)
-        {
-            _read = (_read + 1) % capacity;
-            _count--;
-            _dropped++;
-        }
-        var at = (_read + _count) % capacity * 2;
-        _ring[at] = l;
-        _ring[at + 1] = r;
-        _count++;
-    }
-
     /// <summary>
-    /// The render thread: the ring's sound into channels 3–4 of <paramref name="block"/> (cleared by the caller), plus
-    /// rumble, pulses and the test sweep.
+    /// The render thread: the haptic ring into channels 3–4 of <paramref name="block"/> (cleared by the caller), plus
+    /// rumble, pulses and the test sweep; the speaker ring into channels 1–2.
     /// </summary>
     internal void Fill(Span<float> block, int frames)
     {
         var ch = _channels;
-        var capacity = _ring.Length / 2;
         var now = Stopwatch.GetTimestamp();
         var testing = now < Interlocked.Read(ref _testUntil);
         float peakL = 0, peakR = 0;
@@ -304,26 +338,14 @@ public sealed class HapticsPlayer : IDisposable
             var s = _settings;
             // A source that runs ahead (a faster clock, a burst after a stall) would add latency: back to the target.
             var target = _rate * Math.Clamp(s.BufferMs, 5, 60) / 1000;
-            if (_count > target * 3 && _count > target + frames)
-            {
-                var drop = _count - target;
-                _read = (_read + drop) % capacity;
-                _count -= drop;
-                _dropped += drop;
-            }
+            var limit = Math.Max(target * 3, target + frames);
+            _ring.Trim(target, limit);
+            _speaker.Trim(target, limit);
             var active = now - _lastPush < _activeTicks;
             var rumbleGain = (float)Math.Clamp(s.Rumble, 0, 2);
             for (var i = 0; i < frames; i++)
             {
-                float l = 0, r = 0;
-                if (_count > 0)
-                {
-                    l = _ring[_read * 2];
-                    r = _ring[_read * 2 + 1];
-                    _read = (_read + 1) % capacity;
-                    _count--;
-                }
-                else if (active) _underruns++;
+                if (!_ring.Read(out var l, out var r) && active) _underruns++;
                 var (rl, rr) = _rumble.Next();
                 l += rl * rumbleGain;
                 r += rr * rumbleGain;
@@ -352,6 +374,11 @@ public sealed class HapticsPlayer : IDisposable
                 var o = i * ch;
                 block[o + 2] = l;
                 block[o + 3] = r;
+                if (_speaker.Read(out var sl, out var sr))
+                {
+                    block[o] = Math.Clamp(sl, -1f, 1f);
+                    block[o + 1] = Math.Clamp(sr, -1f, 1f);
+                }
             }
             _peakL = MathF.Max(_peakL, peakL);
             _peakR = MathF.Max(_peakR, peakR);
@@ -360,7 +387,7 @@ public sealed class HapticsPlayer : IDisposable
                 // What the device still holds, by its clock when it has one.
                 var device = _renderer is null ? 0 : _renderer.PendingMs is var pending and not double.NaN ? pending
                     : _renderer.QueuedFrames * 1000.0 / _rate + _renderer.StreamLatencyMs;
-                var latency = _sourceDelayMs + _count * 1000.0 / _rate + device;
+                var latency = _sourceDelayMs + _ring.Count * 1000.0 / _rate + device;
                 _latencyMs = _latencyMs == 0 ? latency : _latencyMs * 0.95 + latency * 0.05;
             }
         }
@@ -372,7 +399,7 @@ public sealed class HapticsPlayer : IDisposable
     {
         lock (_lock)
         {
-            var s = new HapticsStats(_peakL, _peakR, _latencyMs, _underruns, _dropped, Sounding);
+            var s = new HapticsStats(_peakL, _peakR, _latencyMs, _underruns, _ring.Dropped, Sounding);
             _peakL = _peakR = 0;
             return s;
         }

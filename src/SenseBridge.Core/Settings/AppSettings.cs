@@ -31,6 +31,8 @@ public sealed record AppSettings
 
     public UpdateSettings Updates { get; set; } = new();
 
+    public SoundSettings Sound { get; set; } = new();
+
     /// <summary>
     /// Lighting from before profiles existed. Profiles own lighting since Phase 4: this only seeds the default profile
     /// when it is created, and the window drops it on its next save.
@@ -110,6 +112,36 @@ public sealed record GeneralSettings
 
     /// <summary>A light haptic click for each step and press while the controller drives the window.</summary>
     public bool UiHaptics { get; set; } = true;
+}
+
+/// <summary>Where a wired controller's sound goes.</summary>
+public enum SoundOutput
+{
+    /// <summary>The headset when one is plugged into the controller, otherwise its speaker.</summary>
+    Auto = 0,
+    Speaker,
+    Headset,
+
+    /// <summary>SenseBridge leaves the controller's own setting alone.</summary>
+    Untouched,
+}
+
+/// <summary>The controller's speaker, headset jack and microphone (SPEC §10.8), for every profile.</summary>
+public sealed record SoundSettings
+{
+    public SoundOutput Output { get; set; }
+
+    /// <summary>0–100 %.</summary>
+    public int SpeakerVolume { get; set; } = 80;
+
+    /// <summary>0–100 %.</summary>
+    public int HeadsetVolume { get; set; } = 60;
+
+    /// <summary>What the PC plays also plays on the controller (a wired one).</summary>
+    public bool PcSound { get; set; }
+
+    /// <summary>The Mute button mutes and unmutes the PC's microphone, and its light shows when it is muted.</summary>
+    public bool MuteButtonMutesMic { get; set; } = true;
 }
 
 public sealed record AppearanceSettings

@@ -44,6 +44,9 @@ public enum MessageType : byte
     /// </summary>
     HapticsLevels = 16,
 
+    /// <summary>The Mute button muted or unmuted the PC's microphone: Bool muted.</summary>
+    Microphone = 17,
+
     // App → Host
     SetOutput = 64,
     StartRecording = 65,
