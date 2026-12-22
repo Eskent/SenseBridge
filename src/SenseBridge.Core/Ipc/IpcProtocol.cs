@@ -40,7 +40,7 @@ public enum MessageType : byte
 
     /// <summary>
     /// While a controller's haptics are open, 10 times a second: I32 id, F64 left peak, F64 right peak (0–1), F64 latency ms,
-    /// I64 underruns, Bool sounding (sound drives the actuators now).
+    /// I64 underruns, Bool sounding (sound drives the actuators now), then 8 × F64 the spectrum's bands (0–1).
     /// </summary>
     HapticsLevels = 16,
 

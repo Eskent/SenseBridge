@@ -16,6 +16,23 @@ public struct Biquad
 
     public static Biquad HighPass(double rate, double cutoff, double q = 0.7071) => Design(rate, cutoff, q, lowPass: false);
 
+    /// <summary>A band around <paramref name="centre"/>, peak gain 1 (RBJ constant 0 dB peak band-pass).</summary>
+    public static Biquad BandPass(double rate, double centre, double q)
+    {
+        centre = Math.Clamp(centre, 1, rate * 0.45);
+        var w0 = 2 * Math.PI * centre / rate;
+        var alpha = Math.Sin(w0) / (2 * q);
+        var a0 = 1 + alpha;
+        return new Biquad
+        {
+            _b0 = (float)(alpha / a0),
+            _b1 = 0,
+            _b2 = (float)(-alpha / a0),
+            _a1 = (float)(-2 * Math.Cos(w0) / a0),
+            _a2 = (float)((1 - alpha) / a0),
+        };
+    }
+
     private static Biquad Design(double rate, double cutoff, double q, bool lowPass)
     {
         cutoff = Math.Clamp(cutoff, 1, rate * 0.45);

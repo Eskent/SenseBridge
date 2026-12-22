@@ -367,4 +367,21 @@ public class HapticsTests
         }
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
+
+    [Fact]
+    public void TheSpectrumShowsWhereTheSoundIs()
+    {
+        Assert.InRange(Biquad.BandPass(Rate, 100, 1.4).Response(Rate, 100), 0.97, 1.03);
+        var p = new HapticsPlayer(Rate, 4);
+        Play(p, Sine(100, 0.5f, Rate / 2));
+        var bands = new float[HapticsPlayer.SpectrumBands];
+        p.TakeSpectrum(bands);
+        var loudest = Array.IndexOf(bands, bands.Max());
+        Assert.Equal(100, HapticsPlayer.SpectrumFrequencies[loudest]);
+        Assert.True(bands[^1] < bands[loudest] / 4, $"{bands[^1]} vs {bands[loudest]}");
+
+        // Taken: the next call starts from silence.
+        p.TakeSpectrum(bands);
+        Assert.All(bands, b => Assert.Equal(0, b));
+    }
 }

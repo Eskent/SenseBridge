@@ -35,6 +35,13 @@ public sealed class HapticsPlayer : IDisposable
     private Biquad _hpL, _hpR, _lpL, _lpR;
     private int _filterRate;
     private float _peakL, _peakR, _soundL, _soundR;
+    private readonly Biquad[] _bands = new Biquad[SpectrumBands];
+    private readonly float[] _bandPeaks = new float[SpectrumBands];
+
+    /// <summary>The spectrum's bands: centre frequencies in Hz, a third of an octave apart and then some.</summary>
+    public static IReadOnlyList<double> SpectrumFrequencies { get; } = [25, 40, 63, 100, 160, 250, 400, 630];
+
+    public const int SpectrumBands = 8;
     private long _underruns;
     private double _sourceDelayMs, _latencyMs;
     private Resampler _hapticsRate, _speakerRate;
@@ -57,6 +64,7 @@ public sealed class HapticsPlayer : IDisposable
         _rate = rate;
         _channels = channels;
         _ring = new StereoRing(_rate / 4); // 250 ms
+        for (var b = 0; b < SpectrumBands; b++) _bands[b] = Biquad.BandPass(rate, SpectrumFrequencies[b], 1.4);
         _speaker = new StereoRing(_rate / 4);
         _rumble = new Rumble(_rate);
     }
@@ -382,6 +390,10 @@ public sealed class HapticsPlayer : IDisposable
                 }
                 l = ceiling * SoftClip.Apply(l / ceiling);
                 r = ceiling * SoftClip.Apply(r / ceiling);
+                // What the actuators get, band by band, for the page's live spectrum.
+                var mono = (l + r) * 0.5f;
+                for (var b = 0; b < SpectrumBands; b++)
+                    _bandPeaks[b] = MathF.Max(_bandPeaks[b], MathF.Abs(_bands[b].Process(mono)));
                 peakL = MathF.Max(peakL, MathF.Abs(l));
                 peakR = MathF.Max(peakR, MathF.Abs(r));
                 var o = i * ch;
@@ -419,6 +431,19 @@ public sealed class HapticsPlayer : IDisposable
     }
 
     /// <summary>Peaks since the last call, the latency (source → controller's sound device), counters.</summary>
+    /// <summary>The loudest the actuators got in each band since the last call, 0–1 (<see cref="SpectrumFrequencies"/>).</summary>
+    public void TakeSpectrum(Span<float> bands)
+    {
+        lock (_lock)
+        {
+            for (var b = 0; b < SpectrumBands && b < bands.Length; b++)
+            {
+                bands[b] = Math.Min(1, _bandPeaks[b]);
+                _bandPeaks[b] = 0;
+            }
+        }
+    }
+
     public HapticsStats TakeStats()
     {
         lock (_lock)
