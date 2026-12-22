@@ -195,9 +195,9 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
                 if (has) OnRequest(kind, id);
                 while (_work.TryDequeue(out var action)) action();
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
-                                           or ExternalException)
+            catch (Exception ex)
             {
+                // Whatever a profile holds, its worker thread goes on: an uncaught error here would end the host.
                 Log.Error(ex, "Profile change failed");
             }
         }

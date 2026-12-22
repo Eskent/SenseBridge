@@ -58,11 +58,28 @@ public static class CrashGuard
         }
     }
 
+    /// <summary>
+    /// Raised for an exception that ends the process, after its report and before the log closes: the last chance to undo
+    /// system changes (the host reverts its journal here).
+    /// </summary>
+    public static event Action? Fatal;
+
     /// <summary>Hooks AppDomain and TaskScheduler handlers. UI frameworks add their own dispatcher hook.</summary>
     public static void InstallGlobalHandlers()
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
             WriteCrashReport(e.ExceptionObject as Exception, "AppDomain.UnhandledException");
+            try
+            {
+                Fatal?.Invoke();
+            }
+            catch (Exception inner)
+            {
+                Log.Error(inner, "Undoing changes after a crash failed");
+            }
+            Log.CloseAndFlush();
+        };
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
             WriteCrashReport(e.Exception, "TaskScheduler.UnobservedTaskException");
@@ -70,7 +87,10 @@ public static class CrashGuard
         };
     }
 
-    /// <summary>Writes crashes\crash-*.txt (masked) and logs it. Never throws.</summary>
+    /// <summary>
+    /// Writes crashes\crash-*.txt (masked) and logs it. Never throws. The log stays open: most callers handled the error
+    /// and the process goes on.
+    /// </summary>
     public static string? WriteCrashReport(Exception? ex, string source)
     {
         try
@@ -87,7 +107,6 @@ public static class CrashGuard
             sb.AppendLine(ex?.ToString() ?? "(no exception object)");
             File.WriteAllText(path, AppLog.Masker.Mask(sb.ToString()));
             Log.Fatal(ex, "Crash ({Source}), report {Path}", source, path);
-            Log.CloseAndFlush();
             return path;
         }
         catch

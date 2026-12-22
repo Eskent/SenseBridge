@@ -139,12 +139,11 @@ public sealed class RealtimeTicker : IDisposable
 
         var start = Stopwatch.GetTimestamp();
         var tickMs = 1000.0 / Stopwatch.Frequency;
-        long n = 0;
+        var pacer = new FixedRatePacer(_periodMs);
         while (!_stop)
         {
-            n++;
-            var deadline = n * _periodMs;
             var now = (Stopwatch.GetTimestamp() - start) * tickMs;
+            var deadline = pacer.Next(now);
             if (deadline > now) timer.Wait(deadline - now);
             var fired = (Stopwatch.GetTimestamp() - start) * tickMs;
             Lateness.RecordMilliseconds(Math.Max(0, fired - deadline));

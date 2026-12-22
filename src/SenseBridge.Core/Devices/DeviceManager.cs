@@ -159,9 +159,17 @@ public sealed class DeviceManager : IDisposable
         // Called on the session's I/O thread: hand off disposal to the pool.
         ThreadPool.QueueUserWorkItem(_ =>
         {
-            bool removed;
-            lock (_lock) removed = _sessions.Remove(session.Path);
-            if (removed) Remove(session, reason);
+            try
+            {
+                bool removed;
+                lock (_lock) removed = _sessions.Remove(session.Path);
+                if (removed) Remove(session, reason);
+            }
+            catch (Exception ex)
+            {
+                // A handler's error on a pool thread would end the process.
+                Log.Error(ex, "Removing {Kind} failed", session.Kind);
+            }
         });
     }
 

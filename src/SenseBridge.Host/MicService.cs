@@ -58,8 +58,9 @@ internal sealed class MicService : IDisposable
                 _lighting.SetMicMuted(now);
                 if (now != before) Changed?.Invoke(now);
             }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException or IOException)
+            catch (Exception ex)
             {
+                // The worker thread must go on: an uncaught error here would end the host.
                 Log.Warning(ex, "The microphone could not be muted");
             }
         }

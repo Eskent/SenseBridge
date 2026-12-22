@@ -7,12 +7,27 @@ using Serilog;
 
 // SenseBridge.Host: background process with the tray icon. Started by the window (or by Windows at sign-in later).
 // One per Windows user; a second start just exits (the window connects to the running one).
-using var mutex = new Mutex(initiallyOwned: true, SenseBridge.AppPaths.HostMutexName, out var first);
+// The same exe runs the guard that undoes the host's changes if it dies (see Guard).
+if (args.Length > 0 && args[0] is "--guard" or "--guard-launch") return SenseBridge.Host.Guard.Run(args);
+
+Mutex mutex;
+bool first;
+try
+{
+    mutex = new Mutex(initiallyOwned: true, SenseBridge.AppPaths.HostMutexName, out first);
+}
+catch (UnauthorizedAccessException)
+{
+    return 0; // a host started with administrator rights holds it
+}
+using var hostMutex = mutex;
 if (!first) return 0;
 
 AppLog.Initialize("host");
 CrashGuard.InstallGlobalHandlers();
 var crashed = CrashGuard.BeginRun("host");
+// A guard from a host that just died may still be undoing its changes: let it finish first.
+SenseBridge.Host.Guard.WaitForPrevious(TimeSpan.FromSeconds(15));
 
 var settings = new SettingsStore(SettingsStore.DefaultDirectory);
 settings.Load();
@@ -25,6 +40,8 @@ var hidHide = new SenseBridge.Virtual.HidHideService(new SenseBridge.Virtual.Hid
 journal.RegisterHandler(hidHide);
 var microphone = new SenseBridge.Audio.MicrophoneMute(new SenseBridge.Audio.WindowsMicrophones(), journal);
 journal.RegisterHandler(microphone);
+// The last chance after a crash: HidHide's lists and the microphone come back before the process is gone.
+CrashGuard.Fatal += () => journal.RevertAll("the host crashed");
 var rolledBack = crashed || journal.Entries.Count > 0
     ? journal.RevertAll(crashed ? "previous host run did not exit cleanly" : "changes left from another run").Reverted
     : 0;
@@ -42,17 +59,32 @@ try
 {
     host.Start();
     using var tray = new TrayContext(host, demo);
+    // Sign-out, restart, shutdown: undo everything while Windows waits for this window.
+    using var session = new SenseBridge.Host.SessionWatcher(new SessionEnd(journal), () => CrashGuard.EndRun("host"));
     Application.Run(tray);
 }
 finally
 {
-    host.Dispose();
-    journal.RevertAll("host exit");
-    CrashGuard.EndRun("host");
+    // Each step on its own: one that fails must never skip the rollback after it.
+    Step("services", host.Dispose);
+    Step("journal", () => journal.RevertAll("host exit"));
+    Step("run marker", () => CrashGuard.EndRun("host"));
     Log.Information("Host exit");
     Log.CloseAndFlush();
 }
 return 0;
+
+static void Step(string name, Action step)
+{
+    try
+    {
+        step();
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "Exit step {Step} failed", name);
+    }
+}
 
 static string? DemoFile(string[] args)
 {

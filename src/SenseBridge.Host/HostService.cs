@@ -63,6 +63,8 @@ internal sealed class HostService : IDisposable
         _journal = journal;
         _hidHide = hidHide;
         hidHide.RestoreBlocked += OnHidHideBlocked;
+        // A guard watches while there are changes to undo (a demo host makes none).
+        if (demoFile is null) journal.Recorded += OnRecorded;
         DemoFile = demoFile;
         Crashed = crashed;
         RolledBack = rolledBack;
@@ -147,6 +149,22 @@ internal sealed class HostService : IDisposable
 
         if (_hidHide.HasPending || _journal.HasOrphans) OnHidHideBlocked();
     }
+
+    /// <summary>A change was recorded: make sure a guard undoes it if this process dies. Checked again shortly after,
+    /// in case a guard that had nothing to watch was just leaving.</summary>
+    private void OnRecorded() => ThreadPool.QueueUserWorkItem(_ =>
+    {
+        try
+        {
+            Guard.Ensure();
+            Thread.Sleep(3000);
+            Guard.Ensure();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The guard could not be started");
+        }
+    });
 
     private void SetAttention(string code, NoticeKind kind, string? text, string? path)
     {
@@ -379,11 +397,14 @@ internal sealed class HostService : IDisposable
         var w = new FrameWriter();
         using var timer = new HighResolutionTimer();
         var start = Stopwatch.GetTimestamp();
+        // After sleep or a pause, carry on from now: catching up would send thousands of frames in a burst.
+        var pacer = new FixedRatePacer(SendPeriodMs);
         long tick = 0;
         while (!_cts.IsCancellationRequested)
         {
             tick++;
-            var due = tick * SendPeriodMs - Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            var now = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            var due = pacer.Next(now) - now;
             if (due > 0) timer.Wait(due);
 
             var conn = _client;
@@ -572,18 +593,34 @@ internal sealed class HostService : IDisposable
 
     public void Dispose()
     {
-        SendEvent(w => w.Begin(MessageType.HostExiting));
+        // Each step on its own: one that fails must not keep the others (and the journal after them) from running.
+        Step(() => SendEvent(w => w.Begin(MessageType.HostExiting)));
         _cts.Cancel();
-        lock (_attentionLock) _hidHideRetry?.Dispose();
-        StopRecording();
-        _probe?.Dispose();
-        _client?.Dispose();
-        _profiles.Dispose(); // keys and mouse buttons let go
-        _emulation.Dispose(); // virtual controllers out, real ones visible again
-        _haptics.Dispose(); // sound devices closed, motor fields back
-        _mic.Dispose(); // the microphone unmuted
-        _lighting.Dispose(); // stop animating before the sessions close
-        _manager.Dispose(); // sessions send a neutral report (no rumble, triggers off)
+        Step(() =>
+        {
+            lock (_attentionLock) _hidHideRetry?.Dispose();
+        });
+        Step(StopRecording);
+        Step(() => _probe?.Dispose());
+        Step(() => _client?.Dispose());
+        Step(_profiles.Dispose); // keys and mouse buttons let go
+        Step(_emulation.Dispose); // virtual controllers out, real ones visible again
+        Step(_haptics.Dispose); // sound devices closed, motor fields back
+        Step(_mic.Dispose); // the microphone unmuted
+        Step(_lighting.Dispose); // stop animating before the sessions close
+        Step(_manager.Dispose); // sessions send a neutral report (no rumble, triggers off)
+
+        static void Step(Action step)
+        {
+            try
+            {
+                step();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Shutdown step failed");
+            }
+        }
     }
 }
 

@@ -95,6 +95,9 @@ public sealed class SystemJournal : IDisposable
     public string FilePath => _path;
     public string BackupPath => _path + ".bak";
 
+    /// <summary>A change was recorded (raised after the entry is on disk): the host makes sure a guard watches it.</summary>
+    public event Action? Recorded;
+
     /// <summary>True once the journal file was found damaged; its entries were then read back from the backup.</summary>
     public bool Damaged { get; private set; }
 
@@ -142,6 +145,7 @@ public sealed class SystemJournal : IDisposable
             Save(all);
             return 0;
         });
+        Recorded?.Invoke();
         return entry.Id;
     }
 
