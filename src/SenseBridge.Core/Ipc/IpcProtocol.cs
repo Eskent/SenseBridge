@@ -70,6 +70,9 @@ public enum MessageType : byte
 
     /// <summary>A two-second sweep on a controller's actuators: I32 id.</summary>
     TestHaptics = 78,
+
+    /// <summary>A WAV file played on a controller's actuators: I32 id, Str path.</summary>
+    PlayHapticsFile = 79,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>

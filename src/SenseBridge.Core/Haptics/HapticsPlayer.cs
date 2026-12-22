@@ -50,6 +50,9 @@ public sealed class HapticsPlayer : IDisposable
     private readonly PulseVoice[] _pulses = new PulseVoice[MaxPulses];
     private int _nextPulse;
     private long _testUntil;
+    private WavSound? _file;
+    private float[] _fileWeights = [];
+    private double _filePosition, _fileStep;
     private double _testPhase, _testTime;
 
     private HapticsPlayer(AudioRenderer renderer) : this(renderer.SampleRate, renderer.Channels)
@@ -145,6 +148,33 @@ public sealed class HapticsPlayer : IDisposable
 
     /// <summary>Raised on the source's thread when <see cref="Sounding"/> turns on. Must not block.</summary>
     public event Action? SoundStarted;
+
+    /// <summary>
+    /// Plays a sound file on the actuators, on top of whatever else plays, with the profile's strength and balance.
+    /// A four-channel file is taken as made for a DualSense (channels 3–4 are the actuators); others are folded as
+    /// speakers are. Replaces a file still playing.
+    /// </summary>
+    public void PlayFile(WavSound sound)
+    {
+        var weights = sound.Channels == 4 ? [0f, 0f, 0f, 0f, 1f, 0f, 0f, 1f] : HapticsMix.Weights(sound.Channels, 0);
+        lock (_lock)
+        {
+            _file = sound;
+            _fileWeights = weights;
+            _filePosition = 0;
+            _fileStep = sound.SampleRate / (double)_rate;
+        }
+        MarkSound(Stopwatch.GetTimestamp());
+    }
+
+    /// <summary>A file is playing (<see cref="PlayFile"/>).</summary>
+    public bool PlayingFile
+    {
+        get
+        {
+            lock (_lock) return _file is not null;
+        }
+    }
 
     /// <summary>Plays a test sweep (40→250 Hz, both sides) for a while, on top of whatever else plays.</summary>
     public void PlayTest(double seconds)
@@ -350,6 +380,7 @@ public sealed class HapticsPlayer : IDisposable
         var ch = _channels;
         var now = Stopwatch.GetTimestamp();
         var testing = now < Interlocked.Read(ref _testUntil);
+        WavSound? file;
         float peakL = 0, peakR = 0;
         var ceiling = Math.Clamp(Ceiling, 0.1f, 1f);
         lock (_lock)
@@ -361,6 +392,8 @@ public sealed class HapticsPlayer : IDisposable
             _ring.Trim(target, limit);
             _speaker.Trim(target, limit);
             var active = now - _lastPush < _activeTicks;
+            file = _file;
+            var (fileL, fileR) = Gains(s);
             var rumbleGain = (float)Math.Clamp(s.Rumble, 0, 2);
             for (var i = 0; i < frames; i++)
             {
@@ -378,6 +411,28 @@ public sealed class HapticsPlayer : IDisposable
                     l += v * pulse.Left;
                     r += v * pulse.Right;
                     if (pulse.Done) pulse = default;
+                }
+                if (file is not null)
+                {
+                    // The file at its own rate, the nearest frame (haptics need no finer resampling).
+                    var frame = (int)_filePosition;
+                    if (frame * file.Channels >= file.Samples.Length)
+                    {
+                        file = _file = null;
+                    }
+                    else
+                    {
+                        float fl = 0, fr = 0;
+                        for (var c = 0; c < file.Channels; c++)
+                        {
+                            var x = file.Samples[frame * file.Channels + c];
+                            fl += x * _fileWeights[c * 2];
+                            fr += x * _fileWeights[c * 2 + 1];
+                        }
+                        l += fl * fileL;
+                        r += fr * fileR;
+                        _filePosition += _fileStep;
+                    }
                 }
                 if (testing)
                 {
@@ -416,7 +471,7 @@ public sealed class HapticsPlayer : IDisposable
                 _latencyMs = _latencyMs == 0 ? latency : _latencyMs * 0.95 + latency * 0.05;
             }
         }
-        if (testing) Interlocked.Exchange(ref _lastSound, now);
+        if (testing || file is not null) Interlocked.Exchange(ref _lastSound, now);
     }
 
     /// <summary>The source's own sound (no rumble, pulses or test) since the last call, 0–1 per side: for the triggers.</summary>

@@ -1,3 +1,4 @@
+using SenseBridge.Audio;
 using SenseBridge.Haptics;
 using SenseBridge.Profiles;
 using SenseBridge.Protocol;
@@ -383,5 +384,84 @@ public class HapticsTests
         // Taken: the next call starts from silence.
         p.TakeSpectrum(bands);
         Assert.All(bands, b => Assert.Equal(0, b));
+    }
+
+    /// <summary>A WAV file in memory: the given fmt fields and raw sample bytes.</summary>
+    private static byte[] Wav(ushort tag, ushort channels, int rate, ushort bits, byte[] data, bool extensible = false)
+    {
+        using var m = new MemoryStream();
+        using var w = new BinaryWriter(m);
+        var fmtSize = extensible ? 40 : 16;
+        w.Write("RIFF"u8);
+        w.Write(4 + 8 + fmtSize + 8 + data.Length);
+        w.Write("WAVE"u8);
+        w.Write("fmt "u8);
+        w.Write(fmtSize);
+        w.Write(extensible ? (ushort)0xFFFE : tag);
+        w.Write(channels);
+        w.Write(rate);
+        w.Write(rate * channels * bits / 8);
+        w.Write((ushort)(channels * bits / 8));
+        w.Write(bits);
+        if (extensible)
+        {
+            w.Write((ushort)22);
+            w.Write(bits);
+            w.Write(3u);
+            w.Write(tag);
+            w.Write(new byte[14]);
+        }
+        w.Write("LIST"u8); // a chunk to skip
+        w.Write(2);
+        w.Write((ushort)0);
+        w.Write("data"u8);
+        w.Write(data.Length);
+        w.Write(data);
+        return m.ToArray();
+    }
+
+    [Fact]
+    public void WavFilesOfEveryCommonEncodingRead()
+    {
+        var pcm16 = WavFile.Read(Wav(1, 2, 44_100, 16, [0x00, 0x40, 0x00, 0xC0]));
+        Assert.Equal((2, 44_100), (pcm16.Channels, pcm16.SampleRate));
+        Assert.Equal([0.5f, -0.5f], pcm16.Samples);
+
+        var pcm24 = WavFile.Read(Wav(1, 1, 48_000, 24, [0x00, 0x00, 0xC0]));
+        Assert.Equal(-0.5f, pcm24.Samples[0], 4);
+
+        var pcm8 = WavFile.Read(Wav(1, 1, 8_000, 8, [192]));
+        Assert.Equal(0.5f, pcm8.Samples[0], 4);
+
+        var f = WavFile.Read(Wav(3, 1, 48_000, 32, BitConverter.GetBytes(0.25f), extensible: true));
+        Assert.Equal(0.25f, f.Samples[0]);
+    }
+
+    [Fact]
+    public void FilesThatCannotPlaySayWhy()
+    {
+        Assert.Equal("format", Assert.Throws<WavFormatException>(() => WavFile.Read("not a wav file"u8)).Code);
+        Assert.Equal("format", Assert.Throws<WavFormatException>(() => WavFile.Read(Wav(2, 1, 48_000, 4, [0]))).Code);
+        var long_ = new byte[1000 * 2 * (WavFile.MaxSeconds + 1)];
+        Assert.Equal("long", Assert.Throws<WavFormatException>(() => WavFile.Read(Wav(1, 1, 1000, 16, long_))).Code);
+    }
+
+    [Fact]
+    public void AFilePlaysOnTheActuatorsAndEnds()
+    {
+        var p = new HapticsPlayer(Rate, 4);
+        // A DualSense haptics file: four channels, the actuators in 3 and 4.
+        var samples = new float[480 * 4];
+        for (var i = 0; i < 480; i++) (samples[i * 4 + 2], samples[i * 4 + 3]) = (0.5f, -0.25f);
+        p.PlayFile(new WavSound(samples, 4, Rate));
+        Assert.True(p.PlayingFile);
+        var block = new float[480 * 4];
+        p.Fill(block, 480);
+        Assert.Equal((0.5f, -0.25f), (block[2], block[3]));
+        Assert.Equal(0, block[0]); // nothing on the speaker
+        Array.Clear(block);
+        p.Fill(block, 480);
+        Assert.False(p.PlayingFile);
+        Assert.Equal(0, block[2]);
     }
 }
