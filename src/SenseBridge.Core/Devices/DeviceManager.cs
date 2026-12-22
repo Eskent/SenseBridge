@@ -210,12 +210,22 @@ public sealed class DeviceManager : IDisposable
         });
     }
 
+    /// <summary>
+    /// Tells everyone first, then closes the device: emulation, haptics and lighting let go of the session (a virtual
+    /// DualSense may be asking it for a feature report) before its handle closes.
+    /// </summary>
     private void Remove(ControllerSession session, string reason)
     {
         session.Disconnected -= OnSessionDisconnected;
-        session.Dispose();
         Log.Information("Removed {Kind}/{Transport}: {Reason}", session.Kind, session.Transport, reason);
-        Disconnected?.Invoke(session, reason);
+        try
+        {
+            Disconnected?.Invoke(session, reason);
+        }
+        finally
+        {
+            session.Dispose();
+        }
     }
 
     public void Dispose()

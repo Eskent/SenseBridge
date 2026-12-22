@@ -40,6 +40,9 @@ public sealed class SimulatedHidDevice : IHidDevice
     /// <summary>The cable is pulled: every later call fails as on a real controller that is gone.</summary>
     public void Unplug() => _unplugged = true;
 
+    /// <summary>The session let go of the device (<see cref="Dispose"/>).</summary>
+    public bool IsClosed => _disposed;
+
     public int Read(Span<byte> buffer, int timeoutMs)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);

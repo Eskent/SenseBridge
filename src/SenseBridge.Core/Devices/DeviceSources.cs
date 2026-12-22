@@ -35,6 +35,7 @@ public sealed class SimulatedDeviceSource : IDeviceSource
     private readonly SessionLog _log;
     private readonly HidDeviceInfo _info;
     private SimulatedHidDevice? _open;
+    private SimulatedHidDevice? _last;
     private volatile bool _present = true;
 
     public SimulatedDeviceSource(string sessionLogPath)
@@ -62,6 +63,9 @@ public sealed class SimulatedDeviceSource : IDeviceSource
     /// <summary>Whether the simulated cable is plugged in.</summary>
     public bool Present => _present;
 
+    /// <summary>The device opened last, also after it was unplugged (tests look at when it closed).</summary>
+    public SimulatedHidDevice? LastOpened => Volatile.Read(ref _last);
+
     /// <summary>Pulls the cable: the open device fails its next read as a real one does, and enumeration stops listing it.</summary>
     public void Unplug()
     {
@@ -79,6 +83,7 @@ public sealed class SimulatedDeviceSource : IDeviceSource
         if (!_present) throw new HidException("The simulated controller is unplugged.");
         var device = new SimulatedHidDevice(_info, _log.Inputs);
         Volatile.Write(ref _open, device);
+        Volatile.Write(ref _last, device);
         return device;
     }
 }

@@ -54,6 +54,9 @@ All notable changes to SenseBridge are documented here. The format follows
 - The check for other controller programs no longer makes the window stutter every 5 seconds, and pauses while the
   window is minimised.
 - An error in one part no longer stops the logs for the rest of the run, and no longer skips the undo steps on exit.
+- A controller that is pulled out while a game reads it through the virtual DualSense can no longer crash SenseBridge:
+  the controller closes only after everything using it has let go. A controller that stops answering holds up exit
+  for at most a fraction of a second.
 
 - **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken
   `settings.json` is kept as a copy and the newest good backup is used; empty sections get their defaults; a broken

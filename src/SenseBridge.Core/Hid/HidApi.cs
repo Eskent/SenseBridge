@@ -61,14 +61,31 @@ public static unsafe class HidApi
         return result;
     }
 
+    /// <summary>Writes wait at most this long, so a stuck controller never holds up its session's exit (USB / Bluetooth).</summary>
+    private const uint UsbWriteTimeoutMs = 150, BluetoothWriteTimeoutMs = 500;
+
     public static IHidDevice Open(HidDeviceInfo info)
     {
         EnsureInit();
         var pathBytes = Encoding.UTF8.GetBytes(info.Path + "\0");
-        nint handle;
+        HidDeviceHandle handle;
         fixed (byte* p = pathBytes) handle = HidApiNative.OpenPath(p);
-        if (handle == 0)
+        if (handle.IsInvalid)
+        {
+            handle.Dispose();
             throw new HidException($"Cannot open device (busy or access denied): {LastError(0)}");
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            try
+            {
+                HidApiNative.SetWriteTimeout(handle, info.BusType == HidBusType.Bluetooth ? BluetoothWriteTimeoutMs : UsbWriteTimeoutMs);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // An hidapi older than 0.15: writes keep its own 1 s limit.
+            }
+        }
         return new HidApiDevice(handle, info);
     }
 
@@ -78,43 +95,45 @@ public static unsafe class HidApi
         return e == null ? "unknown error" : new string(e);
     }
 
+    internal static string LastError(HidDeviceHandle dev)
+    {
+        var e = HidApiNative.ErrorOf(dev);
+        return e == null ? "unknown error" : new string(e);
+    }
+
     private static string? Str(char* s) => s == null ? null : new string(s);
 }
 
-internal sealed unsafe class HidApiDevice(nint handle, HidDeviceInfo info) : IHidDevice
+/// <summary>
+/// One open device. Calls on a disposed device throw <see cref="ObjectDisposedException"/>; a call already running
+/// keeps the handle open until it returns (<see cref="HidDeviceHandle"/>).
+/// </summary>
+internal sealed unsafe class HidApiDevice(HidDeviceHandle handle, HidDeviceInfo info) : IHidDevice
 {
-    private nint _handle = handle;
-
     public HidDeviceInfo Info { get; } = info;
 
     public int Read(Span<byte> buffer, int timeoutMs)
     {
         int n;
-        fixed (byte* p = buffer) n = HidApiNative.ReadTimeout(Handle, p, (nuint)buffer.Length, timeoutMs);
-        if (n < 0) throw new HidException($"Read failed: {HidApi.LastError(Handle)}");
+        fixed (byte* p = buffer) n = HidApiNative.ReadTimeout(handle, p, (nuint)buffer.Length, timeoutMs);
+        if (n < 0) throw new HidException($"Read failed: {HidApi.LastError(handle)}");
         return n;
     }
 
     public void Write(ReadOnlySpan<byte> report)
     {
         int n;
-        fixed (byte* p = report) n = HidApiNative.Write(Handle, p, (nuint)report.Length);
-        if (n < 0) throw new HidException($"Write failed: {HidApi.LastError(Handle)}");
+        fixed (byte* p = report) n = HidApiNative.Write(handle, p, (nuint)report.Length);
+        if (n < 0) throw new HidException($"Write failed: {HidApi.LastError(handle)}");
     }
 
     public int GetFeature(Span<byte> buffer)
     {
         int n;
-        fixed (byte* p = buffer) n = HidApiNative.GetFeatureReport(Handle, p, (nuint)buffer.Length);
-        if (n < 0) throw new HidException($"Feature 0x{buffer[0]:X2} failed: {HidApi.LastError(Handle)}");
+        fixed (byte* p = buffer) n = HidApiNative.GetFeatureReport(handle, p, (nuint)buffer.Length);
+        if (n < 0) throw new HidException($"Feature 0x{buffer[0]:X2} failed: {HidApi.LastError(handle)}");
         return n;
     }
 
-    private nint Handle => _handle != 0 ? _handle : throw new ObjectDisposedException(nameof(HidApiDevice));
-
-    public void Dispose()
-    {
-        var h = Interlocked.Exchange(ref _handle, 0);
-        if (h != 0) HidApiNative.Close(h);
-    }
+    public void Dispose() => handle.Dispose();
 }
