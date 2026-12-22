@@ -30,7 +30,10 @@
                             <TextBlock Text="{l:T Settings.LightingKeepsPlayingAndThe}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                     </CheckBox>
-                    <Button Content="{l:T Settings.ShowTheWelcomeTourAgain}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Command="{Binding ShowOnboardingCommand}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{l:T Settings.ShowTheWelcomeTourAgain}" Style="{StaticResource Button.Secondary}" Command="{Binding ShowOnboardingCommand}" />
+                        <Button Content="{l:T Settings.ExitApp}" Style="{StaticResource Button.Subtle}" Margin="8,0,0,0" Command="{Binding ExitAppCommand}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

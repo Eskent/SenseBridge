@@ -79,6 +79,9 @@ public enum MessageType : byte
     /// A <see cref="MessageType.Notice"/> titled "resolved" with the code as text closes such a notice.
     /// </summary>
     NoticeAnswer = 80,
+
+    /// <summary>The window closes to the tray for the first time: the tray icon says SenseBridge keeps running.</summary>
+    ShowTrayHint = 81,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>

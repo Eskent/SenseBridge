@@ -501,6 +501,9 @@ public sealed class HostClient : IDisposable
     /// <summary>Stops the host too (window closed while "close to tray" is off, or tray Exit).</summary>
     public void QuitHost() => Send(w => w.Begin(MessageType.Quit));
 
+    /// <summary>Has the tray icon say that SenseBridge keeps running (the window closed to the tray for the first time).</summary>
+    public void ShowTrayHint() => Send(w => w.Begin(MessageType.ShowTrayHint));
+
     /// <summary>The user answered a notice that waits for them (see <see cref="MessageType.NoticeAnswer"/>).</summary>
     public void AnswerNotice(string code, bool yes) => Send(w => w.Begin(MessageType.NoticeAnswer).Str(code).Bool(yes));
 

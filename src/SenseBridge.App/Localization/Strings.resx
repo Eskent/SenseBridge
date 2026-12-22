@@ -1861,6 +1861,9 @@ The crash report could not be saved.</value>
   <data name="Settings.Data" xml:space="preserve">
     <value>Data: </value>
   </data>
+  <data name="Settings.ExitApp" xml:space="preserve">
+    <value>Exit SenseBridge</value>
+  </data>
   <data name="Settings.FrameTimesCPUMemoryAnd" xml:space="preserve">
     <value>Frame times, CPU, memory and pipe latency. Ctrl+Shift+P toggles it anywhere.</value>
   </data>

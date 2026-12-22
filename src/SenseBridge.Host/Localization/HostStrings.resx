@@ -37,4 +37,10 @@
   <data name="Tray.RestoreFailed" xml:space="preserve">
     <value>{0} change(s) could not be undone. See the log.</value>
   </data>
+  <data name="Tray.StillRunningText" xml:space="preserve">
+    <value>Lighting, triggers and emulation keep working. To exit, right-click this icon and choose Exit.</value>
+  </data>
+  <data name="Tray.StillRunningTitle" xml:space="preserve">
+    <value>SenseBridge is still running</value>
+  </data>
 </root>

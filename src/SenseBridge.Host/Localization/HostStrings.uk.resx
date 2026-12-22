@@ -37,4 +37,10 @@
   <data name="Tray.RestoreFailed" xml:space="preserve">
     <value>Не вдалося скасувати змін: {0}. Подробиці в журналі.</value>
   </data>
+  <data name="Tray.StillRunningText" xml:space="preserve">
+    <value>Підсвічування, тригери й емуляція працюють далі. Щоб вийти, клацніть цей значок правою кнопкою миші й виберіть «Вийти».</value>
+  </data>
+  <data name="Tray.StillRunningTitle" xml:space="preserve">
+    <value>SenseBridge працює далі</value>
+  </data>
 </root>

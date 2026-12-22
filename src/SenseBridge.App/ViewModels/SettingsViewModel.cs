@@ -149,6 +149,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void ShowOnboarding() => OnboardingRequested?.Invoke();
 
+    /// <summary>Exits SenseBridge completely: the background part undoes its changes and the window closes with it.</summary>
+    [RelayCommand]
+    private void ExitApp() => _host.QuitHost();
+
     private void SaveAppearance(Func<AppSettings, AppSettings> change)
     {
         if (_loading) return;

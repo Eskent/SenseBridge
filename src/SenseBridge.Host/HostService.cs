@@ -108,6 +108,9 @@ internal sealed class HostService : IDisposable
     /// <summary>Raised when the UI asked the whole app to quit.</summary>
     public event Action? QuitRequested;
 
+    /// <summary>The window closed to the tray for the first time: the tray icon should say SenseBridge keeps running.</summary>
+    public event Action? TrayHintRequested;
+
     /// <summary>A quit was asked for, perhaps before anyone listened to <see cref="QuitRequested"/> (the tray subscribes late).</summary>
     public bool QuitPending { get; private set; }
 
@@ -387,6 +390,9 @@ internal sealed class HostService : IDisposable
                 break;
             case MessageType.NoticeAnswer:
                 Answer(r.Str(), r.Bool());
+                break;
+            case MessageType.ShowTrayHint:
+                TrayHintRequested?.Invoke();
                 break;
             case MessageType.ReloadSettings:
                 _settings.Load();

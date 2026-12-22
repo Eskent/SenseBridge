@@ -1861,6 +1861,9 @@
   <data name="Settings.Data" xml:space="preserve">
     <value>Дані: </value>
   </data>
+  <data name="Settings.ExitApp" xml:space="preserve">
+    <value>Вийти з SenseBridge</value>
+  </data>
   <data name="Settings.FrameTimesCPUMemoryAnd" xml:space="preserve">
     <value>Час кадрів, ЦП, пам’ять і затримка каналу. Ctrl+Shift+P вмикає її будь-де.</value>
   </data>

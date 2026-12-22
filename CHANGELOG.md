@@ -42,6 +42,14 @@ All notable changes to SenseBridge are documented here. The format follows
 - Started with "Run as administrator", SenseBridge asks to be started normally. Where Windows runs every program as
   administrator (User Account Control off, the built-in Administrator), it works and says once what that means.
 - The window could fail to start ("SenseBridge.Host sent no greeting") when an update overtook the greeting.
+- **The window always opens whole on the screen**, also on a laptop at 125–200 % where its top used to be cut off with
+  the close button, and it remembers its size, place, monitor and whether it was maximised.
+- The first time the window closes to the tray, the tray icon says that SenseBridge keeps running and how to exit.
+  Settings has an Exit SenseBridge button.
+- An error in the window shows one message, not dozens in a row.
+- Switching pages quickly (A → B → A) no longer leaves the menu and the page disagreeing.
+- The check for other controller programs no longer makes the window stutter every 5 seconds, and pauses while the
+  window is minimised.
 - An error in one part no longer stops the logs for the rest of the run, and no longer skips the undo steps on exit.
 
 - **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken
