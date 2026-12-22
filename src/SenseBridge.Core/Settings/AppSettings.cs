@@ -39,6 +39,20 @@ public sealed record AppSettings
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LightingSettings? Lighting { get; set; }
+
+    /// <summary>Where the window was when it last closed; null until then.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WindowSettings? Window { get; set; }
+}
+
+/// <summary>The window's normal (not maximised) bounds in screen pixels, and whether it was maximised.</summary>
+public sealed record WindowSettings
+{
+    public int Left { get; set; }
+    public int Top { get; set; }
+    public int Right { get; set; }
+    public int Bottom { get; set; }
+    public bool Maximized { get; set; }
 }
 
 /// <summary>Lightbar, player LEDs and mute LED of a profile.</summary>
@@ -115,6 +129,9 @@ public sealed record GeneralSettings
 
     /// <summary>The note that Windows runs every program as administrator here was shown once.</summary>
     public bool AdminNoticeShown { get; set; }
+
+    /// <summary>The tray icon said once that closing the window keeps SenseBridge running.</summary>
+    public bool TrayHintShown { get; set; }
 }
 
 /// <summary>Where a wired controller's sound goes.</summary>

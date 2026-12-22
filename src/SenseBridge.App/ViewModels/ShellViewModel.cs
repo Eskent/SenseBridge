@@ -101,6 +101,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _slowTimer = new(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(500) };
     private int _slowTicks;
 
+    /// <summary>Set by the window: background checks pause while it is minimised.</summary>
+    public bool IsWindowMinimized { get; set; }
+
     public ShellViewModel(HostClient host, ProfileLibrary profiles, SettingsStore settings, StartupInfo startup)
     {
         _host = host;
@@ -345,12 +348,36 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void SlowTick()
     {
         foreach (var d in Devices) d.Refresh();
-        if (++_slowTicks % 10 == 0) CheckConflicts(); // every 5 s
+        // Every 5 s while the window is visible; a minimised window does not look.
+        if (++_slowTicks % 10 == 0 && !IsWindowMinimized) CheckConflicts();
     }
 
+    private int _checkingConflicts;
+
+    /// <summary>Looks at the running programs in the background (a process snapshot takes milliseconds) and shows the result.</summary>
     private void CheckConflicts()
     {
-        var found = ConflictCheck.Run();
+        if (Interlocked.Exchange(ref _checkingConflicts, 1) != 0) return;
+        Task.Run(() =>
+        {
+            try
+            {
+                var (found, steam) = ConflictCheck.Scan();
+                _dispatcher.BeginInvoke(() => ShowConflicts(found, steam));
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Warning(ex, "Checking for other controller programs failed");
+            }
+            finally
+            {
+                Volatile.Write(ref _checkingConflicts, 0);
+            }
+        });
+    }
+
+    private void ShowConflicts(IReadOnlyList<ConflictingProgram> found, bool steam)
+    {
         HasConflicts = found.Count > 0;
         if (found.Count > 0)
         {
@@ -359,7 +386,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 : Loc.F("Conflict.ManyRunning", string.Join(", ", found.Select(f => f.Name)));
             ConflictText = Loc.T(found[0].Name is "DSX" or "DualSenseX" ? "Conflict.AdviceTriggers" : "Conflict.AdviceTwoControllers");
         }
-        SteamRunning = ConflictCheck.SteamRunning();
+        SteamRunning = steam;
     }
 
     // ── Emulation ──────────────────────────────────────────────────────────

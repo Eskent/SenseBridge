@@ -161,7 +161,17 @@ public partial class App : Application, IDisposable
         _client.HostLost += () => Dispatcher.BeginInvoke(shell.OnHostLost);
         window.Closing += (_, _) =>
         {
-            if (!_hostGone && !_reopening && !settings.Current.General.CloseToTray) _client?.QuitHost();
+            if (_hostGone || _reopening) return;
+            if (!settings.Current.General.CloseToTray)
+            {
+                _client?.QuitHost();
+            }
+            else if (!settings.Current.General.TrayHintShown)
+            {
+                // The first time: the tray icon says SenseBridge keeps running, and where to exit.
+                _client?.ShowTrayHint();
+                settings.Update(s => s with { General = s.General with { TrayHintShown = true } });
+            }
         };
 
         // Colours are fixed while the window is built, so switching high contrast (or its theme) reopens it.
@@ -216,13 +226,28 @@ public partial class App : Application, IDisposable
         }
     }
 
+    private readonly ErrorThrottle _errors = new(() => Environment.TickCount64);
+
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        var report = CrashGuard.WriteCrashReport(e.Exception, "Dispatcher");
-        MessageBox.Show(
-            report is null ? Loc.F("App.CrashNoReport", e.Exception.Message) : Loc.F("App.Crash", e.Exception.Message, AppLog.Masker.Mask(report)),
-            "SenseBridge", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
+        // One box at a time, the same error at most once in 10 s: a fault in a frame handler would stack dozens.
+        if (!_errors.ShouldShow(ErrorThrottle.KeyOf(e.Exception)))
+        {
+            Log.Error(e.Exception, "Window error (already shown)");
+            return;
+        }
+        var report = CrashGuard.WriteCrashReport(e.Exception, "Dispatcher");
+        try
+        {
+            MessageBox.Show(
+                report is null ? Loc.F("App.CrashNoReport", e.Exception.Message) : Loc.F("App.Crash", e.Exception.Message, AppLog.Masker.Mask(report)),
+                "SenseBridge", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _errors.Closed();
+        }
         // A crash before the window showed leaves nothing to run: quit instead of staying alive without a window.
         if (!_windowShown) Shutdown(1);
     }

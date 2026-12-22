@@ -24,6 +24,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- Source-generated P/Invoke (LibraryImport) for window placement. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\brand\app.ico</ApplicationIcon>
     <!-- SPEC §7.2: precompiled native code for faster cold start in published builds. -->

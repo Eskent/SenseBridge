@@ -46,6 +46,9 @@ public partial class MainWindow : FluentWindow, IDisposable
     private readonly long _opened = Stopwatch.GetTimestamp();
     private HostPerfSample? _hostPerf;
     private FrameworkElement? _page;
+
+    // The page a switch is heading to: during the fade-out _page is still the old one, and a quick A → B → A must land on A.
+    private FrameworkElement? _target;
     private readonly GamepadNavigator _navigator;
     private long _lastNavFrame;
     private bool _renderingHooked;
@@ -91,8 +94,20 @@ public partial class MainWindow : FluentWindow, IDisposable
             if (e.PropertyName == nameof(OnboardingViewModel.IsOpen)) Onboarding.Visibility = onboarding.IsOpen ? Visibility.Visible : Visibility.Collapsed;
         };
 
+        // Whole on the screen at any scale, where it was last time (SourceInitialized: placed before it shows).
+        var usual = new Size(Width, Height);
+        SourceInitialized += (_, _) => Services.WindowPlacement.Restore(this, settings.Current, usual);
+        Closing += (_, _) =>
+        {
+            if (Services.WindowPlacement.Read(this) is { } placement) settings.Update(s => s with { Window = placement });
+        };
+
         IsVisibleChanged += (_, _) => UpdateRenderingHook();
-        StateChanged += (_, _) => UpdateRenderingHook();
+        StateChanged += (_, _) =>
+        {
+            UpdateRenderingHook();
+            _shell.IsWindowMinimized = WindowState == WindowState.Minimized;
+        };
         Loaded += (_, _) =>
         {
             ApplyAppearance();
@@ -133,12 +148,14 @@ public partial class MainWindow : FluentWindow, IDisposable
                 live.OnSessionChanged(_shell.Session);
             }
         }
-        if (ReferenceEquals(page, _page)) return;
+        if (ReferenceEquals(page, _target ?? _page)) return;
+        _target = page;
         _lastStateVersion = _lastOutputVersion = -1;
         MoveIndicator(animate);
 
-        if (!animate || ReduceMotion || _page is null)
+        if (!animate || ReduceMotion || _page is null || ReferenceEquals(page, _page))
         {
+            // Back to the page still on screen (A → B → A within the fade): stop the fade and keep it.
             PageHost.BeginAnimation(OpacityProperty, null);
             PageMove.BeginAnimation(TranslateTransform.YProperty, null);
             PageHost.Opacity = 1;
@@ -152,6 +169,7 @@ public partial class MainWindow : FluentWindow, IDisposable
         var fadeOut = new DoubleAnimation(0, PageOut) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn } };
         fadeOut.Completed += (_, _) =>
         {
+            if (!ReferenceEquals(_target, page)) return; // a newer switch took over
             _page = page;
             PageHost.Content = page;
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };

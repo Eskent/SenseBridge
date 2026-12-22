@@ -19,23 +19,29 @@ public static class ConflictCheck
         ("DS4Tool", "DS4Tool", "Close it, or games may see two controllers."),
     ];
 
-    public static IReadOnlyList<ConflictingProgram> Run()
+    /// <summary>
+    /// One look at the running programs: conflicting ones, and whether Steam runs (it may grab the controller when its
+    /// PlayStation support is on: worth a hint, not a warning). A single snapshot of the process list, so it is cheap
+    /// enough for a background timer; never on the UI thread.
+    /// </summary>
+    public static (IReadOnlyList<ConflictingProgram> Conflicts, bool SteamRunning) Scan()
     {
-        var found = new List<ConflictingProgram>();
-        foreach (var (process, name, advice) in Known)
+        var processes = Process.GetProcesses();
+        try
         {
-            var running = Process.GetProcessesByName(process);
-            if (running.Length > 0) found.Add(new ConflictingProgram(name, advice));
-            foreach (var p in running) p.Dispose();
+            return Evaluate(processes.Select(p => p.ProcessName));
         }
-        return found;
+        finally
+        {
+            foreach (var p in processes) p.Dispose();
+        }
     }
 
-    /// <summary>Steam may grab the controller when its PlayStation support is on; worth a hint, not a warning.</summary>
-    public static bool SteamRunning()
+    /// <summary>The verdict for a list of process names (without ".exe").</summary>
+    public static (IReadOnlyList<ConflictingProgram> Conflicts, bool SteamRunning) Evaluate(IEnumerable<string> processNames)
     {
-        var running = Process.GetProcessesByName("steam");
-        foreach (var p in running) p.Dispose();
-        return running.Length > 0;
+        var running = new HashSet<string>(processNames, StringComparer.OrdinalIgnoreCase);
+        var found = Known.Where(k => running.Contains(k.Process)).Select(k => new ConflictingProgram(k.Name, k.Advice)).ToList();
+        return (found, running.Contains("steam"));
     }
 }

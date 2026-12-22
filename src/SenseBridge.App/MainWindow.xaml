@@ -11,7 +11,7 @@
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round"
-                 WindowStartupLocation="CenterScreen"
+                 WindowStartupLocation="Manual"
                  Icon="pack://application:,,,/Assets/app.ico">
     <Window.Resources />
 
