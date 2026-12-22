@@ -18,6 +18,7 @@ public sealed class SimulatedHidDevice : IHidDevice
     private long _index;
     private long _outputs;
     private volatile bool _disposed;
+    private volatile bool _unplugged;
 
     public SimulatedHidDevice(HidDeviceInfo info, IReadOnlyList<SessionRecord> inputs)
     {
@@ -36,9 +37,13 @@ public sealed class SimulatedHidDevice : IHidDevice
     /// <summary>Output reports written by the session (what the app would send to a real controller).</summary>
     public long OutputsWritten => Interlocked.Read(ref _outputs);
 
+    /// <summary>The cable is pulled: every later call fails as on a real controller that is gone.</summary>
+    public void Unplug() => _unplugged = true;
+
     public int Read(Span<byte> buffer, int timeoutMs)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        ThrowIfUnplugged();
         var loop = _index / _inputs.Count;
         var record = _inputs[(int)(_index % _inputs.Count)];
         var dueMs = loop * _loopLengthMs + (record.TimeMs - _inputs[0].TimeMs);
@@ -48,9 +53,11 @@ public sealed class SimulatedHidDevice : IHidDevice
         if (waitMs > timeoutMs)
         {
             _timer.Wait(timeoutMs);
+            ThrowIfUnplugged();
             return 0;
         }
         _timer.Wait(waitMs);
+        ThrowIfUnplugged();
 
         var n = Math.Min(buffer.Length, record.Data.Length);
         record.Data.AsSpan(0, n).CopyTo(buffer);
@@ -61,10 +68,20 @@ public sealed class SimulatedHidDevice : IHidDevice
     public void Write(ReadOnlySpan<byte> report)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        ThrowIfUnplugged();
         Interlocked.Increment(ref _outputs);
     }
 
-    public int GetFeature(Span<byte> buffer) => 0;
+    public int GetFeature(Span<byte> buffer)
+    {
+        ThrowIfUnplugged();
+        return 0;
+    }
+
+    private void ThrowIfUnplugged()
+    {
+        if (_unplugged) throw new HidException("The device was disconnected.");
+    }
 
     public void Dispose()
     {

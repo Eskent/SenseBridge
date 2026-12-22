@@ -26,27 +26,59 @@ public sealed class HidApiDeviceSource : IDeviceSource
     public IHidDevice Open(HidDeviceInfo info) => HidApi.Open(info);
 }
 
-/// <summary>One virtual controller that replays a session log in real time, in a loop (SPEC §4.4, demo mode).</summary>
+/// <summary>
+/// One virtual controller that replays a session log in real time, in a loop (SPEC §4.4, demo mode). Its cable can be
+/// pulled and plugged back (<see cref="Unplug"/>, <see cref="Plug"/>) to test disconnects without hardware.
+/// </summary>
 public sealed class SimulatedDeviceSource : IDeviceSource
 {
     private readonly SessionLog _log;
     private readonly HidDeviceInfo _info;
+    private SimulatedHidDevice? _open;
+    private volatile bool _present = true;
 
     public SimulatedDeviceSource(string sessionLogPath)
+        : this(SessionLog.Load(sessionLogPath), System.IO.Path.GetFileName(sessionLogPath))
     {
-        _log = SessionLog.Load(sessionLogPath);
+    }
+
+    /// <param name="log">The recorded input reports to replay.</param>
+    /// <param name="name">Makes the device path unique, so several sources stand for several controllers.</param>
+    public SimulatedDeviceSource(SessionLog log, string name)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        _log = log;
         var pid = _log.Kind switch
         {
             ControllerKind.DualSenseEdge => SonyIds.DualSenseEdge,
             ControllerKind.DualShock4 => SonyIds.DualShock4V2,
             _ => SonyIds.DualSense,
         };
-        _info = new HidDeviceInfo($"sim://{System.IO.Path.GetFileName(sessionLogPath)}", SonyIds.Vendor, pid,
+        _info = new HidDeviceInfo($"sim://{name}", SonyIds.Vendor, pid,
             "SIMULATED", "SenseBridge", "Simulated controller", 1, 5, -1,
             _log.Transport == Transport.Bluetooth ? HidBusType.Bluetooth : HidBusType.Usb);
     }
 
-    public IReadOnlyList<HidDeviceInfo> Enumerate() => [_info];
+    /// <summary>Whether the simulated cable is plugged in.</summary>
+    public bool Present => _present;
 
-    public IHidDevice Open(HidDeviceInfo info) => new SimulatedHidDevice(_info, _log.Inputs);
+    /// <summary>Pulls the cable: the open device fails its next read as a real one does, and enumeration stops listing it.</summary>
+    public void Unplug()
+    {
+        _present = false;
+        Interlocked.Exchange(ref _open, null)?.Unplug();
+    }
+
+    /// <summary>Plugs the cable back in: the next scan finds the controller again.</summary>
+    public void Plug() => _present = true;
+
+    public IReadOnlyList<HidDeviceInfo> Enumerate() => _present ? [_info] : [];
+
+    public IHidDevice Open(HidDeviceInfo info)
+    {
+        if (!_present) throw new HidException("The simulated controller is unplugged.");
+        var device = new SimulatedHidDevice(_info, _log.Inputs);
+        Volatile.Write(ref _open, device);
+        return device;
+    }
 }
