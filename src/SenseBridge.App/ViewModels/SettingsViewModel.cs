@@ -81,6 +81,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         new("Cascadia Mono", "SIL OFL 1.1", Loc.T("License.Cascadia")),
         new("Sora", "SIL OFL 1.1", Loc.T("License.Sora")),
         new("TriggerEffectGenerator · Nielk1", "MIT", Loc.T("License.Nielk1")),
+        new("DSZ", "MIT", Loc.T("License.Dsz")),
+        new(".NET", "MIT", Loc.T("License.Dotnet")),
     ];
 
     /// <summary>Interface languages: same as Windows, English, Ukrainian (SPEC §8.9).</summary>

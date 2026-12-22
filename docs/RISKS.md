@@ -3,7 +3,7 @@
 | # | Risk | Impact | Mitigation |
 |---|---|---|---|
 | 1 | usbip-win2 may not handle isochronous USB audio well (needed for Virtual DualSense audio, Phase 4) | No game haptics/speaker through the virtual pad | Prototype a minimal virtual USB audio device early (end of Phase 2 / Phase 3) before building on it |
-| 2 | Bohdan has no real PC Bluetooth adapter (8BitDo dongle hides the DualSense) | BT code can't be verified on hardware | Unit tests with reference bytes; Lab logs; recommend a BT 5.x adapter (Intel AX200/AX210, Realtek-based USB) |
+| 2 | The development PC has no Bluetooth radio that shows the DualSense to Windows (a gaming dongle hides it) | BT code can't be verified on hardware | Unit tests with reference bytes; Lab logs; recommend a BT 5.x adapter (Intel AX200/AX210, Realtek-based USB) |
 | 3 | BT bandwidth / adapter quality: input 0x31 + haptics 0x32 + speaker 0x39 at once | Stutter, latency | Latency monitor (Phase 3/6), adaptive rates |
 | 4 | Report 0x32 size and channel order differ between sources | Broken haptics | Record both in PROTOCOL.md, test variants in Lab |
 | 5 | ~~Trigger flag bits / offsets only from community docs~~ — confirmed on USB 2026-12-19 | — | Re-check over BT |

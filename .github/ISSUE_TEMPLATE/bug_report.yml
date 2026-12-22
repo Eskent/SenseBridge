@@ -45,19 +45,49 @@ body:
         - Bluetooth through an adapter (8BitDo or similar)
     validations:
       required: true
+  - type: dropdown
+    id: games-see
+    attributes:
+      label: What games see
+      description: The Emulation page, or the profile's "How games see it".
+      options:
+        - As it is (no emulation)
+        - Xbox 360
+        - DualShock 4
+        - DualSense (test)
+        - Not about games
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Which game, and from which store (Steam, Epic, GOG, Xbox app…), if it is about a game.
+      placeholder: No More Heroes (Steam), Steam Input off
   - type: input
     id: version
     attributes:
       label: SenseBridge version
       description: Settings → About.
-      placeholder: 0.1.0-preview.1
+      placeholder: 0.1.0-preview.4
     validations:
       required: true
+  - type: input
+    id: drivers
+    attributes:
+      label: Driver versions
+      description: Home → This PC lists them. Only needed for emulation.
+      placeholder: HidHide 1.5.230, usbip-win2 0.9.8.1
   - type: input
     id: windows
     attributes:
       label: Windows version
       placeholder: Windows 11 24H2
+  - type: textarea
+    id: other-programs
+    attributes:
+      label: Other gamepad programs
+      description: Programs that also use controllers and were running (Steam, DS4Windows and the like), or "none".
   - type: textarea
     id: diagnostics
     attributes:
@@ -68,6 +98,6 @@ body:
     attributes:
       label: Before sending
       options:
-        - label: I closed other controller apps (DS4Windows, DSX) or listed them above.
+        - label: I closed other gamepad programs or listed them above.
         - label: I checked that the attached files contain nothing private.
           required: true

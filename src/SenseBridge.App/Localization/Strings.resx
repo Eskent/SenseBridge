@@ -946,6 +946,12 @@ The crash report could not be saved.</value>
   <data name="License.Cascadia" xml:space="preserve">
     <value>hex dumps</value>
   </data>
+  <data name="License.Dotnet" xml:space="preserve">
+    <value>the runtime SenseBridge is built on</value>
+  </data>
+  <data name="License.Dsz" xml:space="preserve">
+    <value>virtual controllers over USB/IP</value>
+  </data>
   <data name="License.Hidapi" xml:space="preserve">
     <value>talks to controllers over USB and Bluetooth</value>
   </data>

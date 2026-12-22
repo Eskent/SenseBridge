@@ -29,7 +29,7 @@ public sealed class DriverCard(string key, string product, string url, DriverSta
 /// Virtual devices (SPEC §10.2, Phase 4): how games see the controllers — as they are, as Xbox 360 controllers or as
 /// DualShock 4s — the drivers that needs, and Panic restore. The choice belongs to the active profile, so a game's
 /// profile can bring its own. SenseBridge never installs drivers itself: the buttons open their official pages
-/// (Bohdan's decision, 2026-12-21).
+/// (a project decision: no network in the app, no installer helper with administrator rights).
 /// </summary>
 public sealed partial class VirtualDevicesViewModel : ObservableObject
 {

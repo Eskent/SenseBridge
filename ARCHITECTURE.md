@@ -3,7 +3,8 @@
 ## Projects
 
 ```
-SenseBridge.Core        (net10.0, no UI)  ← SenseBridge.App (WPF, Hosting + DI + MVVM)
+SenseBridge.Core        (net10.0, no UI)  ← SenseBridge.Host (tray, devices, real time; one per Windows user)
+                                          ← SenseBridge.App (WPF window, Hosting + DI + MVVM; talks to the Host)
                                           ← SenseBridge.Cli (sensebridge.exe)
                                           ← tests/SenseBridge.Tests (xUnit)
                                           ← tools/SenseBridge.Benchmarks (BenchmarkDotNet)
@@ -57,7 +58,7 @@ UI: CompositionTarget.Rendering, only while visible,   ▲
 
 ## Two processes: Host + window (decided in Phase 2, built in Phase 3)
 
-| Measurement (dev PC, Ryzen 5 5600, 30 s) | Max lateness of the 10.67 ms ticker | GCs (gen0/1/2) |
+| Measurement (six-core desktop PC, 30 s) | Max lateness of the 10.67 ms ticker | GCs (gen0/1/2) |
 |---|---|---|
 | CLI, no UI, simulated controller | 0.99 ms (p99 0.65) | 0 / 0 / 0 |
 | App with Lab open (Release, R2R), three runs | 2.6 / 9.0 / 6.6 ms (single spikes), p99 0.6–0.8 | 9–24 / 1–6 / 0–2 |
@@ -70,7 +71,7 @@ continuously, so its GCs show up as multi-millisecond stalls in the haptics cade
 - `SenseBridge.App` — the window; talks to the Host over a named pipe (state snapshots out, commands in).
 
 **Built (Phase 3, step A).** `src/SenseBridge.Host` (tray, devices, journal, recording, diagnostics, RT probe) and
-`src/SenseBridge.App` (window) talk over the named pipe `SenseBridge.Host.<user>` (`Core/Ipc`: length-prefixed binary
+`src/SenseBridge.App` (window) talk over the named pipe `SenseBridge.Host.<instance>` (`Core/Ipc`: length-prefixed binary
 frames, raw structs, overlapped handles — a synchronous handle deadlocks read vs write). The window starts the host if
 needed; closing the window leaves the host in the tray (setting `general.closeToTray`, on by default).
 
@@ -100,9 +101,12 @@ later portable mode never touch a normal install.
 Every system change (HidHide entry, virtual device, audio capture) is written to `%LOCALAPPDATA%\SenseBridge\journal.json`
 **before** it is applied and removed after it is reverted (`SystemJournal`). On start, `CrashGuard` detects an unclean
 exit through `app.running`; leftover journal entries are reverted and the UI offers a diagnostics zip.
-`sensebridge panic-restore` and the window's Panic restore revert everything; leftovers are also reverted at start
-when another process (such as the CLI) left them. Handlers: `hidhide` (`HidHideService`: the devices it hid, hiding
-switched on, its own allow-list entry). Virtual devices need no entry: they vanish with the process.
+`sensebridge panic-restore`, `SenseBridge.Host.exe --panic-restore` (the `Panic restore` shortcut in the zip), the
+tray and the window's Panic restore revert everything; leftovers are also reverted at start when another process (such
+as the CLI) left them. A guard process outside the host's process tree reverts them within seconds when the host is
+killed, and sign-out or shutdown reverts them before Windows closes the host. Handlers: `hidhide` (`HidHideService`:
+the devices it hid, hiding switched on, its own allow-list entry) and `microphone` (`MicrophoneMute`). Virtual devices
+need no entry: they vanish with the process.
 
 ## Virtual devices (Phase 4)
 
@@ -171,7 +175,7 @@ real DualSense ─0x01─► InputPipeline (mapping) ─► real report with map
   game's profile stays while the game runs, so switching to a browser mid-game does not unplug its virtual controller;
   when the game exits, the chosen profile comes back. Installed games come from what the stores keep: Steam's
   `libraryfolders.vdf` and app manifests, Epic's launcher manifests, GOG's registry keys.
-- **IPC** (version 4): `Profile` (chosen, active, game) to the window; `SetProfile` and `ReloadProfiles` (optionally
+- **IPC** (since version 4; the protocol is at 6, `IpcProtocol.Version`): `Profile` (chosen, active, game) to the window; `SetProfile` and `ReloadProfiles` (optionally
   retrying emulation) to the host. A reload recompiles the mapping only when it changed, so saving lighting never
   releases held keys.
 
@@ -182,7 +186,7 @@ real DualSense ─0x01─► InputPipeline (mapping) ─► real report with map
 | `%APPDATA%\SenseBridge\settings.json` (+ `.bak1…5`) | Settings |
 | `%APPDATA%\SenseBridge\profiles\` (+ `.bak`) | Profiles, one JSON file each (Phase 4) |
 | `%APPDATA%\SenseBridge\profiles-state.json` | The chosen profile and when each was last used (written by the host) |
-| `%LOCALAPPDATA%\SenseBridge\logs\{app,cli}.log` | Masked logs, 10 MB × 5 |
+| `%LOCALAPPDATA%\SenseBridge\logs\{app,host,cli,panic}.log` | Masked logs, 10 MB × 5 |
 | `%LOCALAPPDATA%\SenseBridge\crashes\` | Crash reports (masked) |
 | `%LOCALAPPDATA%\SenseBridge\sessions\` | Recorded session logs |
 | `%LOCALAPPDATA%\SenseBridge\journal.json` | Pending system changes |

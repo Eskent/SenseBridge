@@ -4,9 +4,15 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Microsoft.Extensions.* follow the .NET release: they stay on 10.x while the app targets .NET 10 LTS.
+    ignore:
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
     groups:
+      # Minor and patch updates together; every major update gets its own pull request.
       nuget:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -14,3 +20,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]

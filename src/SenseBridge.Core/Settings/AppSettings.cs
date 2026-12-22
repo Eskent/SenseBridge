@@ -112,7 +112,7 @@ public sealed record LightingSettings
 
 public sealed record GeneralSettings
 {
-    /// <summary>Closing the window keeps SenseBridge running in the tray (Bohdan's choice, on by default).</summary>
+    /// <summary>Closing the window keeps SenseBridge running in the tray (on by default).</summary>
     public bool CloseToTray { get; set; } = true;
 
     /// <summary>First-run onboarding finished (SPEC §8.8).</summary>

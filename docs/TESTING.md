@@ -28,11 +28,11 @@ reports b-Run sends (0x02 on USB, 0x31/0x32 on BT).
 Not chosen: Metro Exodus Enhanced Edition (native DualSense on PC, USB only, Steam version only) — good second check,
 but paid.
 
-## 2. Game that only understands an Xbox controller (XInput): **No More Heroes** (Bohdan owns it)
+## 2. Game that only understands an Xbox controller (XInput): **No More Heroes**
 
 Chosen 2026-12-19. Public reports (Steam discussions, press about the PC port): the PC version shows only Xbox
 button prompts, has no native PlayStation controller support, and players fix controller problems with x360ce
-(an XInput wrapper) — consistent with an XInput-only game. Bohdan owns part 1 (Steam app 1420290).
+(an XInput wrapper) — consistent with an XInput-only game. Checked with part 1 (Steam app 1420290).
 
 **Test rule:** turn off Steam Input for this game (Steam → game → Properties → Controller → "Disable Steam Input").
 Otherwise Steam itself turns the DualSense into an Xbox pad and the test proves nothing about SenseBridge.
@@ -55,7 +55,7 @@ LEDs) and plays 4-channel 48 kHz audio (tone on 1–2, haptic sweep/clicks on 3�
 
 | Device / link | Status |
 |---|---|
-| DualSense V1, USB | ✅ Phase 1 checklist passed (Bohdan) |
+| DualSense V1, USB | ✅ Phase 1 checklist passed on hardware |
 | DualSense V1, Bluetooth | 🧪 no PC Bluetooth radio on the dev PC (Phase 1-BT waits for an adapter) |
 | DualSense Edge | 🧪 no hardware |
 | DualShock 4 | 🧪 no hardware |

@@ -946,6 +946,12 @@
   <data name="License.Cascadia" xml:space="preserve">
     <value>шістнадцяткові дампи</value>
   </data>
+  <data name="License.Dotnet" xml:space="preserve">
+    <value>середовище, на якому побудовано SenseBridge</value>
+  </data>
+  <data name="License.Dsz" xml:space="preserve">
+    <value>віртуальні контролери через USB/IP</value>
+  </data>
   <data name="License.Hidapi" xml:space="preserve">
     <value>зв’язок із контролерами через USB і Bluetooth</value>
   </data>

@@ -8,7 +8,7 @@
 <h3 align="center">The open DualSense companion for Windows</h3>
 
 <p align="center">
-  Lighting scenes, adaptive triggers and a live view of everything your controller does.<br>
+  Lighting scenes, adaptive triggers, haptics from sound, remapping, per-game profiles and controller emulation.<br>
   No account, no store. Nothing leaves your PC.
 </p>
 
@@ -36,12 +36,13 @@
 </p>
 
 > [!WARNING]
-> **Early preview.** Verified on a DualSense over USB: lightbar colour, player and mute LEDs, adaptive triggers, rumble and the Lab.
+> **Early preview.** Verified on a DualSense over USB: lightbar colour, player and mute LEDs, adaptive triggers, rumble, the Lab,
+> and the Mute button as the PC's microphone mute.
 > Not yet verified on hardware: animated lighting scenes, Bluetooth, DualSense Edge and DualShock 4.
 > New and not yet verified in games: Xbox 360 and DualShock 4 emulation, remapping, macros, gyro and touchpad as a
 > mouse, and per-game profiles.
 > New and not yet verified by feel: HD haptics from the PC's sound on a USB cable.
-> New: the controller's speaker and headset settings, and the Mute button as the PC's microphone mute.
+> New: the controller's speaker and headset settings.
 > Not built yet: haptics and the speaker over Bluetooth, and mod support.
 
 ## Why SenseBridge
@@ -87,7 +88,7 @@ Aurora, Sunset, Ocean, Vaporwave, Lava, Candle, Heartbeat, Toxic, Reactive, Batt
 | 🕹️ | Remapping: buttons to buttons, keys, mouse, macros or profiles; stick dead zones and curves | 🧪 | 🧪 |
 | 🧭 | Gyro and touchpad as a mouse or a stick, touchpad click zones | 🧪 | 🧪 |
 | 🛋️ | Use the controller in the SenseBridge window, with a haptic click | 🧪 | 🧪 |
-| 🔁 | Virtual DualSense: native game triggers, lights and haptics; the speaker from games later | 🧪 | 🗺 |
+| 🔁 | Virtual DualSense: native game triggers, lights, haptics and speaker sound | 🧪 | 🗺 |
 | 🗂️ | Profiles that switch by game, installed games found in Steam, Epic and GOG | 🧪 | 🧪 |
 | 🧩 | Mods made for DSX (UDP), WebSocket API, DSU server | 🗺 | 🗺 |
 
@@ -139,17 +140,24 @@ Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · Dual
 
    | File | Size | Use it when |
    |---|---:|---|
-   | `SenseBridge-<version>-win-x64.zip` | ~72 MB | Recommended. Runs on a clean Windows. |
-   | `SenseBridge-<version>-win-x64-requires-dotnet10.zip` | ~5 MB | You already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
+   | `SenseBridge-<version>-win-x64.zip` | ~70 MB | Recommended. Runs on a clean Windows. |
+   | `SenseBridge-<version>-win-x64-requires-dotnet10.zip` | ~6 MB | You already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
 
-2. Unzip anywhere and run `SenseBridge.App.exe`.
+2. Unzip it into a folder of your own, such as `%LOCALAPPDATA%\Programs\SenseBridge`, and run `SenseBridge.App.exe`.
+   Avoid a new folder in the root of `C:\`: every account on the PC can change files there.
 3. Connect the controller. The first-run tour takes under a minute.
 
 > [!NOTE]
 > Builds aren't code-signed yet, so Windows SmartScreen may warn on first start. Each release lists SHA-256 checksums.
+> With **Smart App Control** on (Windows 11), Windows blocks unsigned programs such as this one outright. It can be
+> turned off in Windows Security → App & browser control, but not back on without reinstalling Windows.
 
-Closing the window keeps SenseBridge in the tray, so lighting keeps playing; quit from the tray icon. To remove
-SenseBridge, quit it, delete its folder, `%APPDATA%\SenseBridge` (settings) and `%LOCALAPPDATA%\SenseBridge` (logs).
+Closing the window keeps SenseBridge in the tray, so lighting keeps playing, and **it undoes nothing**: emulation stays
+on and the real controller stays hidden from games. Quit from the tray icon to undo everything.
+
+To remove SenseBridge, first run **Panic restore** (tray menu, Settings, or `Panic restore` in its folder) so that no
+controller stays hidden, then quit it and delete its folder, `%APPDATA%\SenseBridge` (settings) and
+`%LOCALAPPDATA%\SenseBridge` (logs). The folder also holds `sensebridge.exe`, the command line (`sensebridge help`).
 
 Run `SenseBridge.App.exe --demo` to try everything without a controller. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
 shows frame times, CPU, memory and pipe latency.
@@ -160,21 +168,26 @@ shows frame times, CPU, memory and pipe latency.
 flowchart LR
   subgraph host ["SenseBridge.Host · tray"]
     io["Input · 250 Hz"]
-    out["Output composer<br/>triggers · rumble · lighting engine"]
+    out["Output composer<br/>triggers · rumble · lighting · haptics"]
   end
   pad["DualSense"] <-->|"HID reports · USB or Bluetooth"| host
   host <-->|"named pipe · your Windows account only"| ui["Window · WPF"]
-  host -.->|"planned"| virt["Virtual controllers<br/>usbip-win2 · HidHide"]
-  virt -.-> games["Games"]
+  host <-->|"USB/IP · 127.0.0.1 · the driver only"| virt["Virtual controller<br/>usbip-win2 · HidHide hides the real one"]
+  virt <--> games["Games"]
 ```
 
 SenseBridge reads and writes the controller's HID reports through [hidapi](https://github.com/libusb/hidapi) in user mode,
 with no kernel driver of its own. A background process owns the controller: it reads input, composes what the
 controller shows (your triggers and rumble plus the lighting scene) and keeps running in the tray. The window only draws
 and sends requests over a pipe that other accounts can't open. Emulation plugs in a virtual USB controller that
-SenseBridge serves itself over USB/IP on your own PC (127.0.0.1); when the process ends, Windows unplugs it. The one
-change SenseBridge makes in your system is hiding the real controller from games while emulation is on: it is written
-to a journal first and undone on exit, after a crash or with Panic restore. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+SenseBridge serves itself over USB/IP on your own PC (127.0.0.1, answered only for the usbip-win2 driver); when the
+process ends, Windows unplugs it. The approach and the virtual controllers' descriptors come from
+[DSZ](https://github.com/MaximumFreak/dsz) (MIT).
+
+SenseBridge changes your system only while a feature needs it: it hides the real controller from games while emulation
+is on (HidHide) and mutes the PC's microphone when you press Mute. Each change is written to a journal first and undone
+on exit, at sign-out or shutdown, after a crash or with Panic restore. When a virtual DualSense's sound device becomes
+Windows' default, SenseBridge puts your default back. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
 
@@ -202,10 +215,11 @@ controllers can upset some anti-cheat systems, so emulation is off by default: k
 <details>
 <summary><b>How do I make a game see an Xbox controller?</b></summary>
 <br>
-Install usbip-win2 and HidHide from their official pages (Virtual devices → Drivers has the links), then choose
-Xbox 360 on the Virtual devices page. Games see a wired Xbox 360 controller, and the DualSense is hidden from them, so
+Install usbip-win2 and HidHide from their official pages (Emulation → Drivers has the links), then choose
+Xbox 360 on the Emulation page. Games see a wired Xbox 360 controller, and the DualSense is hidden from them, so
 they don't see two controllers. Lighting and triggers keep working; rumble from the game reaches the DualSense.
-Choose "As it is" or close SenseBridge to undo everything.
+Choose "As it is", or quit SenseBridge from the tray icon, to undo it. Closing the window is not enough: SenseBridge
+keeps running in the tray with the controller still hidden.
 </details>
 
 <details>
@@ -227,7 +241,8 @@ the haptics have to go in a separate report that the app sends itself. That is p
 <summary><b>Does SenseBridge send any data anywhere?</b></summary>
 <br>
 No. There's no telemetry, no account and no update check. The diagnostics zip is only saved to a file you choose, with
-MAC addresses, serial numbers, your user name and folder paths masked.
+MAC addresses, serial numbers, your user name and folder paths masked. The logs on your PC, and so the zip, do name
+the games whose profile switched on and the programs SenseBridge found in conflict with it.
 </details>
 
 ## Building from source
@@ -252,8 +267,10 @@ The most useful bug report includes a diagnostics zip (Settings → Diagnostics 
 
 [hidapi](https://github.com/libusb/hidapi) (BSD) · [WPF-UI](https://github.com/lepoco/wpfui) and Fluent System Icons (MIT) ·
 [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (MIT) · [Serilog](https://serilog.net) (Apache-2.0) ·
-Cascadia Mono and Sora (OFL) · trigger effect packing by John "Nielk1" Klein (MIT).
-Protocol facts, no code copied: Linux `hid-playstation`, SDL, SAxense, DSZ. Full list: [THIRD_PARTY.md](THIRD_PARTY.md).
+Cascadia Mono and Sora (OFL) · trigger effect packing by John "Nielk1" Klein (MIT) · virtual controller descriptors
+and the USB/IP approach from [DSZ](https://github.com/MaximumFreak/dsz) (MIT) · [.NET](https://dotnet.microsoft.com) (MIT).
+Protocol facts, no code copied: Linux `hid-playstation`, SDL, SAxense. Every license ships in the zip's `licenses`
+folder; full list: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License
 
@@ -265,5 +282,5 @@ SenseBridge is an independent project. It is not affiliated with, endorsed by or
 Entertainment or by the makers of DSX. "PlayStation", "DualSense" and "DualShock" are trademarks of Sony Interactive
 Entertainment Inc.
 
-[^perf]: Measured on a Ryzen 5 5600 with Windows 11 and the 250 Hz demo recording: background process 71–76 MB RAM, zero
+[^perf]: Measured on a six-core desktop PC with Windows 11 and the 250 Hz demo recording: background process 71–76 MB RAM, zero
     garbage collections over 30 s; controller state reaches the window in 0.15 ms (p99). See [ARCHITECTURE.md](ARCHITECTURE.md).

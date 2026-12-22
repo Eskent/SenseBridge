@@ -100,7 +100,7 @@ Save("social-preview.svg", social);
 SavePng("social-preview.png", social, 1280, 640);
 SavePng("png/logo-1200.png", lockup.Horizontal(onLight: false), 1200, (int)Math.Round(1200 / lockup.HorizontalAspect));
 
-// ── Brand board (the page Bohdan reviews; also assets/brand/brand-preview.html) ──────────────────────
+// ── Brand board (the page for reviewing the logo; also assets/brand/brand-preview.html) ──────────────────────
 var tokens = LoadTokens(Path.Combine(root, "src", "SenseBridge.App", "Theme", "Tokens.xaml"));
 var board = Board.Build(outDir, tokens, lockup, wm);
 Save("brand-preview.html", board);

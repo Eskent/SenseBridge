@@ -17,7 +17,7 @@ the section (e.g. `// PROTOCOL.md §2.3`).
 | **[SDL]** | SDL `src/joystick/hidapi/SDL_hidapi_ps5.c` (libsdl-org/SDL), comment on the player LED byte | zlib | Facts only (bit 5 = no fade-in) |
 | **[DTP]** | dogtopus DualSense HID descriptor/report gist (linked from Ohjurot/DualSense-Windows README) | — | Field names in the 27 "reserved" bytes of the output report |
 | **[DTS]** | nsfm/dualsense-ts `src/hid/command.ts` | LGPL-3.0 | Facts only (audio flags, power save bits, rumble-mode note) |
-| **[LAB]** | Measured on Bohdan's DualSense V1 (CFI-ZCT1) via Lab | — | Confirmation |
+| **[LAB]** | Measured on a DualSense V1 (CFI-ZCT1) via Lab | — | Confirmation |
 
 Status column: ✅ confirmed by two sources or by [LAB]; ⚠ single source, verify in Lab; ❓ sources disagree.
 
@@ -223,7 +223,7 @@ set. After power-on the path is 0: without this the speaker stays silent ✅ [LA
 
 ## 5. Trigger effects (11 bytes per trigger) [NLK]
 
-[LAB] 2026-12-19, DualSense V1 over USB (Bohdan): Weapon, Feedback, Vibration felt as expected; lightbar,
+[LAB] 2026-12-19, DualSense V1 over USB: Weapon, Feedback, Vibration felt as expected; lightbar,
 player LEDs, mute LED (on / pulse) and rumble work. Bluetooth output still unverified on hardware.
 
 Byte 0 = mode. Zones: 10 positions (0..9). "Force/amplitude zones" are packed 3 bits per zone into a uint32 LE,
