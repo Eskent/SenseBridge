@@ -302,6 +302,7 @@ internal sealed class HostService : IDisposable
     private void ServeLoop()
     {
         var payload = new byte[IpcProtocol.MaxFrame];
+        var nameTakenTold = false;
         while (!_cts.IsCancellationRequested)
         {
             NamedPipeServerStream? pipe = null;
@@ -311,28 +312,73 @@ internal sealed class HostService : IDisposable
                     PipeTransmissionMode.Byte, PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
                 pipe.WaitForConnection();
             }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 pipe?.Dispose();
-                Log.Warning(ex, "Pipe server could not start; retrying");
-                Thread.Sleep(1000);
+                // Another program holds SenseBridge's pipe name: say so once, keep the host running, try again.
+                if (ex is UnauthorizedAccessException && !nameTakenTold)
+                {
+                    nameTakenTold = true;
+                    Log.Error(ex, "Another program holds SenseBridge's pipe name; the window cannot connect until it lets go");
+                    PipeNameTaken?.Invoke();
+                }
+                else if (ex is IOException)
+                {
+                    Log.Warning(ex, "Pipe server could not start; retrying");
+                }
+                Thread.Sleep(ex is UnauthorizedAccessException ? 5000 : 1000);
                 continue;
             }
 
-            using var conn = new IpcConnection(pipe);
-            Log.Information("UI connected");
-            lock (_sentVersions)
+            // Only SenseBridge's own window and command line may drive the host.
+            if (!IsOurClient(pipe))
             {
-                _sentVersions.Clear();
-                _sentOutputVersions.Clear();
+                pipe.Dispose();
+                continue;
             }
-            // Hello first, before the sender sees the client: the window reads nothing else as a greeting.
-            conn.Send(_welcomeWriter.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
-                .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
-                .Str(AppInfo.Version).Frame);
-            _client = conn;
-            SendWelcome();
+            try
+            {
+                Serve(pipe, payload);
+            }
+            catch (Exception ex)
+            {
+                // Whatever a client sends, only its connection ends.
+                Log.Error(ex, "The connection to the window failed");
+                _client = null;
+            }
+            finally
+            {
+                pipe.Dispose();
+            }
 
+            Log.Information("UI disconnected");
+            // The demo lives as long as its window.
+            if (DemoFile is not null)
+            {
+                RequestQuit();
+                return;
+            }
+            if (_probe is not null) SetProbe(false);
+        }
+    }
+
+    private void Serve(NamedPipeServerStream pipe, byte[] payload)
+    {
+        using var conn = new IpcConnection(pipe);
+        Log.Information("UI connected");
+        lock (_sentVersions)
+        {
+            _sentVersions.Clear();
+            _sentOutputVersions.Clear();
+        }
+        // Hello first, before the sender sees the client: the window reads nothing else as a greeting.
+        conn.Send(_welcomeWriter.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
+            .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
+            .Str(AppInfo.Version).Frame);
+        _client = conn;
+        try
+        {
+            SendWelcome();
             while (conn.Receive(payload, out var type, out var length))
             {
                 try
@@ -344,18 +390,35 @@ internal sealed class HostService : IDisposable
                     Log.Error(ex, "Command {Type} failed", type);
                 }
             }
-
+        }
+        finally
+        {
             _client = null;
-            Log.Information("UI disconnected");
-            // The demo lives as long as its window.
-            if (DemoFile is not null)
-            {
-                RequestQuit();
-                return;
-            }
-            if (_probe is not null) SetProbe(false);
         }
     }
+
+    /// <summary>The process at the other end is SenseBridge's window or its command line (by image name).</summary>
+    private static bool IsOurClient(NamedPipeServerStream pipe)
+    {
+        var pid = PipeOwner.ClientProcessId(pipe.SafePipeHandle);
+        if (pid == 0) return true; // cannot tell (not Windows): the pipe is limited to this user anyway
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            var name = process.ProcessName;
+            if (name.Equals("SenseBridge.App", StringComparison.OrdinalIgnoreCase) || name.Equals("sensebridge", StringComparison.OrdinalIgnoreCase))
+                return true;
+            Log.Warning("Pipe client {Name} ({Pid}) is not SenseBridge; refused", name, pid);
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false; // gone already
+        }
+    }
+
+    /// <summary>Another program holds the pipe name: the tray says so once.</summary>
+    public event Action? PipeNameTaken;
 
     private void SendWelcome()
     {

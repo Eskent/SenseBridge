@@ -31,6 +31,12 @@
   <data name="Tray.Panic" xml:space="preserve">
     <value>Panic restore</value>
   </data>
+  <data name="Tray.PipeTakenText" xml:space="preserve">
+    <value>Another program holds SenseBridge's connection name. Close programs you do not trust, then start SenseBridge again.</value>
+  </data>
+  <data name="Tray.PipeTakenTitle" xml:space="preserve">
+    <value>SenseBridge's window cannot connect</value>
+  </data>
   <data name="Tray.Restored" xml:space="preserve">
     <value>Restored. {0} system change(s) undone.</value>
   </data>

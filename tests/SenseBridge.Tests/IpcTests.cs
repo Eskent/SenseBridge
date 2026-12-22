@@ -107,4 +107,21 @@ public class IpcTests
         var w = new FrameWriter();
         for (var i = 0; i < count; i++) Assert.True(conn.Send(w.Begin(type).I64(i).Frame));
     }
+
+    [Theory]
+    [InlineData(0xFFFFFFFFu)]
+    [InlineData(0x80000000u)]
+    [InlineData((uint)IpcProtocol.MaxFrame + 1)]
+    public void AFrameLongerThanAllowedClosesOnlyThatConnection(uint length)
+    {
+        using var server = new System.IO.Pipes.AnonymousPipeServerStream(System.IO.Pipes.PipeDirection.In);
+        using var client = new System.IO.Pipes.AnonymousPipeClientStream(System.IO.Pipes.PipeDirection.Out, server.ClientSafePipeHandle);
+        var header = new byte[5];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(header, length);
+        header[4] = (byte)MessageType.SetOutput;
+        client.Write(header);
+        client.Flush();
+        using var connection = new IpcConnection(server);
+        Assert.False(connection.Receive(new byte[IpcProtocol.MaxFrame], out _, out _));
+    }
 }

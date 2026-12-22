@@ -34,6 +34,9 @@
   <data name="App.OtherHostRunning" xml:space="preserve">
     <value>Працює інша копія SenseBridge, і вона не закрилася. Закрийте її через значок біля годинника (права кнопка миші, потім «Вийти») і запустіть SenseBridge знову.</value>
   </data>
+  <data name="App.PipeImpostor" xml:space="preserve">
+    <value>Інша програма відповідає на ім'я з'єднання SenseBridge. Закрийте програми, яким не довіряєте, і запустіть SenseBridge знову.</value>
+  </data>
   <data name="App.RunNormally" xml:space="preserve">
     <value>SenseBridge запущено з правами адміністратора. Закрийте його й запустіть знову звичайно, без «Запуск від імені адміністратора»: з такими правами він довіряв би файлам, які може змінити будь-яка програма, і вводив би текст у вікна адміністратора.</value>
   </data>

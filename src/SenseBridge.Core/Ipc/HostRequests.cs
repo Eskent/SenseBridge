@@ -34,6 +34,7 @@ public static class HostRequests
             {
                 return Outcome.Busy;
             }
+            if (!ServedByHost(pipe)) return Outcome.NoAnswer;
             using var connection = new IpcConnection(pipe);
             // A host that never answers must not keep the CLI waiting: the pipe closes after the deadline.
             using var deadlineTimer = new Timer(_ => pipe.Dispose(), null, (int)timeout.TotalMilliseconds * 5, Timeout.Infinite);
@@ -59,6 +60,22 @@ public static class HostRequests
                                        or ObjectDisposedException)
         {
             return Outcome.NoAnswer;
+        }
+    }
+
+    /// <summary>The pipe is served by SenseBridge.Host, or its server cannot be told (not Windows).</summary>
+    private static bool ServedByHost(NamedPipeClientStream pipe)
+    {
+        var pid = PipeOwner.ServerProcessId(pipe.SafePipeHandle);
+        if (pid == 0) return true;
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(pid);
+            return process.ProcessName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return false;
         }
     }
 }

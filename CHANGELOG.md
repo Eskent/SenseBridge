@@ -67,6 +67,12 @@ All notable changes to SenseBridge are documented here. The format follows
 - Two SenseBridge programs (the app and the command line) no longer undo each other's changes while both run.
 - `sensebridge panic-restore` asks the running SenseBridge to undo its changes instead of pulling them away under it.
 
+### Security
+
+- SenseBridge's window and command line talk only to its own background part, and it answers only them. A program that
+  takes SenseBridge's connection name is refused, and the tray icon says so.
+- A malformed message to the background part ends only that connection, never SenseBridge.
+
 ## [0.1.0-preview.3] - 2026-12-22
 
 Controller emulation, profiles and remapping, a test Virtual DualSense, HD haptics from sound, the controller's

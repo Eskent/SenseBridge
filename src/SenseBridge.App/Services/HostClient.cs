@@ -250,7 +250,14 @@ public sealed class HostClient : IDisposable
             r.I32();
             version = r.Str();
         }
-        var hostDirectory = HostDirectory(pipe);
+        var (hostName, hostDirectory) = HostProcess(pipe);
+        if (hostName is not null && !hostName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase))
+        {
+            // Someone else answers at SenseBridge's address: talk to nobody, ask nobody to quit.
+            conn.Dispose();
+            Log.Error("Pipe server {Name} is not SenseBridge.Host; refused", hostName);
+            throw new IOException(Loc.T("App.PipeImpostor"));
+        }
         if (HostCheck.Decide(protocol, sizesMatch, version, hostDirectory, AppInfo.Version, AppContext.BaseDirectory) == HostCheck.Verdict.Use)
         {
             _conn = conn;
@@ -286,19 +293,27 @@ public sealed class HostClient : IDisposable
         return false;
     }
 
-    /// <summary>The folder of the host serving this pipe, or null when it cannot be read.</summary>
-    private static string? HostDirectory(NamedPipeClientStream pipe)
+    /// <summary>The image name and folder of the process serving this pipe; nulls when they cannot be read.</summary>
+    private static (string? Name, string? Directory) HostProcess(NamedPipeClientStream pipe)
     {
+        var pid = PipeOwner.ServerProcessId(pipe.SafePipeHandle);
+        if (pid == 0) return (null, null);
         try
         {
-            var pid = PipeOwner.ServerProcessId(pipe.SafePipeHandle);
-            if (pid == 0) return null;
             using var process = Process.GetProcessById(pid);
-            return process.MainModule?.FileName is { } exe ? Path.GetDirectoryName(exe) : null;
+            var name = process.ProcessName;
+            try
+            {
+                return (name, process.MainModule?.FileName is { } exe ? Path.GetDirectoryName(exe) : null);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                return (name, null);
+            }
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return null;
+            return (null, null);
         }
     }
 

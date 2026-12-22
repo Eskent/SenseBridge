@@ -280,9 +280,11 @@ public sealed class IpcConnection(PipeStream pipe) : IDisposable
         type = 0;
         length = 0;
         if (!ReadExactly(_header)) return false;
-        length = (int)BinaryPrimitives.ReadUInt32LittleEndian(_header);
+        // Compared unsigned: a length of 0x80000000 or more would turn negative as an int and pass the check.
+        var raw = BinaryPrimitives.ReadUInt32LittleEndian(_header);
         type = (MessageType)_header[4];
-        if (length > payload.Length) return false;
+        if (raw > (uint)payload.Length) return false;
+        length = (int)raw;
         return ReadExactly(payload.AsSpan(0, length));
     }
 

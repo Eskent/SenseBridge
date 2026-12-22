@@ -34,6 +34,9 @@ The crash report could not be saved.</value>
   <data name="App.OtherHostRunning" xml:space="preserve">
     <value>Another copy of SenseBridge is running and did not close. Close it from its icon next to the clock (right-click, then Exit), then start SenseBridge again.</value>
   </data>
+  <data name="App.PipeImpostor" xml:space="preserve">
+    <value>Another program answers at SenseBridge's connection name. Close programs you do not trust, then start SenseBridge again.</value>
+  </data>
   <data name="App.RunNormally" xml:space="preserve">
     <value>SenseBridge was started with administrator rights. Close it and start it again normally, without “Run as administrator”: with those rights it would trust files that any program can change and type into administrator windows.</value>
   </data>

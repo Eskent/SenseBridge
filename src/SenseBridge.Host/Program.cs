@@ -140,6 +140,8 @@ namespace SenseBridge.Host
             };
             _icon.DoubleClick += (_, _) => OpenWindow();
             _host.QuitRequested += () => _ui.Post(_ => ExitThread(), null);
+            _host.PipeNameTaken += () => _ui.Post(_ => _icon.ShowBalloonTip(8000, HostText.T("Tray.PipeTakenTitle"),
+                HostText.T("Tray.PipeTakenText"), ToolTipIcon.Warning), null);
             _host.TrayHintRequested += () => _ui.Post(_ => _icon.ShowBalloonTip(6000, HostText.T("Tray.StillRunningTitle"),
                 HostText.T("Tray.StillRunningText"), ToolTipIcon.Info), null);
             if (_host.QuitPending) _ui.Post(_ => ExitThread(), null); // asked before the tray listened

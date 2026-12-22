@@ -31,6 +31,12 @@
   <data name="Tray.Panic" xml:space="preserve">
     <value>Аварійне відновлення</value>
   </data>
+  <data name="Tray.PipeTakenText" xml:space="preserve">
+    <value>Інша програма зайняла ім'я з'єднання SenseBridge. Закрийте програми, яким не довіряєте, і запустіть SenseBridge знову.</value>
+  </data>
+  <data name="Tray.PipeTakenTitle" xml:space="preserve">
+    <value>Вікно SenseBridge не може під'єднатися</value>
+  </data>
   <data name="Tray.Restored" xml:space="preserve">
     <value>Відновлено. Скасовано змін у системі: {0}.</value>
   </data>
