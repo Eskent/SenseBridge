@@ -147,6 +147,15 @@ internal sealed class HapticsService : IDisposable
         lock (_lock) return _slots.TryGetValue(controllerId, out var slot) ? slot.Status : "off";
     }
 
+    /// <summary>The actuators' spectrum since the last call (zeros when nothing plays).</summary>
+    public void TakeSpectrum(int controllerId, Span<float> bands)
+    {
+        HapticsPlayer? player;
+        lock (_lock) player = _slots.TryGetValue(controllerId, out var slot) ? slot.Player : null;
+        if (player is null) bands.Clear();
+        else player.TakeSpectrum(bands);
+    }
+
     /// <summary>Levels and latency of a controller's haptics since the last call, or null when no sound plays.</summary>
     public HapticsStats? TakeStats(int controllerId)
     {

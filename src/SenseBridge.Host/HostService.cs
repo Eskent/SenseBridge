@@ -40,6 +40,7 @@ internal sealed class HostService : IDisposable
     private readonly FrameWriter _eventWriter = new();
     private readonly Lock _eventLock = new();
     private readonly byte[] _hex = new byte[ReportRing.SlotSize];
+    private readonly float[] _spectrum = new float[Haptics.HapticsPlayer.SpectrumBands];
     private readonly CancellationTokenSource _cts = new();
     private readonly Dictionary<int, int> _sentVersions = [];
     private readonly Dictionary<int, int> _sentOutputVersions = [];
@@ -315,8 +316,13 @@ internal sealed class HostService : IDisposable
                 {
                     SendStats(conn, w, s);
                     if (_haptics.TakeStats(s.Id) is { } h)
-                        conn.Send(w.Begin(MessageType.HapticsLevels).I32(s.Id).F64(h.PeakLeft).F64(h.PeakRight).F64(h.LatencyMs)
-                            .I64(h.Underruns).Bool(h.Sounding).Frame);
+                    {
+                        w.Begin(MessageType.HapticsLevels).I32(s.Id).F64(h.PeakLeft).F64(h.PeakRight).F64(h.LatencyMs)
+                            .I64(h.Underruns).Bool(h.Sounding);
+                        _haptics.TakeSpectrum(s.Id, _spectrum);
+                        foreach (var band in _spectrum) w.F64(band);
+                        conn.Send(w.Frame);
+                    }
                 }
             }
 
