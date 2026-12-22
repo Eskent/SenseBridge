@@ -464,12 +464,12 @@ public sealed record ProfileActionItem(string Text, bool Dangerous)
     public static ProfileActionItem From(ProfileAction a)
     {
         var control = a.Control.StartsWith("Touchpad.", StringComparison.Ordinal)
-            ? Loc.T("Control.TouchZone." + a.Control["Touchpad.".Length..])
-            : Loc.T("Control." + a.Control);
+            ? Loc.T($"Control.TouchZone.{a.Control["Touchpad.".Length..]}")
+            : Loc.T($"Control.{a.Control}");
         var text = a.Kind switch
         {
             ProfileActionKind.Keys => Loc.F("Profiles.Action.Keys", control, a.Detail),
-            ProfileActionKind.Mouse => Loc.F("Profiles.Action.Mouse", control, Loc.T("Mapping.Mouse." + a.Detail)),
+            ProfileActionKind.Mouse => Loc.F("Profiles.Action.Mouse", control, Loc.T($"Mapping.Mouse.{a.Detail}")),
             ProfileActionKind.Macro => Loc.F("Profiles.Action.Macro", control, a.Detail),
             ProfileActionKind.Cursor => Loc.F("Profiles.Action.Cursor", control),
             _ => Loc.F("Profiles.Action.Game", a.Control),
