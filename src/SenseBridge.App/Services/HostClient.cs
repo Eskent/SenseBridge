@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
+using SenseBridge.App.Localization;
 using SenseBridge.Devices;
 using SenseBridge.Diagnostics;
 using SenseBridge.Ipc;
@@ -146,7 +147,10 @@ public sealed class HostClient : IDisposable
     public void ConnectOrLaunch(string[] hostArgs)
     {
         _hostArgs = hostArgs;
+        var payload = new byte[IpcProtocol.MaxFrame];
         var pipe = TryConnect(300);
+        // Another version, or a copy from another folder: it quits (undoing its changes) and ours starts instead.
+        if (pipe is not null && !Greet(pipe, payload, mayReplace: true)) pipe = null;
         if (pipe is null)
         {
             var dir = AppContext.BaseDirectory;
@@ -183,16 +187,78 @@ public sealed class HostClient : IDisposable
                 }
             }
             if (pipe is null) throw new TimeoutException("SenseBridge.Host did not answer within 10 seconds.");
+            Greet(pipe, payload, mayReplace: false);
         }
-
-        _conn = new IpcConnection(pipe);
-        var payload = new byte[IpcProtocol.MaxFrame];
-        if (!_conn.Receive(payload, out var type, out var length) || type != MessageType.Hello)
-            throw new IOException("SenseBridge.Host sent no greeting.");
-        HandleHello(payload.AsSpan(0, length));
 
         _reader = new Thread(() => ReadLoop(payload)) { IsBackground = true, Name = "SB host client" };
         _reader.Start();
+    }
+
+    /// <summary>
+    /// Reads the host's greeting and decides (<see cref="HostCheck"/>). True when this window works with it; false when it
+    /// was another version or another folder's copy and has quit. Throws when it does not greet, or does not leave.
+    /// </summary>
+    private bool Greet(NamedPipeClientStream pipe, byte[] payload, bool mayReplace)
+    {
+        var conn = new IpcConnection(pipe);
+        if (!conn.Receive(payload, out var type, out var length) || type != MessageType.Hello)
+        {
+            conn.Dispose();
+            throw new IOException("SenseBridge.Host sent no greeting.");
+        }
+        var r = new FrameReader(payload.AsSpan(0, length));
+        var protocol = r.I32();
+        var sizesMatch = false;
+        string? version = null;
+        if (protocol == IpcProtocol.Version)
+        {
+            var stateSize = r.I32();
+            var outputSize = r.I32();
+            sizesMatch = stateSize == IpcProtocol.StateSize && outputSize == IpcProtocol.OutputSize;
+            r.Bool();
+            r.Bool();
+            r.I32();
+            version = r.Str();
+        }
+        var hostDirectory = HostDirectory(pipe);
+        if (HostCheck.Decide(protocol, sizesMatch, version, hostDirectory, AppInfo.Version, AppContext.BaseDirectory) == HostCheck.Verdict.Use)
+        {
+            _conn = conn;
+            HandleHello(payload.AsSpan(0, length));
+            return true;
+        }
+        if (!mayReplace)
+        {
+            conn.Dispose();
+            throw new InvalidDataException("SenseBridge.Host is a different version than this window. Reinstall SenseBridge.");
+        }
+
+        Log.Warning("SenseBridge.Host {Version} from {Folder} is running; asking it to quit", version ?? $"protocol {protocol}",
+            hostDirectory is null ? "?" : SenseBridge.Logging.AppLog.Masker.Mask(hostDirectory));
+        conn.Send(new FrameWriter().Begin(MessageType.Quit).Frame);
+        // It undoes its changes on the way out; every version holds the same mutex until it is gone.
+        var deadline = Environment.TickCount64 + 20_000;
+        while (AppPaths.IsHostRunning() && Environment.TickCount64 < deadline) Thread.Sleep(200);
+        conn.Dispose();
+        if (AppPaths.IsHostRunning()) throw new InvalidOperationException(Loc.T("App.OtherHostRunning"));
+        Log.Information("The other SenseBridge.Host has quit");
+        return false;
+    }
+
+    /// <summary>The folder of the host serving this pipe, or null when it cannot be read.</summary>
+    private static string? HostDirectory(NamedPipeClientStream pipe)
+    {
+        try
+        {
+            var pid = PipeOwner.ServerProcessId(pipe.SafePipeHandle);
+            if (pid == 0) return null;
+            using var process = Process.GetProcessById(pid);
+            return process.MainModule?.FileName is { } exe ? Path.GetDirectoryName(exe) : null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
     }
 
     private static NamedPipeClientStream? TryConnect(int timeoutMs)
