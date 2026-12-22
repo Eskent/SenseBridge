@@ -70,6 +70,8 @@ public sealed class HostClient : IDisposable
     private readonly Lock _writeLock = new();
     private IpcConnection? _conn;
     private Thread? _reader;
+    private string[] _hostArgs = [];
+    private volatile bool _exitAnnounced;
 
     public event Action<RemoteController>? DeviceAdded;
     public event Action<RemoteController, string?>? DeviceRemoved;
@@ -114,9 +116,36 @@ public sealed class HostClient : IDisposable
         }
     }
 
+    /// <summary>
+    /// The host went away without saying so (a crash, "End task"); its guard or the next host undoes its changes. Raised on
+    /// the reader thread. A host that exits normally raises <see cref="Disconnected"/> instead.
+    /// </summary>
+    public event Action? HostLost;
+
+    /// <summary>
+    /// After <see cref="HostLost"/>: forgets the old host's controllers and connects again, starting a new host (which
+    /// first waits for the old one's changes to be undone). Throws like <see cref="ConnectOrLaunch"/>.
+    /// </summary>
+    public void Reconnect()
+    {
+        var old = _conn;
+        _conn = null;
+        old?.Dispose();
+        List<RemoteController> gone;
+        lock (_lock)
+        {
+            gone = [.. _devices.Values];
+            _devices.Clear();
+        }
+        foreach (var d in gone) DeviceRemoved?.Invoke(d, "host-restart");
+        _exitAnnounced = false;
+        ConnectOrLaunch(_hostArgs);
+    }
+
     /// <summary>Connects to a running host or starts one next to this exe. Throws if it cannot.</summary>
     public void ConnectOrLaunch(string[] hostArgs)
     {
+        _hostArgs = hostArgs;
         var pipe = TryConnect(300);
         if (pipe is null)
         {
@@ -211,7 +240,9 @@ public sealed class HostClient : IDisposable
             }
         }
         Log.Warning("Host connection closed");
-        Disconnected?.Invoke();
+        // A reconnect replaced this connection, or the host said goodbye: nothing was lost.
+        if (!ReferenceEquals(conn, _conn) || _exitAnnounced) return;
+        HostLost?.Invoke();
     }
 
     private void Handle(MessageType type, ReadOnlySpan<byte> p)
@@ -341,6 +372,7 @@ public sealed class HostClient : IDisposable
                 ActivateRequested?.Invoke();
                 break;
             case MessageType.HostExiting:
+                _exitAnnounced = true;
                 Disconnected?.Invoke();
                 break;
         }

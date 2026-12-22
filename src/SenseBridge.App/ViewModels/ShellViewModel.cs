@@ -497,6 +497,33 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         foreach (var old in Attention.Where(a => a.Code == code).ToList()) Attention.Remove(old);
     }
 
+    /// <summary>
+    /// The host died (a crash, "End task"): say so and start a new one. The guard, or the new host before anything else,
+    /// undoes the old host's changes; the window stays open meanwhile.
+    /// </summary>
+    public void OnHostLost()
+    {
+        SetAttention(new AttentionItem("host-lost", Loc.T("Attention.HostLost.Title"), Loc.T("Attention.HostLost.Text"), null, null, null));
+        Task.Run(() =>
+        {
+            try
+            {
+                _host.Reconnect();
+                _dispatcher.BeginInvoke(() =>
+                {
+                    ClearAttention("host-lost");
+                    ShowToast(Loc.T("Notice.HostBack"), null);
+                });
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error(ex, "SenseBridge.Host could not be started again");
+                _dispatcher.BeginInvoke(() => SetAttention(new AttentionItem("host-lost", Loc.T("Attention.HostFailed.Title"),
+                    Loc.F("Attention.HostFailed.Text", ex.Message), Loc.T("Shell.TryAgain"), null, _ => OnHostLost())));
+            }
+        });
+    }
+
     /// <summary>Settings or profile files this start could not use as they are: say what happened and where they are.</summary>
     private void CheckFiles()
     {

@@ -52,6 +52,18 @@ The crash report could not be saved.</value>
   <data name="Attention.HidHideBusy.Title" xml:space="preserve">
     <value>HidHide is open in another program</value>
   </data>
+  <data name="Attention.HostFailed.Text" xml:space="preserve">
+    <value>It reported: {0}</value>
+  </data>
+  <data name="Attention.HostFailed.Title" xml:space="preserve">
+    <value>SenseBridge's background part does not start</value>
+  </data>
+  <data name="Attention.HostLost.Text" xml:space="preserve">
+    <value>Its changes are being undone and it is starting again. This takes a few seconds.</value>
+  </data>
+  <data name="Attention.HostLost.Title" xml:space="preserve">
+    <value>SenseBridge's background part stopped</value>
+  </data>
   <data name="Attention.JournalRecovered.Text" xml:space="preserve">
     <value>Its list of changes to undo was damaged. Controllers are visible to games again. Possibly still left: {0}. Undo that too?</value>
   </data>
@@ -1488,6 +1500,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Notice.Error" xml:space="preserve">
     <value>Error</value>
+  </data>
+  <data name="Notice.HostBack" xml:space="preserve">
+    <value>SenseBridge is running again. Its changes were undone.</value>
   </data>
   <data name="Notice.OpenFailed" xml:space="preserve">
     <value>Cannot open {0}</value>

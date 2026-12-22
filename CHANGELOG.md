@@ -27,6 +27,13 @@ All notable changes to SenseBridge are documented here. The format follows
   asks to close it and offers Try again. Without HidHide installed, emulation starts and the window says that games see
   both controllers.
 - With two controllers emulated, switching one off no longer turns hiding off for the other.
+- **Signing out, restarting or shutting down Windows** with emulation on now shows the real controller to games again
+  and turns a microphone muted by the Mute button back on, before Windows closes SenseBridge.
+- **If SenseBridge's background part stops** (a crash or "End task" in Task Manager), its changes are undone within
+  seconds: by itself after a crash, or by a small helper that runs only while there is something to undo. The window
+  stays open, says what happened and starts it again.
+- After sleep, SenseBridge no longer sends a burst of thousands of updates to the window.
+- An error in one part no longer stops the logs for the rest of the run, and no longer skips the undo steps on exit.
 
 - **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken
   `settings.json` is kept as a copy and the newest good backup is used; empty sections get their defaults; a broken

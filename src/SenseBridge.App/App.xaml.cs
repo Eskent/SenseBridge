@@ -142,10 +142,12 @@ public partial class App : Application, IDisposable
         _client.ActivateRequested += () => Dispatcher.BeginInvoke(window.BringToFront);
         _client.Disconnected += () => Dispatcher.BeginInvoke(() =>
         {
-            // The host exited (tray Exit) or crashed: the window has nothing left to show.
+            // The host exited (tray Exit): the window goes with it.
             _hostGone = true;
             window.Close();
         });
+        // The host died without saying goodbye: the window stays, explains and starts a new one.
+        _client.HostLost += () => Dispatcher.BeginInvoke(shell.OnHostLost);
         window.Closing += (_, _) =>
         {
             if (!_hostGone && !_reopening && !settings.Current.General.CloseToTray) _client?.QuitHost();

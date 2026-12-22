@@ -52,6 +52,18 @@
   <data name="Attention.HidHideBusy.Title" xml:space="preserve">
     <value>HidHide відкрито в іншій програмі</value>
   </data>
+  <data name="Attention.HostFailed.Text" xml:space="preserve">
+    <value>Повідомлення: {0}</value>
+  </data>
+  <data name="Attention.HostFailed.Title" xml:space="preserve">
+    <value>Фонова частина SenseBridge не запускається</value>
+  </data>
+  <data name="Attention.HostLost.Text" xml:space="preserve">
+    <value>Її зміни скасовуються, і вона запускається знову. Це займе кілька секунд.</value>
+  </data>
+  <data name="Attention.HostLost.Title" xml:space="preserve">
+    <value>Фонова частина SenseBridge зупинилася</value>
+  </data>
   <data name="Attention.JournalRecovered.Text" xml:space="preserve">
     <value>Список змін, які треба скасувати, був пошкоджений. Контролери знову видно іграм. Можливо, ще залишилось: {0}. Скасувати й це?</value>
   </data>
@@ -1488,6 +1500,9 @@
   </data>
   <data name="Notice.Error" xml:space="preserve">
     <value>Помилка</value>
+  </data>
+  <data name="Notice.HostBack" xml:space="preserve">
+    <value>SenseBridge знову працює. Його зміни скасовано.</value>
   </data>
   <data name="Notice.OpenFailed" xml:space="preserve">
     <value>Не вдалося відкрити {0}</value>
