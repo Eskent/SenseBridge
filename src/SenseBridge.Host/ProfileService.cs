@@ -267,6 +267,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     {
         ForgetGame();
         _gamePid = pid;
+        _haptics.SetGameProcess(pid);
         _gameName = Path.GetFileName(path);
         try
         {
@@ -307,6 +308,7 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     private void ForgetGame()
     {
         _gamePid = 0;
+        _haptics.SetGameProcess(0);
         _gameName = null;
         _gameProcess?.Dispose();
         _gameProcess = null;

@@ -30,6 +30,7 @@ internal sealed class HapticsService : IDisposable
     private readonly Thread _thread;
     private HapticsSettings _settings = new();
     private SoundSettings _sound = new();
+    private volatile int _gameProcess;
     private volatile bool _stopping;
 
     private sealed class Slot(ControllerSession session)
@@ -101,6 +102,13 @@ internal sealed class HapticsService : IDisposable
         _wake.Set();
     }
 
+    /// <summary>The game that switched the active profile on (0: none): the "one program" source's default.</summary>
+    public void SetGameProcess(int processId)
+    {
+        _gameProcess = processId;
+        _wake.Set();
+    }
+
     /// <summary>Where the controllers' sound goes, and whether the PC's sound plays on them too.</summary>
     public void SetSound(SoundSettings sound)
     {
@@ -151,6 +159,7 @@ internal sealed class HapticsService : IDisposable
     {
         var lastDefaultCheck = DateTime.MinValue;
         string? defaultRender = null;
+        var program = 0;
         while (!_stopping)
         {
             _wake.WaitOne(100);
@@ -161,6 +170,9 @@ internal sealed class HapticsService : IDisposable
             {
                 lastDefaultCheck = now;
                 defaultRender = AudioEndpoints.DefaultId(AudioFlow.Render, AudioRole.Multimedia);
+                HapticsSettings current;
+                lock (_lock) current = _settings;
+                program = ProgramProcess(current);
             }
             Slot[] slots, closing;
             HapticsSettings settings;
@@ -178,7 +190,7 @@ internal sealed class HapticsService : IDisposable
             {
                 try
                 {
-                    Reconcile(slot, settings, sound, defaultRender, now);
+                    Reconcile(slot, settings, sound, defaultRender, program, now);
                 }
                 catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException
                                                or System.Runtime.InteropServices.COMException or InvalidCastException)
@@ -194,7 +206,23 @@ internal sealed class HapticsService : IDisposable
     }
 
     /// <summary>Brings one controller's sound in line with the settings. On the worker.</summary>
-    private void Reconcile(Slot slot, HapticsSettings settings, SoundSettings sound, string? defaultRender, DateTime now)
+    /// <summary>The process whose sound the "one program" source follows, or 0 when it is not running.</summary>
+    private int ProgramProcess(HapticsSettings settings)
+    {
+        if (settings.Source != HapticsSource.App) return 0;
+        if (string.IsNullOrWhiteSpace(settings.App)) return _gameProcess;
+        var processes = System.Diagnostics.Process.GetProcessesByName(Path.GetFileNameWithoutExtension(settings.App));
+        try
+        {
+            return processes.Length > 0 ? processes[0].Id : 0;
+        }
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
+        }
+    }
+
+    private void Reconcile(Slot slot, HapticsSettings settings, SoundSettings sound, string? defaultRender, int program, DateTime now)
     {
         var session = slot.Session;
         if (slot.TestRequested && slot.TestUntil < now) slot.TestUntil = now + TimeSpan.FromSeconds(2.5);
@@ -258,6 +286,7 @@ internal sealed class HapticsService : IDisposable
         {
             HapticsSource.System => defaultRender,
             HapticsSource.Device => settings.Device,
+            HapticsSource.App when program != 0 => ProgramPrefix + program.ToString(System.Globalization.CultureInfo.InvariantCulture),
             _ => null,
         };
         // The PC's sound on the controller, unless the controller already is where the PC plays.
@@ -273,6 +302,13 @@ internal sealed class HapticsService : IDisposable
             for (var i = 0; i < want.Count; i++)
             {
                 var (endpoint, toHaptics, toSpeaker) = want[i];
+                if (endpoint.StartsWith(ProgramPrefix, StringComparison.Ordinal))
+                {
+                    var pid = int.Parse(endpoint.AsSpan(ProgramPrefix.Length), System.Globalization.CultureInfo.InvariantCulture);
+                    slot.Captures.Add((keys[i], p.ListenToProgram(pid)));
+                    Log.Information("Haptics follow one program's sound");
+                    continue;
+                }
                 var input = inputs.Any(e => Same(e.Id, endpoint));
                 // The controller itself plays the PC's sound: its actuator channels are ours, only its speaker's count.
                 var self = Same(endpoint, slot.PlayerEndpoint);
@@ -309,6 +345,7 @@ internal sealed class HapticsService : IDisposable
             HapticsSource.Off when InputHaptics.Wanted(settings) => null, // the controller's own clicks play
             HapticsSource.Off => "off", // only the test plays
             HapticsSource.Game when game is null => "no-game",
+            HapticsSource.App when program == 0 => "no-app",
             _ => null,
         });
 
@@ -320,6 +357,9 @@ internal sealed class HapticsService : IDisposable
             _lighting.SetAudioHaptics(session, sounding);
         }
     }
+
+    /// <summary>Marks a capture of one program's sound in the capture list (its process id follows).</summary>
+    private const string ProgramPrefix = "process:";
 
     private static bool Same(string? a, string? b) => a is not null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
