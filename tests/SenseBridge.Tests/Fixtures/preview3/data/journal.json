@@ -1,0 +1,14 @@
+[
+  {
+    "id": "a47135637cce4835ad121b16fe6fb6bb",
+    "kind": "hidhide",
+    "data": "{\u0022DevicesAdded\u0022:[\u0022HID\\\\VID_054C\\u0026PID_0CE6\\u0026MI_03\\\\7\\u00261A2B3C4D\\u00260\\u00260000\u0022],\u0022AppAdded\u0022:\u0022\\\\Device\\\\HarddiskVolume3\\\\Program Files\\\\SenseBridge\\\\SenseBridge.Host.exe\u0022,\u0022Activated\u0022:true,\u0022IsEmpty\u0022:false}",
+    "createdUtc": "2026-12-22T09:39:19.716844Z"
+  },
+  {
+    "id": "b9cab145b3a24cdebb8126c41430b99e",
+    "kind": "mic-mute",
+    "data": "[\u0022{0.0.1.00000000}.{11111111-2222-3333-4444-555555555555}\u0022]",
+    "createdUtc": "2026-12-22T09:39:19.7267487Z"
+  }
+]

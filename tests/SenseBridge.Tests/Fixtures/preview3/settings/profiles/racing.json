@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "name": "Racing",
+  "tags": [
+    "cars"
+  ],
+  "games": [
+    "C:\\Games\\Racer\\racer.exe"
+  ],
+  "emulation": "Xbox360",
+  "lighting": {
+    "scene": "bridge",
+    "effect": "Static",
+    "colors": [
+      "#1F4BFF"
+    ],
+    "speed": 1,
+    "brightness": 100,
+    "playerLeds": "Pattern",
+    "playerLedPattern": 4,
+    "muteLed": "Off"
+  },
+  "haptics": {
+    "source": "System",
+    "gain": 0.8,
+    "highPass": 20,
+    "lowPass": 400,
+    "stereo": true,
+    "balance": 0,
+    "rumble": 1,
+    "bufferMs": 10,
+    "buttonClicks": 0,
+    "triggerTicks": 0,
+    "stickBumps": 0,
+    "rumbleToTriggers": false,
+    "hapticsToTriggers": false
+  },
+  "adaptiveTriggers": {
+    "r2": {
+      "mode": "weapon",
+      "values": [
+        2,
+        6,
+        8
+      ]
+    }
+  },
+  "buttons": {
+    "Cross": {
+      "action": "Keys",
+      "activation": "Hold",
+      "keys": [
+        "Space"
+      ]
+    }
+  },
+  "leftStick": {
+    "output": "Default",
+    "deadZone": 0,
+    "outerDeadZone": 0,
+    "shape": "Radial",
+    "curve": 1,
+    "invertX": false,
+    "invertY": false,
+    "mouseSpeed": 1200
+  },
+  "rightStick": {
+    "output": "Default",
+    "deadZone": 0,
+    "outerDeadZone": 0,
+    "shape": "Radial",
+    "curve": 1,
+    "invertX": false,
+    "invertY": false,
+    "mouseSpeed": 1200
+  },
+  "leftTrigger": {
+    "deadZone": 0,
+    "outerDeadZone": 0
+  },
+  "rightTrigger": {
+    "deadZone": 0,
+    "outerDeadZone": 0
+  },
+  "gyro": {
+    "output": "Off",
+    "activation": "Always",
+    "button": "L2",
+    "sensitivity": 12,
+    "acceleration": 0,
+    "deadZone": 0.5,
+    "invertX": false,
+    "invertY": false
+  },
+  "touchpad": {
+    "mode": "Default",
+    "sensitivity": 0.6,
+    "layout": "Halves",
+    "zones": {}
+  },
+  "macros": [
+    {
+      "id": "m1",
+      "name": "Jump twice",
+      "steps": [
+        {
+          "kind": "KeyDown",
+          "key": "Space",
+          "ms": 0
+        },
+        {
+          "kind": "KeyUp",
+          "key": "Space",
+          "ms": 0
+        },
+        {
+          "kind": "Wait",
+          "ms": 120
+        },
+        {
+          "kind": "KeyDown",
+          "key": "Space",
+          "ms": 0
+        },
+        {
+          "kind": "KeyUp",
+          "key": "Space",
+          "ms": 0
+        }
+      ],
+      "repeatWhileHeld": false
+    }
+  ]
+}

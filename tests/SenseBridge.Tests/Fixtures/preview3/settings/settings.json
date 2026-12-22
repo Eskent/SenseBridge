@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "language": "uk",
+  "general": {
+    "closeToTray": false,
+    "onboardingDone": true,
+    "gamepadNavigation": false,
+    "uiHaptics": true
+  },
+  "appearance": {
+    "bodyColor": "graphite",
+    "fixedAccent": false,
+    "reduceMotion": true,
+    "transparency": true,
+    "gyroTilt": true
+  },
+  "privacy": {
+    "maskPersonalData": true
+  },
+  "developer": {
+    "performanceOverlay": false
+  },
+  "updates": {
+    "checkForUpdates": false
+  },
+  "sound": {
+    "output": "Auto",
+    "speakerVolume": 70,
+    "headsetVolume": 60,
+    "pcSound": false,
+    "muteButtonMutesMic": true
+  }
+}

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Xml.Linq;
 using SenseBridge.Theming;
 
@@ -115,6 +116,10 @@ public class DesignTokenTests
 
     internal static string RepoRoot()
     {
+        // Recorded at build time, so a build into another folder (not the repo's bin) still finds the sources.
+        var recorded = typeof(DesignTokenTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(a => a.Key == "RepoRoot")?.Value;
+        if (recorded is not null && File.Exists(Path.Combine(recorded, "SenseBridge.sln"))) return recorded;
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "SenseBridge.sln"))) dir = dir.Parent;
         return dir?.FullName ?? throw new DirectoryNotFoundException("SenseBridge.sln not found above the test binaries");

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "name": "",
+  "tags": [],
+  "games": [],
+  "emulation": "Off",
+  "lighting": {
+    "scene": "bridge",
+    "effect": "Static",
+    "colors": [
+      "#1F4BFF"
+    ],
+    "speed": 1,
+    "brightness": 100,
+    "playerLeds": "Pattern",
+    "playerLedPattern": 4,
+    "muteLed": "Off"
+  },
+  "haptics": {
+    "source": "Off",
+    "gain": 1,
+    "highPass": 20,
+    "lowPass": 400,
+    "stereo": true,
+    "balance": 0,
+    "rumble": 1,
+    "bufferMs": 10,
+    "buttonClicks": 0,
+    "triggerTicks": 0,
+    "stickBumps": 0,
+    "rumbleToTriggers": false,
+    "hapticsToTriggers": false
+  },
+  "adaptiveTriggers": {},
+  "buttons": {},
+  "leftStick": {
+    "output": "Default",
+    "deadZone": 0,
+    "outerDeadZone": 0,
+    "shape": "Radial",
+    "curve": 1,
+    "invertX": false,
+    "invertY": false,
+    "mouseSpeed": 1200
+  },
+  "rightStick": {
+    "output": "Default",
+    "deadZone": 0,
+    "outerDeadZone": 0,
+    "shape": "Radial",
+    "curve": 1,
+    "invertX": false,
+    "invertY": false,
+    "mouseSpeed": 1200
+  },
+  "leftTrigger": {
+    "deadZone": 0,
+    "outerDeadZone": 0
+  },
+  "rightTrigger": {
+    "deadZone": 0,
+    "outerDeadZone": 0
+  },
+  "gyro": {
+    "output": "Off",
+    "activation": "Always",
+    "button": "L2",
+    "sensitivity": 12,
+    "acceleration": 0,
+    "deadZone": 0.5,
+    "invertX": false,
+    "invertY": false
+  },
+  "touchpad": {
+    "mode": "Default",
+    "sensitivity": 0.6,
+    "layout": "Halves",
+    "zones": {}
+  },
+  "macros": []
+}
