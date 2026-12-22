@@ -454,6 +454,12 @@
   <data name="Haptics.PcSoundHint" xml:space="preserve">
     <value>Те, що грає ПК, також грає на динаміку чи навушниках контролера.</value>
   </data>
+  <data name="Haptics.Program" xml:space="preserve">
+    <value>Програма</value>
+  </data>
+  <data name="Haptics.Program.ProfileGame" xml:space="preserve">
+    <value>Гра цього профілю</value>
+  </data>
   <data name="Haptics.RefreshDevices" xml:space="preserve">
     <value>Оновити список</value>
   </data>
@@ -486,6 +492,12 @@
   </data>
   <data name="Haptics.Source" xml:space="preserve">
     <value>Джерело</value>
+  </data>
+  <data name="Haptics.Source.App" xml:space="preserve">
+    <value>Одна програма</value>
+  </data>
+  <data name="Haptics.Source.App.Hint" xml:space="preserve">
+    <value>Лише те, що грає одна програма: гра без музики та сповіщень поруч. Windows 11.</value>
   </data>
   <data name="Haptics.Source.Device" xml:space="preserve">
     <value>Звуковий пристрій</value>
@@ -522,6 +534,9 @@
   </data>
   <data name="Haptics.Status.Failed" xml:space="preserve">
     <value>Вібровідгук не запустився: {0}</value>
+  </data>
+  <data name="Haptics.Status.NoApp" xml:space="preserve">
+    <value>Очікую, поки програма запуститься.</value>
   </data>
   <data name="Haptics.Status.NoController" xml:space="preserve">
     <value>Під’єднайте DualSense USB-кабелем.</value>

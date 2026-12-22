@@ -454,6 +454,12 @@ The crash report could not be saved.</value>
   <data name="Haptics.PcSoundHint" xml:space="preserve">
     <value>What the PC plays also plays on the controller's speaker or headset.</value>
   </data>
+  <data name="Haptics.Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Haptics.Program.ProfileGame" xml:space="preserve">
+    <value>The game of this profile</value>
+  </data>
   <data name="Haptics.RefreshDevices" xml:space="preserve">
     <value>Refresh the list</value>
   </data>
@@ -486,6 +492,12 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.Source" xml:space="preserve">
     <value>Source</value>
+  </data>
+  <data name="Haptics.Source.App" xml:space="preserve">
+    <value>One app</value>
+  </data>
+  <data name="Haptics.Source.App.Hint" xml:space="preserve">
+    <value>Only what one program plays: a game without the music or notifications around it. Windows 11.</value>
   </data>
   <data name="Haptics.Source.Device" xml:space="preserve">
     <value>A sound device</value>
@@ -522,6 +534,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Haptics.Status.Failed" xml:space="preserve">
     <value>Haptics could not start: {0}</value>
+  </data>
+  <data name="Haptics.Status.NoApp" xml:space="preserve">
+    <value>Waiting for the program to start.</value>
   </data>
   <data name="Haptics.Status.NoController" xml:space="preserve">
     <value>Connect a DualSense with a USB cable.</value>

@@ -34,13 +34,9 @@
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="7*" />
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
+                <StackPanel>
                 <!-- Live: what the actuators get -->
-                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="{l:T Haptics.OnYourController}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
@@ -101,7 +97,7 @@
                 </Border>
 
                 <!-- Speaker and microphone (Settings, for every profile) -->
-                <Border Grid.Row="1" Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,16,0,0">
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Text="{l:T Haptics.Sound}" Style="{StaticResource Text.BodyStrong}" />
                         <TextBlock Text="{l:T Haptics.SoundNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,12" />
@@ -147,7 +143,9 @@
                     </StackPanel>
                 </Border>
 
-                <StackPanel Grid.Column="2" Grid.RowSpan="2">
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
                     <!-- Source -->
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                         <StackPanel>
@@ -173,6 +171,19 @@
                                 <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name"
                                           AutomationProperties.Name="{l:T Haptics.Device}" />
                                 <Button Grid.Column="1" Style="{StaticResource Button.Subtle}" Margin="8,0,0,0" Command="{Binding RefreshDevicesCommand}"
+                                        AutomationProperties.Name="{l:T Haptics.RefreshDevices}" ToolTip="{l:T Haptics.RefreshDevices}">
+                                    <ui:SymbolIcon Symbol="ArrowClockwise24" />
+                                </Button>
+                            </Grid>
+
+                            <Grid Margin="0,12,0,0" Visibility="{Binding ShowPrograms, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" DisplayMemberPath="Name"
+                                          AutomationProperties.Name="{l:T Haptics.Program}" />
+                                <Button Grid.Column="1" Style="{StaticResource Button.Subtle}" Margin="8,0,0,0" Command="{Binding RefreshProgramsCommand}"
                                         AutomationProperties.Name="{l:T Haptics.RefreshDevices}" ToolTip="{l:T Haptics.RefreshDevices}">
                                     <ui:SymbolIcon Symbol="ArrowClockwise24" />
                                 </Button>

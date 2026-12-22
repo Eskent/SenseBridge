@@ -24,6 +24,13 @@ public sealed class HapticsSourceOption(HapticsSource source, SymbolRegular icon
     public string Hint => Loc.T($"Haptics.Source.{Source}.Hint");
 }
 
+/// <summary>A program whose sound to follow, by its file name; none for the game that switched the profile on.</summary>
+public sealed class ProgramOption(string? exe, string? title) : LocalizedObject
+{
+    public string? Exe { get; } = exe;
+    public string Name => Exe is null ? Loc.T("Haptics.Program.ProfileGame") : title is { Length: > 0 } ? $"{Exe} — {title}" : Exe;
+}
+
 /// <summary>A Windows sound device to follow.</summary>
 public sealed class SoundDeviceOption(AudioEndpoint endpoint) : LocalizedObject
 {
@@ -163,6 +170,7 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         new(HapticsSource.System, SymbolRegular.Speaker224),
         new(HapticsSource.Device, SymbolRegular.HeadphonesSoundWave24),
         new(HapticsSource.Game, SymbolRegular.Games24),
+        new(HapticsSource.App, SymbolRegular.AppGeneric24),
     ];
 
     public IReadOnlyList<HapticsBufferOption> Buffers { get; } = [new("Short", 5), new("Normal", 10), new("Stable", 30)];
@@ -190,6 +198,9 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _canTest;
     [ObservableProperty] private bool _showDevices;
     [ObservableProperty] private bool _showGameHint;
+    [ObservableProperty] private bool _showPrograms;
+    [ObservableProperty] private IReadOnlyList<ProgramOption> _programs = [];
+    [ObservableProperty] private ProgramOption? _selectedProgram;
     [ObservableProperty] private double _leftLevel;
     [ObservableProperty] private double _rightLevel;
     [ObservableProperty] private string _latencyText = "";
@@ -205,10 +216,45 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     {
         ShowDevices = value.Source == HapticsSource.Device;
         ShowGameHint = value.Source == HapticsSource.Game;
+        ShowPrograms = value.Source == HapticsSource.App;
+        if (ShowPrograms && Programs.Count == 0) RefreshPrograms();
         Changed();
     }
 
     partial void OnSelectedDeviceChanged(SoundDeviceOption? value) => Changed();
+    partial void OnSelectedProgramChanged(ProgramOption? value) => Changed();
+
+    /// <summary>Programs with a window, by file name: the ones that can play sound worth feeling.</summary>
+    [RelayCommand]
+    private void RefreshPrograms()
+    {
+        var keep = SelectedProgram?.Exe ?? _profiles.Get(_profileId).Profile.Haptics.App;
+        var list = new List<ProgramOption> { new(null, null) };
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var process in System.Diagnostics.Process.GetProcesses().OrderBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase))
+        {
+            using (process)
+            {
+                try
+                {
+                    if (process.MainWindowHandle == 0 || process.Id == Environment.ProcessId) continue;
+                    var exe = process.ProcessName + ".exe";
+                    if (seen.Add(exe)) list.Add(new ProgramOption(exe, process.MainWindowTitle));
+                }
+                catch (InvalidOperationException)
+                {
+                    // Exited while we looked.
+                }
+            }
+        }
+        // A program chosen earlier that is not running now stays selectable.
+        if (keep is { Length: > 0 } && !seen.Contains(keep)) list.Insert(1, new ProgramOption(keep, null));
+        var loading = _loading;
+        _loading = true;
+        Programs = list;
+        SelectedProgram = list.FirstOrDefault(p => string.Equals(p.Exe, keep, StringComparison.OrdinalIgnoreCase)) ?? list[0];
+        _loading = loading;
+    }
     partial void OnSelectedBufferChanged(HapticsBufferOption value) => Changed();
     partial void OnGainChanged(double value) => Changed();
     partial void OnStereoChanged(bool value) => Changed();
@@ -321,6 +367,7 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         "no-device" => "NoDevice",
         "channels" => "Channels",
         "no-game" => "NoGame",
+        "no-app" => "NoApp",
         _ => "Starting",
     };
 
@@ -329,6 +376,8 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         _loading = true;
         SelectedSource = Sources.FirstOrDefault(o => o.Source == s.Source) ?? Sources[0];
         SelectedDevice = Devices.FirstOrDefault(d => d.Id == s.Device);
+        if (s.Source == HapticsSource.App || Programs.Count > 0) RefreshPrograms();
+        SelectedProgram = Programs.FirstOrDefault(p => string.Equals(p.Exe, s.App, StringComparison.OrdinalIgnoreCase)) ?? (Programs.Count > 0 ? Programs[0] : null);
         SelectedBuffer = Buffers.OrderBy(b => Math.Abs(b.Ms - s.BufferMs)).First();
         Gain = Math.Clamp(s.Gain, 0, 2) * 100;
         HighPass = Math.Clamp(s.HighPass, 10, 200);
@@ -349,6 +398,7 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     {
         Source = SelectedSource.Source,
         Device = SelectedDevice?.Id,
+        App = SelectedProgram?.Exe,
         Gain = Math.Round(Gain) / 100,
         HighPass = Math.Round(HighPass),
         LowPass = Math.Round(LowPass),
