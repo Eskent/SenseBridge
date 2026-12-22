@@ -54,7 +54,7 @@
 ## Lighting
 
 <p align="center">
-  <img src="docs/media/lighting.webp" width="860" alt="Lighting page: scene tiles animate live; choosing Aurora and then Sunset recolours the controller drawing and the whole interface">
+  <img src="docs/media/lighting.webp" width="860" alt="Lighting page: scene tiles animate live; choosing Sunset and then Aurora recolours the controller drawing and the whole interface">
 </p>
 
 Fourteen scenes run on the controller itself and keep playing after you close the window: Bridge Blue, Rainbow, Neon Pulse,
@@ -108,16 +108,40 @@ Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · Dual
     <td><sub><b>Lighting.</b> Scenes, your own effects and colours, player LEDs, mute LED.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/lab.png" alt="Lab"></td>
-    <td width="50%"><img src="docs/media/onboarding.png" alt="First run"></td>
+    <td width="50%"><img src="docs/media/triggers.png" alt="Triggers"></td>
+    <td width="50%"><img src="docs/media/haptics.png" alt="Haptics"></td>
   </tr>
   <tr>
+    <td><sub><b>Triggers.</b> Resistance and vibration for L2 and R2, with presets, per profile.</sub></td>
+    <td><sub><b>Haptics.</b> The PC's sound, a sound device, one app or the game as haptics; speaker and headset.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/mapping.png" alt="Mapping"></td>
+    <td width="50%"><img src="docs/media/profiles.png" alt="Profiles"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Mapping.</b> Every button, stick, trigger, the gyro and the touchpad: buttons, keys, mouse, macros.</sub></td>
+    <td><sub><b>Profiles.</b> One per game, switched on while the game is in front; import, export, installed games.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/emulation.png" alt="Emulation"></td>
+    <td width="50%"><img src="docs/media/lab.png" alt="Lab"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Emulation.</b> Show games an Xbox 360 controller, a DualShock 4 or a DualSense; drivers and Panic restore.</sub></td>
     <td><sub><b>Lab.</b> Input rate, every button and sensor, touchpad, raw reports, triggers and rumble.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/onboarding.png" alt="First run"></td>
+    <td></td>
+  </tr>
+  <tr>
     <td><sub><b>First run.</b> Five short steps; drivers are explained, nothing is installed.</sub></td>
+    <td></td>
   </tr>
 </table>
 
-<sub>All screenshots come from demo mode, so they show no real device data.</sub>
+<sub>All screenshots come from demo mode in this version, so they show no real device data.</sub>
 
 ## Getting started
 
