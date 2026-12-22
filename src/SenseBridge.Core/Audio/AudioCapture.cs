@@ -24,6 +24,8 @@ public sealed partial class AudioCapture : IDisposable
     private readonly IAudioCaptureClient _capture;
     private Thread? _thread;
     private volatile bool _stopping;
+    private float _peak;
+    private long _packets;
 
     private AudioCapture(IAudioClient client, IAudioCaptureClient capture, int channels, int rate, uint channelMask)
     {
@@ -50,6 +52,13 @@ public sealed partial class AudioCapture : IDisposable
 
     /// <summary>The device went away or changed its format: open a new capture.</summary>
     public bool Failed { get; private set; }
+
+    /// <summary>The loudest sample and the number of packets since the last call (diagnostics).</summary>
+    public (float Peak, long Packets) TakeLevel()
+    {
+        var peak = Interlocked.Exchange(ref _peak, 0);
+        return (peak, Interlocked.Exchange(ref _packets, 0));
+    }
 
     /// <summary>
     /// Records only what one program (and the programs it started) plays, whatever device it plays on: Windows'
@@ -164,7 +173,12 @@ public sealed partial class AudioCapture : IDisposable
                 // The packet's capture time comes in 100 ns units of the performance counter.
                 var at = qpc != 0 ? (long)(qpc / 1e7 * Stopwatch.Frequency) : Stopwatch.GetTimestamp();
                 var silent = (flags & BufferFlagsSilent) != 0;
-                Data?.Invoke(silent ? default : new ReadOnlySpan<float>((void*)data, (int)frames * Channels), (int)frames, at);
+                var samples = silent ? default : new ReadOnlySpan<float>((void*)data, (int)frames * Channels);
+                var peak = 0f;
+                foreach (var x in samples) peak = MathF.Max(peak, MathF.Abs(x));
+                if (peak > _peak) Interlocked.Exchange(ref _peak, peak);
+                Interlocked.Increment(ref _packets);
+                Data?.Invoke(samples, (int)frames, at);
                 _capture.ReleaseBuffer(frames);
             }
         }

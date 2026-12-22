@@ -42,7 +42,7 @@ try
         }, 2),
         "trigger" => WithController(args, ApplyTrigger, 2),
         "emulate" => Emulate(args),
-        "audio" => AudioList(),
+        "audio" => OperatingSystem.IsWindows() && Option(args, "--pid") is { } pid ? ProgramLevel(int.Parse(pid, CultureInfo.InvariantCulture), args) : AudioList(),
         "haptics" => OperatingSystem.IsWindows() ? Haptics(args) : 3,
         "xinput" => XInputWatch(),
         _ => Help(),
@@ -219,6 +219,23 @@ static int Emulate(string[] args)
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
         $"Input report → virtual controller: p50 {latency.P50Ms * 1000:0.0} µs, p99 {latency.P99Ms * 1000:0.0} µs, max {latency.MaxMs * 1000:0.0} µs over {latency.Count} reports; read thread allocated {controller.ReaderAllocatedBytes} bytes."));
     Console.WriteLine("Stopping: the virtual controller goes away and the real one is shown again.");
+    return 0;
+}
+
+// What one program plays, as levels each second (checks Windows' process loopback without touching a controller).
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+static int ProgramLevel(int processId, string[] args)
+{
+    var seconds = Option(args, "--seconds") is { } s ? int.Parse(s, CultureInfo.InvariantCulture) : 5;
+    using var capture = SenseBridge.Audio.AudioCapture.OpenProcess(processId);
+    capture.Start();
+    Console.WriteLine($"What process {processId} plays ({capture.Channels} channels, {capture.SampleRate} Hz):");
+    for (var i = 0; i < seconds; i++)
+    {
+        Thread.Sleep(1000);
+        var (peak, packets) = capture.TakeLevel();
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  peak {peak:0.0000}  packets {packets}"));
+    }
     return 0;
 }
 

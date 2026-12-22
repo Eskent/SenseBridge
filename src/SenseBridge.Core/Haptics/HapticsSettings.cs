@@ -14,6 +14,9 @@ public enum HapticsSource
 
     /// <summary>The haptics a game writes to the virtual DualSense: its sound channels 3 and 4, as they are.</summary>
     Game,
+
+    /// <summary>What one program plays, and nothing else (Windows' process loopback, Windows 11).</summary>
+    App,
 }
 
 /// <summary>How sound becomes haptics, per profile (SPEC §10.4).</summary>
@@ -24,6 +27,12 @@ public sealed record HapticsSettings
 
     /// <summary>For <see cref="HapticsSource.Device"/>: the Windows sound device's id.</summary>
     public string? Device { get; set; }
+
+    /// <summary>
+    /// For <see cref="HapticsSource.App"/>: the program's file name ("game.exe"); empty for the game that switched this
+    /// profile on.
+    /// </summary>
+    public string? App { get; set; }
 
     /// <summary>0–2 (200 %).</summary>
     public double Gain { get; set; } = 1;
