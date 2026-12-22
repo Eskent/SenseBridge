@@ -69,7 +69,7 @@ public sealed class ProfileTests : IDisposable
     public void ANewerSchemaIsRefusedNotMisread()
     {
         var doc = new JsonObject { ["schemaVersion"] = Profile.CurrentSchemaVersion + 1 };
-        Assert.Throws<InvalidDataException>(() => ProfileMigrations.Upgrade(doc));
+        Assert.Throws<NewerSchemaException>(() => ProfileMigrations.Upgrade(doc));
 
         var store = Store();
         File.WriteAllText(store.PathOf("future"), doc.ToJsonString());

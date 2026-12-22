@@ -21,9 +21,9 @@ public static class ProfileMigrations
     {
         ArgumentNullException.ThrowIfNull(doc);
         steps ??= Steps;
-        var version = doc["schemaVersion"]?.GetValue<int>() ?? 0;
+        var version = SettingsMigrations.SchemaVersionOf(doc);
         if (version > Profile.CurrentSchemaVersion)
-            throw new InvalidDataException($"The profile was written by a newer SenseBridge (schema {version}).");
+            throw new NewerSchemaException($"The profile was written by a newer SenseBridge (schema {version}).");
         while (version < Profile.CurrentSchemaVersion)
         {
             if (!steps.TryGetValue(version, out var step))
@@ -38,27 +38,69 @@ public static class ProfileMigrations
 /// <summary>Profile JSON in and out, with migrations.</summary>
 public static class ProfileJson
 {
+    /// <summary>
+    /// Reads a profile. Whatever the text holds, the only failure is <see cref="InvalidDataException"/>
+    /// (with a <see cref="NewerSchemaException"/> inside for a file from a newer SenseBridge).
+    /// </summary>
     public static Profile Parse(string json)
     {
-        if (JsonNode.Parse(json) is not JsonObject doc) throw new InvalidDataException("A profile must be a JSON object.");
-        ProfileMigrations.Upgrade(doc);
-        var profile = doc.Deserialize(ProfileJsonContext.Default.Profile) ?? throw new InvalidDataException("Empty profile.");
-        // Hand-edited files can hold nulls where the code expects a value.
+        try
+        {
+            if (JsonNode.Parse(json) is not JsonObject doc) throw new InvalidDataException("A profile must be a JSON object.");
+            ProfileMigrations.Upgrade(doc);
+            var profile = doc.Deserialize(ProfileJsonContext.Default.Profile) ?? throw new InvalidDataException("Empty profile.");
+            return Normalize(profile);
+        }
+        catch (InvalidDataException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Bad JSON, wrong types, repeated keys: all the same to the caller.
+            throw new InvalidDataException(ex.Message, ex);
+        }
+    }
+
+    /// <summary>Hand-edited files can hold nulls where the code expects a value: they get the defaults.</summary>
+    public static Profile Normalize(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
         profile.Name ??= "";
-        profile.Tags ??= [];
-        profile.Games ??= [];
-        profile.Lighting ??= new LightingSettings();
-        profile.Buttons ??= [];
+        profile.Tags = [.. (profile.Tags ?? []).Where(t => t is not null)];
+        profile.Games = [.. (profile.Games ?? []).Where(g => !string.IsNullOrWhiteSpace(g))];
+        profile.Lighting = LightingNormalizer.Normalize(profile.Lighting ?? new LightingSettings());
+        profile.Haptics ??= new Haptics.HapticsSettings();
+        profile.AdaptiveTriggers ??= new AdaptiveTriggerSettings();
+        NormalizeEffect(profile.AdaptiveTriggers.L2);
+        NormalizeEffect(profile.AdaptiveTriggers.R2);
+        profile.Buttons = WithoutNulls(profile.Buttons);
         profile.LeftStick ??= new StickMapping();
         profile.RightStick ??= new StickMapping();
         profile.LeftTrigger ??= new TriggerMapping();
         profile.RightTrigger ??= new TriggerMapping();
         profile.Gyro ??= new GyroMapping();
+        profile.Gyro.Button ??= new GyroMapping().Button;
         profile.Touchpad ??= new TouchpadMapping();
-        profile.Touchpad.Zones ??= [];
-        profile.Macros ??= [];
-        foreach (var macro in profile.Macros) macro.Steps ??= [];
+        profile.Touchpad.Zones = WithoutNulls(profile.Touchpad.Zones);
+        profile.Macros = [.. (profile.Macros ?? []).Where(m => m is not null)];
+        foreach (var macro in profile.Macros)
+        {
+            macro.Id ??= "";
+            macro.Name ??= "";
+            macro.Steps = [.. (macro.Steps ?? []).Where(step => step is not null)];
+        }
         return profile;
+
+        static void NormalizeEffect(TriggerEffectSettings? effect)
+        {
+            if (effect is null) return;
+            effect.Mode ??= "off";
+            effect.Values ??= [];
+        }
+
+        static Dictionary<string, ButtonMapping> WithoutNulls(Dictionary<string, ButtonMapping>? map) =>
+            (map ?? []).Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value);
     }
 
     /// <summary>Names stay readable in the file, Ukrainian ones too, instead of escape sequences.</summary>
@@ -108,16 +150,32 @@ public sealed class ProfileStore
 
     public bool Exists(string id) => IsValidId(id) && File.Exists(PathOf(id));
 
-    /// <summary>Every readable profile, default first. Unreadable files are logged and skipped, never deleted.</summary>
+    /// <summary>Profile files the last <see cref="LoadAll"/> skipped (broken or from a newer version), by id. They are left as they are.</summary>
+    public IReadOnlyList<string> Unreadable { get; private set; } = [];
+
+    /// <summary>Every readable profile, default first. Unreadable files are logged and skipped, never changed or deleted.</summary>
     public IReadOnlyList<(string Id, Profile Profile)> LoadAll()
     {
         var result = new List<(string, Profile)>();
-        foreach (var file in System.IO.Directory.EnumerateFiles(Directory, "*" + Extension))
+        var unreadable = new List<string>();
+        IEnumerable<string> files;
+        try
+        {
+            files = [.. System.IO.Directory.EnumerateFiles(Directory, "*" + Extension)];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning("Profiles folder is unreadable: {Error}", ex.Message);
+            files = [];
+        }
+        foreach (var file in files)
         {
             var id = Path.GetFileNameWithoutExtension(file);
             if (!IsValidId(id)) continue;
             if (TryLoad(id, out var profile)) result.Add((id, profile));
+            else unreadable.Add(id);
         }
+        Unreadable = unreadable;
         result.Sort((a, b) => a.Item1 == Profile.DefaultId ? -1 : b.Item1 == Profile.DefaultId ? 1 : string.CompareOrdinal(a.Item1, b.Item1));
         return result;
     }
@@ -128,11 +186,10 @@ public sealed class ProfileStore
         if (!IsValidId(id)) return false;
         try
         {
-            profile = ProfileJson.Parse(File.ReadAllText(PathOf(id)));
+            profile = ProfileJson.Parse(AtomicFile.ReadAllText(PathOf(id)));
             return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException
-                                       or InvalidOperationException or FormatException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Log.Warning("Profile {Id} is unreadable: {Error}", id, ex.Message);
             return false;
@@ -206,12 +263,12 @@ public sealed class ProfileStore
         try
         {
             if (!File.Exists(StatePath)) return new ProfileState();
-            var state = JsonSerializer.Deserialize(File.ReadAllText(StatePath), ProfileJsonContext.Default.ProfileState) ?? new ProfileState();
+            var state = JsonSerializer.Deserialize(AtomicFile.ReadAllText(StatePath), ProfileJsonContext.Default.ProfileState) ?? new ProfileState();
             state.Active = IsValidId(state.Active) ? state.Active : Profile.DefaultId;
             state.LastUsed ??= [];
             return state;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Log.Warning("Profile state is unreadable: {Error}", ex.Message);
             return new ProfileState();
@@ -224,12 +281,5 @@ public sealed class ProfileStore
         WriteAtomic(StatePath, JsonSerializer.Serialize(state, ProfileJsonContext.Default.ProfileState));
     }
 
-    private static void WriteAtomic(string path, string text)
-    {
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, text);
-        using (var fs = new FileStream(temp, FileMode.Open, FileAccess.Read)) fs.Flush(flushToDisk: true);
-        if (File.Exists(path)) File.Replace(temp, path, path + ".bak", ignoreMetadataErrors: true);
-        else File.Move(temp, path);
-    }
+    private static void WriteAtomic(string path, string text) => AtomicFile.WriteAllText(path, text, path + ".bak");
 }

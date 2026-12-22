@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using SenseBridge.Logging;
+using SenseBridge.Settings;
 using Serilog;
 
 namespace SenseBridge.Recovery;
@@ -19,19 +20,27 @@ public static class CrashGuard
 
     /// <summary>
     /// Call first thing at startup. Returns true if the previous run of <paramref name="appName"/> did not exit
-    /// cleanly (crash, kill, power loss). Then writes the marker for this run.
+    /// cleanly (crash, kill, power loss). Then writes the marker for this run. Never throws: a marker that cannot be
+    /// read or written only means an unclean exit may go unnoticed.
     /// </summary>
     public static bool BeginRun(string appName)
     {
-        Directory.CreateDirectory(AppLog.DataDirectory);
-        var marker = MarkerPath(appName);
         var unclean = false;
-        if (File.Exists(marker))
+        try
         {
-            var text = File.ReadAllText(marker).Trim();
-            unclean = !int.TryParse(text, CultureInfo.InvariantCulture, out var pid) || !IsAlive(pid);
+            Directory.CreateDirectory(AppLog.DataDirectory);
+            var marker = MarkerPath(appName);
+            if (File.Exists(marker))
+            {
+                var text = AtomicFile.ReadAllText(marker).Trim();
+                unclean = !int.TryParse(text, CultureInfo.InvariantCulture, out var pid) || !IsAlive(pid);
+            }
+            AtomicFile.WriteAllText(marker, Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
         }
-        File.WriteAllText(marker, Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Run marker of {App} is unavailable; an unclean exit may go unnoticed", appName);
+        }
         if (unclean) Log.Warning("Previous {App} run did not exit cleanly", appName);
         return unclean;
     }

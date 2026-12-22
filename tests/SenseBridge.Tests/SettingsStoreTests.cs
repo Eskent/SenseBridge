@@ -100,13 +100,21 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void NewerSchemaIsRejectedNotOverwritten()
+    public void NewerSchemaIsReadButNeverOverwritten()
     {
         Directory.CreateDirectory(_dir);
         var path = Path.Combine(_dir, "settings.json");
-        File.WriteAllText(path, """{ "schemaVersion": 999 }""");
-        new SettingsStore(_dir).Load();
-        Assert.Single(Directory.GetFiles(_dir, "settings.json.corrupt-*"));
+        const string Newer = """{ "schemaVersion": 999, "language": "uk", "futureSection": { "x": 1 } }""";
+        File.WriteAllText(path, Newer);
+        var store = new SettingsStore(_dir);
+        Assert.Equal("uk", store.Load().Language);
+        Assert.Equal(SettingsProblem.Newer, store.Problem);
+        Assert.True(store.ReadOnly);
+
+        store.Save(store.Current with { Language = "en" });
+        Assert.Equal("en", store.Current.Language);
+        Assert.Equal(Newer, File.ReadAllText(path));
+        Assert.Empty(Directory.GetFiles(_dir, "settings.json.corrupt-*"));
     }
 
     /// <summary>Lighting moved into profiles (Phase 4): old files still load it, new ones leave it out.</summary>
