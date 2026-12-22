@@ -43,4 +43,24 @@ public sealed class HostCheckTests
     [Fact]
     public void AnUnknownHostFolderDoesNotCount() =>
         Assert.Equal(HostCheck.Verdict.Use, HostCheck.Decide(IpcProtocol.Version, true, "0.1.0", null, "0.1.0", Dir));
+
+    [Fact]
+    public void TheProcessAtTheOtherEndOfALocalConnectionIsFound()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        try
+        {
+            using var client = new System.Net.Sockets.TcpClient();
+            client.Connect((System.Net.IPEndPoint)listener.LocalEndpoint);
+            using var accepted = listener.AcceptTcpClient();
+            var owner = SenseBridge.Virtual.UsbIp.TcpOwner.ProcessOf((System.Net.IPEndPoint)accepted.Client.LocalEndPoint!,
+                (System.Net.IPEndPoint)accepted.Client.RemoteEndPoint!);
+            Assert.Equal(Environment.ProcessId, owner);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
 }

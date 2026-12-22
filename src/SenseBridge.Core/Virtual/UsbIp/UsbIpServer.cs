@@ -134,6 +134,34 @@ public sealed class UsbIpServer : IDisposable
 
     // ── Accepting ────────────────────────────────────────────────────────────
 
+    /// <summary>Logs which process connected (System, PID 4, is expected for usbip-win2): measured before it is enforced.</summary>
+    private void LogOwner(TcpClient client)
+    {
+        try
+        {
+            if (client.Client.LocalEndPoint is not IPEndPoint local || client.Client.RemoteEndPoint is not IPEndPoint remote) return;
+            var pid = TcpOwner.ProcessOf(local, remote);
+            string? name = null;
+            if (pid is { } id)
+            {
+                try
+                {
+                    using var process = System.Diagnostics.Process.GetProcessById(id);
+                    name = process.ProcessName;
+                }
+                catch (ArgumentException)
+                {
+                    name = "gone";
+                }
+            }
+            Log.Information("Virtual {Device}: connection from process {Pid} ({Name})", _device.Name, pid?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?", name ?? "?");
+        }
+        catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Log.Debug(ex, "Virtual {Device}: connection owner unknown", _device.Name);
+        }
+    }
+
     private void AcceptLoop()
     {
         while (!_disposed)
@@ -148,6 +176,7 @@ public sealed class UsbIpServer : IDisposable
                 if (!_disposed) Log.Warning(ex, "Virtual {Device}: accept failed", _device.Name);
                 return;
             }
+            LogOwner(client);
             try
             {
                 if (!Handshake(client)) client.Dispose();
