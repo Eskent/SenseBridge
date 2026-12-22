@@ -250,12 +250,12 @@ public sealed class HostClient : IDisposable
             r.I32();
             version = r.Str();
         }
-        var (hostName, hostDirectory) = HostProcess(pipe);
-        if (hostName is not null && !hostName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase))
+        var (hostName, hostDirectory, integrity) = HostProcess(pipe);
+        if ((hostName is not null && !hostName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase)) || integrity < Elevation.MediumIntegrity)
         {
             // Someone else answers at SenseBridge's address: talk to nobody, ask nobody to quit.
             conn.Dispose();
-            Log.Error("Pipe server {Name} is not SenseBridge.Host; refused", hostName);
+            Log.Error("Pipe server {Name} (integrity {Integrity}) is not SenseBridge.Host; refused", hostName, integrity);
             throw new IOException(Loc.T("App.PipeImpostor"));
         }
         if (HostCheck.Decide(protocol, sizesMatch, version, hostDirectory, AppInfo.Version, AppContext.BaseDirectory) == HostCheck.Verdict.Use)
@@ -293,27 +293,28 @@ public sealed class HostClient : IDisposable
         return false;
     }
 
-    /// <summary>The image name and folder of the process serving this pipe; nulls when they cannot be read.</summary>
-    private static (string? Name, string? Directory) HostProcess(NamedPipeClientStream pipe)
+    /// <summary>The image name, folder and integrity level of the process serving this pipe; nulls when they cannot be read.</summary>
+    private static (string? Name, string? Directory, int? Integrity) HostProcess(NamedPipeClientStream pipe)
     {
         var pid = PipeOwner.ServerProcessId(pipe.SafePipeHandle);
-        if (pid == 0) return (null, null);
+        if (pid == 0) return (null, null, null);
+        var integrity = Elevation.IntegrityOf(pid);
         try
         {
             using var process = Process.GetProcessById(pid);
             var name = process.ProcessName;
             try
             {
-                return (name, process.MainModule?.FileName is { } exe ? Path.GetDirectoryName(exe) : null);
+                return (name, process.MainModule?.FileName is { } exe ? Path.GetDirectoryName(exe) : null, integrity);
             }
             catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
             {
-                return (name, null);
+                return (name, null, integrity);
             }
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return (null, null);
+            return (null, null, integrity);
         }
     }
 

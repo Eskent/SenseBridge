@@ -70,7 +70,8 @@ All notable changes to SenseBridge are documented here. The format follows
 ### Security
 
 - SenseBridge's window and command line talk only to its own background part, and it answers only them. A program that
-  takes SenseBridge's connection name is refused, and the tray icon says so.
+  takes SenseBridge's connection name is refused, and the tray icon says so. So is a sandboxed (low integrity)
+  program, even one named like SenseBridge.
 - A malformed message to the background part ends only that connection, never SenseBridge.
 - **Emulation answers only the usbip-win2 driver.** Other programs on the PC can no longer connect to the virtual
   controller to read its input, send it rumble or sound, or read the real controller's feature reports. Its address is

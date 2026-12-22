@@ -21,12 +21,16 @@ public enum ElevationKind
     AlwaysAdmin,
 }
 
-/// <summary>Reads the process token's elevation (Windows).</summary>
+/// <summary>Reads the process token's elevation and integrity level (Windows).</summary>
 public static partial class Elevation
 {
     private const int TokenQuery = 0x0008;
-    private const int TokenElevationTypeClass = 18, TokenElevationClass = 20;
+    private const int TokenElevationTypeClass = 18, TokenElevationClass = 20, TokenIntegrityLevelClass = 25;
     private const int ElevationTypeDefault = 1, ElevationTypeFull = 2;
+    private const int ProcessQueryLimitedInformation = 0x1000;
+
+    /// <summary>The integrity level of an ordinary program. Sandboxed ones (Low, Untrusted) are below it.</summary>
+    public const int MediumIntegrity = 0x2000;
 
     public static ElevationKind Current { get; } = Read();
 
@@ -48,8 +52,50 @@ public static partial class Elevation
         }
     }
 
+    /// <summary>
+    /// The integrity level of a process (0x1000 Low, 0x2000 Medium, 0x3000 High), or null when it cannot be read.
+    /// SenseBridge's pipe ends use it so that a sandboxed program named like SenseBridge is still refused.
+    /// </summary>
+    public static unsafe int? IntegrityOf(int processId)
+    {
+        if (!OperatingSystem.IsWindows() || processId <= 0) return null;
+        var process = OpenProcess(ProcessQueryLimitedInformation, false, (uint)processId);
+        if (process == 0) return null;
+        try
+        {
+            if (!OpenProcessToken(process, TokenQuery, out var token)) return null;
+            try
+            {
+                const int Size = 64;
+                var buffer = stackalloc byte[Size];
+                if (!GetTokenInformationBytes(token, TokenIntegrityLevelClass, buffer, Size, out _)) return null;
+                // TOKEN_MANDATORY_LABEL: a pointer to a SID in this buffer; the level is the SID's last sub-authority.
+                var sid = *(byte**)buffer;
+                if (sid < buffer || sid + 8 > buffer + Size) return null;
+                var count = sid[1];
+                if (count == 0 || sid + 8 + 4 * count > buffer + Size) return null;
+                return *(int*)(sid + 8 + 4 * (count - 1));
+            }
+            finally
+            {
+                CloseHandle(token);
+            }
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+
     [LibraryImport("kernel32.dll")]
     private static partial nint GetCurrentProcess();
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    private static partial nint OpenProcess(int access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
+
+    [LibraryImport("advapi32.dll", EntryPoint = "GetTokenInformation", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static unsafe partial bool GetTokenInformationBytes(nint token, int infoClass, byte* buffer, int length, out int returned);
 
     [LibraryImport("advapi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

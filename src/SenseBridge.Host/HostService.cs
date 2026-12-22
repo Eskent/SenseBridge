@@ -397,7 +397,10 @@ internal sealed class HostService : IDisposable
         }
     }
 
-    /// <summary>The process at the other end is SenseBridge's window or its command line (by image name).</summary>
+    /// <summary>
+    /// The process at the other end is SenseBridge's window or its command line (by image name), and not a sandboxed
+    /// program: a Low integrity process may open the pipe for reading.
+    /// </summary>
     private static bool IsOurClient(NamedPipeServerStream pipe)
     {
         var pid = PipeOwner.ClientProcessId(pipe.SafePipeHandle);
@@ -406,9 +409,11 @@ internal sealed class HostService : IDisposable
         {
             using var process = Process.GetProcessById(pid);
             var name = process.ProcessName;
-            if (name.Equals("SenseBridge.App", StringComparison.OrdinalIgnoreCase) || name.Equals("sensebridge", StringComparison.OrdinalIgnoreCase))
+            var integrity = Elevation.IntegrityOf(pid);
+            if ((name.Equals("SenseBridge.App", StringComparison.OrdinalIgnoreCase) || name.Equals("sensebridge", StringComparison.OrdinalIgnoreCase))
+                && integrity is not < Elevation.MediumIntegrity)
                 return true;
-            Log.Warning("Pipe client {Name} ({Pid}) is not SenseBridge; refused", name, pid);
+            Log.Warning("Pipe client {Name} ({Pid}, integrity {Integrity}) is not SenseBridge; refused", name, pid, integrity);
             return false;
         }
         catch (ArgumentException)

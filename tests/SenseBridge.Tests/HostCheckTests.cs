@@ -12,6 +12,15 @@ public sealed class HostCheckTests
     private const string Dir = @"C:\Apps\SenseBridge";
 
     [Fact]
+    public void IntegrityLevelsAreRead()
+    {
+        // This test runs as an ordinary or an administrator program: Medium or High.
+        Assert.InRange(Elevation.IntegrityOf(Environment.ProcessId) ?? 0, Elevation.MediumIntegrity, 0x3000);
+        Assert.Null(Elevation.IntegrityOf(0));
+        Assert.Null(Elevation.IntegrityOf(int.MaxValue));
+    }
+
+    [Fact]
     public void TheWayToMeetAnyOtherVersionNeverChanges()
     {
         Assert.Equal(1, (int)MessageType.Hello);

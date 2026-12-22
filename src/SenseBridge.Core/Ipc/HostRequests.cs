@@ -71,7 +71,8 @@ public static class HostRequests
         try
         {
             using var process = System.Diagnostics.Process.GetProcessById(pid);
-            return process.ProcessName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase);
+            return process.ProcessName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase)
+                   && Elevation.IntegrityOf(pid) is not < Elevation.MediumIntegrity;
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
