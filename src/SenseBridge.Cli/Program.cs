@@ -247,7 +247,7 @@ static int AudioList()
 static int Haptics(string[] args)
 {
     var source = args.Length > 1 && !args[1].StartsWith("--", StringComparison.Ordinal) ? args[1].ToLowerInvariant() : "system";
-    if (source is not ("system" or "test" or "rumble" or "measure")) return Help();
+    if (source is not ("system" or "test" or "rumble" or "measure" or "app")) return Help();
     // --motors keeps the motor fields marked, as without haptics: the controller should then ignore the sound.
     var motors = args.Contains("--motors");
     var seconds = Option(args, "--seconds") is { } s ? double.Parse(s, CultureInfo.InvariantCulture) : 0;
@@ -287,6 +287,20 @@ static int Haptics(string[] args)
         // --speaker: the PC's sound on the controller's speaker too.
         capture = player.Listen(id, loopback: true, skipActuators: self, haptics: true, speaker: args.Contains("--speaker") && !self);
         Console.WriteLine($"Source: what the PC plays ({capture.Channels} channels, {capture.SampleRate} Hz{(self ? ", the controller itself" : "")}). Play some music.");
+    }
+    else if (source == "app")
+    {
+        // One program's sound: --pid N, or --app name(.exe) for the first such process running.
+        var name = Option(args, "--app");
+        var pid = Option(args, "--pid") is { } p ? int.Parse(p, CultureInfo.InvariantCulture)
+            : name is not null ? Process.GetProcessesByName(Path.GetFileNameWithoutExtension(name)).FirstOrDefault()?.Id ?? 0 : 0;
+        if (pid == 0)
+        {
+            Console.Error.WriteLine("Name the program: --pid N or --app name.exe (it must be running).");
+            return 2;
+        }
+        capture = player.ListenToProgram(pid);
+        Console.WriteLine($"Source: what process {pid} plays (and the processes it started).");
     }
     else if (source == "test")
     {
@@ -449,7 +463,8 @@ static int Help()
                                                each second, records it with --wav, and with --haptics plays
                                                the game's haptics on the real controller (USB)
           xinput                               Watch what Windows sees through XInput (slots 1-4)
-          haptics [system|test|rumble|measure] Haptics from sound on a wired DualSense: what the PC plays,
+          haptics [system|app|test|rumble|     Haptics from sound on a wired DualSense: what the PC plays,
+                   measure] [--pid N|--app X]  one program's sound,
                   [--seconds N] [--gain G]     a test sweep, or classic rumble played on the actuators.
                   [--speaker] [--listen]       Prints levels, latency and CPU each second. --speaker plays
                                                the PC's sound on the controller's speaker too, --listen

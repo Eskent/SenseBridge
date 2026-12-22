@@ -52,6 +52,65 @@ public sealed partial class AudioCapture : IDisposable
     public bool Failed { get; private set; }
 
     /// <summary>
+    /// Records only what one program (and the programs it started) plays, whatever device it plays on: Windows'
+    /// process loopback (Windows 11, or Windows 10 build 20348 and later). Stereo float at 48 kHz.
+    /// </summary>
+    public static AudioCapture OpenProcess(int processId, int bufferMs = 20)
+    {
+        // AUDIOCLIENT_ACTIVATION_PARAMS: type 1 = process loopback, the process, mode 0 = include its child processes.
+        var parameters = Marshal.AllocHGlobal(12);
+        var variant = Marshal.AllocHGlobal(24);
+        var format = Marshal.AllocHGlobal(18);
+        try
+        {
+            Marshal.WriteInt32(parameters, 0, 1);
+            Marshal.WriteInt32(parameters, 4, processId);
+            Marshal.WriteInt32(parameters, 8, 0);
+            // PROPVARIANT VT_BLOB { cbSize, pBlobData }.
+            for (var i = 0; i < 24; i += 4) Marshal.WriteInt32(variant, i, 0);
+            Marshal.WriteInt16(variant, 0, 65);
+            Marshal.WriteInt32(variant, 8, 12);
+            Marshal.WriteIntPtr(variant, 16, parameters);
+
+            var handler = new ActivationHandler();
+            var iid = AudioClientId;
+            var callback = Marshal.GetComInterfaceForObject(handler, typeof(IActivateAudioInterfaceCompletionHandler));
+            try
+            {
+                Check(ActivateAudioInterfaceAsync(ProcessLoopbackDevice, ref iid, variant, callback, out var operation), "ActivateAudioInterfaceAsync");
+                if (!handler.Done.Wait(TimeSpan.FromSeconds(3))) throw new IOException("Windows did not open the program's sound in time.");
+                if (operation != 0) Marshal.Release(operation);
+            }
+            finally
+            {
+                Marshal.Release(callback);
+            }
+            Check(handler.Result, "process loopback");
+            var client = (IAudioClient)handler.Client!;
+
+            // WAVEFORMATEX: IEEE float, 2 channels, 48 kHz (process loopback has no mix format of its own).
+            const int rate = 48_000, channels = 2;
+            Marshal.WriteInt16(format, 0, 3);
+            Marshal.WriteInt16(format, 2, channels);
+            Marshal.WriteInt32(format, 4, rate);
+            Marshal.WriteInt32(format, 8, rate * channels * 4);
+            Marshal.WriteInt16(format, 12, channels * 4);
+            Marshal.WriteInt16(format, 14, 32);
+            Marshal.WriteInt16(format, 16, 0);
+            Check(client.Initialize(ShareModeShared, StreamFlagsLoopback, bufferMs * 10_000L, 0, format, 0), "Initialize");
+            var captureId = CaptureClientId;
+            Check(client.GetService(ref captureId, out var service), "GetService");
+            return new AudioCapture(client, (IAudioCaptureClient)service, channels, rate, 0x3);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(format);
+            Marshal.FreeHGlobal(variant);
+            Marshal.FreeHGlobal(parameters);
+        }
+    }
+
+    /// <summary>
     /// Opens a device for recording: what an output device plays (<paramref name="loopback"/>) or what an input device
     /// hears. Buffers about <paramref name="bufferMs"/>; <see cref="Start"/> starts it.
     /// </summary>
@@ -139,6 +198,51 @@ public sealed partial class AudioCapture : IDisposable
         [PreserveSig] int SetEventHandle(nint handle);
         [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
     }
+
+    private const string ProcessLoopbackDevice = @"VAD\Process_Loopback";
+
+    [LibraryImport("Mmdevapi.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int ActivateAudioInterfaceAsync(string deviceInterfacePath, ref Guid riid, nint activationParams,
+        nint completionHandler, out nint operation);
+
+    /// <summary>Gets the activated client back from Windows' thread; agile, as ActivateAudioInterfaceAsync requires.</summary>
+    private sealed class ActivationHandler : IActivateAudioInterfaceCompletionHandler, IAgileObject
+    {
+        public ManualResetEventSlim Done { get; } = new();
+        public int Result { get; private set; } = unchecked((int)0x80004005);
+        public object? Client { get; private set; }
+
+        public int ActivateCompleted(IActivateAudioInterfaceAsyncOperation operation)
+        {
+            try
+            {
+                var hr = operation.GetActivateResult(out var result, out var client);
+                Result = hr < 0 ? hr : result;
+                Client = client;
+            }
+            finally
+            {
+                Done.Set();
+            }
+            return 0;
+        }
+    }
+
+    [ComImport, Guid("41D949AB-9862-444A-80F6-C261334DA5EB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IActivateAudioInterfaceCompletionHandler
+    {
+        [PreserveSig] int ActivateCompleted(IActivateAudioInterfaceAsyncOperation operation);
+    }
+
+    [ComImport, Guid("72A22D78-CDE4-431D-B8CC-843A71199B6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IActivateAudioInterfaceAsyncOperation
+    {
+        [PreserveSig] int GetActivateResult(out int activateResult, [MarshalAs(UnmanagedType.IUnknown)] out object activatedInterface);
+    }
+
+    /// <summary>Marks the handler as callable from any thread (no methods).</summary>
+    [ComImport, Guid("94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAgileObject;
 
     [ComImport, Guid("C8ADBD64-E71E-48A0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IAudioCaptureClient

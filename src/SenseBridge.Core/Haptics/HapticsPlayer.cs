@@ -262,6 +262,17 @@ public sealed class HapticsPlayer : IDisposable
         return capture;
     }
 
+    /// <summary>Plays what one program (and the programs it started) plays, as haptics (Windows' process loopback).</summary>
+    public AudioCapture ListenToProgram(int processId)
+    {
+        var capture = AudioCapture.OpenProcess(processId);
+        var weights = HapticsMix.Weights(capture.Channels, capture.ChannelMask);
+        var (channels, rate) = (capture.Channels, capture.SampleRate);
+        capture.Data = (frames, count, at) => Push(frames, channels, count, rate, weights, at);
+        capture.Start();
+        return capture;
+    }
+
     /// <summary>
     /// Plays what a game writes to the virtual DualSense: channels 3 and 4 on the actuators, and 1 and 2 on the speaker
     /// while <see cref="GameSpeaker"/>. Clear the device's <see cref="Virtual.UsbIp.DualSenseDevice.RenderTap"/> to stop.
