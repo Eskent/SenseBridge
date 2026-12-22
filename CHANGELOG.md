@@ -5,6 +5,12 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-preview.3] - 2026-12-22
+
+Controller emulation, profiles and remapping, a test Virtual DualSense, HD haptics from sound, the controller's
+speaker and microphone, and a Triggers page. All of it is tested in code; on hardware so far only in part (see Known
+limitations).
+
 ### Added
 
 - **Emulation.** Games can see the controller as a wired Xbox 360 controller or a DualShock 4, chosen per controller
@@ -28,15 +34,18 @@ All notable changes to SenseBridge are documented here. The format follows
 - **Macros.** Record keys with their real timing, or add pauses, gamepad presses, clicks and keys; play once per
   press or repeat while held. Everything a macro pressed is let go at the end.
 - **Virtual DualSense (test).** Games with native DualSense support see a wired DualSense with its sound device:
-  their trigger effects, lights and rumble reach the real controller, and SenseBridge receives the game's sound in
-  real time (sending it on as haptics and speaker sound comes later). Windows' habit of making the new sound device
-  the default is undone at once. `sensebridge emulate ds` and the new `tools/SenseBridge.TestGame` measure it.
+  their trigger effects, lights and rumble reach the real controller, and on a USB cable their haptics and speaker
+  sound too. Windows' habit of making the new sound device the default is undone at once. `sensebridge emulate ds`
+  and the new `tools/SenseBridge.TestGame` measure it.
 - **Haptics.** On a USB cable the DualSense's actuators can follow sound: what the PC plays, one chosen sound device
   (also a microphone or a virtual cable), or the haptics a game makes for the virtual DualSense. Per profile:
   strength up to 200 %, low cut and high cut, balance, stereo or mono, a buffer from 5 to 30 ms, and how strongly
   a game's classic rumble plays on the actuators meanwhile. The Haptics page shows both actuators' levels, the
   latency while sound plays, and has a Test button. `sensebridge haptics` does the same from the command line and
   measures pulses end to end with the controller's microphone.
+- **Haptics from the controller.** A click on the actuators for every button press, ticks as a trigger travels, a
+  bump when a stick reaches its edge, each with its own strength; the triggers can vibrate with a game's rumble or
+  with the haptics.
 - **Triggers page.** L2 and R2 side by side: each effect drawn along the trigger's travel (resistance and vibration),
   a line that follows the trigger as you pull it, the modes with their parameters, and presets (light and heavy
   resistance, pistol, bow, brake, engine, machine gun, galloping). Effects belong to the profile and stay on the
@@ -61,6 +70,16 @@ All notable changes to SenseBridge are documented here. The format follows
 ### Fixed
 
 - A service key left behind by an uninstalled driver no longer counts as an installed driver.
+
+### Known limitations
+
+- Builds are not code-signed, so SmartScreen may warn. No installer yet: unzip and run.
+- Emulation needs the usbip-win2 driver (and HidHide to hide the real controller); you install them from their
+  official pages. Emulation, profiles, remapping, gyro and touchpad are not verified in games yet.
+- Haptics, the speaker and the Virtual DualSense work on a USB cable. Bluetooth is not verified on hardware.
+- Virtual DualSense is a test.
+- Not verified on hardware yet: animated lighting scenes, DualSense Edge and DualShock 4.
+- Mod support (UDP, WebSocket, DSU) is not built yet.
 
 ## [0.1.0-preview.2] - 2026-12-20
 
@@ -125,6 +144,7 @@ in code, but not yet on hardware.
 - Builds are not code-signed, so SmartScreen may warn. No installer yet: unzip and run.
 - HD haptics, controller emulation, Virtual DualSense and mod support are not built yet.
 
-[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.2...HEAD
+[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.3...HEAD
+[0.1.0-preview.3]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.2...v0.1.0-preview.3
 [0.1.0-preview.2]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.1...v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.1
