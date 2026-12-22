@@ -88,7 +88,14 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
             lock (_lock) _active[controller.Id] = (session, controller, slot);
             connect(controller, session);
             if (session.DualSenseDevice is { } device) gameSound(controller, device);
-            Changed?.Invoke(controller.Id, mode, session.Hidden, null);
+            // Without HidHide games see both controllers: say so, but emulate anyway (some games only want one pad).
+            Changed?.Invoke(controller.Id, mode, session.Hidden,
+                !session.Hidden && hidHide.State == HidHideState.NotInstalled ? "hidhide-missing" : null);
+        }
+        catch (HidHideBusyException ex)
+        {
+            Log.Warning(ex, "Emulation for {Kind} not started: HidHide is held by another program", controller.Kind);
+            Changed?.Invoke(controller.Id, EmulationMode.Off, false, "hidhide-busy");
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or TimeoutException
                                        or System.ComponentModel.Win32Exception or System.Net.Sockets.SocketException)

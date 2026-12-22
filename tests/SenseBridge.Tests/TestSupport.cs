@@ -4,23 +4,35 @@ using SenseBridge.Virtual;
 
 namespace SenseBridge.Tests;
 
-/// <summary>HidHide's settings in memory.</summary>
+/// <summary>HidHide's settings in memory; <see cref="State"/> plays its settings app holding it, or an uninstall.</summary>
 internal sealed class FakeHidHideDriver : IHidHideDriver
 {
-    public List<string> Apps { get; set; } = [];
-    public List<string> Devices { get; set; } = [];
-    public bool Active { get; set; }
-    public bool Inverse { get; set; }
-    public bool Installed { get; set; } = true;
+    private List<string> _apps = [];
+    private List<string> _devices = [];
+    private bool _active;
 
-    public bool Available => Installed;
-    public IReadOnlyList<string> GetAllowedApps() => [.. Apps];
-    public void SetAllowedApps(IReadOnlyList<string> apps) => Apps = [.. apps];
-    public IReadOnlyList<string> GetHiddenDevices() => [.. Devices];
-    public void SetHiddenDevices(IReadOnlyList<string> devices) => Devices = [.. devices];
-    public bool GetActive() => Active;
-    public void SetActive(bool on) => Active = on;
-    public bool GetInverse() => Inverse;
+    public HidHideState State { get; set; } = HidHideState.Ready;
+
+    /// <summary>The settings as they are, without the busy check (for assertions and setup).</summary>
+    public List<string> Apps { get => _apps; set => _apps = value; }
+    public List<string> Devices { get => _devices; set => _devices = value; }
+    public bool Active { get => _active; set => _active = value; }
+    public bool Inverse { get; set; }
+
+    public IReadOnlyList<string> GetAllowedApps() => Check<List<string>>([.. _apps]);
+    public void SetAllowedApps(IReadOnlyList<string> apps) => _apps = Check<List<string>>([.. apps]);
+    public IReadOnlyList<string> GetHiddenDevices() => Check<List<string>>([.. _devices]);
+    public void SetHiddenDevices(IReadOnlyList<string> devices) => _devices = Check<List<string>>([.. devices]);
+    public bool GetActive() => Check(_active);
+    public void SetActive(bool on) => _active = Check(on);
+    public bool GetInverse() => Check(Inverse);
+
+    private T Check<T>(T value) => State switch
+    {
+        HidHideState.Busy => throw new HidHideBusyException(),
+        HidHideState.NotInstalled => throw new System.ComponentModel.Win32Exception(2),
+        _ => value,
+    };
 }
 
 /// <summary>Recording devices in memory: id → muted.</summary>

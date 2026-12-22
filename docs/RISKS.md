@@ -13,3 +13,4 @@
 | 10 | GC pauses of the UI stall the real-time (haptics) thread: measured up to 9 ms with Lab open, 0.99 ms without UI | Haptics stutter | Split Host / UI processes (decided, Phase 3) |
 | 11 | No PC Bluetooth radio on the dev PC at all (Bluetooth check, 2026-12-19) | All BT work stays 🧪 | Bluetooth 5.x adapter; BT check in the app explains it |
 | 9 | Opening the HID device shared with Windows/Steam on BT can cause output races | Flicker, wrong LEDs | Output only on change + keep-alive; document in Lab |
+| 12 | HidHide takes one client at a time; its settings app (HidHide Configuration Client) holds it while its window is open | SenseBridge can neither hide nor show a controller then. If the PC shuts down meanwhile, the controller stays hidden until SenseBridge starts again | Busy is never taken for uninstalled: emulation does not start, a restore stays in the journal and is retried every 2 s, and the window asks to close the settings app |

@@ -156,7 +156,17 @@ static int Emulate(string[] args)
     // A virtual DualSense brings a sound device: Windows must not make it the PC's default.
     var audioGuard = mode == EmulationMode.DualSense ? SenseBridge.Audio.AudioDefaultsGuard.Snapshot() : null;
     var feedback = new DirectFeedback(controller);
-    using var session = EmulationSession.Start(controller, mode, hide ? hidHide : null, Environment.ProcessPath!, 1, feedback);
+    EmulationSession emulation;
+    try
+    {
+        emulation = EmulationSession.Start(controller, mode, hide ? hidHide : null, Environment.ProcessPath!, 1, feedback);
+    }
+    catch (HidHideBusyException ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 6;
+    }
+    using var session = emulation;
     Console.WriteLine($"{controller.Kind} ({controller.Transport}) is now a virtual {session.Name}.");
     Console.WriteLine(session.Hidden ? "The real controller is hidden from games." :
         hide ? "HidHide is not installed: games also see the real controller." : "The real controller stays visible (--no-hide).");

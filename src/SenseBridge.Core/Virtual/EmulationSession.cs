@@ -55,7 +55,7 @@ public sealed class EmulationSession : IInputSink, IDisposable
     private XusbState _pad, _sent;
     private bool _hasSent;
     private byte _counter;
-    private string? _hidHideEntry;
+    private HidHideLease? _hidHideLease;
     private int _vhciPort;
     private int _disposed;
     private bool _ownSink;
@@ -118,7 +118,7 @@ public sealed class EmulationSession : IInputSink, IDisposable
     public (long Completed, long MadeUp, long Restarts) IsoStats => _server.IsoStats;
 
     /// <summary>The real controller is hidden from games.</summary>
-    public bool Hidden => _hidHideEntry is not null;
+    public bool Hidden => _hidHideLease is not null;
 
     /// <summary>
     /// Starts emulating. <paramref name="slot"/> (1–8) makes the bus id, serial and MAC unique per controller.
@@ -155,10 +155,12 @@ public sealed class EmulationSession : IInputSink, IDisposable
 
     private void Begin(string allowedExe)
     {
-        if (_hidHide is { Available: true } && Win32Device.InstanceIdOfInterface(_controller.Path) is { } instance)
-            _hidHideEntry = _hidHide.Hide([instance], allowedExe);
-        else if (_hidHide is not null)
-            Log.Warning("HidHide is not installed: games will also see the real controller");
+        // Throws HidHideBusyException while another program holds HidHide: no emulation then, or games see two pads.
+        if (_hidHide is not null && Win32Device.InstanceIdOfInterface(_controller.Path) is { } instance)
+        {
+            _hidHideLease = _hidHide.Hide([instance], allowedExe);
+            if (_hidHideLease is null) Log.Warning("HidHide is not installed: games will also see the real controller");
+        }
 
         // The current state first, so the driver's first request is answered at once.
         OnInput(_controller.GetState());
@@ -216,7 +218,7 @@ public sealed class EmulationSession : IInputSink, IDisposable
         }
         _server.Dispose();
         _feedback.Clear();
-        if (_hidHideEntry is not null && _hidHide is not null && !_hidHide.Restore(_hidHideEntry))
+        if (_hidHideLease is not null && _hidHide is not null && !_hidHide.Restore(_hidHideLease))
             Log.Error("HidHide could not be restored now; the journal keeps the entry for exit, next start or Panic restore");
         Log.Information("Virtual {Device} for {Kind} unplugged", Name, _controller.Kind);
     }
