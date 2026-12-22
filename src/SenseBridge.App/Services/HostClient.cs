@@ -265,6 +265,17 @@ public sealed class HostClient : IDisposable
 
         Log.Warning("SenseBridge.Host {Version} from {Folder} is running; asking it to quit", version ?? $"protocol {protocol}",
             hostDirectory is null ? "?" : SenseBridge.Logging.AppLog.Masker.Mask(hostDirectory));
+        // Keep reading what it sends: the pipe has no buffer, so a host whose writes nobody reads would never get to
+        // read the Quit (both sides stuck writing).
+        var drain = new Thread(() =>
+        {
+            var discard = new byte[IpcProtocol.MaxFrame];
+            while (conn.Receive(discard, out _, out _))
+            {
+            }
+        })
+        { IsBackground = true, Name = "SB old host drain" };
+        drain.Start();
         conn.Send(new FrameWriter().Begin(MessageType.Quit).Frame);
         // It undoes its changes on the way out; every version holds the same mutex until it is gone.
         var deadline = Environment.TickCount64 + 20_000;
