@@ -46,7 +46,9 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
         Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4), new(EmulationMode.DualSense)];
         shell.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ShellViewModel.SelectedDevice)) Sync();
+            if (e.PropertyName != nameof(ShellViewModel.SelectedDevice)) return;
+            Busy = false;
+            Sync();
         };
         shell.EmulationChanged += (device, _) =>
         {
@@ -83,13 +85,20 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
         _profiles.Edit(_profiles.ActiveId, p => p.Emulation = value.Mode, retryEmulation: true);
     }
 
-    /// <summary>Shows what the host says, not what was clicked: a failed start falls back to "as it is".</summary>
+    /// <summary>
+    /// Shows what the host says, not what was clicked: a failed start falls back to "as it is". While a start runs the
+    /// click stays, because WPF ignores a value changed back during its own click, and the host's answer then would
+    /// find nothing to change (the chip kept showing the failed mode).
+    /// </summary>
     private void Sync()
     {
-        _syncing = true;
-        var mode = (Shell.Session as RemoteController)?.Emulation ?? EmulationMode.Off;
-        SelectedMode = Modes.First(m => m.Mode == mode);
-        _syncing = false;
+        if (!Busy)
+        {
+            _syncing = true;
+            var mode = (Shell.Session as RemoteController)?.Emulation ?? EmulationMode.Off;
+            SelectedMode = Modes.First(m => m.Mode == mode);
+            _syncing = false;
+        }
         OnPropertyChanged(nameof(CanEmulate));
         UpdateStatus();
     }

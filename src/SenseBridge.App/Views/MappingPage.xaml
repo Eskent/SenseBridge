@@ -91,7 +91,7 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Hover}" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Nav.Hover}" />
                                                     </Trigger>
                                                     <Trigger Property="IsSelected" Value="True">
                                                         <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Nav.Selected}" />

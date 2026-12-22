@@ -59,6 +59,15 @@ All notable changes to SenseBridge are documented here. The format follows
 - The check for other controller programs no longer makes the window stutter every 5 seconds, and pauses while the
   window is minimised.
 - An error in one part no longer stops the logs for the rest of the run, and no longer skips the undo steps on exit.
+- **Texts that were no longer true are gone:** no "Phase N", no features "on the way" that are already here, no
+  ViGEmBus (SenseBridge does not use it), no Mods & API in the menu before it exists, no update switch that cannot be
+  switched. The Virtual devices page is called Emulation everywhere, and Home lists only the two drivers SenseBridge
+  uses.
+- The welcome tour lets you choose what games see by default; it is applied when the tour ends.
+- On the Emulation page, the chosen way games see the controller no longer stays selected after it failed to start.
+- Macro recording stops with Esc (not recorded), and letting go of Enter after New macro is no longer recorded.
+- The Mapping list no longer turns white under the mouse, and on the Haptics page the title no longer runs under the
+  File and Test buttons in a narrow window.
 - A controller that is pulled out while a game reads it through the virtual DualSense can no longer crash SenseBridge:
   the controller closes only after everything using it has let go. A controller that stops answering holds up exit
   for at most a fraction of a second.

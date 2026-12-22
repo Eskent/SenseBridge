@@ -268,9 +268,6 @@ The crash report could not be saved.</value>
   <data name="Crash.TextRolledBack" xml:space="preserve">
     <value>SenseBridge did not close properly last time. {0} system change(s) were undone. A diagnostics zip helps find the cause.</value>
   </data>
-  <data name="Drivers.Filter" xml:space="preserve">
-    <value>filter</value>
-  </data>
   <data name="Drivers.Installed" xml:space="preserve">
     <value>installed {0}</value>
   </data>
@@ -362,10 +359,10 @@ The crash report could not be saved.</value>
     <value>Drivers</value>
   </data>
   <data name="Emulation.DriversNote" xml:space="preserve">
-    <value>SenseBridge never installs drivers itself. Install them from their official pages; this page notices them by itself.</value>
+    <value>SenseBridge never installs drivers itself. Install them from their official pages, then press Check again.</value>
   </data>
   <data name="Emulation.DualSenseNote" xml:space="preserve">
-    <value>DualSense is an early test: games with native DualSense support get it with its triggers and lights, and SenseBridge receives the game's sound. Haptics and the speaker from games come in a later version.</value>
+    <value>DualSense is an early test: games with native DualSense support get it with its triggers and lights, and its haptics and speaker sound reach the real controller (Haptics → source “The game”).</value>
   </data>
   <data name="Emulation.ErrorDemo" xml:space="preserve">
     <value>Emulation needs a real controller; demo mode has none.</value>
@@ -383,7 +380,7 @@ The crash report could not be saved.</value>
     <value>Emulation could not start</value>
   </data>
   <data name="Emulation.ErrorUsbipMissing" xml:space="preserve">
-    <value>Install usbip-win2 first: Virtual devices → Drivers.</value>
+    <value>Install usbip-win2 first: Emulation → Drivers.</value>
   </data>
   <data name="Emulation.ErrorUsbipUnknown" xml:space="preserve">
     <value>This usbip-win2 release is newer than SenseBridge knows. Update SenseBridge.</value>
@@ -515,7 +512,7 @@ The crash report could not be saved.</value>
     <value>Feel your own presses on the actuators, and let the triggers vibrate along. On a USB cable, in this profile.</value>
   </data>
   <data name="Haptics.GameNeedsVirtual" xml:space="preserve">
-    <value>Games send their haptics to a DualSense they can see: choose “DualSense” for this profile on Virtual devices.</value>
+    <value>Games send their haptics to a DualSense they can see: choose “DualSense” for this profile on the Emulation page.</value>
   </data>
   <data name="Haptics.GameRumble" xml:space="preserve">
     <value>Game rumble</value>
@@ -665,7 +662,7 @@ The crash report could not be saved.</value>
     <value>The controller's sound device was not found. Check that the cable carries data and that Windows Sound settings list “DualSense Wireless Controller”.</value>
   </data>
   <data name="Haptics.Status.NoGame" xml:space="preserve">
-    <value>Waiting for the virtual DualSense: choose “DualSense” on Virtual devices.</value>
+    <value>Waiting for the virtual DualSense: choose “DualSense” on the Emulation page.</value>
   </data>
   <data name="Haptics.Status.Off" xml:space="preserve">
     <value>Off in this profile: the controller makes classic rumble itself.</value>
@@ -731,7 +728,7 @@ The crash report could not be saved.</value>
     <value>Drivers for virtual controllers</value>
   </data>
   <data name="Home.DS4WindowsAndDSXAreChecked" xml:space="preserve">
-    <value>DS4Windows and DSX are checked every few seconds.</value>
+    <value>Other gamepad programs are checked every few seconds.</value>
   </data>
   <data name="Home.GamesSee" xml:space="preserve">
     <value>Games see</value>
@@ -758,7 +755,7 @@ The crash report could not be saved.</value>
     <value>One zip for support, personal data masked</value>
   </data>
   <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
-    <value>Only needed to show games a virtual Xbox 360 controller or DualShock 4. Install them from their official pages on Virtual devices.</value>
+    <value>Only needed to show games a virtual Xbox 360 controller, DualShock 4 or DualSense. Install them from their official pages on the Emulation page.</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Open Bluetooth settings</value>
@@ -806,7 +803,7 @@ The crash report could not be saved.</value>
     <value>Calibrated with the controller's factory data (feature report 0x05).</value>
   </data>
   <data name="Lab.ChangesApplyAtOncePositions" xml:space="preserve">
-    <value>Changes apply at once. Positions 0–9 run from released to fully pressed. The full editor comes with the Triggers page (Phase 6).</value>
+    <value>Changes apply at once. Positions 0–9 run from released to fully pressed. More effects are on the Triggers page.</value>
   </data>
   <data name="Lab.Connection" xml:space="preserve">
     <value>Connection</value>
@@ -1061,7 +1058,7 @@ The crash report could not be saved.</value>
     <value>The five small lights under the touchpad.</value>
   </data>
   <data name="Lighting.TheLightInTheMute" xml:space="preserve">
-    <value>The light in the mute button. Phase 6 links it to the microphone.</value>
+    <value>The light in the mute button. While the button has the microphone muted, it stays lit.</value>
   </data>
   <data name="Mapping.Action.Default" xml:space="preserve">
     <value>As it is</value>
@@ -1325,7 +1322,7 @@ The crash report could not be saved.</value>
     <value>Record keys</value>
   </data>
   <data name="Mapping.Recording" xml:space="preserve">
-    <value>Recording… click to stop</value>
+    <value>Recording… Esc or click to stop</value>
   </data>
   <data name="Mapping.Reset" xml:space="preserve">
     <value>Reset</value>
@@ -1486,12 +1483,6 @@ The crash report could not be saved.</value>
   <data name="Nav.mapping" xml:space="preserve">
     <value>Mapping</value>
   </data>
-  <data name="Nav.mods" xml:space="preserve">
-    <value>Mods &amp; API</value>
-  </data>
-  <data name="Nav.mods.Blurb" xml:space="preserve">
-    <value>Run mods made for DSX unchanged (UDP 6969), plus WebSocket, CLI and DSU for emulators.</value>
-  </data>
   <data name="Nav.profiles" xml:space="preserve">
     <value>Profiles</value>
   </data>
@@ -1505,10 +1496,10 @@ The crash report could not be saved.</value>
     <value>Triggers</value>
   </data>
   <data name="Nav.virtual" xml:space="preserve">
-    <value>Virtual devices</value>
+    <value>Emulation</value>
   </data>
   <data name="Notice.CloseOtherApps" xml:space="preserve">
-    <value>{0}. Close other controller apps (Steam with PlayStation support, DS4Windows, DSX) and reconnect.</value>
+    <value>{0}. Close other gamepad programs (Steam with PlayStation support, DS4Windows and the like) and reconnect.</value>
   </data>
   <data name="Notice.DiagnosticsFailed" xml:space="preserve">
     <value>Diagnostics could not be saved</value>
@@ -1534,20 +1525,14 @@ The crash report could not be saved.</value>
   <data name="Notice.SessionSaved" xml:space="preserve">
     <value>Session log saved · {0} reports</value>
   </data>
-  <data name="Onboarding.AsItIsNoEmulation" xml:space="preserve">
-    <value>As it is (no emulation)</value>
-  </data>
   <data name="Onboarding.Back" xml:space="preserve">
     <value>Back</value>
   </data>
   <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
     <value>Drivers for games (optional)</value>
   </data>
-  <data name="Onboarding.DualShock4Phase4" xml:space="preserve">
-    <value>DualShock 4</value>
-  </data>
   <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
-    <value>Games see the controller as it is. To show them an Xbox 360 controller or a DualShock 4, open Virtual devices after setup.</value>
+    <value>What games see by default. Xbox 360, DualShock 4 and DualSense need usbip-win2; each profile can choose its own on the Emulation page.</value>
   </data>
   <data name="Onboarding.Found" xml:space="preserve">
     <value> found · </value>
@@ -1568,19 +1553,16 @@ The crash report could not be saved.</value>
     <value>lets games see a virtual Xbox, DS4 or DualSense</value>
   </data>
   <data name="Onboarding.LightingScenesAdaptiveTriggersAnd" xml:space="preserve">
-    <value>Lighting scenes, adaptive triggers and live diagnostics, with HD haptics, profiles and controller emulation on the way. No account, nothing leaves this PC.</value>
+    <value>Lighting scenes, adaptive triggers, haptics from sound, button mapping, profiles, and showing games another controller. No account, nothing leaves this PC.</value>
   </data>
   <data name="Onboarding.LightingTriggersAndTheLab" xml:space="preserve">
-    <value>Lighting, triggers and the Lab work without any driver. These three are only needed to show games a different controller:</value>
+    <value>Lighting, triggers, haptics and the Lab work without any driver. These two are only needed to show games a different controller:</value>
   </data>
   <data name="Onboarding.Next" xml:space="preserve">
     <value>Next</value>
   </data>
   <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
-    <value>SenseBridge never installs them itself: the Virtual devices page opens their official pages. Panic restore undoes everything SenseBridge changes.</value>
-  </data>
-  <data name="Onboarding.OlderFallbackForXbox360" xml:space="preserve">
-    <value>older fallback for Xbox 360 and DS4 emulation</value>
+    <value>SenseBridge never installs them itself: the Emulation page opens their official pages. Panic restore undoes everything SenseBridge changes.</value>
   </data>
   <data name="Onboarding.OpenApp" xml:space="preserve">
     <value>Open SenseBridge</value>
@@ -1592,22 +1574,13 @@ The crash report could not be saved.</value>
     <value>Skip</value>
   </data>
   <data name="Onboarding.TryALightingSceneOn" xml:space="preserve">
-    <value>Try a lighting scene on Home: the whole app takes on your controller's colour. Lab shows everything the controller sends.</value>
+    <value>Try a lighting scene on Home: the whole app takes on your controller's colour. Triggers, Haptics, Mapping and Profiles are in the menu; Lab shows everything the controller sends.</value>
   </data>
   <data name="Onboarding.UsbipWin2" xml:space="preserve">
     <value>usbip-win2</value>
   </data>
-  <data name="Onboarding.ViGEmBus" xml:space="preserve">
-    <value>ViGEmBus</value>
-  </data>
-  <data name="Onboarding.VirtualDualSensePhase5" xml:space="preserve">
-    <value>Virtual DualSense · Phase 5</value>
-  </data>
   <data name="Onboarding.WaitingForAController" xml:space="preserve">
     <value>Waiting for a controller…</value>
-  </data>
-  <data name="Onboarding.Xbox360Phase4" xml:space="preserve">
-    <value>Xbox 360</value>
   </data>
   <data name="Onboarding.YourDualSenseFullyYours" xml:space="preserve">
     <value>Your DualSense, fully yours.</value>
@@ -1891,9 +1864,6 @@ The crash report could not be saved.</value>
   <data name="Settings.Appearance" xml:space="preserve">
     <value>Appearance</value>
   </data>
-  <data name="Settings.CheckForUpdates" xml:space="preserve">
-    <value>Check for updates</value>
-  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Controller in the window</value>
   </data>
@@ -1907,7 +1877,7 @@ The crash report could not be saved.</value>
     <value>Frame times, CPU, memory and pipe latency. Ctrl+Shift+P toggles it anywhere.</value>
   </data>
   <data name="Settings.FreeOpenSourceDualSenseCompanion" xml:space="preserve">
-    <value>Free, open-source DualSense companion for Windows. Lighting scenes, adaptive triggers and live diagnostics today; HD haptics, profiles and controller emulation in progress. No account, fully offline.</value>
+    <value>Free, open-source DualSense companion for Windows: lighting scenes, adaptive triggers, haptics from sound, button mapping, profiles and controller emulation. No account, fully offline.</value>
   </data>
   <data name="Settings.General" xml:space="preserve">
     <value>General</value>
@@ -1946,7 +1916,7 @@ The crash report could not be saved.</value>
     <value>Off keeps SenseBridge blue.</value>
   </data>
   <data name="Settings.OffSenseBridgeMakesNoNetwork" xml:space="preserve">
-    <value>Off. SenseBridge makes no network requests. An opt-in check comes in a later version.</value>
+    <value>SenseBridge makes no network requests. New versions are published on its GitHub releases page.</value>
   </data>
   <data name="Settings.OpenDataFolder" xml:space="preserve">
     <value>Open data folder</value>

@@ -38,9 +38,11 @@
                 <!-- Live: what the actuators get -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <Grid>
-                            <TextBlock Text="{l:T Haptics.OnYourController}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <!-- The buttons move under the title when both do not fit (narrow window, longer Ukrainian title) -->
+                        <WrapPanel>
+                            <TextBlock Text="{l:T Haptics.OnYourController}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,0,16,8" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
                                 <Button Content="{l:T Haptics.File}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
                                         Command="{Binding PlayFileCommand}" IsEnabled="{Binding CanTest}" AutomationProperties.HelpText="{l:T Haptics.FileHint}"
                                         ToolTip="{l:T Haptics.FileHint}" />
@@ -48,8 +50,8 @@
                                         Command="{Binding TestCommand}" IsEnabled="{Binding CanTest}" AutomationProperties.HelpText="{l:T Haptics.TestHint}"
                                         ToolTip="{l:T Haptics.TestHint}" />
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,16"
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,16"
                                    AutomationProperties.LiveSetting="Polite" />
 
                         <Grid>

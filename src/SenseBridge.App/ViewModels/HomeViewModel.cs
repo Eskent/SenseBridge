@@ -11,7 +11,6 @@ public sealed class DriverRow(DriverStatus status) : LocalizedObject
     public string Product => status.Service switch
     {
         "usbip2_ude" => $"usbip-win2 ({Loc.T("Drivers.VirtualDevice")})",
-        "usbip2_filter" => $"usbip-win2 ({Loc.T("Drivers.Filter")})",
         _ => status.Product,
     };
     public bool Installed { get; } = status.Installed;
@@ -23,7 +22,9 @@ public sealed partial class HomeViewModel(ShellViewModel shell, LightingViewMode
 {
     public ShellViewModel Shell { get; } = shell;
     public LightingViewModel Lighting { get; } = lighting;
-    public IReadOnlyList<DriverRow> Drivers { get; } = [.. DriverCheck.Run().Select(d => new DriverRow(d))];
+    /// <summary>HidHide and usbip-win2's virtual device: the two SenseBridge uses (the diagnostics zip lists all it knows).</summary>
+    public IReadOnlyList<DriverRow> Drivers { get; } =
+        [.. DriverCheck.Run().Where(d => d.Service is "HidHide" or "usbip2_ude").Select(d => new DriverRow(d))];
     public bool DriversMissing => Drivers.Any(d => !d.Installed);
 
     [RelayCommand]

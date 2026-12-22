@@ -255,6 +255,9 @@ public sealed partial class MappingViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _recording;
     private long? _lastRecordMs;
 
+    /// <summary>Keys pressed during this recording: a key let go that is not here was pressed before it began.</summary>
+    private readonly HashSet<string> _recordedDown = [];
+
     public bool IsButton => Selected is { IsButtonLike: true };
     public bool IsGyro => Selected is { IsGyro: true };
     public bool IsTouch => Selected is { IsTouch: true };
@@ -823,7 +826,7 @@ public sealed partial class MappingViewModel : ObservableObject, IDisposable
             m.Macro = macro.Id;
         });
         LoadEditor();
-        Recording = true;
+        StartRecording();
     }
 
     [RelayCommand]
@@ -855,14 +858,31 @@ public sealed partial class MappingViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ToggleRecording()
     {
-        Recording = !Recording;
+        if (Recording) Recording = false;
+        else StartRecording();
+    }
+
+    private void StartRecording()
+    {
         _lastRecordMs = null;
+        _recordedDown.Clear();
+        Recording = true;
     }
 
     /// <summary>A key pressed or let go while recording, with the time since the previous one as a pause.</summary>
     public void RecordKey(string key, bool down, long ms)
     {
-        if (!Recording || CurrentMacro is not { } macro || macro.Steps.Count >= Macro.MaxSteps - 1) return;
+        if (!Recording || CurrentMacro is not { } macro) return;
+        // Esc ends the recording and is not part of it: the way out without a mouse.
+        if (key == "Escape")
+        {
+            if (down) Recording = false;
+            return;
+        }
+        // Let go of a key pressed before recording began (Enter on "New macro"): not part of the macro.
+        if (!down && !_recordedDown.Remove(key)) return;
+        if (macro.Steps.Count >= Macro.MaxSteps - 1) return;
+        if (down) _recordedDown.Add(key);
         if (_lastRecordMs is { } last && ms - last >= 5) macro.Steps.Add(new MacroStep { Kind = MacroStepKind.Wait, Ms = (int)Math.Min(ms - last, 10_000) });
         _lastRecordMs = ms;
         macro.Steps.Add(new MacroStep { Kind = down ? MacroStepKind.KeyDown : MacroStepKind.KeyUp, Key = key });

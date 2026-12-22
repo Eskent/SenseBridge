@@ -72,14 +72,11 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock Text="{l:T Onboarding.HidHide}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
                             <TextBlock Grid.Column="1" Text="{l:T Onboarding.HidesTheRealControllerFrom}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,8" />
                             <TextBlock Grid.Row="1" Text="{l:T Onboarding.UsbipWin2}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T Onboarding.LetsGamesSeeAVirtual}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="2" Text="{l:T Onboarding.ViGEmBus}" Style="{StaticResource Text.BodyStrong}" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{l:T Onboarding.OlderFallbackForXbox360}" Style="{StaticResource Text.Secondary}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T Onboarding.LetsGamesSeeAVirtual}" Style="{StaticResource Text.Secondary}" />
                         </Grid>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,18,0,0"
                                    Text="{l:T Onboarding.NothingIsInstalledNowYou}" />
@@ -90,12 +87,9 @@
                         <TextBlock Text="{l:T Onboarding.HowGamesSeeYourController}" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,18"
                                    Text="{l:T Onboarding.ForNowGamesSeeThe}" />
-                        <WrapPanel>
-                            <ToggleButton Style="{StaticResource Chip}" IsChecked="True" IsHitTestVisible="False" Content="{l:T Onboarding.AsItIsNoEmulation}" />
-                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="{l:T Onboarding.Xbox360Phase4}" />
-                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="{l:T Onboarding.DualShock4Phase4}" />
-                            <ToggleButton Style="{StaticResource Chip}" IsEnabled="False" Content="{l:T Onboarding.VirtualDualSensePhase5}" />
-                        </WrapPanel>
+                        <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Modes}"
+                                 SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name"
+                                 AutomationProperties.Name="{l:T Onboarding.HowGamesSeeYourController}" />
                     </StackPanel>
 
                     <!-- 4 Done -->

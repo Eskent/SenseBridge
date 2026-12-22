@@ -175,13 +175,7 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Updates}" Style="{StaticResource SectionTitle}" />
-                    <CheckBox Style="{StaticResource Switch}" IsChecked="False" IsEnabled="False" AutomationProperties.Name="{l:T Settings.CheckForUpdates}"
-                              AutomationProperties.HelpText="{l:T Settings.OffSenseBridgeMakesNoNetwork}">
-                        <StackPanel>
-                            <TextBlock Text="{l:T Settings.CheckForUpdates}" Style="{StaticResource Text.Body}" />
-                            <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Caption}" />
-                        </StackPanel>
-                    </CheckBox>
+                    <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 

@@ -121,7 +121,6 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new("mapping", SymbolRegular.XboxController24),
             new("profiles", SymbolRegular.Layer24),
             new("virtual", SymbolRegular.PlugConnected24),
-            new("mods", SymbolRegular.PuzzlePiece24, 8),
             new("lab", SymbolRegular.Beaker24),
         ];
         SettingsItem = new NavItem("settings", SymbolRegular.Settings24);

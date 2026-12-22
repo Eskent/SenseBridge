@@ -1,7 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SenseBridge.App.Localization;
+using SenseBridge.App.Services;
+using SenseBridge.Profiles;
 using SenseBridge.Settings;
+using SenseBridge.Virtual;
 
 namespace SenseBridge.App.ViewModels;
 
@@ -13,10 +16,12 @@ public sealed partial class OnboardingViewModel : ObservableObject
 {
     public const int StepCount = 5;
     private readonly SettingsStore _settings;
+    private readonly ProfileLibrary _profiles;
 
-    public OnboardingViewModel(SettingsStore settings, ShellViewModel shell)
+    public OnboardingViewModel(SettingsStore settings, ShellViewModel shell, ProfileLibrary profiles)
     {
         _settings = settings;
+        _profiles = profiles;
         Shell = shell;
         Loc.Changed += () => OnPropertyChanged(nameof(NextText));
         shell.PropertyChanged += (_, e) =>
@@ -37,6 +42,12 @@ public sealed partial class OnboardingViewModel : ObservableObject
 
     [ObservableProperty] private bool _isOpen;
 
+    /// <summary>What games see by default: the default profile's choice, saved when onboarding ends.</summary>
+    public IReadOnlyList<EmulationModeOption> Modes { get; } =
+        [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4), new(EmulationMode.DualSense)];
+
+    [ObservableProperty] private EmulationModeOption? _selectedMode;
+
     public bool IsFirst => Step == 0;
     public bool IsLast => Step == StepCount - 1;
     public string NextText => Step switch
@@ -49,6 +60,8 @@ public sealed partial class OnboardingViewModel : ObservableObject
     public void Open()
     {
         Step = 0;
+        var current = _profiles.Get(Profile.DefaultId).Profile.Emulation;
+        SelectedMode = Modes.FirstOrDefault(m => m.Mode == current) ?? Modes[0];
         IsOpen = true;
     }
 
@@ -75,6 +88,9 @@ public sealed partial class OnboardingViewModel : ObservableObject
     private void Finish()
     {
         IsOpen = false;
+        // Applied at the end, so a missing driver is explained in the window and not behind the onboarding.
+        if (SelectedMode is { } mode && _profiles.Get(Profile.DefaultId).Profile.Emulation != mode.Mode)
+            _profiles.Edit(Profile.DefaultId, p => p.Emulation = mode.Mode, retryEmulation: _profiles.ActiveId == Profile.DefaultId);
         if (!_settings.Current.General.OnboardingDone)
             _settings.Update(s => s with { General = s.General with { OnboardingDone = true } });
         Finished?.Invoke();

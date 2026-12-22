@@ -268,9 +268,6 @@
   <data name="Crash.TextRolledBack" xml:space="preserve">
     <value>Минулого разу SenseBridge закрився неправильно. Скасовано змін у системі: {0}. Zip-архів із діагностикою допоможе знайти причину.</value>
   </data>
-  <data name="Drivers.Filter" xml:space="preserve">
-    <value>фільтр</value>
-  </data>
   <data name="Drivers.Installed" xml:space="preserve">
     <value>встановлено {0}</value>
   </data>
@@ -362,10 +359,10 @@
     <value>Драйвери</value>
   </data>
   <data name="Emulation.DriversNote" xml:space="preserve">
-    <value>SenseBridge сам драйвери не встановлює. Встановіть їх з офіційних сторінок — ця сторінка помітить їх сама.</value>
+    <value>SenseBridge сам драйвери не встановлює. Встановіть їх з офіційних сторінок, а потім натисніть «Перевірити знову».</value>
   </data>
   <data name="Emulation.DualSenseNote" xml:space="preserve">
-    <value>DualSense — ранній тест: ігри з підтримкою DualSense отримують його з тригерами й підсвічуванням, а SenseBridge отримує звук гри. Вібровідгук і динамік з ігор з’являться в наступній версії.</value>
+    <value>DualSense — ранній тест: ігри з підтримкою DualSense отримують його з тригерами й підсвічуванням, а вібровідгук і звук динаміка з гри йдуть на справжній контролер (Вібровідгук → джерело «Гра»).</value>
   </data>
   <data name="Emulation.ErrorDemo" xml:space="preserve">
     <value>Для емуляції потрібен справжній контролер, а в демо-режимі його немає.</value>
@@ -731,7 +728,7 @@
     <value>Драйвери для віртуальних контролерів</value>
   </data>
   <data name="Home.DS4WindowsAndDSXAreChecked" xml:space="preserve">
-    <value>DS4Windows і DSX перевіряються кожні кілька секунд.</value>
+    <value>Інші програми для геймпада перевіряються кожні кілька секунд.</value>
   </data>
   <data name="Home.GamesSee" xml:space="preserve">
     <value>Ігри бачать</value>
@@ -758,7 +755,7 @@
     <value>Один zip для підтримки, особисті дані приховано</value>
   </data>
   <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
-    <value>Потрібні лише для того, щоб ігри бачили віртуальний контролер Xbox 360 або DualShock 4. Встановіть їх з офіційних сторінок на сторінці «Емуляція».</value>
+    <value>Потрібні лише для того, щоб ігри бачили віртуальний контролер Xbox 360, DualShock 4 або DualSense. Встановіть їх з офіційних сторінок на сторінці «Емуляція».</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Відкрити параметри Bluetooth</value>
@@ -806,7 +803,7 @@
     <value>Відкалібровано за заводськими даними контролера (feature report 0x05).</value>
   </data>
   <data name="Lab.ChangesApplyAtOncePositions" xml:space="preserve">
-    <value>Зміни застосовуються одразу. Позиції 0–9 — від відпущеного до повністю натиснутого. Повний редактор з’явиться разом зі сторінкою «Тригери» (фаза 6).</value>
+    <value>Зміни застосовуються одразу. Позиції 0–9 — від відпущеного до повністю натиснутого. Більше ефектів — на сторінці «Тригери».</value>
   </data>
   <data name="Lab.Connection" xml:space="preserve">
     <value>З’єднання</value>
@@ -1061,7 +1058,7 @@
     <value>П’ять маленьких вогників під сенсорною панеллю.</value>
   </data>
   <data name="Lighting.TheLightInTheMute" xml:space="preserve">
-    <value>Вогник у кнопці вимкнення мікрофона. У фазі 6 його буде пов’язано з мікрофоном.</value>
+    <value>Вогник у кнопці вимкнення мікрофона. Поки кнопка тримає мікрофон вимкненим, він світиться.</value>
   </data>
   <data name="Mapping.Action.Default" xml:space="preserve">
     <value>Як є</value>
@@ -1325,7 +1322,7 @@
     <value>Записати клавіші</value>
   </data>
   <data name="Mapping.Recording" xml:space="preserve">
-    <value>Записую… клацніть, щоб зупинити</value>
+    <value>Записую… Esc або клацніть, щоб зупинити</value>
   </data>
   <data name="Mapping.Reset" xml:space="preserve">
     <value>Скинути</value>
@@ -1486,12 +1483,6 @@
   <data name="Nav.mapping" xml:space="preserve">
     <value>Керування</value>
   </data>
-  <data name="Nav.mods" xml:space="preserve">
-    <value>Моди та API</value>
-  </data>
-  <data name="Nav.mods.Blurb" xml:space="preserve">
-    <value>Моди, створені для DSX, працюють без змін (UDP 6969), а також WebSocket, CLI і DSU для емуляторів.</value>
-  </data>
   <data name="Nav.profiles" xml:space="preserve">
     <value>Профілі</value>
   </data>
@@ -1508,7 +1499,7 @@
     <value>Емуляція</value>
   </data>
   <data name="Notice.CloseOtherApps" xml:space="preserve">
-    <value>{0}. Закрийте інші програми для контролерів (Steam із підтримкою PlayStation, DS4Windows, DSX) і під’єднайте контролер знову.</value>
+    <value>{0}. Закрийте інші програми для геймпада (Steam із підтримкою PlayStation, DS4Windows тощо) і під’єднайте контролер знову.</value>
   </data>
   <data name="Notice.DiagnosticsFailed" xml:space="preserve">
     <value>Діагностику не вдалося зберегти</value>
@@ -1534,20 +1525,14 @@
   <data name="Notice.SessionSaved" xml:space="preserve">
     <value>Журнал сесії збережено · звітів: {0}</value>
   </data>
-  <data name="Onboarding.AsItIsNoEmulation" xml:space="preserve">
-    <value>Як є (без емуляції)</value>
-  </data>
   <data name="Onboarding.Back" xml:space="preserve">
     <value>Назад</value>
   </data>
   <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
     <value>Драйвери для ігор (необов’язково)</value>
   </data>
-  <data name="Onboarding.DualShock4Phase4" xml:space="preserve">
-    <value>DualShock 4</value>
-  </data>
   <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
-    <value>Ігри бачать контролер таким, який він є. Щоб показати їм Xbox 360 або DualShock 4, після налаштування відкрийте «Емуляцію».</value>
+    <value>Що ігри бачать типово. Для Xbox 360, DualShock 4 і DualSense потрібен usbip-win2; кожен профіль може вибрати своє на сторінці «Емуляція».</value>
   </data>
   <data name="Onboarding.Found" xml:space="preserve">
     <value> знайдено · </value>
@@ -1568,19 +1553,16 @@
     <value>дає іграм бачити віртуальний Xbox, DS4 або DualSense</value>
   </data>
   <data name="Onboarding.LightingScenesAdaptiveTriggersAnd" xml:space="preserve">
-    <value>Сцени підсвічування, адаптивні тригери й діагностика наживо, а незабаром — HD‑вібровідгук, профілі та емуляція контролера. Без облікового запису, нічого не залишає цей ПК.</value>
+    <value>Сцени підсвічування, адаптивні тригери, вібровідгук від звуку, перепризначення кнопок, профілі й показ іграм іншого контролера. Без облікового запису, нічого не залишає цей ПК.</value>
   </data>
   <data name="Onboarding.LightingTriggersAndTheLab" xml:space="preserve">
-    <value>Підсвічування, тригери й лабораторія працюють без жодного драйвера. Ці три потрібні лише для того, щоб ігри бачили інший контролер:</value>
+    <value>Підсвічування, тригери, вібровідгук і лабораторія працюють без жодного драйвера. Ці два потрібні лише для того, щоб ігри бачили інший контролер:</value>
   </data>
   <data name="Onboarding.Next" xml:space="preserve">
     <value>Далі</value>
   </data>
   <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
     <value>SenseBridge сам їх не встановлює: сторінка «Емуляція» відкриває їхні офіційні сторінки. Аварійне відновлення скасовує все, що змінює SenseBridge.</value>
-  </data>
-  <data name="Onboarding.OlderFallbackForXbox360" xml:space="preserve">
-    <value>старіший запасний варіант для емуляції Xbox 360 і DS4</value>
   </data>
   <data name="Onboarding.OpenApp" xml:space="preserve">
     <value>Відкрити SenseBridge</value>
@@ -1592,22 +1574,13 @@
     <value>Пропустити</value>
   </data>
   <data name="Onboarding.TryALightingSceneOn" xml:space="preserve">
-    <value>Спробуйте сцену підсвічування на головній: увесь застосунок набуде кольору вашого контролера. Лабораторія показує все, що надсилає контролер.</value>
+    <value>Спробуйте сцену підсвічування на головній: увесь застосунок набуде кольору вашого контролера. Тригери, вібровідгук, керування й профілі — у меню; лабораторія показує все, що надсилає контролер.</value>
   </data>
   <data name="Onboarding.UsbipWin2" xml:space="preserve">
     <value>usbip-win2</value>
   </data>
-  <data name="Onboarding.ViGEmBus" xml:space="preserve">
-    <value>ViGEmBus</value>
-  </data>
-  <data name="Onboarding.VirtualDualSensePhase5" xml:space="preserve">
-    <value>Віртуальний DualSense · фаза 5</value>
-  </data>
   <data name="Onboarding.WaitingForAController" xml:space="preserve">
     <value>Очікую на контролер…</value>
-  </data>
-  <data name="Onboarding.Xbox360Phase4" xml:space="preserve">
-    <value>Xbox 360</value>
   </data>
   <data name="Onboarding.YourDualSenseFullyYours" xml:space="preserve">
     <value>Ваш DualSense — повністю ваш.</value>
@@ -1891,9 +1864,6 @@
   <data name="Settings.Appearance" xml:space="preserve">
     <value>Вигляд</value>
   </data>
-  <data name="Settings.CheckForUpdates" xml:space="preserve">
-    <value>Перевіряти оновлення</value>
-  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Контролер у вікні</value>
   </data>
@@ -1907,7 +1877,7 @@
     <value>Час кадрів, ЦП, пам’ять і затримка каналу. Ctrl+Shift+P вмикає її будь-де.</value>
   </data>
   <data name="Settings.FreeOpenSourceDualSenseCompanion" xml:space="preserve">
-    <value>Безкоштовний застосунок із відкритим кодом для DualSense у Windows. Уже є сцени підсвічування, адаптивні тригери й діагностика наживо; HD‑вібровідгук, профілі та емуляція контролера — у роботі. Без облікового запису, повністю офлайн.</value>
+    <value>Безкоштовний застосунок із відкритим кодом для DualSense у Windows: сцени підсвічування, адаптивні тригери, вібровідгук від звуку, перепризначення кнопок, профілі та емуляція контролера. Без облікового запису, повністю офлайн.</value>
   </data>
   <data name="Settings.General" xml:space="preserve">
     <value>Загальні</value>
@@ -1946,7 +1916,7 @@
     <value>Якщо вимкнено, лишається синій SenseBridge.</value>
   </data>
   <data name="Settings.OffSenseBridgeMakesNoNetwork" xml:space="preserve">
-    <value>Вимкнено. SenseBridge не робить жодних мережевих запитів. Перевірка, яку можна ввімкнути за бажанням, з’явиться в одній із наступних версій.</value>
+    <value>SenseBridge не робить жодних мережевих запитів. Нові версії публікуються на сторінці випусків на GitHub.</value>
   </data>
   <data name="Settings.OpenDataFolder" xml:space="preserve">
     <value>Відкрити папку даних</value>
