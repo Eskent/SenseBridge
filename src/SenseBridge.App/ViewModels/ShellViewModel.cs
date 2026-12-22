@@ -148,6 +148,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         UpdateProfile();
         Navigate("home");
         CheckConflicts();
+        CheckFiles();
     }
 
     private BluetoothSummary? _bluetooth;
@@ -205,6 +206,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isErrorOpen;
     [ObservableProperty] private string _errorTitle = "";
     [ObservableProperty] private string _errorMessage = "";
+    [ObservableProperty] private bool _errorCanRetry;
+    private Action? _errorRetry;
     [ObservableProperty] private bool _isCrashBannerOpen;
     [ObservableProperty] private string _crashBannerText = "";
 
@@ -372,7 +375,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             item.Hidden = device.Hidden;
         }
         EmulationChanged?.Invoke(device, error);
-        if (error is not null) ShowError(Loc.T("Emulation.ErrorTitle"), EmulationError(error));
+        if (error is null) return;
+        // HidHide held by its settings app: closing it and trying again is all it takes.
+        Action? retry = error == "hidhide-busy" ? () => _host.ReloadProfiles(retryEmulation: true) : null;
+        ShowError(Loc.T(error == "hidhide-missing" ? "Emulation.HidHideMissingTitle" : "Emulation.ErrorTitle"), EmulationError(error), retry);
     }
 
     /// <summary>The host's error codes in the interface language (see the host's EmulationService).</summary>
@@ -383,6 +389,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         "usbip-unsafe" => Loc.T("Emulation.ErrorUsbipUnsafe"),
         "usbip-unknown" => Loc.T("Emulation.ErrorUsbipUnknown"),
         "detached" => Loc.T("Emulation.ErrorDetached"),
+        "hidhide-busy" => Loc.T("Emulation.ErrorHidHideBusy"),
+        "hidhide-missing" => Loc.T("Emulation.HidHideMissing"),
         _ when code.StartsWith("failed:", StringComparison.Ordinal) => Loc.F("Emulation.ErrorFailed", code[7..]),
         _ => code,
     };
@@ -393,6 +401,27 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         switch (kind, title)
         {
+            case (_, "resolved"):
+                ClearAttention(text);
+                break;
+            case (_, "journal-recovered"):
+                {
+                    var changes = (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(k => Loc.T(k == "mic-mute" ? "Attention.Change.Microphone" : "Attention.Change.HidHide"));
+                    SetAttention(new AttentionItem("journal-recovered", Loc.T("Attention.JournalRecovered.Title"),
+                        Loc.F("Attention.JournalRecovered.Text", string.Join(", ", changes.Distinct())),
+                        Loc.T("Attention.JournalRecovered.Undo"), Loc.T("Attention.LeaveAsIs"),
+                        yes => _host.AnswerNotice("journal-recovered", yes)));
+                    break;
+                }
+            case (_, "hidhide-foreign"):
+                SetAttention(new AttentionItem("hidhide-foreign", Loc.T("Attention.HiddenByOthers.Title"),
+                    Loc.F("Attention.HiddenByOthers.Text", text), Loc.T("Attention.HiddenByOthers.Show"), Loc.T("Attention.LeaveAsIs"),
+                    yes => _host.AnswerNotice("hidhide-foreign", yes)));
+                break;
+            case (_, "hidhide-busy"):
+                SetAttention(new AttentionItem("hidhide-busy", Loc.T("Attention.HidHideBusy.Title"), Loc.T("Attention.HidHideBusy.Text"), null, null, null));
+                break;
             case (NoticeKind.Saved, "session"):
                 ShowToast(Loc.F("Notice.SessionSaved", text), path);
                 break;
@@ -433,15 +462,74 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _toastTimer.Start();
     }
 
-    private void ShowError(string title, string message)
+    private void ShowError(string title, string message, Action? retry = null)
     {
         ErrorTitle = title;
         ErrorMessage = message;
+        _errorRetry = retry;
+        ErrorCanRetry = retry is not null;
         IsErrorOpen = true;
     }
 
     [RelayCommand]
     private void DismissError() => IsErrorOpen = false;
+
+    [RelayCommand]
+    private void RetryError()
+    {
+        IsErrorOpen = false;
+        _errorRetry?.Invoke();
+    }
+
+    // ── Messages that wait for the user ────────────────────────────────────
+
+    /// <summary>Messages that stay until resolved: from the host (journal, HidHide) and the window's own (files).</summary>
+    public System.Collections.ObjectModel.ObservableCollection<AttentionItem> Attention { get; } = [];
+
+    private void SetAttention(AttentionItem item)
+    {
+        ClearAttention(item.Code);
+        Attention.Add(item);
+    }
+
+    private void ClearAttention(string? code)
+    {
+        foreach (var old in Attention.Where(a => a.Code == code).ToList()) Attention.Remove(old);
+    }
+
+    /// <summary>Settings or profile files this start could not use as they are: say what happened and where they are.</summary>
+    private void CheckFiles()
+    {
+        switch (Settings.Problem)
+        {
+            case SettingsProblem.Corrupt when Settings.CorruptCopy is { } copy:
+                SetAttention(new AttentionItem("settings", Loc.T("Attention.SettingsDamaged.Title"),
+                    Loc.F(Settings.RestoredBackup > 0 ? "Attention.SettingsDamaged.Restored" : "Attention.SettingsDamaged.Defaults",
+                        System.IO.Path.GetFileName(copy)),
+                    Loc.T("Shell.ShowInFolder"), Loc.T("Shell.Dismiss"), yes =>
+                    {
+                        if (yes) Reveal?.Invoke(copy);
+                        ClearAttention("settings");
+                    }));
+                break;
+            case SettingsProblem.Busy or SettingsProblem.Newer:
+                SetAttention(new AttentionItem("settings",
+                    Loc.T(Settings.Problem == SettingsProblem.Busy ? "Attention.SettingsBusy.Title" : "Attention.SettingsNewer.Title"),
+                    Loc.T(Settings.Problem == SettingsProblem.Busy ? "Attention.SettingsBusy.Text" : "Attention.SettingsNewer.Text"),
+                    null, Loc.T("Shell.Dismiss"), _ => ClearAttention("settings")));
+                break;
+        }
+        if (_profiles.Store.Unreadable is { Count: > 0 } broken)
+        {
+            SetAttention(new AttentionItem("profiles", Loc.T("Attention.ProfilesUnreadable.Title"),
+                Loc.F("Attention.ProfilesUnreadable.Text", string.Join(", ", broken.Select(id => id + ".json"))),
+                Loc.T("Shell.ShowInFolder"), Loc.T("Shell.Dismiss"), yes =>
+                {
+                    if (yes) Reveal?.Invoke(_profiles.Store.PathOf(broken[0]));
+                    ClearAttention("profiles");
+                }));
+        }
+    }
 
     [RelayCommand]
     private void DismissCrashBanner() => IsCrashBannerOpen = false;

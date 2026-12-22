@@ -172,15 +172,16 @@ public sealed class SystemJournal : IDisposable
     }, false, "reverting an entry");
 
     /// <summary>
-    /// Reverts every entry that is not owned by another running process (newest first); entries read back from the
+    /// Reverts every entry that is not owned by another running process (newest first); with <paramref name="includeOwn"/>
+    /// false, this process's own entries stay too (a retry while its changes are in use). Entries read back from the
     /// backup only have their safe part undone. Returns (reverted, failed); failed counts entries left in the journal for
     /// a later attempt, including those another process still owns. Never throws.
     /// </summary>
-    public (int Reverted, int Failed) RevertAll(string reason) => TryLocked(() =>
+    public (int Reverted, int Failed) RevertAll(string reason, bool includeOwn = true) => TryLocked(() =>
     {
         var all = Load();
         if (all.Count == 0) return (0, 0);
-        var mine = all.Where(e => !OwnedElsewhere(e)).ToList();
+        var mine = all.Where(e => !OwnedElsewhere(e) && (includeOwn || !IsOwn(e))).ToList();
         if (mine.Count == 0) return (0, all.Count);
         Log.Warning("Reverting {Count} system change(s): {Reason}", mine.Count, reason);
 
@@ -239,6 +240,14 @@ public sealed class SystemJournal : IDisposable
     }, 0, "dropping recovered entries");
 
     public void Dispose() => _fileLock.Dispose();
+
+    /// <summary>
+    /// Whether some entry is owned by no running process (left by a crash, or refused by a busy driver); recovered
+    /// entries waiting for the user do not count.
+    /// </summary>
+    public bool HasOrphans => Entries.Any(e => !e.Recovered && !OwnedElsewhere(e) && !IsOwn(e));
+
+    private bool IsOwn(JournalEntry entry) => entry.OwnerPid == _options.Owner.Pid && entry.OwnerStartUtc == _options.Owner.StartUtc;
 
     private bool OwnedElsewhere(JournalEntry entry)
     {

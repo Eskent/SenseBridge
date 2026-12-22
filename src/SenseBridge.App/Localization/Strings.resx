@@ -31,6 +31,66 @@ The crash report could not be saved.</value>
 
 {0}</value>
   </data>
+  <data name="Attention.Change.HidHide" xml:space="preserve">
+    <value>hiding switched on in HidHide</value>
+  </data>
+  <data name="Attention.Change.Microphone" xml:space="preserve">
+    <value>the microphone muted</value>
+  </data>
+  <data name="Attention.HiddenByOthers.Show" xml:space="preserve">
+    <value>Show to games</value>
+  </data>
+  <data name="Attention.HiddenByOthers.Text" xml:space="preserve">
+    <value>HidHide hides PlayStation controllers ({0}) by its own settings or another program's. Show them to games?</value>
+  </data>
+  <data name="Attention.HiddenByOthers.Title" xml:space="preserve">
+    <value>A controller is hidden from games, but not by SenseBridge</value>
+  </data>
+  <data name="Attention.HidHideBusy.Text" xml:space="preserve">
+    <value>SenseBridge can't show the controller to games again while HidHide Configuration Client is open. Close it: SenseBridge finishes by itself.</value>
+  </data>
+  <data name="Attention.HidHideBusy.Title" xml:space="preserve">
+    <value>HidHide is open in another program</value>
+  </data>
+  <data name="Attention.JournalRecovered.Text" xml:space="preserve">
+    <value>Its list of changes to undo was damaged. Controllers are visible to games again. Possibly still left: {0}. Undo that too?</value>
+  </data>
+  <data name="Attention.JournalRecovered.Title" xml:space="preserve">
+    <value>SenseBridge may have left a change in place</value>
+  </data>
+  <data name="Attention.JournalRecovered.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Attention.LeaveAsIs" xml:space="preserve">
+    <value>Leave as is</value>
+  </data>
+  <data name="Attention.ProfilesUnreadable.Text" xml:space="preserve">
+    <value>They are damaged or from a newer SenseBridge and are left as they are: {0}.</value>
+  </data>
+  <data name="Attention.ProfilesUnreadable.Title" xml:space="preserve">
+    <value>Some profiles can't be read</value>
+  </data>
+  <data name="Attention.SettingsBusy.Text" xml:space="preserve">
+    <value>Changes work until SenseBridge closes but are not saved. Start SenseBridge again later.</value>
+  </data>
+  <data name="Attention.SettingsBusy.Title" xml:space="preserve">
+    <value>Another program holds the settings file</value>
+  </data>
+  <data name="Attention.SettingsDamaged.Defaults" xml:space="preserve">
+    <value>SenseBridge started with the default settings. The damaged file is kept as {0}.</value>
+  </data>
+  <data name="Attention.SettingsDamaged.Restored" xml:space="preserve">
+    <value>SenseBridge went back to the last good copy. The damaged file is kept as {0}.</value>
+  </data>
+  <data name="Attention.SettingsDamaged.Title" xml:space="preserve">
+    <value>The settings file was damaged</value>
+  </data>
+  <data name="Attention.SettingsNewer.Text" xml:space="preserve">
+    <value>This version uses what it knows and does not change the file. Changes work until SenseBridge closes.</value>
+  </data>
+  <data name="Attention.SettingsNewer.Title" xml:space="preserve">
+    <value>These settings are from a newer SenseBridge</value>
+  </data>
   <data name="Battery.Charging" xml:space="preserve">
     <value>Charging</value>
   </data>
@@ -289,6 +349,9 @@ The crash report could not be saved.</value>
   <data name="Emulation.ErrorFailed" xml:space="preserve">
     <value>Windows said: {0}</value>
   </data>
+  <data name="Emulation.ErrorHidHideBusy" xml:space="preserve">
+    <value>HidHide is open in another program, most likely HidHide Configuration Client. Close it and try again: until then the game would see two controllers.</value>
+  </data>
   <data name="Emulation.ErrorTitle" xml:space="preserve">
     <value>Emulation could not start</value>
   </data>
@@ -306,6 +369,12 @@ The crash report could not be saved.</value>
   </data>
   <data name="Emulation.Hidden" xml:space="preserve">
     <value>The real controller is hidden from them.</value>
+  </data>
+  <data name="Emulation.HidHideMissing" xml:space="preserve">
+    <value>HidHide is not installed, so games see the real controller next to the virtual one. Install HidHide to hide it: its download button is with the drivers.</value>
+  </data>
+  <data name="Emulation.HidHideMissingTitle" xml:space="preserve">
+    <value>Games see two controllers</value>
   </data>
   <data name="Emulation.HowGamesSee" xml:space="preserve">
     <value>How games see it</value>
@@ -1902,6 +1971,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Shell.ToggleNavigation" xml:space="preserve">
     <value>Toggle navigation</value>
+  </data>
+  <data name="Shell.TryAgain" xml:space="preserve">
+    <value>Try again</value>
   </data>
   <data name="Soon.BackToHome" xml:space="preserve">
     <value>Back to Home</value>

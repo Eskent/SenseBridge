@@ -73,6 +73,12 @@ public enum MessageType : byte
 
     /// <summary>A WAV file played on a controller's actuators: I32 id, Str path.</summary>
     PlayHapticsFile = 79,
+
+    /// <summary>
+    /// The user answered a notice that waits for them (see the host's attention codes): Str code, Bool yes.
+    /// A <see cref="MessageType.Notice"/> titled "resolved" with the code as text closes such a notice.
+    /// </summary>
+    NoticeAnswer = 80,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>

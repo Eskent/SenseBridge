@@ -35,6 +35,12 @@ internal sealed class HostService : IDisposable
     private readonly EmulationService _emulation;
     private readonly ProfileService _profiles;
     private readonly SystemJournal _journal;
+    private readonly HidHideService _hidHide;
+    private readonly Lock _attentionLock = new();
+    private readonly Dictionary<string, (NoticeKind Kind, string? Text, string? Path)> _attention = [];
+    private IReadOnlyList<string> _hiddenByOthers = [];
+    private bool _hiddenByOthersAnswered;
+    private System.Threading.Timer? _hidHideRetry;
     private readonly SettingsStore _settings;
     private readonly ProcessMetrics _metrics = new();
     private readonly FrameWriter _eventWriter = new();
@@ -55,6 +61,8 @@ internal sealed class HostService : IDisposable
     {
         _settings = settings;
         _journal = journal;
+        _hidHide = hidHide;
+        hidHide.RestoreBlocked += OnHidHideBlocked;
         DemoFile = demoFile;
         Crashed = crashed;
         RolledBack = rolledBack;
@@ -103,6 +111,7 @@ internal sealed class HostService : IDisposable
         _serverThread.Start();
         _senderThread = new Thread(SendLoop) { IsBackground = true, Name = "SB ipc sender", Priority = ThreadPriority.AboveNormal };
         _senderThread.Start();
+        CheckSystemState();
     }
 
     /// <summary>Asks a connected window to come to the front. Returns false if no window is connected.</summary>
@@ -113,7 +122,88 @@ internal sealed class HostService : IDisposable
     {
         _profiles.SuspendEmulation();
         _emulation.StopAll();
-        return _journal.RevertAll("panic restore");
+        var result = _journal.RevertAll("panic restore");
+        _hiddenByOthersAnswered = false; // Panic restore asks again about controllers hidden by others
+        CheckSystemState();
+        return result;
+    }
+
+    // ── Notices that wait for the user (attention) ──────────────────────────
+    // Codes: "journal-recovered" (text: kinds; answer: undo them or keep things as they are), "hidhide-foreign" (text:
+    // count; answer: show those controllers to games), "hidhide-busy" (no answer: closes itself once HidHide is free).
+
+    /// <summary>What the journal and HidHide need from the user, after a start or a Panic restore.</summary>
+    private void CheckSystemState()
+    {
+        var recovered = _journal.RecoveredEntries;
+        if (recovered.Count > 0)
+            SetAttention("journal-recovered", NoticeKind.Error, string.Join(",", recovered.Select(e => e.Kind).Distinct()), null);
+        else ClearAttention("journal-recovered");
+
+        _hiddenByOthers = _hiddenByOthersAnswered ? [] : _hidHide.HiddenByOthers();
+        if (_hiddenByOthers.Count > 0)
+            SetAttention("hidhide-foreign", NoticeKind.Error, _hiddenByOthers.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
+        else ClearAttention("hidhide-foreign");
+
+        if (_hidHide.HasPending || _journal.HasOrphans) OnHidHideBlocked();
+    }
+
+    private void SetAttention(string code, NoticeKind kind, string? text, string? path)
+    {
+        lock (_attentionLock) _attention[code] = (kind, text, path);
+        SendNotice(kind, code, text, path);
+    }
+
+    private void ClearAttention(string code)
+    {
+        bool had;
+        lock (_attentionLock) had = _attention.Remove(code);
+        if (had) SendNotice(NoticeKind.Info, "resolved", code, null);
+    }
+
+    /// <summary>HidHide was busy while SenseBridge tried to show a controller again: say so, and retry every 2 s.</summary>
+    private void OnHidHideBlocked()
+    {
+        SetAttention("hidhide-busy", NoticeKind.Error, null, null);
+        lock (_attentionLock) _hidHideRetry ??= new System.Threading.Timer(_ => RetryHidHide(), null, 2000, 2000);
+    }
+
+    private void RetryHidHide()
+    {
+        try
+        {
+            if (_hidHide.State != HidHideState.Ready) return;
+            _hidHide.RetryPending();
+            _journal.RevertAll("HidHide is free again", includeOwn: false);
+            if (_hidHide.HasPending || _journal.HasOrphans) return;
+            lock (_attentionLock)
+            {
+                _hidHideRetry?.Dispose();
+                _hidHideRetry = null;
+            }
+            ClearAttention("hidhide-busy");
+            CheckSystemState();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Retrying HidHide failed");
+        }
+    }
+
+    private void Answer(string? code, bool yes)
+    {
+        switch (code)
+        {
+            case "journal-recovered":
+                if (yes) _journal.RevertRecovered();
+                else _journal.DiscardRecovered();
+                break;
+            case "hidhide-foreign":
+                if (yes) _hidHide.ShowToGames(_hiddenByOthers);
+                _hiddenByOthersAnswered = true;
+                break;
+        }
+        CheckSystemState();
     }
 
     // ── Pipe server ────────────────────────────────────────────────────────
@@ -182,6 +272,9 @@ internal sealed class HostService : IDisposable
         SendEvent(w => w.Begin(MessageType.Microphone).Bool(_mic.Muted));
         var (baseId, active, game) = _profiles.Current;
         SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
+        List<KeyValuePair<string, (NoticeKind Kind, string? Text, string? Path)>> waiting;
+        lock (_attentionLock) waiting = [.. _attention];
+        foreach (var (code, (kind, text, path)) in waiting) SendNotice(kind, code, text, path);
     }
 
     private void Handle(MessageType type, ReadOnlySpan<byte> payload)
@@ -225,6 +318,9 @@ internal sealed class HostService : IDisposable
                 }
             case MessageType.SetPerfProbe:
                 SetProbe(r.Bool());
+                break;
+            case MessageType.NoticeAnswer:
+                Answer(r.Str(), r.Bool());
                 break;
             case MessageType.ReloadSettings:
                 _settings.Load();
@@ -478,6 +574,7 @@ internal sealed class HostService : IDisposable
     {
         SendEvent(w => w.Begin(MessageType.HostExiting));
         _cts.Cancel();
+        lock (_attentionLock) _hidHideRetry?.Dispose();
         StopRecording();
         _probe?.Dispose();
         _client?.Dispose();

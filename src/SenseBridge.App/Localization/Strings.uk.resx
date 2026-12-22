@@ -31,6 +31,66 @@
 
 {0}</value>
   </data>
+  <data name="Attention.Change.HidHide" xml:space="preserve">
+    <value>увімкнене приховування в HidHide</value>
+  </data>
+  <data name="Attention.Change.Microphone" xml:space="preserve">
+    <value>вимкнений мікрофон</value>
+  </data>
+  <data name="Attention.HiddenByOthers.Show" xml:space="preserve">
+    <value>Показати іграм</value>
+  </data>
+  <data name="Attention.HiddenByOthers.Text" xml:space="preserve">
+    <value>HidHide приховує контролери PlayStation ({0}) за власними налаштуваннями або налаштуваннями іншої програми. Показати їх іграм?</value>
+  </data>
+  <data name="Attention.HiddenByOthers.Title" xml:space="preserve">
+    <value>Контролер приховано від ігор, але не SenseBridge</value>
+  </data>
+  <data name="Attention.HidHideBusy.Text" xml:space="preserve">
+    <value>Поки відкрито HidHide Configuration Client, SenseBridge не може знову показати контролер іграм. Закрийте його — SenseBridge завершить сам.</value>
+  </data>
+  <data name="Attention.HidHideBusy.Title" xml:space="preserve">
+    <value>HidHide відкрито в іншій програмі</value>
+  </data>
+  <data name="Attention.JournalRecovered.Text" xml:space="preserve">
+    <value>Список змін, які треба скасувати, був пошкоджений. Контролери знову видно іграм. Можливо, ще залишилось: {0}. Скасувати й це?</value>
+  </data>
+  <data name="Attention.JournalRecovered.Title" xml:space="preserve">
+    <value>SenseBridge міг залишити зміну</value>
+  </data>
+  <data name="Attention.JournalRecovered.Undo" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Attention.LeaveAsIs" xml:space="preserve">
+    <value>Залишити як є</value>
+  </data>
+  <data name="Attention.ProfilesUnreadable.Text" xml:space="preserve">
+    <value>Вони пошкоджені або з новішої версії SenseBridge, тож їх залишено як є: {0}.</value>
+  </data>
+  <data name="Attention.ProfilesUnreadable.Title" xml:space="preserve">
+    <value>Деякі профілі не читаються</value>
+  </data>
+  <data name="Attention.SettingsBusy.Text" xml:space="preserve">
+    <value>Зміни діють, доки SenseBridge відкрито, але не зберігаються. Запустіть SenseBridge знову пізніше.</value>
+  </data>
+  <data name="Attention.SettingsBusy.Title" xml:space="preserve">
+    <value>Файл налаштувань тримає інша програма</value>
+  </data>
+  <data name="Attention.SettingsDamaged.Defaults" xml:space="preserve">
+    <value>SenseBridge запустився з типовими налаштуваннями. Пошкоджений файл збережено як {0}.</value>
+  </data>
+  <data name="Attention.SettingsDamaged.Restored" xml:space="preserve">
+    <value>SenseBridge повернувся до останньої справної копії. Пошкоджений файл збережено як {0}.</value>
+  </data>
+  <data name="Attention.SettingsDamaged.Title" xml:space="preserve">
+    <value>Файл налаштувань був пошкоджений</value>
+  </data>
+  <data name="Attention.SettingsNewer.Text" xml:space="preserve">
+    <value>Ця версія бере те, що знає, і не змінює файл. Зміни діють, доки SenseBridge відкрито.</value>
+  </data>
+  <data name="Attention.SettingsNewer.Title" xml:space="preserve">
+    <value>Ці налаштування — з новішої версії SenseBridge</value>
+  </data>
   <data name="Battery.Charging" xml:space="preserve">
     <value>Заряджається</value>
   </data>
@@ -289,6 +349,9 @@
   <data name="Emulation.ErrorFailed" xml:space="preserve">
     <value>Windows відповів: {0}</value>
   </data>
+  <data name="Emulation.ErrorHidHideBusy" xml:space="preserve">
+    <value>HidHide відкрито в іншій програмі, найімовірніше в HidHide Configuration Client. Закрийте її й спробуйте ще раз: інакше гра бачила б два контролери.</value>
+  </data>
   <data name="Emulation.ErrorTitle" xml:space="preserve">
     <value>Не вдалося запустити емуляцію</value>
   </data>
@@ -306,6 +369,12 @@
   </data>
   <data name="Emulation.Hidden" xml:space="preserve">
     <value>Справжній контролер від них приховано.</value>
+  </data>
+  <data name="Emulation.HidHideMissing" xml:space="preserve">
+    <value>HidHide не встановлено, тож ігри бачать справжній контролер поруч із віртуальним. Встановіть HidHide, щоб сховати його: кнопка завантаження — біля драйверів.</value>
+  </data>
+  <data name="Emulation.HidHideMissingTitle" xml:space="preserve">
+    <value>Ігри бачать два контролери</value>
   </data>
   <data name="Emulation.HowGamesSee" xml:space="preserve">
     <value>Яким його бачать ігри</value>
@@ -1902,6 +1971,9 @@
   </data>
   <data name="Shell.ToggleNavigation" xml:space="preserve">
     <value>Перемкнути навігацію</value>
+  </data>
+  <data name="Shell.TryAgain" xml:space="preserve">
+    <value>Спробувати ще раз</value>
   </data>
   <data name="Soon.BackToHome" xml:space="preserve">
     <value>На головну</value>

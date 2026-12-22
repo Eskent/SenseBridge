@@ -403,6 +403,9 @@ public sealed class HostClient : IDisposable
     /// <summary>Stops the host too (window closed while "close to tray" is off, or tray Exit).</summary>
     public void QuitHost() => Send(w => w.Begin(MessageType.Quit));
 
+    /// <summary>The user answered a notice that waits for them (see <see cref="MessageType.NoticeAnswer"/>).</summary>
+    public void AnswerNotice(string code, bool yes) => Send(w => w.Begin(MessageType.NoticeAnswer).Str(code).Bool(yes));
+
     private void Send(Func<FrameWriter, FrameWriter> build)
     {
         var conn = _conn;

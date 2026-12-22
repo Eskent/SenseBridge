@@ -13,8 +13,20 @@ All notable changes to SenseBridge are documented here. The format follows
   channels) or any sound, up to two minutes.
 - **Live spectrum.** The Haptics page shows what the actuators play in eight bands from 25 to 630 Hz.
 - CLI: `audio --pid N` shows the levels of one program's sound.
+- **Messages that need you stay until they are resolved**, at the top of the window: a damaged settings file, profiles
+  that cannot be read, a change that may be left after a damaged journal, HidHide held by its settings app.
+- After a start or a Panic restore, SenseBridge points out PlayStation controllers that HidHide hides by someone else's
+  setting (its own settings app, another program) and offers to show them to games. It never removes them by itself.
 
 ### Fixed
+
+- **A controller can no longer stay hidden for good when HidHide's settings app is open.** SenseBridge took a HidHide
+  held by HidHide Configuration Client for an uninstalled one and forgot what it had hidden. Now the change stays
+  recorded, the window asks to close the settings app, and the controller is shown again as soon as it closes.
+- Emulation no longer starts while HidHide's settings app is open, where the game would see two controllers: the window
+  asks to close it and offers Try again. Without HidHide installed, emulation starts and the window says that games see
+  both controllers.
+- With two controllers emulated, switching one off no longer turns hiding off for the other.
 
 - **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken
   `settings.json` is kept as a copy and the newest good backup is used; empty sections get their defaults; a broken
