@@ -5,6 +5,15 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **One app as the haptics source.** The actuators follow only what one program plays, by default the game that
+  switched the profile on, without the music or notifications around it. Windows 11.
+- **Haptics files.** The Haptics page plays a WAV file on the actuators: haptic sound made for the DualSense (four
+  channels) or any sound, up to two minutes.
+- **Live spectrum.** The Haptics page shows what the actuators play in eight bands from 25 to 630 Hz.
+- CLI: `audio --pid N` shows the levels of one program's sound.
+
 ## [0.1.0-preview.3] - 2026-12-22
 
 Controller emulation, profiles and remapping, a test Virtual DualSense, HD haptics from sound, the controller's
