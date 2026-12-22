@@ -535,7 +535,8 @@ static int BtCheck()
 
 static SystemJournal Journal()
 {
-    var journal = new SystemJournal();
+    // Entries a running host made stay its own; older entries without an owner belong to the host when one runs.
+    var journal = new SystemJournal(options: new JournalOptions { LegacyOwnerAlive = AppPaths.IsHostRunning });
     journal.RegisterHandler(new HidHideService(new HidHideDriver(), journal));
     if (OperatingSystem.IsWindows())
         journal.RegisterHandler(new SenseBridge.Audio.MicrophoneMute(new SenseBridge.Audio.WindowsMicrophones(), journal));
@@ -544,6 +545,24 @@ static SystemJournal Journal()
 
 static int PanicRestore()
 {
+    if (AppPaths.IsHostRunning())
+    {
+        // The running host undoes its own changes too, and keeps them from coming back.
+        switch (SenseBridge.Ipc.HostRequests.PanicRestore(TimeSpan.FromSeconds(2), out var done, out var left))
+        {
+            case SenseBridge.Ipc.HostRequests.Outcome.Done:
+                Console.WriteLine(left == 0
+                    ? $"SenseBridge undid {done} change(s)."
+                    : $"SenseBridge undid {done} change(s); {left} could not be undone yet (details in the log).");
+                return left == 0 ? 0 : 4;
+            case SenseBridge.Ipc.HostRequests.Outcome.Busy:
+                Console.Error.WriteLine("SenseBridge is running with its window open: use Panic restore there or in the tray menu.");
+                return 5;
+            default:
+                Console.Error.WriteLine("SenseBridge is running but did not answer; undoing what no running program owns.");
+                break;
+        }
+    }
     var journal = Journal();
     var pending = journal.Entries.Count;
     if (pending == 0)

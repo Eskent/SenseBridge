@@ -1,0 +1,360 @@
+using SenseBridge.Profiles;
+using SenseBridge.Recovery;
+using SenseBridge.Settings;
+
+namespace SenseBridge.Tests;
+
+/// <summary>
+/// No file in the data folders can keep SenseBridge from starting or lose what it must undo: broken, hand-edited,
+/// busy and newer files, and a journal shared by several processes.
+/// </summary>
+public sealed class SafeFilesTests : IDisposable
+{
+    private static readonly TimeSpan ShortWait = TimeSpan.FromMilliseconds(200);
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "sb-files-" + Guid.NewGuid().ToString("N"));
+
+    public SafeFilesTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    /// <summary>Holds a file open with no sharing, like an antivirus scan or a sync client, for <paramref name="ms"/>.</summary>
+    private static Task Hold(string path, int ms)
+    {
+        var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        return Task.Run(async () =>
+        {
+            await Task.Delay(ms);
+            await stream.DisposeAsync();
+        });
+    }
+
+    // ── AtomicFile ──
+
+    [Fact]
+    public async Task ABusyFileIsReadOnceTheOtherProgramLetsGo()
+    {
+        var path = Path.Combine(_dir, "a.txt");
+        File.WriteAllText(path, "hello");
+        var held = Hold(path, 300);
+        Assert.Equal("hello", AtomicFile.ReadAllText(path));
+        await held;
+    }
+
+    [Fact]
+    public async Task AFileBusyForTooLongGivesUpWithABusyError()
+    {
+        var path = Path.Combine(_dir, "a.txt");
+        File.WriteAllText(path, "hello");
+        var held = Hold(path, 1000);
+        var error = Assert.ThrowsAny<IOException>(() => AtomicFile.ReadAllText(path, ShortWait));
+        Assert.True(AtomicFile.IsBusy(error));
+        await held;
+    }
+
+    [Fact]
+    public void AWriteKeepsTheOldFileAsBackupAndLeavesNoTemporaryFile()
+    {
+        var path = Path.Combine(_dir, "a.json");
+        AtomicFile.WriteAllText(path, "one", path + ".bak");
+        AtomicFile.WriteAllText(path, "two", path + ".bak");
+        Assert.Equal("two", File.ReadAllText(path));
+        Assert.Equal("one", File.ReadAllText(path + ".bak"));
+        Assert.False(File.Exists(path + ".tmp"));
+    }
+
+    // ── Settings ──
+
+    private string SettingsPath => Path.Combine(_dir, "settings.json");
+
+    [Fact]
+    public void NullSectionsInSettingsGetTheirDefaults()
+    {
+        File.WriteAllText(SettingsPath, """{ "schemaVersion": 1, "language": null, "general": null, "privacy": null, "appearance": { "bodyColor": null } }""");
+        var store = new SettingsStore(_dir);
+        var s = store.Load();
+        Assert.Equal("system", s.Language);
+        Assert.True(s.Privacy.MaskPersonalData);
+        Assert.True(s.General.CloseToTray);
+        Assert.Equal("graphite", s.Appearance.BodyColor);
+        Assert.Equal(SettingsProblem.None, store.Problem);
+    }
+
+    [Theory]
+    [InlineData("""{ "schemaVersion": 1, "language": "uk", "language": "en" }""")]
+    [InlineData("""{ "schemaVersion": "1" }""")]
+    [InlineData("""{ "schemaVersion": 1, "general": { "closeToTray": "yes" } }""")]
+    [InlineData("""[]""")]
+    [InlineData("")]
+    [InlineData("{{{")]
+    public void ABrokenSettingsFileIsKeptAsACopyAndTheBackupIsUsed(string broken)
+    {
+        var store = new SettingsStore(_dir);
+        store.Save(new AppSettings { Language = "uk" });
+        store.Save(new AppSettings { Language = "uk", Sound = new SoundSettings { SpeakerVolume = 33 } });
+        File.WriteAllText(SettingsPath, broken);
+
+        var again = new SettingsStore(_dir);
+        var s = again.Load();
+        Assert.Equal(SettingsProblem.Corrupt, again.Problem);
+        Assert.Equal(1, again.RestoredBackup);
+        Assert.Equal("uk", s.Language);
+        Assert.Equal(broken, File.ReadAllText(again.CorruptCopy!));
+        Assert.False(again.ReadOnly);
+    }
+
+    [Fact]
+    public async Task ABusySettingsFileIsReadAgainNotTakenForBroken()
+    {
+        new SettingsStore(_dir).Save(new AppSettings { Language = "uk" });
+        var held = Hold(SettingsPath, 300);
+        var store = new SettingsStore(_dir);
+        Assert.Equal("uk", store.Load().Language);
+        Assert.Equal(SettingsProblem.None, store.Problem);
+        await held;
+        Assert.Empty(Directory.GetFiles(_dir, "settings.json.corrupt-*"));
+    }
+
+    [Fact]
+    public async Task ASettingsFileBusyTheWholeTimeIsLeftAloneAndSettingsStayInMemory()
+    {
+        var first = new SettingsStore(_dir);
+        first.Save(new AppSettings { Language = "uk" });
+        var before = File.ReadAllText(SettingsPath);
+        var held = Hold(SettingsPath, 1500);
+
+        var store = new SettingsStore(_dir, ShortWait);
+        store.Load();
+        Assert.Equal(SettingsProblem.Busy, store.Problem);
+        Assert.True(store.ReadOnly);
+        store.Save(store.Current with { Language = "en" });
+        await held;
+
+        Assert.Equal(before, File.ReadAllText(SettingsPath));
+        Assert.Empty(Directory.GetFiles(_dir, "settings.json.corrupt-*"));
+    }
+
+    // ── Profiles ──
+
+    [Fact]
+    public void NullsInAProfileGetTheirDefaults()
+    {
+        var p = ProfileJson.Parse("""
+            { "schemaVersion": 1, "name": null, "haptics": null, "adaptiveTriggers": { "r2": { "mode": null, "values": null } },
+              "macros": [ null, { "id": "m", "steps": [ null ] } ], "buttons": { "Cross": null }, "tags": [ null ],
+              "games": [ null, "" ], "lighting": { "colors": null, "scene": null }, "gyro": { "button": null },
+              "touchpad": { "zones": { "Left": null } } }
+            """);
+        Assert.Equal("", p.Name);
+        Assert.NotNull(p.Haptics);
+        Assert.Equal("off", p.AdaptiveTriggers.R2!.Mode);
+        Assert.Empty(p.AdaptiveTriggers.R2.Values);
+        Assert.Empty(Assert.Single(p.Macros).Steps);
+        Assert.Empty(p.Buttons);
+        Assert.Empty(p.Tags);
+        Assert.Empty(p.Games);
+        Assert.NotEmpty(p.Lighting.Colors);
+        Assert.NotNull(p.Lighting.Scene);
+        Assert.NotNull(p.Gyro.Button);
+        Assert.Empty(p.Touchpad.Zones);
+
+        var noTriggers = ProfileJson.Parse("""{ "schemaVersion": 1, "adaptiveTriggers": null }""");
+        Assert.NotNull(noTriggers.AdaptiveTriggers);
+    }
+
+    [Theory]
+    [InlineData("""{ "schemaVersion": 1, "name": "a", "name": "b" }""")]
+    [InlineData("""{ "schemaVersion": "1" }""")]
+    [InlineData("""{ "schemaVersion": 1, "emulation": "Hovercraft" }""")]
+    [InlineData("""{ "schemaVersion": 1, "macros": { } }""")]
+    [InlineData("""[]""")]
+    [InlineData("")]
+    [InlineData("null")]
+    public void ABrokenProfileOnlyFailsAsInvalidData(string broken) =>
+        Assert.Throws<InvalidDataException>(() => ProfileJson.Parse(broken));
+
+    [Fact]
+    public void AProfileFromANewerVersionSaysSo()
+    {
+        var error = Assert.Throws<InvalidDataException>(() => ProfileJson.Parse("""{ "schemaVersion": 99 }"""));
+        Assert.IsType<NewerSchemaException>(error.InnerException);
+    }
+
+    [Fact]
+    public void UnreadableProfilesAreListedAndLeftAsTheyAre()
+    {
+        var store = new ProfileStore(Path.Combine(_dir, "profiles"));
+        store.Save("good", new Profile { Name = "Good" });
+        File.WriteAllText(store.PathOf("broken"), "{{{");
+        var all = store.LoadAll();
+        Assert.Equal(["good"], all.Select(p => p.Id));
+        Assert.Equal(["broken"], store.Unreadable);
+        Assert.Equal("{{{", File.ReadAllText(store.PathOf("broken")));
+    }
+
+    [Fact]
+    public async Task ABusyProfileIsReadOnceFree()
+    {
+        var store = new ProfileStore(Path.Combine(_dir, "profiles"));
+        store.Save("good", new Profile { Name = "Good" });
+        var held = Hold(store.PathOf("good"), 300);
+        Assert.True(store.TryLoad("good", out var p));
+        Assert.Equal("Good", p.Name);
+        await held;
+    }
+
+    // ── Journal ──
+
+    private string JournalPath => Path.Combine(_dir, "journal.json");
+
+    private sealed class Handler(string kind, bool safePart = false) : IRollbackHandler, IRecoveredRollback
+    {
+        public List<string> Reverted { get; } = [];
+        public List<string> SafeParts { get; } = [];
+        public string Kind { get; } = kind;
+
+        public bool Revert(JournalEntry entry)
+        {
+            Reverted.Add(entry.Data);
+            return true;
+        }
+
+        public string? RevertSafePart(JournalEntry entry)
+        {
+            if (!safePart) return entry.Data;
+            SafeParts.Add(entry.Data);
+            return "rest of " + entry.Data;
+        }
+    }
+
+    [Fact]
+    public void EntriesNameTheProcessThatOwnsThem()
+    {
+        using var j = new SystemJournal(JournalPath);
+        j.Record("k", "d");
+        var e = Assert.Single(j.Entries);
+        Assert.Equal(Environment.ProcessId, e.OwnerPid);
+        Assert.Equal(SystemJournal.CurrentProcess.StartUtc, e.OwnerStartUtc);
+    }
+
+    [Fact]
+    public void ARunningOwnerKeepsItsEntriesAGoneOneLosesThem()
+    {
+        var other = (Pid: 424242, StartUtc: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        using (var owner = new SystemJournal(JournalPath, new JournalOptions { Owner = other })) owner.Record("k", "theirs");
+
+        var handler = new Handler("k");
+        var alive = true;
+        using var j = new SystemJournal(JournalPath, new JournalOptions { IsAlive = (pid, start) => alive && pid == other.Pid && start == other.StartUtc });
+        j.RegisterHandler(handler);
+        Assert.Equal((0, 1), j.RevertAll("test"));
+        Assert.Empty(handler.Reverted);
+
+        alive = false;
+        Assert.Equal((1, 0), j.RevertAll("test"));
+        Assert.Equal(["theirs"], handler.Reverted);
+    }
+
+    [Fact]
+    public void EntriesWithoutAnOwnerBelongToARunningOldHost()
+    {
+        var root = TestSupport.CopyPreview3Files();
+        try
+        {
+            var path = Path.Combine(root, "data", "journal.json");
+            using var j = new SystemJournal(path, new JournalOptions { LegacyOwnerAlive = () => true });
+            j.RegisterHandler(new Handler("hidhide"));
+            j.RegisterHandler(new Handler("mic-mute"));
+            Assert.Equal((0, 2), j.RevertAll("test"));
+            Assert.Equal(2, j.Entries.Count);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ADamagedJournalIsReadBackFromItsBackupAndOnlyTheSafePartIsUndone()
+    {
+        using (var writer = new SystemJournal(JournalPath))
+        {
+            writer.Record("hidhide", "pad");
+            writer.Record("mic-mute", "mic");
+        }
+        File.WriteAllText(JournalPath, "{\"half a fil");
+
+        var hidHide = new Handler("hidhide", safePart: true);
+        var mic = new Handler("mic-mute");
+        using var j = new SystemJournal(JournalPath);
+        j.RegisterHandler(hidHide);
+        j.RegisterHandler(mic);
+
+        var entry = Assert.Single(j.Entries); // the backup holds the journal before the last write
+        Assert.True(j.Damaged);
+        Assert.True(entry.Recovered);
+        Assert.Single(Directory.GetFiles(_dir, "journal.json.corrupt-*"));
+
+        j.RevertAll("start");
+        Assert.Equal(["pad"], hidHide.SafeParts);
+        Assert.Empty(hidHide.Reverted);
+        Assert.Equal("rest of pad", Assert.Single(j.RecoveredEntries).Data);
+
+        Assert.Equal((1, 0), j.RevertRecovered());
+        Assert.Equal(["rest of pad"], hidHide.Reverted);
+        Assert.Empty(j.Entries);
+    }
+
+    [Fact]
+    public void RecoveredEntriesWithNoSafePartWaitForTheUser()
+    {
+        using (var writer = new SystemJournal(JournalPath))
+        {
+            writer.Record("mic-mute", "mic");
+            writer.Record("mic-mute", "mic 2");
+        }
+        File.WriteAllText(JournalPath, "garbage");
+        var mic = new Handler("mic-mute");
+        using var j = new SystemJournal(JournalPath);
+        j.RegisterHandler(mic);
+        j.RevertAll("start");
+        Assert.Empty(mic.Reverted);
+        Assert.Single(j.RecoveredEntries);
+
+        j.DiscardRecovered();
+        Assert.Empty(mic.Reverted);
+        Assert.Empty(j.Entries);
+    }
+
+    [Fact]
+    public void WithoutTheJournalFileAnOldBackupBringsNothingBack()
+    {
+        File.WriteAllText(JournalPath + ".bak", """[{ "id": "x", "kind": "k", "data": "d", "createdUtc": "2026-12-01T00:00:00Z" }]""");
+        using var j = new SystemJournal(JournalPath);
+        Assert.Empty(j.Entries);
+        Assert.False(File.Exists(JournalPath + ".bak"));
+    }
+
+    [Fact]
+    public async Task ABusyJournalNeverThrowsButRefusesNewChanges()
+    {
+        using (var writer = new SystemJournal(JournalPath)) writer.Record("k", "d");
+        var held = Hold(JournalPath, 1500);
+        using var j = new SystemJournal(JournalPath, new JournalOptions { BusyWait = ShortWait });
+        j.RegisterHandler(new Handler("k"));
+        Assert.Empty(j.Entries);
+        Assert.Equal((0, 1), j.RevertAll("test"));
+        Assert.False(j.Revert("whatever"));
+        Assert.ThrowsAny<IOException>(() => j.Record("k", "new"));
+        await held;
+        Assert.Single(j.Entries);
+    }
+
+    [Fact]
+    public void TwoProcessesWritingTheJournalLoseNothing()
+    {
+        using var a = new SystemJournal(JournalPath);
+        using var b = new SystemJournal(JournalPath);
+        Parallel.For(0, 60, i => (i % 2 == 0 ? a : b).Record("k", i.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        Assert.Equal(60, a.Entries.Count);
+    }
+}

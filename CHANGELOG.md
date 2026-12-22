@@ -14,6 +14,20 @@ All notable changes to SenseBridge are documented here. The format follows
 - **Live spectrum.** The Haptics page shows what the actuators play in eight bands from 25 to 630 Hz.
 - CLI: `audio --pid N` shows the levels of one program's sound.
 
+### Fixed
+
+- **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken
+  `settings.json` is kept as a copy and the newest good backup is used; empty sections get their defaults; a broken
+  profile is skipped and left as it is.
+- A settings file that another program (antivirus, cloud sync) holds for a moment is read again instead of being taken
+  for a broken one. A settings file from a newer SenseBridge is read as far as possible and never overwritten.
+- Settings, profiles and the list of system changes to undo are now really flushed to the disk before they replace the
+  old file, so a power cut cannot leave a half-written file.
+- **The list of system changes to undo survives more.** If it is damaged, SenseBridge reads its previous copy and shows
+  hidden controllers to games again at once; a muted microphone and HidHide's own switch wait for your answer.
+- Two SenseBridge programs (the app and the command line) no longer undo each other's changes while both run.
+- `sensebridge panic-restore` asks the running SenseBridge to undo its changes instead of pulling them away under it.
+
 ## [0.1.0-preview.3] - 2026-12-22
 
 Controller emulation, profiles and remapping, a test Virtual DualSense, HD haptics from sound, the controller's

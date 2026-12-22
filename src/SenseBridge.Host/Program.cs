@@ -7,7 +7,7 @@ using Serilog;
 
 // SenseBridge.Host: background process with the tray icon. Started by the window (or by Windows at sign-in later).
 // One per Windows user; a second start just exits (the window connects to the running one).
-using var mutex = new Mutex(initiallyOwned: true, $@"Local\SenseBridge.Host.{SenseBridge.AppPaths.InstanceName}", out var first);
+using var mutex = new Mutex(initiallyOwned: true, SenseBridge.AppPaths.HostMutexName, out var first);
 if (!first) return 0;
 
 AppLog.Initialize("host");

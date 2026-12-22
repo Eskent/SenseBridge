@@ -31,6 +31,24 @@ public static class AppPaths
         ? ""
         : "." + Fnv1a(Home.ToUpperInvariant()).ToString("X8", System.Globalization.CultureInfo.InvariantCulture));
 
+    /// <summary>Held by the running host for its whole life: one host per instance.</summary>
+    public static string HostMutexName => $@"Local\SenseBridge.Host.{InstanceName}";
+
+    /// <summary>Whether a host of this instance runs now (of any version: the name never changes).</summary>
+    public static bool IsHostRunning()
+    {
+        try
+        {
+            if (!Mutex.TryOpenExisting(HostMutexName, out var mutex)) return false;
+            mutex.Dispose();
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true; // it exists, created by an elevated host
+        }
+    }
+
     private static uint Fnv1a(string s)
     {
         var h = 2166136261u;

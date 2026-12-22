@@ -65,11 +65,13 @@ public sealed class SystemJournalTests : IDisposable
     }
 
     [Fact]
-    public void CorruptJournalDoesNotThrow()
+    public void CorruptJournalWithoutBackupDoesNotThrowAndKeepsACopy()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         File.WriteAllText(_path, "{{{");
         var j = new SystemJournal(_path);
         Assert.Empty(j.Entries);
+        Assert.True(j.Damaged);
+        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(_path)!, "journal.json.corrupt-*"));
     }
 }
