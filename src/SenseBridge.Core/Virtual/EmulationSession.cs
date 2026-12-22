@@ -92,7 +92,7 @@ public sealed class EmulationSession : IInputSink, IDisposable
             device = x360;
         }
         Name = device.Name;
-        _server = new UsbIpServer(device, $"1-{slot}", slot);
+        _server = new UsbIpServer(device, UsbIpServer.NewBusId(), slot);
         _server.Disconnected += () =>
         {
             Log.Warning("Virtual {Device} for {Kind} was detached", Name, controller.Kind);

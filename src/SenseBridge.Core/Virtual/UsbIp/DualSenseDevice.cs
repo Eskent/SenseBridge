@@ -205,6 +205,12 @@ public sealed class DualSenseDevice : VirtualUsbDevice
         _ => null,
     };
 
+    /// <summary>
+    /// The feature reports games and Steam read: calibration 0x05, pairing 0x09, firmware 0x20 (PROTOCOL.md §6). No
+    /// other id is ever asked of the real controller.
+    /// </summary>
+    private static bool ReadableFeature(byte id) => id is 0x05 or 0x09 or 0x20;
+
     /// <summary>HID class requests (HID 1.11 §7.2). Features are the real controller's; nothing is ever written to it.</summary>
     private byte[]? Hid(in SetupPacket setup, ReadOnlySpan<byte> outData)
     {
@@ -215,7 +221,7 @@ public sealed class DualSenseDevice : VirtualUsbDevice
             case 0x01 when type == 1:
                 lock (_gate) return [.. _latest];
             case 0x01 when type == 3:
-                return _readFeature(id);
+                return ReadableFeature(id) ? _readFeature(id) : null;
             case 0x09 when type == 2:
                 InterruptOut(outData);
                 return [];

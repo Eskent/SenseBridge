@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
+using System.Net;
 using System.Net.Sockets;
 using SenseBridge.Mapping;
 using SenseBridge.Protocol;
@@ -99,7 +101,7 @@ public sealed class VirtualDeviceTests
     public void ImportHandshake()
     {
         var device = new Xbox360Device(1);
-        using var server = new UsbIpServer(device, "1-1", 1);
+        using var server = new UsbIpServer(device, "1-1", 1, Driver);
         using (var wrong = new FakeDriver(server.Port))
         {
             Assert.Equal(UsbIpWire.StatusNoDevice, wrong.Import("1-9", out _));
@@ -115,7 +117,7 @@ public sealed class VirtualDeviceTests
     [Fact]
     public void AnswersDescriptorsAndCapabilities()
     {
-        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1);
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
         using var driver = new FakeDriver(server.Port);
         driver.Import("1-1", out _);
 
@@ -142,7 +144,7 @@ public sealed class VirtualDeviceTests
     [Fact]
     public void InputCompletesWaitingRequests()
     {
-        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1);
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
         var report = new byte[XusbReport.InputLength];
         XusbReport.WriteInput(new XusbState(), report);
         server.SubmitInput(report); // the state before the driver arrives
@@ -177,7 +179,7 @@ public sealed class VirtualDeviceTests
         var player = -2;
         device.Rumble += (l, s) => rumble = (l, s);
         device.Player += p => player = p;
-        using var server = new UsbIpServer(device, "1-1", 1);
+        using var server = new UsbIpServer(device, "1-1", 1, Driver);
         using var driver = new FakeDriver(server.Port);
         driver.Import("1-1", out _);
 
@@ -193,7 +195,7 @@ public sealed class VirtualDeviceTests
     [Fact]
     public void DisconnectIsReported()
     {
-        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1);
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
         using var gone = new ManualResetEventSlim();
         server.Disconnected += gone.Set;
         using (var driver = new FakeDriver(server.Port)) driver.Import("1-1", out _);
@@ -204,7 +206,7 @@ public sealed class VirtualDeviceTests
     [Fact]
     public void InputPathAllocatesNothing()
     {
-        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1);
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
         var state = new ControllerState { Buttons = Buttons.Cross, LeftX = 10, R2 = 99 };
         var pad = new XusbState();
         var report = new byte[XusbReport.InputLength];
@@ -228,7 +230,7 @@ public sealed class VirtualDeviceTests
     public void DualSenseAudioIsPacedAndMeasured()
     {
         var device = new DualSenseDevice(1, _ => null);
-        using var server = new UsbIpServer(device, "1-1", 1);
+        using var server = new UsbIpServer(device, "1-1", 1, Driver);
         using var driver = new FakeDriver(server.Port);
         driver.Import("1-1", out var record);
         Assert.Equal(3u, BinaryPrimitives.ReadUInt32BigEndian(record.AsSpan(296))); // high speed
@@ -264,7 +266,7 @@ public sealed class VirtualDeviceTests
     [Fact]
     public void DualSenseMicrophoneSendsSilencePackets()
     {
-        using var server = new UsbIpServer(new DualSenseDevice(1, _ => null), "1-1", 1);
+        using var server = new UsbIpServer(new DualSenseDevice(1, _ => null), "1-1", 1, Driver);
         using var driver = new FakeDriver(server.Port);
         driver.Import("1-1", out _);
         driver.SubmitIso(4, UsbIpWire.DirIn, 2, [196, 196, 196], []);
@@ -278,7 +280,7 @@ public sealed class VirtualDeviceTests
     public void DualSenseAnswersAudioAndHidRequests()
     {
         byte[]? asked = null;
-        using var server = new UsbIpServer(new DualSenseDevice(1, id => asked = [id, 0xAB]), "1-1", 1);
+        using var server = new UsbIpServer(new DualSenseDevice(1, id => asked = [id, 0xAB]), "1-1", 1, Driver);
         using var driver = new FakeDriver(server.Port);
         driver.Import("1-1", out _);
 
@@ -298,6 +300,170 @@ public sealed class VirtualDeviceTests
         var (_, feature) = driver.Control(5, [0xA1, 0x01, 0x09, 0x03, 0x03, 0x00, 0x14, 0x00], 20);
         Assert.Equal(new byte[] { 0x09, 0xAB }, feature);
         Assert.NotNull(asked);
+
+        // Only the ones games read: any other id is never asked of the real controller.
+        asked = null;
+        var (status, _) = driver.Control(6, [0xA1, 0x01, 0x80, 0x03, 0x03, 0x00, 0x40, 0x00], 64);
+        Assert.Equal(UsbIpWire.EPipe, status);
+        Assert.Null(asked);
+    }
+
+    // ── Hardening: only the driver gets in, a bad frame ends only its own connection ─────
+
+    /// <summary>The tests stand in for usbip-win2, whose socket belongs to the System process.</summary>
+    private static int? Driver(IPEndPoint local, IPEndPoint remote) => UsbIpServer.SystemProcessId;
+
+    public static TheoryData<string, int, int[]> BadIsoPackets => new()
+    {
+        // name, transfer length, (offset, length) pairs
+        { "negative length", 576, [0, 192, 192, -1, 384, 192] },
+        { "packet past the end", 576, [0, 192, 192, 192, 500, 192] },
+        { "offset that overflows", 576, [0, 192, int.MaxValue, 192, 384, 192] },
+        { "packets longer than the transfer", 300, [0, 192, 0, 192] },
+    };
+
+    [Theory]
+    [MemberData(nameof(BadIsoPackets))]
+    public void BadIsochronousPacketsCloseOnlyThatConnection(string name, int transfer, int[] packets)
+    {
+        _ = name;
+        using var server = new UsbIpServer(new DualSenseDevice(1, _ => null), "1-1", 1, Driver);
+        using (var bad = new FakeDriver(server.Port))
+        {
+            bad.Import("1-1", out _);
+            bad.SubmitIsoRaw(1, UsbIpWire.DirIn, 2, transfer, packets.Length / 2, packets);
+            Assert.True(bad.ClosedByServer());
+        }
+        // The server and its clock keep working for the next connection.
+        using var driver = new FakeDriver(server.Port);
+        Assert.Equal(UsbIpWire.StatusOk, driver.Import("1-1", out _));
+        driver.SubmitIso(2, UsbIpWire.DirIn, 2, [196, 196], []); // the microphone
+        Assert.Equal([192, 192], driver.ReadRetIso().Actual);
+    }
+
+    [Fact]
+    public void TooManyPacketsOrAudioToAPadWithoutAudioCloseTheConnection()
+    {
+        using (var server = new UsbIpServer(new DualSenseDevice(1, _ => null), "1-1", 1, Driver))
+        using (var driver = new FakeDriver(server.Port))
+        {
+            driver.Import("1-1", out _);
+            driver.SubmitIsoRaw(1, UsbIpWire.DirIn, 2, 576, 5000, []);
+            Assert.True(driver.ClosedByServer());
+        }
+        using (var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver))
+        using (var driver = new FakeDriver(server.Port))
+        {
+            driver.Import("1-1", out _);
+            driver.SubmitIsoRaw(1, UsbIpWire.DirIn, 1, 192, 1, [0, 192]);
+            Assert.True(driver.ClosedByServer());
+        }
+    }
+
+    [Fact]
+    public void OnlyTheDriverMayConnect()
+    {
+        int? owner = 1234;
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, (_, _) => owner);
+        using (var other = new FakeDriver(server.Port))
+        {
+            other.TrySend(ImportRequest("1-1"));
+            Assert.True(other.ClosedByServer()); // closed without a single byte
+            Assert.Equal(0, other.Received);
+        }
+        owner = null; // the owner cannot be told
+        using (var unknown = new FakeDriver(server.Port))
+        {
+            unknown.TrySend(ImportRequest("1-1"));
+            Assert.True(unknown.ClosedByServer());
+        }
+        Assert.False(server.Connected);
+        owner = UsbIpServer.SystemProcessId;
+        using var driver = new FakeDriver(server.Port);
+        Assert.Equal(UsbIpWire.StatusOk, driver.Import("1-1", out _));
+    }
+
+    [Fact]
+    public void DeviceListTellsNothing()
+    {
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
+        using var driver = new FakeDriver(server.Port);
+        var request = new byte[8];
+        UsbIpWire.WriteOpCommon(request, UsbIpWire.OpReqDevList, 0);
+        driver.TrySend(request);
+        var reply = driver.ReadExactly(12);
+        Assert.Equal(UsbIpWire.OpRepDevList, BinaryPrimitives.ReadUInt16BigEndian(reply.AsSpan(2)));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32BigEndian(reply.AsSpan(8))); // no devices, so no bus id
+        Assert.True(driver.ClosedByServer());
+    }
+
+    [Fact]
+    public void ASilentConnectionNeitherWaitsLongNorHoldsUpTheDriver()
+    {
+        using var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
+        using var silent = new FakeDriver(server.Port);
+        var clock = Stopwatch.StartNew();
+        using (var driver = new FakeDriver(server.Port))
+        {
+            Assert.Equal(UsbIpWire.StatusOk, driver.Import("1-1", out _));
+            Assert.True(clock.ElapsedMilliseconds < 500, $"the import waited {clock.ElapsedMilliseconds} ms");
+        }
+        Assert.True(silent.ClosedByServer());
+        Assert.InRange(clock.ElapsedMilliseconds, 500, 3000); // the whole handshake has about a second
+    }
+
+    [Fact]
+    public async Task ADriverThatStopsReadingCannotHoldTheInputPath()
+    {
+        var server = new UsbIpServer(new Xbox360Device(1), "1-1", 1, Driver);
+        using var gone = new ManualResetEventSlim();
+        server.Disconnected += gone.Set;
+        using var driver = new FakeDriver(server.Port, receiveBuffer: 1024);
+        driver.Import("1-1", out _);
+        var report = new byte[XusbReport.InputLength];
+        server.SubmitInput(report);
+
+        // Requests keep coming, their answers are never read.
+        var flood = Task.Run(() => driver.FloodInputRequests(endpoint: 1, count: 400_000));
+        // The controller's side, on a thread of its own: a regression fails the test instead of hanging the run.
+        var input = Task.Run(() =>
+        {
+            var worst = 0L;
+            var clock = Stopwatch.StartNew();
+            while (!gone.IsSet && clock.ElapsedMilliseconds < 15_000)
+            {
+                var call = Stopwatch.StartNew();
+                report[2] ^= 1;
+                server.SubmitInput(report);
+                worst = Math.Max(worst, call.ElapsedMilliseconds);
+                Thread.Sleep(1);
+            }
+            return worst;
+        });
+        var worst = await input.WaitAsync(TimeSpan.FromSeconds(20));
+        Assert.True(gone.IsSet, "the stalled connection was never closed");
+        Assert.True(worst < 1000, $"SubmitInput waited {worst} ms");
+        var dispose = Stopwatch.StartNew();
+        await Task.Run(server.Dispose).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(dispose.ElapsedMilliseconds < 2000, $"Dispose took {dispose.ElapsedMilliseconds} ms");
+        await flood.WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    private static byte[] ImportRequest(string busId)
+    {
+        var req = new byte[8 + 32];
+        UsbIpWire.WriteOpCommon(req, UsbIpWire.OpReqImport, 0);
+        UsbIpWire.WriteString(req.AsSpan(8, 32), busId);
+        return req;
+    }
+
+    [Fact]
+    public void BusIdsCannotBeGuessed()
+    {
+        var ids = Enumerable.Range(0, 50).Select(_ => UsbIpServer.NewBusId()).ToHashSet();
+        Assert.True(ids.Count > 45);
+        Assert.All(ids, id => Assert.Matches(@"^\d+-\d+(\.\d+)+$", id));
+        Assert.All(ids, id => Assert.True(id.Length < UsbIpWire.BusIdSize));
     }
 
     /// <summary>Plays usbip-win2's side of the connection.</summary>
@@ -307,11 +473,100 @@ public sealed class VirtualDeviceTests
         private readonly NetworkStream _stream;
         private readonly Dictionary<uint, uint> _directions = [];
 
-        public FakeDriver(int port)
+        public FakeDriver(int port, int receiveBuffer = 0)
         {
-            _client = new TcpClient("127.0.0.1", port);
+            _client = new TcpClient();
+            if (receiveBuffer > 0) _client.ReceiveBufferSize = receiveBuffer;
+            _client.Connect("127.0.0.1", port);
             _stream = _client.GetStream();
             _stream.ReadTimeout = 5000;
+        }
+
+        /// <summary>Bytes read by <see cref="ClosedByServer"/> before the end.</summary>
+        public int Received { get; private set; }
+
+        /// <summary>Sends bytes; a server that already closed the connection is no error.</summary>
+        public void TrySend(byte[] bytes)
+        {
+            try
+            {
+                _stream.Write(bytes);
+            }
+            catch (IOException)
+            {
+            }
+        }
+
+        public byte[] ReadExactly(int count)
+        {
+            var b = new byte[count];
+            _stream.ReadExactly(b);
+            return b;
+        }
+
+        /// <summary>Reads (and drops) whatever comes until the server closes the connection; false after 5 s of silence.</summary>
+        public bool ClosedByServer()
+        {
+            var b = new byte[4096];
+            try
+            {
+                while (true)
+                {
+                    var n = _stream.Read(b);
+                    if (n == 0) return true;
+                    Received += n;
+                }
+            }
+            catch (IOException ex)
+            {
+                return ex.InnerException is not SocketException { SocketErrorCode: SocketError.TimedOut };
+            }
+        }
+
+        /// <summary>An isochronous URB written as is: the packet count and the (offset, length) pairs need not agree.</summary>
+        public void SubmitIsoRaw(uint seq, uint dir, uint endpoint, int transfer, int packets, int[] descriptors)
+        {
+            var h = new byte[48 + descriptors.Length / 2 * 16];
+            BinaryPrimitives.WriteUInt32BigEndian(h, UsbIpWire.CmdSubmit);
+            BinaryPrimitives.WriteUInt32BigEndian(h.AsSpan(4), seq);
+            BinaryPrimitives.WriteUInt32BigEndian(h.AsSpan(12), dir);
+            BinaryPrimitives.WriteUInt32BigEndian(h.AsSpan(16), endpoint);
+            BinaryPrimitives.WriteInt32BigEndian(h.AsSpan(24), transfer);
+            BinaryPrimitives.WriteInt32BigEndian(h.AsSpan(32), packets);
+            for (var i = 0; i < descriptors.Length / 2; i++)
+            {
+                BinaryPrimitives.WriteInt32BigEndian(h.AsSpan(48 + i * 16), descriptors[i * 2]);
+                BinaryPrimitives.WriteInt32BigEndian(h.AsSpan(48 + i * 16 + 4), descriptors[i * 2 + 1]);
+            }
+            TrySend(h);
+        }
+
+        /// <summary>Sends interrupt IN requests as fast as the connection takes them, and reads nothing.</summary>
+        public void FloodInputRequests(uint endpoint, int count)
+        {
+            const int Batch = 1000;
+            var h = new byte[48 * Batch];
+            for (var sent = 0; sent < count; sent += Batch)
+            {
+                for (var i = 0; i < Batch; i++)
+                {
+                    var at = h.AsSpan(i * 48, 48);
+                    BinaryPrimitives.WriteUInt32BigEndian(at, UsbIpWire.CmdSubmit);
+                    BinaryPrimitives.WriteUInt32BigEndian(at[4..], (uint)(1000 + sent + i));
+                    BinaryPrimitives.WriteUInt32BigEndian(at[12..], UsbIpWire.DirIn);
+                    BinaryPrimitives.WriteUInt32BigEndian(at[16..], endpoint);
+                    BinaryPrimitives.WriteInt32BigEndian(at[24..], 32);
+                    BinaryPrimitives.WriteInt32BigEndian(at[32..], -1);
+                }
+                try
+                {
+                    _stream.Write(h);
+                }
+                catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+                {
+                    return; // the server closed the connection
+                }
+            }
         }
 
         public uint Import(string busId, out byte[] record)

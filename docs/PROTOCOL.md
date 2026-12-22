@@ -401,7 +401,8 @@ Headset: stereo Opus sub-packet `0x16`. Details in Phase 3.
 - Our serial `SBV<n>` marks the virtual pad: its sound devices' USB parent is `USB\VID_054C&PID_0CE6\SBV<n>`
   (endpoint devnode `SWD\MMDEVAPI\<endpoint id>` → parent `…&MI_00\…` → composite device) ✅ [LAB].
 - Input report 0x01 = the real controller's own report with the mapped sticks, triggers and buttons written over it.
-  Feature reports are read from the real controller; feature writes are acknowledged and never forwarded.
+  Feature reports 0x05, 0x09 and 0x20 (the ones games and Steam read) come from the real controller; any other id
+  stalls. Feature writes are acknowledged and never forwarded.
 - Measured (Debug build, USB DualSense, TestGame with a 20 ms WASAPI buffer) ✅ [LAB]: game writes sound → our
   device receives it in 29–31 ms (median 30; ≈ 10 ms of that is the driver's URB batching); output report 0x02
   reaches us within the game's `WriteFile` (< 1 ms); input report → virtual pad p99 36 µs.

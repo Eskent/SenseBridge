@@ -117,6 +117,10 @@ HidHide: the real controller is blocked for every program except SenseBridge.Hos
 
 - SenseBridge **is** the USB device: it listens on a loopback port, asks the driver to attach it once
   (`PLUGIN_HARDWARE_ONCE`) and answers every URB itself. No driver of ours, no administrator rights at run time.
+- Only the driver gets in: a connection whose socket is not owned by the System process (PID 4, where usbip-win2's
+  kernel work item connects from) is closed at once. The bus id is random, the device list empty, the handshake has
+  1 s, and a write that waits 500 ms on a driver that stopped reading closes the connection. Every URB length and
+  isochronous packet is checked; a bad one ends that connection only.
 - The input path runs on the controller's read thread and allocates nothing: p50 1.1 µs, p99 48 µs, max 1.2 ms over
   7449 reports (Release, USB, 30 s), 0 bytes allocated. Budget §7.1: ≤ 1 ms p99.
 - A killed process takes the virtual device with it (the connection breaks); HidHide stays until the journal

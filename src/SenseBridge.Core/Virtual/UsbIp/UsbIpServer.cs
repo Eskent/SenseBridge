@@ -1,7 +1,9 @@
 using System.Buffers;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using SenseBridge.Threading;
 using Serilog;
 
@@ -22,6 +24,12 @@ namespace SenseBridge.Virtual.UsbIp;
 /// unanswered.
 /// </para>
 /// <para>
+/// Only the driver gets in: its socket belongs to the System process (usbip-win2 connects from a kernel work item;
+/// measured with 0.9.8.1). Any other local program is closed before it reads a byte. The bus id is random, the device
+/// list is empty, the handshake has one second, and a driver that stops reading is dropped after half a second, so
+/// the input path and exit never wait on it. Every length in a URB is checked; a bad one ends only that connection.
+/// </para>
+/// <para>
 /// Isochronous transfers (USB audio) run on a clock: a URB of N one-millisecond packets is completed N ms after the
 /// previous one ended, so Windows' audio engine keeps real time. A queue that ran dry briefly is made up instead of
 /// losing sound; after a longer pause the clock starts again (the approach of DSZ's <c>IsoClock</c>, MIT).
@@ -31,15 +39,25 @@ public sealed class UsbIpServer : IDisposable
 {
     private const int PendingCapacity = 32;
     private const int MaxTransfer = 1 << 20;
+    private const int MaxPackets = 1024;
+    private const int MaxQueuedIso = 256;
+    private const int HandshakeMs = 1000;
+    private const int SendTimeoutMs = 500;
+
+    /// <summary>The process that owns usbip-win2's connection.</summary>
+    public const int SystemProcessId = 4;
 
     private readonly VirtualUsbDevice _device;
     private readonly int _devNum;
     private readonly TcpListener _listener;
     private readonly Thread _acceptThread;
+    private readonly Func<IPEndPoint, IPEndPoint, int?> _ownerOf;
     private readonly Lock _gate = new();
+    private int _refused;
 
-    // Guarded by _gate.
+    // Guarded by _gate; Dispose closes _connection without it.
     private NetworkStream? _stream;
+    private TcpClient? _connection;
     private readonly uint[] _pending = new uint[PendingCapacity];
     private int _pendingHead, _pendingCount;
     private readonly byte[] _latest = new byte[64];
@@ -88,11 +106,16 @@ public sealed class UsbIpServer : IDisposable
 
     private long _isoCompleted, _isoMadeUp, _isoRestarts;
 
-    public UsbIpServer(VirtualUsbDevice device, string busId, int devNum)
+    /// <param name="device">The device served.</param>
+    /// <param name="busId">The bus id the driver imports (<see cref="NewBusId"/>).</param>
+    /// <param name="devNum">The device number in its record.</param>
+    /// <param name="ownerOf">Finds the process that opened a loopback connection; tests stand in for the driver.</param>
+    public UsbIpServer(VirtualUsbDevice device, string busId, int devNum, Func<IPEndPoint, IPEndPoint, int?>? ownerOf = null)
     {
         _device = device;
         BusId = busId;
         _devNum = devNum;
+        _ownerOf = ownerOf ?? TcpOwner.ProcessOf;
         _listener = new TcpListener(IPAddress.Loopback, 0);
         _listener.Start();
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
@@ -101,6 +124,13 @@ public sealed class UsbIpServer : IDisposable
     }
 
     public string BusId { get; }
+
+    /// <summary>A bus id like "47-3.12.5.9" that no other program can guess and ask for.</summary>
+    public static string NewBusId()
+    {
+        static int Port() => RandomNumberGenerator.GetInt32(1, 16);
+        return string.Create(CultureInfo.InvariantCulture, $"{RandomNumberGenerator.GetInt32(10, 100)}-{Port()}.{Port()}.{Port()}.{Port()}");
+    }
 
     /// <summary>The loopback port the driver connects to.</summary>
     public int Port { get; }
@@ -134,31 +164,38 @@ public sealed class UsbIpServer : IDisposable
 
     // ── Accepting ────────────────────────────────────────────────────────────
 
-    /// <summary>Logs which process connected (System, PID 4, is expected for usbip-win2): measured before it is enforced.</summary>
-    private void LogOwner(TcpClient client)
+    /// <summary>The connection was opened by the System process, as usbip-win2's is. Others are logged and refused.</summary>
+    private bool FromDriver(TcpClient client)
     {
+        int? pid = null;
         try
         {
-            if (client.Client.LocalEndPoint is not IPEndPoint local || client.Client.RemoteEndPoint is not IPEndPoint remote) return;
-            var pid = TcpOwner.ProcessOf(local, remote);
-            string? name = null;
-            if (pid is { } id)
-            {
-                try
-                {
-                    using var process = System.Diagnostics.Process.GetProcessById(id);
-                    name = process.ProcessName;
-                }
-                catch (ArgumentException)
-                {
-                    name = "gone";
-                }
-            }
-            Log.Information("Virtual {Device}: connection from process {Pid} ({Name})", _device.Name, pid?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?", name ?? "?");
+            if (client.Client.LocalEndPoint is IPEndPoint local && client.Client.RemoteEndPoint is IPEndPoint remote)
+                pid = _ownerOf(local, remote);
         }
         catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Log.Debug(ex, "Virtual {Device}: connection owner unknown", _device.Name);
+        }
+        if (pid == SystemProcessId) return true;
+        // The first refusal is worth a warning; a program that keeps trying must not fill the log.
+        Log.Write(_refused++ == 0 ? Serilog.Events.LogEventLevel.Warning : Serilog.Events.LogEventLevel.Debug,
+            "Virtual {Device}: refused a connection from process {Pid} ({Name})", _device.Name,
+            pid?.ToString(CultureInfo.InvariantCulture) ?? "?", ProcessName(pid));
+        return false;
+    }
+
+    private static string ProcessName(int? pid)
+    {
+        if (pid is not { } id) return "?";
+        try
+        {
+            using var process = Process.GetProcessById(id);
+            return process.ProcessName;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return "gone";
         }
     }
 
@@ -176,16 +213,26 @@ public sealed class UsbIpServer : IDisposable
                 if (!_disposed) Log.Warning(ex, "Virtual {Device}: accept failed", _device.Name);
                 return;
             }
-            LogOwner(client);
-            try
+            if (!FromDriver(client))
             {
-                if (!Handshake(client)) client.Dispose();
-            }
-            catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
-            {
-                Log.Debug(ex, "Virtual {Device}: handshake failed", _device.Name);
                 client.Dispose();
+                continue;
             }
+            // Aside from this loop, so a connection that says nothing never holds up the next one.
+            ThreadPool.UnsafeQueueUserWorkItem(HandshakeOrClose, client, preferLocal: false);
+        }
+    }
+
+    private void HandshakeOrClose(TcpClient client)
+    {
+        try
+        {
+            if (!Handshake(client)) client.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Log.Debug(ex, "Virtual {Device}: handshake failed", _device.Name);
+            client.Dispose();
         }
     }
 
@@ -193,24 +240,25 @@ public sealed class UsbIpServer : IDisposable
     private bool Handshake(TcpClient client)
     {
         client.NoDelay = true;
+        client.Client.SendTimeout = SendTimeoutMs;
         var stream = client.GetStream();
-        stream.ReadTimeout = 5000;
+        var deadline = Environment.TickCount64 + HandshakeMs;
         Span<byte> op = stackalloc byte[UsbIpWire.OpCommonSize];
-        stream.ReadExactly(op);
+        ReadBy(stream, op, deadline);
         var code = (ushort)((op[2] << 8) | op[3]);
         if (code == UsbIpWire.OpReqDevList)
         {
-            var reply = new byte[UsbIpWire.OpCommonSize + 4 + UsbIpWire.DeviceRecordSize];
-            UsbIpWire.WriteOpCommon(reply, UsbIpWire.OpRepDevList, UsbIpWire.StatusOk);
-            reply[11] = 1; // one device; interface records are not needed by usbip-win2
-            WriteRecord(reply.AsSpan(12));
-            stream.Write(reply);
+            // An empty list: the bus id is never told to whoever asks.
+            Span<byte> empty = stackalloc byte[UsbIpWire.OpCommonSize + 4];
+            empty.Clear();
+            UsbIpWire.WriteOpCommon(empty, UsbIpWire.OpRepDevList, UsbIpWire.StatusOk);
+            stream.Write(empty);
             return false;
         }
         if (code != UsbIpWire.OpReqImport) return false;
 
         Span<byte> busId = stackalloc byte[UsbIpWire.BusIdSize];
-        stream.ReadExactly(busId);
+        ReadBy(stream, busId, deadline);
         var wanted = UsbIpWire.ReadString(busId);
         Span<byte> refusal = stackalloc byte[UsbIpWire.OpCommonSize];
         if (wanted != BusId)
@@ -235,6 +283,7 @@ public sealed class UsbIpServer : IDisposable
             stream.Write(reply);
             stream.ReadTimeout = Timeout.Infinite;
             _stream = stream;
+            _connection = client;
             _pendingHead = _pendingCount = 0;
             _fresh = _latestLength > 0;
         }
@@ -252,6 +301,20 @@ public sealed class UsbIpServer : IDisposable
             _clockThread.Start();
         }
         return true;
+    }
+
+    /// <summary>Fills <paramref name="buffer"/> before the deadline, or throws.</summary>
+    private static void ReadBy(NetworkStream stream, Span<byte> buffer, long deadline)
+    {
+        while (!buffer.IsEmpty)
+        {
+            var left = deadline - Environment.TickCount64;
+            if (left <= 0) throw new TimeoutException("USB/IP handshake took too long");
+            stream.ReadTimeout = (int)left;
+            var n = stream.Read(buffer);
+            if (n == 0) throw new EndOfStreamException();
+            buffer = buffer[n..];
+        }
     }
 
     private void WriteRecord(Span<byte> b) =>
@@ -277,8 +340,10 @@ public sealed class UsbIpServer : IDisposable
                     continue;
                 }
                 if (cmd.Code != UsbIpWire.CmdSubmit) throw new InvalidDataException($"USB/IP command {cmd.Code}");
-                if (cmd.TransferLength is < 0 or > MaxTransfer || cmd.Packets > 1024)
+                if (cmd.TransferLength is < 0 or > MaxTransfer || cmd.Packets > MaxPackets)
                     throw new InvalidDataException("USB/IP transfer too large");
+                if (cmd.IsoLength > 0 && !_device.HasIsochronous)
+                    throw new InvalidDataException("USB/IP isochronous transfer to a device without one");
 
                 if (cmd.OutLength > outData.Length) outData = new byte[cmd.OutLength];
                 var data = outData.AsSpan(0, cmd.OutLength);
@@ -287,6 +352,7 @@ public sealed class UsbIpServer : IDisposable
                 {
                     if (cmd.IsoLength > isoDescriptors.Length) isoDescriptors = new byte[cmd.IsoLength];
                     stream.ReadExactly(isoDescriptors.AsSpan(0, cmd.IsoLength));
+                    CheckPackets(cmd.TransferLength, isoDescriptors.AsSpan(0, cmd.IsoLength));
                     Isochronous(cmd, data, isoDescriptors.AsSpan(0, cmd.IsoLength));
                     continue;
                 }
@@ -301,16 +367,22 @@ public sealed class UsbIpServer : IDisposable
                 else Reply(cmd.Seq, UsbIpWire.EPipe, 0, []);
             }
         }
-        catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException or InvalidDataException
-                                       or EndOfStreamException)
+        catch (Exception ex)
         {
-            if (!_disposed) Log.Information("Virtual {Device} detached ({Reason})", _device.Name, ex.Message);
+            // Whatever the driver sends or the device does, only this connection ends.
+            if (_disposed)
+            {
+            }
+            else if (ex is IOException or SocketException or ObjectDisposedException or InvalidDataException or EndOfStreamException)
+                Log.Information("Virtual {Device} detached ({Reason})", _device.Name, ex.Message);
+            else Log.Error(ex, "Virtual {Device}: the connection failed and was closed", _device.Name);
         }
         finally
         {
             lock (_gate)
             {
                 _stream = null;
+                _connection = null;
                 ClearIso(_isoOut);
                 ClearIso(_isoIn);
             }
@@ -320,6 +392,21 @@ public sealed class UsbIpServer : IDisposable
     }
 
     // ── Isochronous ──────────────────────────────────────────────────────────
+
+    /// <summary>Every packet lies inside its transfer, and together they fit in it; otherwise the URB is refused.</summary>
+    internal static void CheckPackets(int transferLength, ReadOnlySpan<byte> descriptors)
+    {
+        long sum = 0;
+        for (var at = 0; at + UsbIpWire.IsoDescriptorSize <= descriptors.Length; at += UsbIpWire.IsoDescriptorSize)
+        {
+            var offset = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(descriptors[at..]);
+            var length = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(descriptors[(at + 4)..]);
+            if (offset < 0 || length < 0 || (long)offset + length > transferLength)
+                throw new InvalidDataException("USB/IP isochronous packet outside its transfer");
+            sum += length;
+        }
+        if (sum > transferLength) throw new InvalidDataException("USB/IP isochronous packets longer than their transfer");
+    }
 
     /// <summary>An isochronous URB: OUT data goes to the device at once; the URB completes when its time has passed.</summary>
     private void Isochronous(in UsbIpWire.Command cmd, ReadOnlySpan<byte> data, ReadOnlySpan<byte> descriptors)
@@ -345,6 +432,11 @@ public sealed class UsbIpServer : IDisposable
         lock (_gate)
         {
             var queue = urb.In ? _isoIn : _isoOut;
+            if (queue.Urbs.Count >= MaxQueuedIso)
+            {
+                Release(urb);
+                throw new InvalidDataException("USB/IP isochronous queue full");
+            }
             var now = Stopwatch.GetTimestamp();
             long start;
             if (queue.Cursor != 0 && queue.Cursor + MsTicks >= now) start = queue.Cursor;
@@ -375,13 +467,28 @@ public sealed class UsbIpServer : IDisposable
         while (!_disposed)
         {
             long next = 0;
-            lock (_gate)
+            try
             {
-                var now = Stopwatch.GetTimestamp();
-                next = Drain(_isoOut, now, actual, inData);
-                var nextIn = Drain(_isoIn, now, actual, inData);
-                if (nextIn != 0 && (next == 0 || nextIn < next)) next = nextIn;
+                lock (_gate)
+                {
+                    var now = Stopwatch.GetTimestamp();
+                    next = Drain(_isoOut, now, actual, inData);
+                    var nextIn = Drain(_isoIn, now, actual, inData);
+                    if (nextIn != 0 && (next == 0 || nextIn < next)) next = nextIn;
+                }
             }
+            catch (Exception ex)
+            {
+                // A packet the device cannot take ends the connection, never the clock or the process.
+                Log.Error(ex, "Virtual {Device}: an isochronous transfer failed; connection closed", _device.Name);
+                lock (_gate)
+                {
+                    ClearIso(_isoOut);
+                    ClearIso(_isoIn);
+                    _connection?.Dispose();
+                }
+            }
+            if (_disposed) break;
             if (next == 0) _isoWake.WaitOne(50);
             else
             {
@@ -405,6 +512,18 @@ public sealed class UsbIpServer : IDisposable
     }
 
     private void CompleteIso(IsoUrb urb, int[] actual, byte[] inData)
+    {
+        try
+        {
+            CompleteIsoCore(urb, actual, inData);
+        }
+        finally
+        {
+            Release(urb);
+        }
+    }
+
+    private void CompleteIsoCore(IsoUrb urb, int[] actual, byte[] inData)
     {
         var n = urb.Packets;
         if (actual.Length < n) actual = new int[n];
@@ -430,20 +549,13 @@ public sealed class UsbIpServer : IDisposable
         var at = UsbIpWire.HeaderSize + dataLength;
         for (var i = 0; i < n; i++, at += UsbIpWire.IsoDescriptorSize)
             UsbIpWire.WriteIsoDescriptor(_sendIso.AsSpan(at), urb.Offsets[i], urb.Lengths[i], actual[i]);
-        Release(urb);
         Interlocked.Increment(ref _isoCompleted);
-        try
-        {
-            _stream?.Write(_sendIso, 0, size);
-        }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
-        {
-            // The session thread sees the broken connection and ends it.
-        }
+        Send(_sendIso.AsSpan(0, size));
     }
 
     private static void Release(IsoUrb urb)
     {
+        if (urb.Lengths.Length == 0) return; // released already
         ArrayPool<int>.Shared.Return(urb.Lengths);
         ArrayPool<int>.Shared.Return(urb.Offsets);
         urb.Lengths = urb.Offsets = [];
@@ -502,14 +614,7 @@ public sealed class UsbIpServer : IDisposable
         var n = _latestLength;
         UsbIpWire.WriteRetSubmit(_sendInput, seq, 0, n);
         _latest.AsSpan(0, n).CopyTo(_sendInput.AsSpan(UsbIpWire.HeaderSize));
-        try
-        {
-            _stream?.Write(_sendInput, 0, UsbIpWire.HeaderSize + n);
-        }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
-        {
-            // The session thread sees the broken connection and ends it.
-        }
+        Send(_sendInput.AsSpan(0, UsbIpWire.HeaderSize + n));
     }
 
     private void Unlink(in UsbIpWire.Command cmd)
@@ -540,7 +645,7 @@ public sealed class UsbIpServer : IDisposable
             }
             Span<byte> b = stackalloc byte[UsbIpWire.HeaderSize];
             UsbIpWire.WriteRetUnlink(b, cmd.Seq, status);
-            _stream?.Write(b);
+            Send(b);
         }
     }
 
@@ -553,7 +658,26 @@ public sealed class UsbIpServer : IDisposable
             if (size > _sendReply.Length) _sendReply = new byte[size]; // a long descriptor, once
             UsbIpWire.WriteRetSubmit(_sendReply, seq, status, actual);
             data.CopyTo(_sendReply.AsSpan(UsbIpWire.HeaderSize));
-            _stream?.Write(_sendReply, 0, size);
+            Send(_sendReply.AsSpan(0, size));
+        }
+    }
+
+    /// <summary>
+    /// Writes to the driver; the caller holds the gate. A driver that stops reading would hold this, and with it the
+    /// input path, for good: after half a second the connection is closed instead, and the session ends it.
+    /// </summary>
+    private void Send(ReadOnlySpan<byte> bytes)
+    {
+        if (_stream is not { } stream) return;
+        try
+        {
+            stream.Write(bytes);
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException)
+        {
+            if (ex is IOException { InnerException: SocketException { SocketErrorCode: SocketError.TimedOut } })
+                Log.Warning("Virtual {Device}: the driver stopped reading; connection closed", _device.Name);
+            _connection?.Dispose();
         }
     }
 
@@ -562,6 +686,8 @@ public sealed class UsbIpServer : IDisposable
         if (_disposed) return;
         _disposed = true;
         _listener.Stop();
+        // Closed outside the gate: a write stuck on a driver that stopped reading may hold it.
+        Volatile.Read(ref _connection)?.Dispose();
         lock (_gate)
         {
             _stream?.Dispose();

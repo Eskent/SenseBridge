@@ -72,6 +72,12 @@ All notable changes to SenseBridge are documented here. The format follows
 - SenseBridge's window and command line talk only to its own background part, and it answers only them. A program that
   takes SenseBridge's connection name is refused, and the tray icon says so.
 - A malformed message to the background part ends only that connection, never SenseBridge.
+- **Emulation answers only the usbip-win2 driver.** Other programs on the PC can no longer connect to the virtual
+  controller to read its input, send it rumble or sound, or read the real controller's feature reports. Its address is
+  random and is never listed.
+- Broken audio packets or a driver that stops reading end only the virtual controller's connection: they can no longer
+  stop SenseBridge, freeze the controller's input or hold up exit.
+- The virtual DualSense passes on only the feature reports games read (calibration, pairing, firmware).
 
 ## [0.1.0-preview.3] - 2026-12-22
 
