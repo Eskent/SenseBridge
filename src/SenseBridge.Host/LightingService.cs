@@ -83,6 +83,7 @@ internal sealed class LightingService : IDisposable
     public void Detach(ControllerSession session)
     {
         lock (_lock) _slots.Remove(session.Id);
+        _wake.Set();
     }
 
     /// <summary>Output requested by the window: rumble and triggers pass through, lights come from the scene.</summary>
@@ -219,12 +220,17 @@ internal sealed class LightingService : IDisposable
         var next = Stopwatch.GetTimestamp();
         while (!_stopping)
         {
-            bool animate;
-            lock (_lock) animate = _engine.IsAnimated && _slots.Count > 0;
+            bool animate, any;
+            lock (_lock)
+            {
+                any = _slots.Count > 0;
+                animate = _engine.IsAnimated && any;
+            }
             if (!animate)
             {
                 // Four times a second: a headset plugged into the controller moves its sound (Settings → sound: auto).
-                _wake.WaitOne(250);
+                // Without a controller there is nothing to watch: sleep until one comes.
+                _wake.WaitOne(any ? 250 : Timeout.Infinite);
                 lock (_lock)
                 {
                     var now = Now();

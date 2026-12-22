@@ -24,6 +24,7 @@ try
     {
         "status" => Status(watch: args.Contains("--watch"), Option(args, "--simulate")),
         "perf" => Perf(args),
+        "soak" => Soak(args),
         "demo-generate" => DemoGenerate(args),
         "panic-restore" => PanicRestore(),
         "bt-check" => BtCheck(),
@@ -477,6 +478,8 @@ static int Help()
           status [--watch] [--simulate FILE]   List controllers (battery, transport, firmware, report rate)
           perf [--seconds N] [--simulate FILE] Measure input rate, processing latency, allocations, GC,
                                                CPU/RAM and the jitter of a 10.67 ms real-time ticker
+          soak [--cycles N] [--simulate FILE]  Plug a simulated controller in and out N times (default 100) and
+                                               check that no threads, handles or memory are left behind
           demo-generate FILE                   Write a synthetic demo session log (no controller needed)
           led R G B [sec]                      Set lightbar color (0-255), hold for sec (default 3)
           rumble LEFT RIGHT [sec]              Rumble motors 0-255
@@ -633,6 +636,24 @@ static int Status(bool watch, string? simulate)
     } while (watch);
 
     return 0;
+}
+
+static int Soak(string[] args)
+{
+    var cycles = int.Parse(Option(args, "--cycles") ?? "100", CultureInfo.InvariantCulture);
+    SessionLog log;
+    if (Option(args, "--simulate") is { } file) log = SessionLog.Load(file);
+    else
+    {
+        using var w = new StringWriter();
+        DemoSession.Write(w, seconds: 1);
+        log = SessionLog.Parse(w.ToString().Split('\n'));
+    }
+    Console.WriteLine($"Plugging a simulated controller in and out {cycles} times…");
+    var result = HotplugSoak.Run(log, cycles);
+    Console.WriteLine(result);
+    Console.WriteLine(result.Leaks ? "Something is left behind with each cycle." : "Nothing is left behind.");
+    return result.Leaks ? 1 : 0;
 }
 
 static int Perf(string[] args)

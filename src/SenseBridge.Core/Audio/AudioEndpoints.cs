@@ -38,14 +38,30 @@ public static partial class AudioEndpoints
     {
         var result = new List<AudioEndpoint>();
         var enumerator = Enumerator();
-        if (enumerator.EnumAudioEndpoints(flow, DeviceStateActive, out var collection) != 0) return result;
-        collection.GetCount(out var count);
-        for (uint i = 0; i < count; i++)
+        IMMDeviceCollection? collection = null;
+        try
         {
-            if (collection.Item(i, out var device) != 0) continue;
-            if (Describe(device, flow) is { } endpoint) result.Add(endpoint);
+            if (enumerator.EnumAudioEndpoints(flow, DeviceStateActive, out collection) != 0) return result;
+            collection.GetCount(out var count);
+            for (uint i = 0; i < count; i++)
+            {
+                if (collection.Item(i, out var device) != 0) continue;
+                try
+                {
+                    if (Describe(device, flow) is { } endpoint) result.Add(endpoint);
+                }
+                finally
+                {
+                    Release(device);
+                }
+            }
+            return result;
         }
-        return result;
+        finally
+        {
+            Release(collection);
+            Release(enumerator);
+        }
     }
 
     /// <summary>
@@ -64,8 +80,18 @@ public static partial class AudioEndpoints
     /// <summary>The default device's id for a direction and role, or null when there is none.</summary>
     public static string? DefaultId(AudioFlow flow, AudioRole role)
     {
-        if (Enumerator().GetDefaultAudioEndpoint(flow, role, out var device) != 0) return null;
-        return device.GetId(out var id) == 0 ? id : null;
+        var enumerator = Enumerator();
+        IMMDevice? device = null;
+        try
+        {
+            if (enumerator.GetDefaultAudioEndpoint(flow, role, out device) != 0) return null;
+            return device.GetId(out var id) == 0 ? id : null;
+        }
+        finally
+        {
+            Release(device);
+            Release(enumerator);
+        }
     }
 
     /// <summary>Makes a device the default for a role, as Windows' Sound settings do.</summary>
@@ -90,8 +116,15 @@ public static partial class AudioEndpoints
         string name = id, instance = "";
         if (device.OpenPropertyStore(StgmRead, out var store) == 0)
         {
-            name = ReadString(store, FriendlyName) ?? id;
-            instance = ReadString(store, InstanceIdKey) ?? "";
+            try
+            {
+                name = ReadString(store, FriendlyName) ?? id;
+                instance = ReadString(store, InstanceIdKey) ?? "";
+            }
+            finally
+            {
+                Release(store);
+            }
         }
         // Endpoint devnodes are "SWD\MMDEVAPI\" + the endpoint id; their parent is the USB audio function.
         if (instance.Length == 0) instance = @"SWD\MMDEVAPI\" + id;
@@ -136,6 +169,12 @@ public static partial class AudioEndpoints
     }
 
     private static IMMDeviceEnumerator Enumerator() => (IMMDeviceEnumerator)new MMDeviceEnumerator();
+
+    /// <summary>Lets a COM object go now instead of at the next garbage collection (handles otherwise pile up between them).</summary>
+    private static void Release(object? com)
+    {
+        if (com is not null && Marshal.IsComObject(com)) Marshal.ReleaseComObject(com);
+    }
 
     // ── Core Audio COM interfaces (mmdeviceapi.h, propsys.h) ─────────────────
 

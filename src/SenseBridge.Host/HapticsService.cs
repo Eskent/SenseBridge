@@ -204,7 +204,10 @@ internal sealed class HapticsService : IDisposable
         var program = 0;
         while (!_stopping)
         {
-            _wake.WaitOne(100);
+            bool any;
+            lock (_lock) any = _slots.Count > 0 || _closing.Count > 0;
+            // Without a controller nothing plays and Windows' sound devices are not asked about: sleep until one comes.
+            _wake.WaitOne(any ? 100 : Timeout.Infinite);
             if (_stopping) return;
             var now = DateTime.UtcNow;
             // The PC's sound may move to another device (headphones plugged in): follow it, once a second.

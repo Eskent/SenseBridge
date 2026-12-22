@@ -6,12 +6,14 @@ namespace SenseBridge.Devices;
 
 /// <summary>
 /// Keeps one <see cref="ControllerSession"/> per supported controller from all <see cref="IDeviceSource"/>s.
-/// Hotplug: instant HID arrival notifications (<see cref="HidArrivalNotifier"/>) plus a slow polling fallback.
-/// Events fire on thread-pool threads.
+/// Hotplug: instant HID arrival notifications (<see cref="HidArrivalNotifier"/>). Polling every 5 s only stands in for
+/// them (simulated sources, or notifications that could not start); with them it runs once a minute, and 5 s after a
+/// controller could not be opened. Events fire on thread-pool threads.
 /// </summary>
 public sealed class DeviceManager : IDisposable
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan BackupPollInterval = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan NotifyDebounce = TimeSpan.FromMilliseconds(150);
     private static readonly TimeSpan RetryOpenAfter = TimeSpan.FromSeconds(5);
 
@@ -58,8 +60,11 @@ public sealed class DeviceManager : IDisposable
     public void Start()
     {
         if (_sources.Any(s => s is HidApiDeviceSource)) _notifier.Start();
-        _pollTimer.Change(TimeSpan.Zero, PollInterval);
+        _pollTimer.Change(TimeSpan.Zero, Poll);
     }
+
+    /// <summary>How often to look for controllers without being told.</summary>
+    private TimeSpan Poll => _notifier.IsActive ? BackupPollInterval : PollInterval;
 
     /// <summary>Lists supported real controllers without opening them.</summary>
     public static IReadOnlyList<HidDeviceInfo> EnumerateSupported() => new HidApiDeviceSource().Enumerate();
@@ -91,7 +96,7 @@ public sealed class DeviceManager : IDisposable
             if (_disposed || !_paused) return;
             _paused = false;
         }
-        _pollTimer.Change(TimeSpan.Zero, PollInterval);
+        _pollTimer.Change(TimeSpan.Zero, Poll);
     }
 
     public void Scan()
@@ -183,6 +188,8 @@ public sealed class DeviceManager : IDisposable
                 firstFailure = !_failedPaths.ContainsKey(info.Path);
                 _failedPaths[info.Path] = DateTime.UtcNow;
             }
+            // Another program may let go of it soon: look again then, without waiting for the next poll.
+            if (_notifier.IsActive) _debounceTimer.Change(RetryOpenAfter + NotifyDebounce, Timeout.InfiniteTimeSpan);
             if (firstFailure)
             {
                 Log.Warning(ex, "Cannot open {Kind}", kind);

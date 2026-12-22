@@ -57,6 +57,9 @@ internal sealed class HostService : IDisposable
     private Thread? _serverThread;
     private Thread? _senderThread;
     private volatile IpcConnection? _client;
+
+    /// <summary>Set while a window is connected: without one the send loop sleeps instead of ticking 60 times a second.</summary>
+    private readonly ManualResetEventSlim _clientReady = new(false);
     private SessionRecorder? _recorder;
     private RealtimeTicker? _probe;
 
@@ -344,7 +347,7 @@ internal sealed class HostService : IDisposable
             {
                 // Whatever a client sends, only its connection ends.
                 Log.Error(ex, "The connection to the window failed");
-                _client = null;
+                SetClient(null);
             }
             finally
             {
@@ -375,7 +378,7 @@ internal sealed class HostService : IDisposable
         conn.Send(_welcomeWriter.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
             .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
             .Str(AppInfo.Version).Frame);
-        _client = conn;
+        SetClient(conn);
         try
         {
             SendWelcome();
@@ -393,8 +396,15 @@ internal sealed class HostService : IDisposable
         }
         finally
         {
-            _client = null;
+            SetClient(null);
         }
+    }
+
+    private void SetClient(IpcConnection? conn)
+    {
+        _client = conn;
+        if (conn is null) _clientReady.Reset();
+        else _clientReady.Set();
     }
 
     /// <summary>
@@ -580,7 +590,12 @@ internal sealed class HostService : IDisposable
             if (due > 0) timer.Wait(due);
 
             var conn = _client;
-            if (conn is null) continue;
+            if (conn is null)
+            {
+                // No window: nothing to send until one connects.
+                WaitHandle.WaitAny([_clientReady.WaitHandle, _cts.Token.WaitHandle]);
+                continue;
+            }
 
             var sessions = _manager.Sessions; // small array copy at 60 Hz; see note in ARCHITECTURE.md
             foreach (var s in sessions)
@@ -670,6 +685,9 @@ internal sealed class HostService : IDisposable
 
     // ── Events ─────────────────────────────────────────────────────────────
 
+    /// <summary>A controller came or went (the tray updates its icon).</summary>
+    public event Action? ControllersChanged;
+
     private void OnConnected(ControllerSession s)
     {
         // Real-time sessions: no blocking gen2 collections while a controller is connected (SPEC §7.2).
@@ -678,6 +696,7 @@ internal sealed class HostService : IDisposable
         _haptics.Attach(s);
         _profiles.Attach(s);
         SendDevice(s);
+        ControllersChanged?.Invoke();
     }
 
     private void OnDisconnected(ControllerSession s, string reason)
@@ -694,6 +713,7 @@ internal sealed class HostService : IDisposable
         }
         SendEvent(w => w.Begin(MessageType.DeviceRemoved).I32(s.Id).Str(reason));
         if (_manager.Sessions.Count == 0) GCSettings.LatencyMode = GCLatencyMode.Interactive;
+        ControllersChanged?.Invoke();
     }
 
     private void SendDevice(ControllerSession s)

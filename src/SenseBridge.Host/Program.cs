@@ -150,8 +150,10 @@ namespace SenseBridge.Host
                 ApplyLanguage();
                 UpdateState();
             }, null);
+            // The battery changes slowly and only with a controller: no ticking without one.
             _stateTimer.Tick += (_, _) => UpdateState();
-            _stateTimer.Start();
+            _host.ControllersChanged += () => _ui.Post(_ => UpdateState(), null);
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
             UpdateState();
         }
 
@@ -159,9 +161,13 @@ namespace SenseBridge.Host
         /// Tray icon per state (SPEC §9.4): none / USB / Bluetooth, with a red badge at ≤ 15 % battery.
         /// Light or dark variant follows the taskbar colour. Virtual DualSense badge arrives with Phase 4.
         /// </summary>
+        /// <summary>The taskbar may have turned light or dark.</summary>
+        private void OnPreferenceChanged(object? sender, Microsoft.Win32.UserPreferenceChangedEventArgs e) => _ui.Post(_ => UpdateState(), null);
+
         private void UpdateState()
         {
             var sessions = _host.Sessions;
+            _stateTimer.Enabled = sessions.Count > 0;
             string state;
             var tip = "SenseBridge";
             if (sessions.Count == 0)
@@ -244,6 +250,7 @@ namespace SenseBridge.Host
         {
             if (disposing)
             {
+                Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
                 _stateTimer.Dispose();
                 _icon.Dispose();
                 foreach (var icon in _icons.Values) icon.Dispose();

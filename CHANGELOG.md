@@ -35,6 +35,11 @@ All notable changes to SenseBridge are documented here. The format follows
 - If HidHide's settings app is open while SenseBridge exits or stops, the helper keeps trying and shows the controller
   to games as soon as the settings app closes.
 - After sleep, SenseBridge no longer sends a burst of thousands of updates to the window.
+- **In the tray SenseBridge now really rests.** Without its window it no longer wakes 60 times a second, and without a
+  controller the lighting, haptics and tray icon wait instead of checking several times a second. It looks for new
+  controllers when Windows reports one (and once a minute just in case) instead of every 5 seconds, and lets go of
+  Windows' sound devices at once instead of piling them up.
+- CLI: `soak` plugs a simulated controller in and out 100 times and checks that nothing is left behind.
 - **Starting a new version while an older one runs in the tray** (or a copy unpacked into another folder): the new
   window asks the old SenseBridge to close, which undoes its changes first, and starts its own. If it does not close,
   a message says how to close it; two never run at once.
