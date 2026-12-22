@@ -36,9 +36,9 @@ internal sealed class HostService : IDisposable
     private readonly ProfileService _profiles;
     private readonly SystemJournal _journal;
     private readonly HidHideService _hidHide;
+    private readonly Dictionary<int, string> _failedEmulation = [];
     private readonly SenseBridge.Audio.MicrophoneMute _microphone;
     private bool _detached;
-    private bool _emulatingBeforeDetach;
     private readonly Lock _attentionLock = new();
     private readonly Dictionary<string, (NoticeKind Kind, string? Text, string? Path)> _attention = [];
     private IReadOnlyList<string> _hiddenByOthers = [];
@@ -83,7 +83,15 @@ internal sealed class HostService : IDisposable
         _haptics.FileFailed += (_, code) => SendNotice(NoticeKind.Error, "haptics-file", code, null);
         _emulation = new EmulationService(hidHide, _lighting, (s, sink) => _profiles!.ConnectVirtual(s, sink), _haptics.SetGame);
         _emulation.Changed += (id, mode, hidden, error) =>
+        {
+            // A start that failed (HidHide busy, no usbip-win2) is told again to a window that connects later.
+            lock (_failedEmulation)
+            {
+                if (mode == EmulationMode.Off && error is not null and not "demo") _failedEmulation[id] = error;
+                else _failedEmulation.Remove(id);
+            }
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
+        };
         IInputInjector injector = OperatingSystem.IsWindows() ? new SendInputInjector() : new NoInput();
         _profiles = new ProfileService(profiles, _lighting, _haptics, _emulation, injector, () => _settings.Current.General.GamepadNavigation,
             _mic.Pressed);
@@ -155,22 +163,41 @@ internal sealed class HostService : IDisposable
     {
         if (_detached) return;
         _detached = true;
-        _emulatingBeforeDetach = _manager.Sessions.Any(s => _emulation.ModeOf(s.Id) != EmulationMode.Off);
-        _profiles.SuspendEmulation();
-        _emulation.StopAll();
-        _microphone.Release();
-        _manager.Pause();
-        var (reverted, failed) = _journal.RevertAll("another Windows user has the screen");
-        Log.Information("Another Windows user has the screen: controllers let go ({Reverted} change(s) undone, {Failed} left)", reverted, failed);
+        // Each step on its own: one that fails must not keep the rollback after it from running. The controllers go
+        // first, so their emulation goes with them, and returns by the profile when they come back.
+        Step(_manager.Pause);
+        Step(_emulation.StopAll);
+        Step(() =>
+        {
+            _microphone.Release();
+            _mic.SettingsChanged(); // the mute light follows
+            SendEvent(w => w.Begin(MessageType.Microphone).Bool(false));
+        });
+        Step(() =>
+        {
+            var (reverted, failed) = _journal.RevertAll("another Windows user has the screen");
+            Log.Information("Another Windows user has the screen: controllers let go ({Reverted} change(s) undone, {Failed} left)", reverted, failed);
+        });
+
+        static void Step(Action step)
+        {
+            try
+            {
+                step();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Letting go for another Windows user: a step failed");
+            }
+        }
     }
 
-    /// <summary>This session has the screen again: find the controllers and emulate as before.</summary>
+    /// <summary>This session has the screen again: find the controllers, which come back with their profile's emulation.</summary>
     public void AttachToSession()
     {
         if (!_detached) return;
         _detached = false;
         _manager.Resume();
-        if (_emulatingBeforeDetach) _profiles.Reload(forceEmulation: true);
         Log.Information("This Windows session has the screen again");
     }
 
@@ -186,12 +213,14 @@ internal sealed class HostService : IDisposable
             SetAttention("journal-recovered", NoticeKind.Error, string.Join(",", recovered.Select(e => e.Kind).Distinct()), null);
         else ClearAttention("journal-recovered");
 
-        _hiddenByOthers = _hiddenByOthersAnswered ? [] : _hidHide.HiddenByOthers();
+        // The demo changes nothing in the system, so it does not look at HidHide either.
+        _hiddenByOthers = _hiddenByOthersAnswered || DemoFile is not null ? [] : _hidHide.HiddenByOthers();
         if (_hiddenByOthers.Count > 0)
             SetAttention("hidhide-foreign", NoticeKind.Error, _hiddenByOthers.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
         else ClearAttention("hidhide-foreign");
 
-        if (_hidHide.HasPending || _journal.HasOrphans) OnHidHideBlocked();
+        if (DemoFile is null && (_hidHide.HasPending || (_hidHide.State == HidHideState.Busy && _journal.HasOrphansOf(HidHideService.Kind))))
+            OnHidHideBlocked();
     }
 
     /// <summary>A change was recorded: make sure a guard undoes it if this process dies. Checked again shortly after,
@@ -237,7 +266,7 @@ internal sealed class HostService : IDisposable
             if (_hidHide.State != HidHideState.Ready) return;
             _hidHide.RetryPending();
             _journal.RevertAll("HidHide is free again", includeOwn: false);
-            if (_hidHide.HasPending || _journal.HasOrphans) return;
+            if (_hidHide.HasPending || _journal.HasOrphansOf(HidHideService.Kind)) return;
             lock (_attentionLock)
             {
                 _hidHideRetry?.Dispose();
@@ -336,6 +365,12 @@ internal sealed class HostService : IDisposable
             SendEvent(w => w.Begin(MessageType.Haptics).I32(s.Id).Str(_haptics.StatusOf(s.Id)));
             if (_emulation.ModeOf(s.Id) is var mode and not EmulationMode.Off)
                 SendEvent(w => w.Begin(MessageType.Emulation).I32(s.Id).U8((byte)mode).Bool(_emulation.HiddenOf(s.Id)).Str(null));
+            else
+            {
+                string? failed;
+                lock (_failedEmulation) _failedEmulation.TryGetValue(s.Id, out failed);
+                if (failed is not null) SendEvent(w => w.Begin(MessageType.Emulation).I32(s.Id).U8((byte)EmulationMode.Off).Bool(false).Str(failed));
+            }
         }
         SendBluetooth();
         SendEvent(w => w.Begin(MessageType.Microphone).Bool(_mic.Muted));

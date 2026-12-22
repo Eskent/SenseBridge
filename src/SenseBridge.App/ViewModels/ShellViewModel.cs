@@ -152,6 +152,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Navigate("home");
         CheckConflicts();
         CheckFiles();
+        _host.Listening();
     }
 
     private BluetoothSummary? _bluetooth;
@@ -530,6 +531,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// </summary>
     public void OnHostLost()
     {
+        foreach (var code in (string[])["journal-recovered", "hidhide-foreign", "hidhide-busy"]) ClearAttention(code);
         SetAttention(new AttentionItem("host-lost", Loc.T("Attention.HostLost.Title"), Loc.T("Attention.HostLost.Text"), null, null, null));
         Task.Run(() =>
         {

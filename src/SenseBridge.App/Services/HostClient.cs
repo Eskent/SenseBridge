@@ -73,6 +73,8 @@ public sealed class HostClient : IDisposable
     private Thread? _reader;
     private string[] _hostArgs = [];
     private volatile bool _exitAnnounced;
+    private readonly Lock _earlyLock = new();
+    private List<Action>? _early = [];
 
     public event Action<RemoteController>? DeviceAdded;
     public event Action<RemoteController, string?>? DeviceRemoved;
@@ -122,6 +124,34 @@ public sealed class HostClient : IDisposable
     /// the reader thread. A host that exits normally raises <see cref="Disconnected"/> instead.
     /// </summary>
     public event Action? HostLost;
+
+    /// <summary>
+    /// The window's view models listen now: notices and emulation errors that came while it was being built (the host
+    /// sends waiting messages right after its greeting) are raised in order, later ones at once.
+    /// </summary>
+    public void Listening()
+    {
+        List<Action> held;
+        lock (_earlyLock)
+        {
+            held = _early ?? [];
+            _early = null;
+        }
+        foreach (var raise in held) raise();
+    }
+
+    private void Raise(Action raise)
+    {
+        lock (_earlyLock)
+        {
+            if (_early is not null)
+            {
+                _early.Add(raise);
+                return;
+            }
+        }
+        raise();
+    }
 
     /// <summary>
     /// After <see cref="HostLost"/>: forgets the old host's controllers and connects again, starting a new host (which
@@ -368,8 +398,11 @@ public sealed class HostClient : IDisposable
                     break;
                 }
             case MessageType.Notice:
-                Notice?.Invoke((NoticeKind)r.U8(), r.Str(), r.Str(), r.Str());
-                break;
+                {
+                    var (kind, title, text, path) = ((NoticeKind)r.U8(), r.Str(), r.Str(), r.Str());
+                    Raise(() => Notice?.Invoke(kind, title, text, path));
+                    break;
+                }
             case MessageType.Bluetooth:
                 {
                     var verdict = (BluetoothVerdict)r.U8();
@@ -409,7 +442,7 @@ public sealed class HostClient : IDisposable
                     if (d is null) break;
                     d.Emulation = mode;
                     d.Hidden = hidden;
-                    EmulationChanged?.Invoke(d, error);
+                    Raise(() => EmulationChanged?.Invoke(d, error));
                     break;
                 }
             case MessageType.Haptics:

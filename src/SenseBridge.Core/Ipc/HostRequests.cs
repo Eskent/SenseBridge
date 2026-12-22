@@ -35,6 +35,8 @@ public static class HostRequests
                 return Outcome.Busy;
             }
             using var connection = new IpcConnection(pipe);
+            // A host that never answers must not keep the CLI waiting: the pipe closes after the deadline.
+            using var deadlineTimer = new Timer(_ => pipe.Dispose(), null, (int)timeout.TotalMilliseconds * 5, Timeout.Infinite);
             var payload = new byte[IpcProtocol.MaxFrame];
             if (!connection.Receive(payload, out var type, out _) || type != MessageType.Hello) return Outcome.NoAnswer;
             if (!connection.Send(new FrameWriter().Begin(MessageType.PanicRestore).Frame)) return Outcome.NoAnswer;
@@ -53,7 +55,8 @@ public static class HostRequests
             }
             return Outcome.NoAnswer;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or IndexOutOfRangeException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or IndexOutOfRangeException
+                                       or ObjectDisposedException)
         {
             return Outcome.NoAnswer;
         }

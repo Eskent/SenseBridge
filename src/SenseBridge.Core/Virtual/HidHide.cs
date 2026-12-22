@@ -215,6 +215,11 @@ public sealed partial class HidHideService(IHidHideDriver driver, SystemJournal 
                 case HidHideState.Busy:
                     throw new HidHideBusyException();
             }
+            // Finish what earlier restores left first: a new lease must not lean on an old entry that a retry undoes
+            // a moment later (hiding off under a running emulation).
+            RetryPendingLocked();
+            journal.RevertAll("hiding again", includeOwn: false);
+            if (_pending.Count > 0 || journal.HasOrphansOf(Kind)) throw new HidHideBusyException();
 
             string? deviceEntry = null;
             var sharedNow = false;
@@ -284,15 +289,18 @@ public sealed partial class HidHideService(IHidHideDriver driver, SystemJournal 
     /// <summary>Tries again the restores HidHide refused while busy. True when none is left.</summary>
     public bool RetryPending()
     {
-        lock (_lock)
+        lock (_lock) return RetryPendingLocked();
+    }
+
+    private bool RetryPendingLocked()
+    {
+        if (_pending.Count == 0) return true;
+        foreach (var id in _pending.ToArray())
         {
-            foreach (var id in _pending.ToArray())
-            {
-                if (journal.Revert(id)) _pending.Remove(id);
-            }
-            if (_pending.Count == 0) Log.Information("HidHide: pending restores done");
-            return _pending.Count == 0;
+            if (journal.Revert(id)) _pending.Remove(id);
         }
+        if (_pending.Count == 0) Log.Information("HidHide: pending restores done");
+        return _pending.Count == 0;
     }
 
     /// <summary>
@@ -300,6 +308,11 @@ public sealed partial class HidHideService(IHidHideDriver driver, SystemJournal 
     /// hid them, so SenseBridge only offers to show them. Empty while HidHide is busy or missing.
     /// </summary>
     public IReadOnlyList<string> HiddenByOthers()
+    {
+        lock (_lock) return HiddenByOthersLocked();
+    }
+
+    private IReadOnlyList<string> HiddenByOthersLocked()
     {
         try
         {
@@ -322,6 +335,11 @@ public sealed partial class HidHideService(IHidHideDriver driver, SystemJournal 
     /// </summary>
     public bool ShowToGames(IReadOnlyList<string> instanceIds)
     {
+        lock (_lock) return ShowToGamesLocked(instanceIds);
+    }
+
+    private bool ShowToGamesLocked(IReadOnlyList<string> instanceIds)
+    {
         try
         {
             if (driver.State != HidHideState.Ready) return false;
@@ -343,6 +361,13 @@ public sealed partial class HidHideService(IHidHideDriver driver, SystemJournal 
     {
         var changes = Deserialize(entry.Data);
         if (changes is null || changes.IsEmpty) return true;
+        if (entry.Recovered && Volatile.Read(ref _leases) > 0)
+        {
+            // An old entry from the damaged journal while controllers are hidden now: undoing it would switch hiding off
+            // under the running emulation. It waits until emulation stops.
+            Log.Information("HidHide: a recovered entry waits while emulation runs");
+            return false;
+        }
         switch (driver.State)
         {
             case HidHideState.NotInstalled:

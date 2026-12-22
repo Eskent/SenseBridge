@@ -58,6 +58,13 @@ internal static class Guard
         }
         var (reverted, failed) = journal.RevertAll("the host ended without undoing its changes");
         if (reverted + failed > 0) Log.Warning("Guard: the host ended; {Reverted} change(s) undone, {Failed} left", reverted, failed);
+        // Something refused (HidHide held by its settings app): keep trying until it is done, or until a new host runs
+        // (it retries itself).
+        while (journal.HasOrphans && !AppPaths.IsHostRunning())
+        {
+            Thread.Sleep(2000);
+            if (journal.RevertAll("retry after the host ended").Reverted > 0) Log.Information("Guard: the rest is undone now");
+        }
         Log.CloseAndFlush();
         return 0;
     }
@@ -120,6 +127,7 @@ internal sealed class SessionWatcher : NativeWindow, IDisposable
 {
     private const int WmQueryEndSession = 0x0011;
     private const int WmEndSession = 0x0016;
+    private const nint EndSessionCloseApp = 0x1;
     private readonly SessionEnd _sessionEnd;
     private readonly Action _ended;
     private readonly Action<bool> _screen;
@@ -146,9 +154,24 @@ internal sealed class SessionWatcher : NativeWindow, IDisposable
                 m.Result = SessionEnd.OnQuery() ? 1 : 0;
                 return;
             case SessionNotifications.WmWtsSessionChange:
-                if (SessionNotifications.Left(m.WParam) is { } left) _screen(!left);
+                try
+                {
+                    if (SessionNotifications.Left(m.WParam) is { } left) _screen(!left);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Handling a Windows session change failed");
+                }
                 break;
             case WmEndSession:
+                if ((m.LParam & EndSessionCloseApp) != 0 && m.WParam != 0)
+                {
+                    // Restart Manager closes this app (an installer), not the session: exit normally, which undoes everything.
+                    Log.Information("Windows asks SenseBridge to close (Restart Manager)");
+                    Application.ExitThread();
+                    m.Result = 0;
+                    return;
+                }
                 _sessionEnd.OnEnd(m.WParam != 0);
                 if (_sessionEnd.Ended)
                 {

@@ -251,6 +251,50 @@ public sealed class HidHideTests : IDisposable
     public void SonyControllersAreRecognised(string instance, bool sony) =>
         Assert.Equal(sony, HidHideService.IsSonyController(instance));
 
+    [Fact]
+    public void HidingAgainFirstClearsWhatADeadHostLeftSoARetryCannotUndoTheNewHiding()
+    {
+        var driver = new FakeHidHideDriver();
+        // A host that died while HidHide was busy left its entries; the controller is still hidden by them.
+        using (var dead = new SystemJournal(_journalPath, new JournalOptions { Owner = (1, DateTime.UnixEpoch) }))
+        {
+            var old = new HidHideService(driver, dead);
+            dead.RegisterHandler(old);
+            old.Hide([Pad], Exe);
+        }
+        using var journal = new SystemJournal(_journalPath, new JournalOptions { IsAlive = (pid, _) => pid != 1 });
+        var service = new HidHideService(driver, journal);
+        journal.RegisterHandler(service);
+
+        Assert.NotNull(service.Hide([Pad], Exe));
+        journal.RevertAll("retry while emulation runs", includeOwn: false); // what the host's retry does
+        Assert.Equal([Pad], driver.Devices);
+        Assert.True(driver.Active);
+        Assert.All(journal.Entries, e => Assert.Equal(Environment.ProcessId, e.OwnerPid));
+    }
+
+    [Fact]
+    public void ARecoveredEntryWaitsWhileEmulationRuns()
+    {
+        var driver = new FakeHidHideDriver();
+        var first = Service(driver, out var writer);
+        first.Hide([Pad], Exe);
+        first.Hide([Pad2], Exe);
+        writer.Dispose();
+        File.WriteAllText(_journalPath, "damaged");
+        driver.Devices = [];
+        driver.Active = false;
+        driver.Apps = [];
+
+        using var journal = new SystemJournal(_journalPath);
+        var service = new HidHideService(driver, journal);
+        journal.RegisterHandler(service);
+        service.Hide([Pad], Exe); // emulation runs again
+        Assert.Equal((0, 2), journal.RevertRecovered()); // both recovered entries wait while emulation runs
+        Assert.True(driver.Active);
+        Assert.Contains(Pad, driver.Devices);
+    }
+
     private HidHideService Service(FakeHidHideDriver driver, out SystemJournal journal)
     {
         journal = new SystemJournal(_journalPath);

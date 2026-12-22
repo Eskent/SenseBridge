@@ -161,8 +161,10 @@ public sealed class DeviceManager : IDisposable
             session.Disconnected += OnSessionDisconnected;
             lock (_lock)
             {
-                if (_disposed)
+                if (_disposed || _paused)
                 {
+                    // Disposed or paused while it opened: let it go again.
+                    session.Disconnected -= OnSessionDisconnected;
                     session.Dispose();
                     return;
                 }

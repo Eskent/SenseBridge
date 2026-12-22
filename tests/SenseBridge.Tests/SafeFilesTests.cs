@@ -326,6 +326,16 @@ public sealed class SafeFilesTests : IDisposable
     }
 
     [Fact]
+    public void AWriteCutOffBeforeTheSwapIsTakenFromItsTemporaryFile()
+    {
+        using (var writer = new SystemJournal(JournalPath)) writer.Record("k", "d");
+        File.Move(JournalPath, JournalPath + ".tmp"); // power cut between the two renames of a replace
+        using var j = new SystemJournal(JournalPath);
+        Assert.Single(j.Entries);
+        Assert.True(File.Exists(JournalPath));
+    }
+
+    [Fact]
     public void WithoutTheJournalFileAnOldBackupBringsNothingBack()
     {
         File.WriteAllText(JournalPath + ".bak", """[{ "id": "x", "kind": "k", "data": "d", "createdUtc": "2026-12-01T00:00:00Z" }]""");

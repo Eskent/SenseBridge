@@ -78,7 +78,7 @@ public sealed class SystemJournal : IDisposable
     private readonly string _path;
     private readonly JournalOptions _options;
     private readonly Lock _lock = new();
-    private readonly Mutex _fileLock;
+    private readonly Mutex? _fileLock;
     private readonly Dictionary<string, IRollbackHandler> _handlers = new(StringComparer.Ordinal);
 
     public SystemJournal(string? path = null, JournalOptions? options = null)
@@ -86,7 +86,15 @@ public sealed class SystemJournal : IDisposable
         _path = Path.GetFullPath(path ?? Path.Combine(AppLog.DataDirectory, "journal.json"));
         _options = options ?? new JournalOptions();
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_path.ToUpperInvariant())), 0, 8);
-        _fileLock = new Mutex(false, $@"Local\SenseBridge.Journal.{hash}");
+        try
+        {
+            _fileLock = new Mutex(false, $@"Local\SenseBridge.Journal.{hash}");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Created by a SenseBridge process with administrator rights: go on without the shared lock.
+            Log.Warning("System journal lock belongs to an elevated process; working without it");
+        }
     }
 
     /// <summary>This process as a journal owner.</summary>
@@ -243,13 +251,16 @@ public sealed class SystemJournal : IDisposable
         return 0;
     }, 0, "dropping recovered entries");
 
-    public void Dispose() => _fileLock.Dispose();
+    public void Dispose() => _fileLock?.Dispose();
 
     /// <summary>
     /// Whether some entry is owned by no running process (left by a crash, or refused by a busy driver); recovered
     /// entries waiting for the user do not count.
     /// </summary>
     public bool HasOrphans => Entries.Any(e => !e.Recovered && !OwnedElsewhere(e) && !IsOwn(e));
+
+    /// <summary>Like <see cref="HasOrphans"/>, for one kind of change.</summary>
+    public bool HasOrphansOf(string kind) => Entries.Any(e => e.Kind == kind && !e.Recovered && !OwnedElsewhere(e) && !IsOwn(e));
 
     private bool IsOwn(JournalEntry entry) => entry.OwnerPid == _options.Owner.Pid && entry.OwnerStartUtc == _options.Owner.StartUtc;
 
@@ -298,18 +309,18 @@ public sealed class SystemJournal : IDisposable
             {
                 try
                 {
-                    owned = _fileLock.WaitOne(TimeSpan.FromSeconds(5));
+                    owned = _fileLock?.WaitOne(TimeSpan.FromSeconds(5)) ?? false;
                 }
                 catch (AbandonedMutexException)
                 {
                     owned = true; // a SenseBridge process died holding it; the file itself is always whole
                 }
-                if (!owned) Log.Warning("System journal lock not free after 5 s; going on without it");
+                if (!owned && _fileLock is not null) Log.Warning("System journal lock not free after 5 s; going on without it");
                 return action();
             }
             finally
             {
-                if (owned) _fileLock.ReleaseMutex();
+                if (owned) _fileLock!.ReleaseMutex();
             }
         }
     }
@@ -331,6 +342,14 @@ public sealed class SystemJournal : IDisposable
     {
         if (!File.Exists(_path))
         {
+            // A replace that stopped halfway (power cut) leaves the new list as .tmp: that one counts.
+            var temp = _path + ".tmp";
+            if (File.Exists(temp) && TryParse(AtomicFile.ReadAllText(temp, _options.BusyWait), out var unfinished) && unfinished.Count > 0)
+            {
+                Log.Warning("System journal: an unfinished write was found and is used");
+                File.Move(temp, _path);
+                return unfinished;
+            }
             // No journal means nothing to undo; an old backup must not bring entries back.
             if (File.Exists(BackupPath)) File.Delete(BackupPath);
             return [];

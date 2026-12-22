@@ -14,6 +14,8 @@ namespace SenseBridge.Host;
 internal sealed class EmulationService(HidHideService hidHide, LightingService output, Action<ControllerSession, IInputSink?> connect,
     Action<ControllerSession, UsbIp.DualSenseDevice?> gameSound) : IDisposable
 {
+    private bool _toldHidHideMissing;
+
     private const int MaxSlots = 8;
     private readonly Lock _lock = new();
     private readonly Dictionary<int, (EmulationSession Session, ControllerSession Controller, int Slot)> _active = [];
@@ -88,9 +90,10 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
             lock (_lock) _active[controller.Id] = (session, controller, slot);
             connect(controller, session);
             if (session.DualSenseDevice is { } device) gameSound(controller, device);
-            // Without HidHide games see both controllers: say so, but emulate anyway (some games only want one pad).
-            Changed?.Invoke(controller.Id, mode, session.Hidden,
-                !session.Hidden && hidHide.State == HidHideState.NotInstalled ? "hidhide-missing" : null);
+            // Without HidHide games see both controllers: say so once a run, but emulate anyway (some games only want one pad).
+            var missing = !session.Hidden && hidHide.State == HidHideState.NotInstalled && !_toldHidHideMissing;
+            if (missing) _toldHidHideMissing = true;
+            Changed?.Invoke(controller.Id, mode, session.Hidden, missing ? "hidhide-missing" : null);
         }
         catch (HidHideBusyException ex)
         {
