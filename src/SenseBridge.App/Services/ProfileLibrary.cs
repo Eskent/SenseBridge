@@ -112,9 +112,16 @@ public sealed class ProfileLibrary
         Changed?.Invoke();
     }
 
+    /// <summary>Imports a profile file. It stays unconfirmed when it presses keys, uses the mouse or switches with games.</summary>
     public string Import(string path)
     {
         var id = Store.Import(path);
+        // Nothing in it acts outside games: there is nothing to confirm.
+        if (Store.TryLoad(id, out var imported) && ProfileSafety.Actions(imported).Count == 0)
+        {
+            imported.Unconfirmed = false;
+            Store.Save(id, imported);
+        }
         Reload();
         _host.ReloadProfiles();
         Changed?.Invoke();

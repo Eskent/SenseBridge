@@ -393,7 +393,8 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
 
     private void Load()
     {
-        var profiles = _store.LoadAll().ToList();
+        // An imported profile runs without keys, mouse, macros and games until the user confirms it in the window.
+        var profiles = _store.LoadAll().Select(p => (p.Id, ProfileSafety.Restrict(p.Profile))).ToList();
         if (!profiles.Any(p => p.Id == Profile.DefaultId)) profiles.Insert(0, (Profile.DefaultId, new Profile()));
         var state = _store.LoadState();
         lock (_lock)

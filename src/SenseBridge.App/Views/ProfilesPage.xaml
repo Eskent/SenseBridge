@@ -164,6 +164,45 @@
                                 Command="{Binding UseCommand}" IsEnabled="{Binding CanUse}" />
                     </Grid>
 
+                    <!-- An imported profile: what it would do outside games, and the way to turn that on -->
+                    <Border Style="{StaticResource Notice}" BorderBrush="{StaticResource Brush.Status.Warning.Stroke}" Margin="0,4,0,12"
+                            Visibility="{Binding IsUnconfirmed, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.Name="{l:T Profiles.Unconfirmed.Title}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Symbol="ShieldError24" FontSize="20" Foreground="{StaticResource Brush.Status.Warning}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{l:T Profiles.Unconfirmed.Title}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Profiles.Unconfirmed.Text}" Style="{StaticResource Text.Caption}" Margin="0,2,0,8" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding UnconfirmedActions}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:ProfileActionItem}">
+                                            <Grid Margin="0,2,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="20" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:SymbolIcon Symbol="Warning16" FontSize="14" Foreground="{StaticResource Brush.Status.Danger}" VerticalAlignment="Top"
+                                                               Margin="0,2,0,0" Visibility="{Binding Dangerous, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock x:Name="Line" Grid.Column="1" Text="{Binding Text}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Dangerous}" Value="True">
+                                                    <Setter TargetName="Line" Property="Foreground" Value="{StaticResource Brush.Status.Danger}" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="{l:T Profiles.Unconfirmed.Confirm}" Style="{StaticResource Button.Primary}" Command="{Binding ConfirmCommand}"
+                                        HorizontalAlignment="Left" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
                     <Grid Margin="0,4,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

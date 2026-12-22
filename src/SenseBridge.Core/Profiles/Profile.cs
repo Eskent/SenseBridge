@@ -61,6 +61,13 @@ public sealed record Profile
     /// <summary>Sequences a control can play (<see cref="MapAction.Macro"/>).</summary>
     public List<Macro> Macros { get; set; } = [];
 
+    /// <summary>
+    /// Imported and not yet confirmed by the user: keys, mouse, macros and switching with games stay off
+    /// (<see cref="ProfileSafety.Restrict"/>). Import always sets it, whatever the file says; only the window clears it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unconfirmed { get; set; }
+
     /// <summary>A deep copy (records copy lists and dictionaries by reference).</summary>
     public Profile Copy() => ProfileJson.Parse(ProfileJson.Write(this));
 }

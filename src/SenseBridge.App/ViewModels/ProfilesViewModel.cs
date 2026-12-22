@@ -44,8 +44,9 @@ public sealed partial class ProfileCard : LocalizedObject
 
     [ObservableProperty] private bool _isSelected;
 
-    /// <summary>"Running for game.exe" or "Chosen", or null.</summary>
-    public string? Badge => IsRunning && Game is not null && !IsChosen ? Loc.F("Profiles.RunningFor", Game)
+    /// <summary>"Not confirmed", "Running for game.exe" or "Chosen", or null.</summary>
+    public string? Badge => Info.Profile.Unconfirmed ? Loc.T("Profiles.Unconfirmed.Badge")
+        : IsRunning && Game is not null && !IsChosen ? Loc.F("Profiles.RunningFor", Game)
         : IsChosen ? Loc.T("Profiles.Chosen") : null;
 
     /// <summary>How games see the controller · changes · games.</summary>
@@ -157,6 +158,14 @@ public sealed partial class ProfilesViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<InstalledGameItem> _installed = [];
 
     public bool HasSelection => Selected is not null;
+
+    /// <summary>The selected profile was imported and its keys, mouse, macros and games are still off.</summary>
+    public bool IsUnconfirmed => Selected is { Info.Profile.Unconfirmed: true };
+
+    /// <summary>What the selected imported profile would do once confirmed, dangerous first.</summary>
+    public IReadOnlyList<ProfileActionItem> UnconfirmedActions => Selected is { Info.Profile.Unconfirmed: true } card
+        ? [.. ProfileSafety.Actions(card.Info.Profile).Select(ProfileActionItem.From)]
+        : [];
     public bool CanDelete => Selected is { IsDefault: false };
     public bool CanUse => Selected is { IsChosen: false };
     public bool NoMatches => Cards.Count == 0;
@@ -175,7 +184,8 @@ public sealed partial class ProfilesViewModel : ObservableObject
         ConfirmDelete = false;
         if (_saveText.IsEnabled) SaveText();
         LoadEditor();
-        foreach (var name in (string[])[nameof(HasSelection), nameof(CanDelete), nameof(CanUse)]) OnPropertyChanged(name);
+        foreach (var name in (string[])[nameof(HasSelection), nameof(CanDelete), nameof(CanUse), nameof(IsUnconfirmed), nameof(UnconfirmedActions)])
+            OnPropertyChanged(name);
     }
 
     /// <summary>Cards from the files, sorted by last use; keeps the selection.</summary>
@@ -201,6 +211,8 @@ public sealed partial class ProfilesViewModel : ObservableObject
         OnPropertyChanged(nameof(CanUse));
         OnPropertyChanged(nameof(CanDelete));
         OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(IsUnconfirmed));
+        OnPropertyChanged(nameof(UnconfirmedActions));
     }
 
     private static bool Matches(ProfileCard c, string query) =>
@@ -376,10 +388,18 @@ public sealed partial class ProfilesViewModel : ObservableObject
         {
             Select(_profiles.Import(path));
         }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.Text.Json.JsonException or System.IO.InvalidDataException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
+            // Whatever the file holds, the window only says that it could not be imported.
             Shell.ShowToast(Loc.F("Profiles.ImportFailed", ex.Message), null);
         }
+    }
+
+    /// <summary>The user looked at what the imported profile does and turns it all on.</summary>
+    [RelayCommand]
+    private void Confirm()
+    {
+        if (Selected is { Info.Profile.Unconfirmed: true } card) _profiles.Edit(card.Id, p => p.Unconfirmed = false);
     }
 
     private void Select(string id)
@@ -435,5 +455,25 @@ public sealed partial class ProfilesViewModel : ObservableObject
             .Select(g => new InstalledGameItem(g, _profiles.All.FirstOrDefault(p => p.Profile.Games.Any(e =>
                 string.Equals(System.IO.Path.TrimEndingDirectorySeparator(e), System.IO.Path.TrimEndingDirectorySeparator(g.Folder), StringComparison.OrdinalIgnoreCase)))?.Name))];
         OnPropertyChanged(nameof(NoInstalled));
+    }
+}
+
+/// <summary>One line of the list an imported profile shows before it is confirmed.</summary>
+public sealed record ProfileActionItem(string Text, bool Dangerous)
+{
+    public static ProfileActionItem From(ProfileAction a)
+    {
+        var control = a.Control.StartsWith("Touchpad.", StringComparison.Ordinal)
+            ? Loc.T("Control.TouchZone." + a.Control["Touchpad.".Length..])
+            : Loc.T("Control." + a.Control);
+        var text = a.Kind switch
+        {
+            ProfileActionKind.Keys => Loc.F("Profiles.Action.Keys", control, a.Detail),
+            ProfileActionKind.Mouse => Loc.F("Profiles.Action.Mouse", control, Loc.T("Mapping.Mouse." + a.Detail)),
+            ProfileActionKind.Macro => Loc.F("Profiles.Action.Macro", control, a.Detail),
+            ProfileActionKind.Cursor => Loc.F("Profiles.Action.Cursor", control),
+            _ => Loc.F("Profiles.Action.Game", a.Control),
+        };
+        return new ProfileActionItem(a.Dangerous ? text + " — " + Loc.T("Profiles.Action.Risky") : text, a.Dangerous);
     }
 }

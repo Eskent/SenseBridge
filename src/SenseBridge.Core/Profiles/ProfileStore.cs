@@ -242,11 +242,29 @@ public sealed class ProfileStore
         }
     }
 
-    /// <summary>Reads a profile file from anywhere and saves it under a new id. Returns the id.</summary>
+    /// <summary>
+    /// Reads a profile file from anywhere (at most <see cref="ProfileSafety.MaxImportBytes"/>) and saves it under a new
+    /// id, unconfirmed (<see cref="Profile.Unconfirmed"/>). Returns the id. Fails only with <see cref="InvalidDataException"/>,
+    /// <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/>.
+    /// </summary>
     public string Import(string path)
     {
-        var profile = ProfileJson.Parse(File.ReadAllText(path));
+        string text;
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (file.Length > ProfileSafety.MaxImportBytes)
+                throw new InvalidDataException($"A profile file is at most {ProfileSafety.MaxImportBytes >> 20} MB.");
+            using var reader = new StreamReader(file);
+            text = reader.ReadToEnd();
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+        {
+            throw new InvalidDataException(ex.Message, ex);
+        }
+        var profile = ProfileJson.Parse(text);
         if (string.IsNullOrWhiteSpace(profile.Name)) profile.Name = Path.GetFileNameWithoutExtension(path);
+        profile.Unconfirmed = true;
         var id = NewId();
         Save(id, profile);
         return id;

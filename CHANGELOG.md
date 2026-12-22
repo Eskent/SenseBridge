@@ -72,6 +72,9 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ### Security
 
+- **An imported profile does nothing outside games until you confirm it.** Its keys, mouse, macros and switching on
+  with a game stay off; the Profiles page lists what it would do, risky combinations (the Windows key, Alt + F4, a
+  macro that types a command) first and in red, and Turn them on enables them. Profile files over 1 MB are refused.
 - SenseBridge's window and command line talk only to its own background part, and it answers only them. A program that
   takes SenseBridge's connection name is refused, and the tray icon says so. So is a sandboxed (low integrity)
   program, even one named like SenseBridge.

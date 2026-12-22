@@ -1615,6 +1615,24 @@ The crash report could not be saved.</value>
   <data name="Onboarding.YouReAllSet" xml:space="preserve">
     <value>You're all set</value>
   </data>
+  <data name="Profiles.Action.Cursor" xml:space="preserve">
+    <value>{0} moves the pointer</value>
+  </data>
+  <data name="Profiles.Action.Game" xml:space="preserve">
+    <value>Turns on by itself with {0}</value>
+  </data>
+  <data name="Profiles.Action.Keys" xml:space="preserve">
+    <value>{0}: presses {1}</value>
+  </data>
+  <data name="Profiles.Action.Macro" xml:space="preserve">
+    <value>{0}: plays the macro “{1}”</value>
+  </data>
+  <data name="Profiles.Action.Mouse" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Profiles.Action.Risky" xml:space="preserve">
+    <value>can open Windows menus or run a command</value>
+  </data>
   <data name="Profiles.AddExe" xml:space="preserve">
     <value>Add a game's exe…</value>
   </data>
@@ -1755,6 +1773,18 @@ The crash report could not be saved.</value>
   </data>
   <data name="Profiles.TagsHint" xml:space="preserve">
     <value>Separated by commas</value>
+  </data>
+  <data name="Profiles.Unconfirmed.Badge" xml:space="preserve">
+    <value>Not confirmed</value>
+  </data>
+  <data name="Profiles.Unconfirmed.Confirm" xml:space="preserve">
+    <value>Turn them on</value>
+  </data>
+  <data name="Profiles.Unconfirmed.Text" xml:space="preserve">
+    <value>Keys, mouse, macros and switching on with a game stay off until you turn them on. Check what this profile would do:</value>
+  </data>
+  <data name="Profiles.Unconfirmed.Title" xml:space="preserve">
+    <value>Imported profile: some actions are off</value>
   </data>
   <data name="Profiles.UsedOn" xml:space="preserve">
     <value>Used on {0}</value>

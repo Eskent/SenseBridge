@@ -120,6 +120,107 @@ public sealed class ProfileTests : IDisposable
         Assert.Equal(EmulationMode.DualShock4, imported.Emulation);
     }
 
+    /// <summary>A shared profile of the kind that could hurt: Win + R, a command typed by a macro, and a game to start it.</summary>
+    private static Profile Shared() => new()
+    {
+        Name = "Shared",
+        Games = ["game.exe"],
+        Buttons =
+        {
+            ["Cross"] = new ButtonMapping { Action = MapAction.Gamepad, Button = "Circle" },
+            ["Triangle"] = new ButtonMapping { Action = MapAction.Keys, Keys = ["Win", "R"] },
+            ["Square"] = new ButtonMapping { Action = MapAction.Keys, Keys = ["LeftCtrl", "C"] },
+            ["L1"] = new ButtonMapping { Action = MapAction.Mouse, Mouse = MouseAction.Left },
+            ["R1"] = new ButtonMapping { Action = MapAction.Macro, Macro = "m1" },
+        },
+        Macros =
+        {
+            new Macro
+            {
+                Id = "m1",
+                Name = "Run",
+                Steps = [.. "cmd".Select(c => new MacroStep { Kind = MacroStepKind.KeyDown, Key = c.ToString().ToUpperInvariant() }),
+                    new MacroStep { Kind = MacroStepKind.KeyDown, Key = "Enter" }],
+            },
+        },
+        RightStick = new StickMapping { Output = StickOutput.Mouse },
+        Gyro = new GyroMapping { Output = GyroOutput.Mouse },
+    };
+
+    [Fact]
+    public void AnImportedProfileIsUnconfirmedWhateverItsFileSays()
+    {
+        var store = Store();
+        var json = JsonNode.Parse(ProfileJson.Write(Shared()))!.AsObject();
+        json["unconfirmed"] = false; // a file cannot vouch for itself
+        var file = Path.Combine(_dir, "shared.json");
+        File.WriteAllText(file, json.ToJsonString());
+
+        Assert.True(store.TryLoad(store.Import(file), out var imported));
+        Assert.True(imported.Unconfirmed);
+        Assert.Equal(5, imported.Buttons.Count); // kept as it is, for the user to look at
+    }
+
+    [Fact]
+    public void AnUnconfirmedProfileRunsWithoutKeysMouseMacrosAndGames()
+    {
+        var safe = ProfileSafety.Restrict(Shared() with { Unconfirmed = true });
+        Assert.Empty(safe.Games);
+        Assert.Empty(safe.Macros);
+        Assert.Equal(["Cross"], safe.Buttons.Keys); // a gamepad button stays
+        Assert.Equal(StickOutput.Default, safe.RightStick.Output);
+        Assert.Equal(GyroOutput.Off, safe.Gyro.Output);
+
+        var confirmed = Shared();
+        Assert.Same(confirmed, ProfileSafety.Restrict(confirmed));
+    }
+
+    [Fact]
+    public void TheActionsListShowsTheDangerousOnesFirst()
+    {
+        var actions = ProfileSafety.Actions(Shared());
+        Assert.Equal(7, actions.Count); // 4 controls, 2 pointers, 1 game; the gamepad button is no concern
+        Assert.Equal(["R1", "Triangle"], actions.Where(a => a.Dangerous).Select(a => a.Control).Order(StringComparer.Ordinal));
+        Assert.True(actions[0].Dangerous && actions[1].Dangerous);
+        Assert.Equal("Win + R", actions.Single(a => a.Control == "Triangle").Detail);
+        Assert.Contains(actions, a => a is { Kind: ProfileActionKind.Game, Control: "game.exe" });
+
+        Assert.True(ProfileSafety.DangerousKeys(["LeftAlt", "F4"]));
+        Assert.True(ProfileSafety.DangerousKeys(["Ctrl", "Shift", "Escape"]));
+        Assert.False(ProfileSafety.DangerousKeys(["LeftCtrl", "Escape"]));
+    }
+
+    [Fact]
+    public void ImportReadsAtMostOneMegabyte()
+    {
+        var file = Path.Combine(_dir, "huge.json");
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(file, "{\"name\":\"" + new string('x', (int)ProfileSafety.MaxImportBytes) + "\"}");
+        Assert.Throws<InvalidDataException>(() => Store().Import(file));
+    }
+
+    [Fact]
+    public void ParsingAnyTextFailsOnlyWithInvalidData()
+    {
+        var seed = ProfileJson.Write(Shared());
+        var random = new Random(20261223);
+        for (var i = 0; i < 3000; i++)
+        {
+            var chars = seed.ToCharArray();
+            for (var n = random.Next(1, 6); n > 0; n--) chars[random.Next(chars.Length)] = "{}[]\":,0-9a\\ nul"[random.Next(16)];
+            var text = random.Next(10) == 0 ? new string(chars, 0, random.Next(chars.Length)) : new string(chars);
+            try
+            {
+                var profile = ProfileJson.Parse(text);
+                _ = ProfileSafety.Actions(profile);
+                _ = ProfileSafety.Restrict(profile with { Unconfirmed = true });
+            }
+            catch (InvalidDataException)
+            {
+            }
+        }
+    }
+
     [Theory]
     [InlineData("default", true)]
     [InlineData("p-1a2b3c4d", true)]
