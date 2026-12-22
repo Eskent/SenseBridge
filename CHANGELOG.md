@@ -32,6 +32,9 @@ All notable changes to SenseBridge are documented here. The format follows
 - **If SenseBridge's background part stops** (a crash or "End task" in Task Manager), its changes are undone within
   seconds: by itself after a crash, or by a small helper that runs only while there is something to undo. The window
   stays open, says what happened and starts it again.
+- If HidHide's settings app is open while SenseBridge exits or stops, the helper keeps trying and shows the controller
+  to games as soon as the settings app closes.
+- After sleep, SenseBridge no longer sends a burst of thousands of updates to the window.
 - **Starting a new version while an older one runs in the tray** (or a copy unpacked into another folder): the new
   window asks the old SenseBridge to close, which undoes its changes first, and starts its own. If it does not close,
   a message says how to close it; two never run at once.
