@@ -526,6 +526,9 @@ The crash report could not be saved.</value>
   <data name="Haptics.SpeakerVolume" xml:space="preserve">
     <value>Speaker volume</value>
   </data>
+  <data name="Haptics.Spectrum" xml:space="preserve">
+    <value>What the actuators play, Hz</value>
+  </data>
   <data name="Haptics.Status.Bluetooth" xml:space="preserve">
     <value>Over Bluetooth this comes in a later version. Connect a USB cable.</value>
   </data>

@@ -76,6 +76,37 @@
                         </Grid>
                         <TextBlock Text="{Binding LatencyText}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0" />
 
+                        <!-- Live spectrum of what the actuators play -->
+                        <TextBlock Text="{l:T Haptics.Spectrum}" Style="{StaticResource Text.Caption}" Margin="0,16,0,6" />
+                        <Border Height="72" CornerRadius="8" Background="{StaticResource Brush.Stroke.Subtle}" Padding="8,8,8,6"
+                                AutomationProperties.Name="{l:T Haptics.Spectrum}">
+                            <ItemsControl ItemsSource="{Binding Spectrum}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" Columns="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:SpectrumBar}">
+                                        <Border Margin="3,0" VerticalAlignment="Bottom" CornerRadius="2" Background="{DynamicResource Brush.Accent}"
+                                                Height="{Binding Level, Converter={StaticResource FractionToWidth}, ConverterParameter=58}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Spectrum}" Focusable="False" Margin="8,4,8,0" IsTabStop="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" Columns="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:SpectrumBar}">
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
                         <!-- The band the filters keep -->
                         <TextBlock Text="{l:T Haptics.Band}" Style="{StaticResource Text.Caption}" Margin="0,20,0,6" />
                         <Border Height="96" CornerRadius="8" Background="{StaticResource Brush.Stroke.Subtle}" Padding="8"

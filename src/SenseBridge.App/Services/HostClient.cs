@@ -40,6 +40,9 @@ public sealed class RemoteController(int id, ControllerKind kind, Transport tran
     /// <summary>The latest levels and latency while haptics are open, whether sound drives the actuators, and when they came (Environment.TickCount64).</summary>
     public (double Left, double Right, double LatencyMs, long Underruns, bool Sounding, long At) HapticsLevels { get; internal set; }
 
+    /// <summary>The actuators' spectrum with the latest levels: 8 bands, 0–1 (written on the pipe thread).</summary>
+    public double[] HapticsSpectrum { get; } = new double[8];
+
     public ControllerState GetState() => _state.Read();
 
     public OutputState GetOutput() => _output.Read();
@@ -329,7 +332,9 @@ public sealed class HostClient : IDisposable
                 {
                     var d = Get(r.I32());
                     var levels = (r.F64(), r.F64(), r.F64(), r.I64(), r.Bool(), Environment.TickCount64);
-                    if (d is not null) d.HapticsLevels = levels;
+                    if (d is null) break;
+                    for (var b = 0; b < d.HapticsSpectrum.Length; b++) d.HapticsSpectrum[b] = r.F64();
+                    d.HapticsLevels = levels;
                     break;
                 }
             case MessageType.Activate:

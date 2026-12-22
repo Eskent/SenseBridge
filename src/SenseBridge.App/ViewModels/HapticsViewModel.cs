@@ -38,6 +38,14 @@ public sealed class SoundDeviceOption(AudioEndpoint endpoint) : LocalizedObject
     public string Name => Loc.F(endpoint.Flow == AudioFlow.Render ? "Haptics.Device.Plays" : "Haptics.Device.Hears", endpoint.Name);
 }
 
+/// <summary>One band of the live spectrum: its height (0–1) and its frequency label.</summary>
+public sealed partial class SpectrumBar(string label) : ObservableObject
+{
+    public string Label { get; } = label;
+
+    [ObservableProperty] private double _level;
+}
+
 /// <summary>Where the controller's sound plays.</summary>
 public sealed class SoundOutputOption(SoundOutput output) : LocalizedObject
 {
@@ -208,6 +216,10 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
     /// <summary>The band kept, drawn over 10 Hz–2 kHz (log) on a 300 × 80 canvas.</summary>
     public PointCollection Response { get; } = [];
 
+    /// <summary>What the actuators play, band by band (25 Hz – 630 Hz), falling smoothly between updates.</summary>
+    public IReadOnlyList<SpectrumBar> Spectrum { get; } =
+        [.. HapticsPlayer.SpectrumFrequencies.Select(hz => new SpectrumBar(hz.ToString("0", CultureInfo.InvariantCulture)))];
+
     public string ProfileText => Loc.F("Haptics.ForProfile", ProfileName);
 
     partial void OnProfileNameChanged(string value) => OnPropertyChanged(nameof(ProfileText));
@@ -328,6 +340,13 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
             UpdateStatus();
         }
         LeftLevel = Math.Max(left, LeftLevel * 0.85);
+        var fresh = session is RemoteController { HapticsStatus: null } live && Environment.TickCount64 - live.HapticsLevels.At < 400;
+        for (var b = 0; b < Spectrum.Count; b++)
+        {
+            // A band's peak shown on a gentle curve, so quiet detail still shows.
+            var level = fresh ? Math.Sqrt(Math.Clamp(((RemoteController)session!).HapticsSpectrum[b] * 1.6, 0, 1)) : 0;
+            Spectrum[b].Level = Math.Max(level, Spectrum[b].Level * 0.85);
+        }
         RightLevel = Math.Max(right, RightLevel * 0.85);
     }
 

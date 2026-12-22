@@ -526,6 +526,9 @@
   <data name="Haptics.SpeakerVolume" xml:space="preserve">
     <value>Гучність динаміка</value>
   </data>
+  <data name="Haptics.Spectrum" xml:space="preserve">
+    <value>Що грають актуатори, Гц</value>
+  </data>
   <data name="Haptics.Status.Bluetooth" xml:space="preserve">
     <value>Через Bluetooth це з’явиться в наступній версії. Під’єднайте USB-кабель.</value>
   </data>
