@@ -17,6 +17,21 @@ public sealed class SafeFilesTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Theory]
+    [InlineData(@"C:\Users\Public\SenseBridge-diagnostics.zip", true)]
+    [InlineData(@"D:\a.ZIP", true)]
+    [InlineData(@"\\server\share\a.zip", false)]
+    [InlineData(@"\\?\C:\a.zip", false)]
+    [InlineData(@"\\.\PhysicalDrive0", false)]
+    [InlineData(@"//server/share/a.zip", false)]
+    [InlineData("a.zip", false)]
+    [InlineData(@"C:a.zip", false)]
+    [InlineData(@"C:\a.exe", false)]
+    [InlineData("C:\\a\0.zip", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void OnlyFullLocalPathsWithTheRightExtension(string? path, bool ok) => Assert.Equal(ok, LocalFile.Is(path, ".zip"));
+
     /// <summary>Holds a file open with no sharing, like an antivirus scan or a sync client, for <paramref name="ms"/>.</summary>
     private static Task Hold(string path, int ms)
     {

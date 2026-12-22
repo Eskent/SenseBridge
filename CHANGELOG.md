@@ -78,6 +78,8 @@ All notable changes to SenseBridge are documented here. The format follows
 - Broken audio packets or a driver that stops reading end only the virtual controller's connection: they can no longer
   stop SenseBridge, freeze the controller's input or hold up exit.
 - The virtual DualSense passes on only the feature reports games read (calibration, pairing, firmware).
+- A haptics file is opened only if it is a .wav on this PC, up to 64 MB and 8 channels; a broken or odd file shows a
+  message instead of stopping SenseBridge. Diagnostics are saved only as a .zip on this PC, and a failed save says so.
 
 ## [0.1.0-preview.3] - 2026-12-22
 

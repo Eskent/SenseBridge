@@ -468,10 +468,25 @@ internal sealed class HostService : IDisposable
                 break;
             case MessageType.SaveDiagnostics:
                 {
-                    var path = r.Str()!;
+                    var path = r.Str();
                     var extra = r.Str();
-                    DiagnosticsBundle.Create(path, new DiagnosticsInput(_manager.Sessions, _settings.FilePath, extra + "\n" + PerfText(), "host"));
-                    SendNotice(NoticeKind.Saved, "diagnostics", null, path);
+                    // The window picks the file; the host writes only a .zip on this PC, never a share or a device.
+                    if (!LocalFile.Is(path, ".zip") || !Directory.Exists(Path.GetDirectoryName(path)))
+                    {
+                        Log.Warning("Diagnostics not saved: {Path} is not a .zip in a folder on this PC", path);
+                        SendNotice(NoticeKind.Error, "diagnostics", null, null);
+                        break;
+                    }
+                    try
+                    {
+                        DiagnosticsBundle.Create(path!, new DiagnosticsInput(_manager.Sessions, _settings.FilePath, extra + "\n" + PerfText(), "host"));
+                        SendNotice(NoticeKind.Saved, "diagnostics", null, path);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        Log.Warning(ex, "Diagnostics could not be saved");
+                        SendNotice(NoticeKind.Error, "diagnostics", null, null);
+                    }
                     break;
                 }
             case MessageType.RefreshBluetooth:

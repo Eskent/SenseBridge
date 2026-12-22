@@ -1510,6 +1510,12 @@
   <data name="Notice.CloseOtherApps" xml:space="preserve">
     <value>{0}. Закрийте інші програми для контролерів (Steam із підтримкою PlayStation, DS4Windows, DSX) і під’єднайте контролер знову.</value>
   </data>
+  <data name="Notice.DiagnosticsFailed" xml:space="preserve">
+    <value>Діагностику не вдалося зберегти</value>
+  </data>
+  <data name="Notice.DiagnosticsFailedText" xml:space="preserve">
+    <value>Виберіть папку на цьому ПК і спробуйте ще раз.</value>
+  </data>
   <data name="Notice.DiagnosticsSaved" xml:space="preserve">
     <value>Діагностику збережено. Особисті дані приховано; нічого не надіслано.</value>
   </data>

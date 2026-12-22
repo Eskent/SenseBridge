@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using SenseBridge.Settings;
 
 namespace SenseBridge.Audio;
 
@@ -11,7 +12,10 @@ public sealed record WavSound(float[] Samples, int Channels, int SampleRate)
 /// <summary>A WAV file that cannot be played: not WAV, a format we do not read, or too long.</summary>
 public sealed class WavFormatException(string code, string message) : Exception(message)
 {
-    /// <summary><c>format</c> (not WAV or an unsupported encoding) or <c>long</c> (over <see cref="WavFile.MaxSeconds"/>).</summary>
+    /// <summary>
+    /// <c>format</c> (not WAV, an unsupported encoding, over <see cref="WavFile.MaxChannels"/>), <c>long</c> (over
+    /// <see cref="WavFile.MaxSeconds"/> or <see cref="WavFile.MaxFileBytes"/>) or <c>unreadable</c> (not a .wav on this PC).
+    /// </summary>
     public string Code { get; } = code;
 }
 
@@ -22,9 +26,23 @@ public sealed class WavFormatException(string code, string message) : Exception(
 public static class WavFile
 {
     public const int MaxSeconds = 120;
+    public const int MaxChannels = 8;
+
+    /// <summary>Larger files are refused before they are read: two minutes of DualSense haptics (4 × 48 kHz × 16 bit) is 46 MB.</summary>
+    public const long MaxFileBytes = 64L * 1024 * 1024;
+
     private const ushort Pcm = 1, Float = 3, Extensible = 0xFFFE;
 
-    public static WavSound Read(string path) => Read(File.ReadAllBytes(path));
+    /// <summary>Reads a .wav file on this PC; anything else is refused unread (<see cref="LocalFile"/>).</summary>
+    public static WavSound Read(string path)
+    {
+        if (!LocalFile.Is(path, ".wav")) throw new WavFormatException("unreadable", "Only .wav files on this PC can be played.");
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (file.Length > MaxFileBytes) throw new WavFormatException("long", $"Files up to {MaxFileBytes >> 20} MB can be played.");
+        var bytes = new byte[file.Length];
+        file.ReadExactly(bytes);
+        return Read(bytes);
+    }
 
     public static WavSound Read(ReadOnlySpan<byte> file)
     {
@@ -55,7 +73,7 @@ public static class WavFile
             at += 8 + size + (size & 1);
         }
         var supported = tag == Pcm && bits is 8 or 16 or 24 or 32 || tag == Float && bits == 32;
-        if (!supported || channels == 0 || rate is < 1000 or > 384_000)
+        if (!supported || channels is 0 or > MaxChannels || rate is < 1000 or > 384_000)
             throw new WavFormatException("format", "Only PCM (8–32-bit) and 32-bit float WAV files can be played.");
         var bytes = bits / 8;
         var frames = data.Length / (bytes * channels);

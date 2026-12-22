@@ -159,8 +159,9 @@ internal sealed class HapticsService : IDisposable
             FileFailed?.Invoke(controllerId, ex.Code);
             return;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
+            // Runs on the thread pool: whatever the file does, it must not end the host.
             Log.Warning(ex, "Haptics file could not be read");
             FileFailed?.Invoke(controllerId, "unreadable");
             return;

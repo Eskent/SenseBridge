@@ -446,6 +446,36 @@ public class HapticsTests
         Assert.Equal("long", Assert.Throws<WavFormatException>(() => WavFile.Read(Wav(1, 1, 1000, 16, long_))).Code);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("a\0b.wav")]
+    [InlineData("relative.wav")]
+    [InlineData(@"\\server\share\sound.wav")]
+    [InlineData(@"\\?\C:\sound.wav")]
+    [InlineData(@"C:\Windows\win.ini")]
+    public void OnlyLocalWavFilesAreOpened(string path) =>
+        Assert.Equal("unreadable", Assert.Throws<WavFormatException>(() => WavFile.Read(path)).Code);
+
+    [Fact]
+    public void HugeFilesAndManyChannelsAreRefusedBeforeReading()
+    {
+        Assert.Equal("format", Assert.Throws<WavFormatException>(() => WavFile.Read(Wav(1, 9, 48_000, 16, new byte[18]))).Code);
+        var path = Path.Combine(Path.GetTempPath(), $"sb-huge-{Guid.NewGuid():N}.wav");
+        try
+        {
+            using (var f = File.Create(path))
+            {
+                f.Write(Wav(1, 4, 48_000, 16, []));
+                f.SetLength(WavFile.MaxFileBytes + 1);
+            }
+            Assert.Equal("long", Assert.Throws<WavFormatException>(() => WavFile.Read(path)).Code);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void AFilePlaysOnTheActuatorsAndEnds()
     {

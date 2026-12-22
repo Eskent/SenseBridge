@@ -457,6 +457,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 ShowToast(Loc.T("Notice.DiagnosticsSaved"), path);
                 IsCrashBannerOpen = false;
                 break;
+            case (NoticeKind.Error, "diagnostics"):
+                ShowError(Loc.T("Notice.DiagnosticsFailed"), Loc.T("Notice.DiagnosticsFailedText"));
+                break;
             case (NoticeKind.Info, "panic-restore"):
                 ShowToast(Loc.T("Notice.PanicRestored"), null);
                 break;
