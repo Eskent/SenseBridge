@@ -86,10 +86,11 @@ public sealed class VirtualDeviceTests
     {
         Assert.Null(UsbIpWin2.Layout(new Version(0, 9, 7, 8)));     // refused: corrupts kernel memory
         Assert.Null(UsbIpWin2.Layout(new Version(0, 9, 9, 0)));     // unknown: never guessed
-        var layout = UsbIpWin2.Layout(new Version(0, 9, 8, 2))!.Value;
+        Assert.Null(UsbIpWin2.Layout(new Version(0, 9, 8, 2)));     // not released yet: waits for a check on hardware
+        var layout = UsbIpWin2.Layout(new Version(0, 9, 8, 1))!.Value;
         var req = UsbIpWin2.PluginRequest(layout, "1-2", 51234);
-        Assert.Equal(1120, req.Length);
-        Assert.Equal(1120u, BinaryPrimitives.ReadUInt32LittleEndian(req));
+        Assert.Equal(1124, req.Length);
+        Assert.Equal(1124u, BinaryPrimitives.ReadUInt32LittleEndian(req));
         Assert.Equal("1-2", UsbIpWire.ReadString(req.AsSpan(12, 32)));
         Assert.Equal("51234", UsbIpWire.ReadString(req.AsSpan(44, 32)));
         Assert.Equal("127.0.0.1", UsbIpWire.ReadString(req.AsSpan(76, 1025)));

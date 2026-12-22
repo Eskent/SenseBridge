@@ -35,8 +35,10 @@ public static class UsbIpWin2
     /// <c>vhci::ioctl::plugin_hardware</c> by release: total size (the driver rejects any other before it connects)
     /// and where <c>busid[32]</c> starts; <c>service[32]</c> and <c>host[1025]</c> follow it. 0.9.7.x: size, port,
     /// strings (1100; 0.9.7.8 adds serial[16]). 0.9.8.0 adds <c>wsk_events</c> (1120). 0.9.8.1 inserts
-    /// <c>location_hash</c> after <c>port</c> (1124, as DSZ records). 0.9.8.2: size, port, location_hash, strings,
-    /// serial[16], wsk_events → 1118, padded to 1120 (computed from that release's vhci.h).
+    /// <c>location_hash</c> after <c>port</c> (1124, as DSZ records). A release goes into this table only once it is
+    /// published and checked on hardware: any other is refused before anything is sent (UnknownRelease). The next one
+    /// changes the layout again (vhci.h on master: 1118, padded to 1120), and its Security Note may bring new limits
+    /// (RISKS.md #13).
     /// </summary>
     internal static (int Size, int BusId)? Layout(Version v) => (v.Major, v.Minor, v.Build, v.Revision) switch
     {
@@ -44,7 +46,6 @@ public static class UsbIpWin2
         (0, 9, 7, _) => (1100, 8),
         (0, 9, 8, 0) => (1120, 8),
         (0, 9, 8, 1) => (1124, 12),
-        (0, 9, 8, 2) => (1120, 12),
         _ => null,
     };
 

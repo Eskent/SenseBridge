@@ -9,6 +9,7 @@ using Serilog;
 // One per Windows user; a second start just exits (the window connects to the running one).
 // The same exe runs the guard that undoes the host's changes if it dies (see Guard).
 if (args.Length > 0 && args[0] is "--guard" or "--guard-launch") return SenseBridge.Host.Guard.Run(args);
+if (args.Length > 0 && args[0] == "--panic-restore") return SenseBridge.Host.PanicRestoreCommand.Run();
 // The demo is an instance of its own (names, folders): decided before anything reads AppPaths.
 if (args.Contains("--demo")) Environment.SetEnvironmentVariable(SenseBridge.AppPaths.DemoVariable, "1");
 

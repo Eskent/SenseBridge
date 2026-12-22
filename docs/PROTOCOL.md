@@ -352,8 +352,9 @@ Headset: stereo Opus sub-packet `0x16`. Details in Phase 3.
   `PLUGOUT_HARDWARE` = function `0x801` (request: size u32 = 8, port i32).
 - Request `plugin_hardware` by release (the size is checked first; the answer's port is at offset 4):
   0.9.7.0–0.9.7.7 1100 bytes, bus id @8 · 0.9.7.8 refused (corrupts kernel memory, per its author [DSZ]) ·
-  0.9.8.0 1120, @8 · **0.9.8.1 1124, @12** ✅ [LAB] · 0.9.8.2 1120, @12 ⚠ (computed from `vhci.h`: size, port,
-  location_hash, busid[32], service[32], host[1025], serial[16], bool → 1118, aligned to 1120).
+  0.9.8.0 1120, @8 · **0.9.8.1 1124, @12** ✅ [LAB]. The next release (`vhci.h` on master: size, port,
+  location_hash, busid[32], service[32], host[1025], serial[16], bool → 1118, aligned to 1120, @12 ⚠) is not in the
+  table until it is published and checked on hardware.
   `service` = the server's port as text, `host` = `127.0.0.1`. Unknown releases are refused, never guessed: two
   layouts share 1120 bytes with different offsets.
 - The driver waits for the import reply without a timeout and takes no other attach meanwhile [DSZ]: a second import

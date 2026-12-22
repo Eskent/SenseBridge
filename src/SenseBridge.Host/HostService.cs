@@ -420,7 +420,9 @@ internal sealed class HostService : IDisposable
             using var process = Process.GetProcessById(pid);
             var name = process.ProcessName;
             var integrity = Elevation.IntegrityOf(pid);
-            if ((name.Equals("SenseBridge.App", StringComparison.OrdinalIgnoreCase) || name.Equals("sensebridge", StringComparison.OrdinalIgnoreCase))
+            // The window, the command line, and the host's own Panic restore shortcut (SenseBridge.Host.exe --panic-restore).
+            if (name is var n && (n.Equals("SenseBridge.App", StringComparison.OrdinalIgnoreCase) || n.Equals("sensebridge", StringComparison.OrdinalIgnoreCase)
+                                  || n.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase))
                 && integrity is not < Elevation.MediumIntegrity)
                 return true;
             Log.Warning("Pipe client {Name} ({Pid}, integrity {Integrity}) is not SenseBridge; refused", name, pid, integrity);

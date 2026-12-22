@@ -31,6 +31,9 @@
   <data name="Tray.Panic" xml:space="preserve">
     <value>Panic restore</value>
   </data>
+  <data name="Tray.PanicBusy" xml:space="preserve">
+    <value>SenseBridge is running with its window open: use Panic restore there or in the tray menu.</value>
+  </data>
   <data name="Tray.PipeTakenText" xml:space="preserve">
     <value>Another program holds SenseBridge's connection name. Close programs you do not trust, then start SenseBridge again.</value>
   </data>

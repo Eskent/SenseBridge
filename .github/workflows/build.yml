@@ -30,6 +30,10 @@ jobs:
       - name: Restore
         run: dotnet restore SenseBridge.sln
 
+      - name: Every shipped package has a license
+        shell: pwsh
+        run: ./tools/licenses.ps1 -Check
+
       - name: Check formatting
         run: dotnet format SenseBridge.sln --verify-no-changes --no-restore
 

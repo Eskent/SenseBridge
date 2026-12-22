@@ -31,6 +31,9 @@
   <data name="Tray.Panic" xml:space="preserve">
     <value>Аварійне відновлення</value>
   </data>
+  <data name="Tray.PanicBusy" xml:space="preserve">
+    <value>SenseBridge працює з відкритим вікном: скористайтеся аварійним відновленням там або в меню в треї.</value>
+  </data>
   <data name="Tray.PipeTakenText" xml:space="preserve">
     <value>Інша програма зайняла ім'я з'єднання SenseBridge. Закрийте програми, яким не довіряєте, і запустіть SenseBridge знову.</value>
   </data>
