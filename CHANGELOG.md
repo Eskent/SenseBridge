@@ -84,6 +84,10 @@ All notable changes to SenseBridge are documented here. The format follows
   takes SenseBridge's connection name is refused, and the tray icon says so. So is a sandboxed (low integrity)
   program, even one named like SenseBridge.
 - A malformed message to the background part ends only that connection, never SenseBridge.
+- SenseBridge loads hidapi.dll only from its own folder by full path, and other system libraries and Explorer only
+  from Windows' own folders, so a file of the same name placed elsewhere is never run.
+- Logs and diagnostics no longer show the connected controller's serial number or full MAC address, nor your user name
+  in paths like `\Device\HarddiskVolume3\Users\…`.
 - **Emulation answers only the usbip-win2 driver.** Other programs on the PC can no longer connect to the virtual
   controller to read its input, send it rumble or sound, or read the real controller's feature reports. Its address is
   random and is never listed.

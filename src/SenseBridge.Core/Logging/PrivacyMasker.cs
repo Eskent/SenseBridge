@@ -6,7 +6,7 @@ namespace SenseBridge.Logging;
 /// Hides personal data in text that leaves the app's memory: logs, diagnostics, UI in privacy mode (SPEC §3.6, §11).
 /// <list type="bullet">
 /// <item>MAC addresses → <c>XX:XX:XX:XX:F7:84</c> (last two bytes kept so two controllers can still be told apart)</item>
-/// <item><c>C:\Users\name\…</c> → <c>%USERPROFILE%\…</c></item>
+/// <item><c>C:\Users\name\…</c> and <c>\Device\HarddiskVolume3\Users\name\…</c> → <c>%USERPROFILE%\…</c></item>
 /// <item>Windows user name and computer name → <c>&lt;user&gt;</c>, <c>&lt;pc&gt;</c></item>
 /// <item>Registered secrets (e.g. controller serial numbers) → <c>&lt;serial&gt;</c></item>
 /// </list>
@@ -67,8 +67,9 @@ public sealed partial class PrivacyMasker
     [GeneratedRegex(@"\b[0-9A-Fa-f]{2}([:-])[0-9A-Fa-f]{2}(\1[0-9A-Fa-f]{2}){4}\b")]
     private static partial Regex MacRegex();
 
-    // Drive letter, Users folder, one path segment (the profile name, may contain spaces); both slash styles.
-    // Over-masking a few trailing words is preferred to leaking part of a name.
-    [GeneratedRegex(@"[A-Za-z]:[\\/]+Users[\\/]+[^\\/\r\n""'<>|]+", RegexOptions.IgnoreCase)]
+    // Drive letter or kernel volume path (journal entries, process images), Users folder, one path segment (the
+    // profile name, may contain spaces); both slash styles. Over-masking a few trailing words is preferred to leaking
+    // part of a name.
+    [GeneratedRegex(@"(?:[A-Za-z]:|\\Device\\HarddiskVolume\d+)[\\/]+Users[\\/]+[^\\/\r\n""'<>|]+", RegexOptions.IgnoreCase)]
     private static partial Regex UserProfileRegex();
 }

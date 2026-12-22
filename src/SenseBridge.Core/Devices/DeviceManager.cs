@@ -176,6 +176,12 @@ public sealed class DeviceManager : IDisposable
                 _sessions[info.Path] = session;
                 _failedPaths.Remove(info.Path);
             }
+            if (!session.IsSimulated)
+            {
+                // The controller's serial number and MAC never reach a log line or a diagnostics zip.
+                Logging.AppLog.Masker.RegisterSecret(info.SerialNumber);
+                Logging.AppLog.Masker.RegisterSecret(session.Info.MacAddress?.Replace(":", "", StringComparison.Ordinal));
+            }
             Log.Information("Connected {Kind} over {Transport}{Sim}", session.Kind, session.Transport,
                 session.IsSimulated ? " (simulated)" : "");
             Connected?.Invoke(session);

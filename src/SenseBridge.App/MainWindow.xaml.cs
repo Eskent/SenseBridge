@@ -445,7 +445,9 @@ public partial class MainWindow : FluentWindow, IDisposable
     private static void Reveal(string path)
     {
         var args = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{path}\"";
-        Process.Start(new ProcessStartInfo("explorer.exe", args) { UseShellExecute = true });
+        // Windows' own Explorer, by its full path: never an explorer.exe from the current folder.
+        var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+        Process.Start(new ProcessStartInfo(explorer, args) { UseShellExecute = false });
     }
 
     public void Dispose()

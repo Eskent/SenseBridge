@@ -26,6 +26,19 @@ internal static unsafe partial class HidApiNative
 {
     private const string Lib = "hidapi";
 
+    /// <summary>
+    /// hidapi.dll is loaded from SenseBridge's own folder by its full path, never found through PATH or the current
+    /// folder: a copy planted there would run inside SenseBridge (the other native libraries come from System32).
+    /// </summary>
+    static HidApiNative() => NativeLibrary.SetDllImportResolver(typeof(HidApiNative).Assembly, Resolve);
+
+    private static nint Resolve(string name, System.Reflection.Assembly assembly, DllImportSearchPath? searchPath)
+    {
+        if (name != Lib || !OperatingSystem.IsWindows()) return 0;
+        var path = Path.Combine(AppContext.BaseDirectory, Lib + ".dll");
+        return File.Exists(path) ? NativeLibrary.Load(path) : 0;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     public struct HidDeviceInfoNative
     {

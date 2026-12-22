@@ -10,20 +10,21 @@ namespace SenseBridge.Tests;
 
 public class PrivacyMaskerTests
 {
-    private static readonly PrivacyMasker Masker = new("bohdan", "RYZEN-PC");
+    private static readonly PrivacyMasker Masker = new("alex", "DESK-PC");
 
     [Theory]
     [InlineData("MAC A0:B1:C2:D3:E4:F5 ok", "MAC XX:XX:XX:XX:E4:F5 ok")]
     [InlineData("mac a0-b1-c2-d3-e4-f5", "mac XX-XX-XX-XX-e4-f5")]
-    [InlineData(@"saved to C:\Users\bohdan\AppData\Local\x.txt", @"saved to %USERPROFILE%\AppData\Local\x.txt")]
+    [InlineData(@"saved to C:\Users\alex\AppData\Local\x.txt", @"saved to %USERPROFILE%\AppData\Local\x.txt")]
     [InlineData("C:/Users/Someone Else/x", "%USERPROFILE%/x")]
-    [InlineData("user bohdan on RYZEN-PC", "user <user> on <pc>")]
+    [InlineData(@"image \Device\HarddiskVolume3\Users\Someone Else\game.exe", @"image %USERPROFILE%\game.exe")]
+    [InlineData("user alex on DESK-PC", "user <user> on <pc>")]
     public void MasksPersonalData(string input, string expected) => Assert.Equal(expected, Masker.Mask(input));
 
     [Fact]
     public void KeepsOrdinaryText()
     {
-        const string text = "report 0x31 · 78 bytes · 01 80 7F 00 FF · bohdanization";
+        const string text = "report 0x31 · 78 bytes · 01 80 7F 00 FF · alexandrite";
         Assert.Equal(text, Masker.Mask(text));
     }
 
@@ -38,8 +39,8 @@ public class PrivacyMaskerTests
     [Fact]
     public void DisabledMaskerPassesThrough()
     {
-        var m = new PrivacyMasker("bohdan", null) { Enabled = false };
-        Assert.Equal("bohdan", m.Mask("bohdan"));
+        var m = new PrivacyMasker("alex", null) { Enabled = false };
+        Assert.Equal("alex", m.Mask("alex"));
     }
 }
 
