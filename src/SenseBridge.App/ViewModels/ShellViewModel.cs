@@ -403,6 +403,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             case (NoticeKind.Info, "panic-restore"):
                 ShowToast(Loc.T("Notice.PanicRestored"), null);
                 break;
+            case (NoticeKind.Error, "haptics-file"):
+                ShowError(Loc.T("Haptics.File.Failed"), Loc.T(text switch
+                {
+                    "format" => "Haptics.File.Format",
+                    "long" => "Haptics.File.Long",
+                    _ => "Haptics.File.Unreadable",
+                }));
+                break;
             case (NoticeKind.Error, "open-failed"):
                 // The host sends the device name in the path field for this notice.
                 ShowError(Loc.F("Notice.OpenFailed", path), Loc.F("Notice.CloseOtherApps", text));

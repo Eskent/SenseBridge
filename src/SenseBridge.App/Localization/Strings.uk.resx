@@ -388,6 +388,27 @@
   <data name="Haptics.Device.Plays" xml:space="preserve">
     <value>{0} (що грає)</value>
   </data>
+  <data name="Haptics.File" xml:space="preserve">
+    <value>Файл…</value>
+  </data>
+  <data name="Haptics.File.Failed" xml:space="preserve">
+    <value>Файл не вдалося програти</value>
+  </data>
+  <data name="Haptics.File.Format" xml:space="preserve">
+    <value>Програються лише файли WAV: PCM 8–32 біт або 32-бітний float.</value>
+  </data>
+  <data name="Haptics.File.Long" xml:space="preserve">
+    <value>Програються файли до 2 хвилин.</value>
+  </data>
+  <data name="Haptics.File.Unreadable" xml:space="preserve">
+    <value>SenseBridge не зміг прочитати файл.</value>
+  </data>
+  <data name="Haptics.FileFilter" xml:space="preserve">
+    <value>Файли WAV (*.wav)</value>
+  </data>
+  <data name="Haptics.FileHint" xml:space="preserve">
+    <value>Програє WAV-файл на актуаторах: вібровідгук, зроблений для DualSense, або будь-який звук.</value>
+  </data>
   <data name="Haptics.ForProfile" xml:space="preserve">
     <value>Вібровідгук профілю «{0}».</value>
   </data>

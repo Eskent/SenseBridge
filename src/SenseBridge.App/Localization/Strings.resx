@@ -388,6 +388,27 @@ The crash report could not be saved.</value>
   <data name="Haptics.Device.Plays" xml:space="preserve">
     <value>{0} (what it plays)</value>
   </data>
+  <data name="Haptics.File" xml:space="preserve">
+    <value>File…</value>
+  </data>
+  <data name="Haptics.File.Failed" xml:space="preserve">
+    <value>The file could not be played</value>
+  </data>
+  <data name="Haptics.File.Format" xml:space="preserve">
+    <value>Only WAV files can be played: PCM 8–32-bit or 32-bit float.</value>
+  </data>
+  <data name="Haptics.File.Long" xml:space="preserve">
+    <value>Files up to 2 minutes can be played.</value>
+  </data>
+  <data name="Haptics.File.Unreadable" xml:space="preserve">
+    <value>SenseBridge could not read the file.</value>
+  </data>
+  <data name="Haptics.FileFilter" xml:space="preserve">
+    <value>WAV files (*.wav)</value>
+  </data>
+  <data name="Haptics.FileHint" xml:space="preserve">
+    <value>Plays a WAV file on the actuators: haptic sound made for the DualSense, or any sound.</value>
+  </data>
   <data name="Haptics.ForProfile" xml:space="preserve">
     <value>Haptics of the profile “{0}”.</value>
   </data>

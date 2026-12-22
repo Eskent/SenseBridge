@@ -383,6 +383,10 @@ public sealed class HostClient : IDisposable
     /// <summary>A two-second sweep on the controller's actuators.</summary>
     public void TestHaptics(IControllerView device) => Send(w => w.Begin(MessageType.TestHaptics).I32(device.Id));
 
+    /// <summary>A WAV file played on the controller's actuators (the host reads it).</summary>
+    public void PlayHapticsFile(IControllerView device, string path) =>
+        Send(w => w.Begin(MessageType.PlayHapticsFile).I32(device.Id).Str(path));
+
     /// <summary>Makes a profile the user's choice; the answer comes as ProfileChanged.</summary>
     public void SetProfile(string id) => Send(w => w.Begin(MessageType.SetProfile).Str(id));
 

@@ -40,9 +40,14 @@
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="{l:T Haptics.OnYourController}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                            <Button Content="{l:T Haptics.Test}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right"
-                                    Command="{Binding TestCommand}" IsEnabled="{Binding CanTest}" AutomationProperties.HelpText="{l:T Haptics.TestHint}"
-                                    ToolTip="{l:T Haptics.TestHint}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="{l:T Haptics.File}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
+                                        Command="{Binding PlayFileCommand}" IsEnabled="{Binding CanTest}" AutomationProperties.HelpText="{l:T Haptics.FileHint}"
+                                        ToolTip="{l:T Haptics.FileHint}" />
+                                <Button Content="{l:T Haptics.Test}" Style="{StaticResource Button.Secondary}"
+                                        Command="{Binding TestCommand}" IsEnabled="{Binding CanTest}" AutomationProperties.HelpText="{l:T Haptics.TestHint}"
+                                        ToolTip="{l:T Haptics.TestHint}" />
+                            </StackPanel>
                         </Grid>
                         <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,16"
                                    AutomationProperties.LiveSetting="Polite" />

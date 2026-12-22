@@ -299,6 +299,15 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
         if (Shell.Session is { } session) _host.TestHaptics(session);
     }
 
+    /// <summary>Plays a WAV file on the selected controller's actuators.</summary>
+    [RelayCommand]
+    private void PlayFile()
+    {
+        if (Shell.Session is not { } session) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T("Haptics.FileFilter") + "|*.wav", CheckFileExists = true };
+        if (dialog.ShowDialog() == true) _host.PlayHapticsFile(session, dialog.FileName);
+    }
+
     [RelayCommand]
     private void RefreshDevices()
     {
