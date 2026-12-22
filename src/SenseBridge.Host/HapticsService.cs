@@ -46,6 +46,7 @@ internal sealed class HapticsService : IDisposable
         public DateTime RetryAt;
         public bool TestRequested;
         public DateTime TestUntil;
+        public WavSound? File;
         public InputHaptics Input { get; } = new();
         public bool TriggerLevels;
     }
@@ -138,6 +139,37 @@ internal sealed class HapticsService : IDisposable
         lock (_lock)
         {
             if (_slots.TryGetValue(controllerId, out var slot)) slot.TestRequested = true;
+        }
+        _wake.Set();
+    }
+
+    /// <summary>A file could not be played: controller id and a code (<c>format</c>, <c>long</c>, <c>unreadable</c>).</summary>
+    public event Action<int, string>? FileFailed;
+
+    /// <summary>Plays a WAV file on a controller's actuators (the window's File button). Read here, played on the worker.</summary>
+    public void PlayFile(int controllerId, string path)
+    {
+        WavSound sound;
+        try
+        {
+            sound = WavFile.Read(path);
+        }
+        catch (WavFormatException ex)
+        {
+            FileFailed?.Invoke(controllerId, ex.Code);
+            return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning(ex, "Haptics file could not be read");
+            FileFailed?.Invoke(controllerId, "unreadable");
+            return;
+        }
+        lock (_lock)
+        {
+            if (!_slots.TryGetValue(controllerId, out var slot)) return;
+            slot.File = sound;
+            slot.TestUntil = DateTime.UtcNow + TimeSpan.FromSeconds(sound.Seconds + 1);
         }
         _wake.Set();
     }
@@ -284,6 +316,11 @@ internal sealed class HapticsService : IDisposable
         {
             slot.TestRequested = false;
             p.PlayTest(2);
+        }
+        if (slot.File is { } file)
+        {
+            slot.File = null;
+            p.PlayFile(file);
         }
 
         // The speaker plays the right channel only: speaker sound goes there as a mono mix (PROTOCOL.md §4.4).

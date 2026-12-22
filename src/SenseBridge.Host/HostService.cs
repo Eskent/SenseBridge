@@ -65,6 +65,7 @@ internal sealed class HostService : IDisposable
         _haptics = new HapticsService(_lighting);
         _haptics.SetSound(settings.Current.Sound);
         _haptics.Changed += (id, status) => SendEvent(w => w.Begin(MessageType.Haptics).I32(id).Str(status));
+        _haptics.FileFailed += (_, code) => SendNotice(NoticeKind.Error, "haptics-file", code, null);
         _emulation = new EmulationService(hidHide, _lighting, (s, sink) => _profiles!.ConnectVirtual(s, sink), _haptics.SetGame);
         _emulation.Changed += (id, mode, hidden, error) =>
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
@@ -251,6 +252,14 @@ internal sealed class HostService : IDisposable
             case MessageType.TestHaptics:
                 _haptics.Test(r.I32());
                 break;
+            case MessageType.PlayHapticsFile:
+                {
+                    var id = r.I32();
+                    var path = r.Str();
+                    // Reading a file can take a moment: not on the pipe thread.
+                    if (path is not null) ThreadPool.QueueUserWorkItem(_ => _haptics.PlayFile(id, path));
+                    break;
+                }
             case MessageType.SetLighting:
                 _lighting.SetParameters(r.Struct<LightingParams>());
                 break;
