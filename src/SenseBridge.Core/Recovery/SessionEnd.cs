@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Serilog;
 
 namespace SenseBridge.Recovery;
@@ -26,4 +27,38 @@ public sealed class SessionEnd(SystemJournal journal)
         var (reverted, failed) = journal.RevertAll("the Windows session ends");
         Log.Information("Session ends: {Reverted} change(s) undone, {Failed} left, in {Ms} ms", reverted, failed, watch.ElapsedMilliseconds);
     }
+}
+
+/// <summary>
+/// Which Windows session has the screen (fast user switching, remote desktop). A session that leaves the console must
+/// leave the PC as it was for the user who takes over; locking the screen (Win+L) does not count.
+/// </summary>
+public static partial class SessionNotifications
+{
+    public const int WmWtsSessionChange = 0x02B1;
+    private const int ConsoleConnect = 1, ConsoleDisconnect = 2, RemoteConnect = 3, RemoteDisconnect = 4;
+
+    /// <summary>What a <c>WM_WTSSESSION_CHANGE</c> means here: true = this session left the screen, false = it came back, null = neither.</summary>
+    public static bool? Left(nint wParam) => (int)wParam switch
+    {
+        ConsoleDisconnect or RemoteDisconnect => true,
+        ConsoleConnect or RemoteConnect => false,
+        _ => null,
+    };
+
+    /// <summary>Asks Windows to send <c>WM_WTSSESSION_CHANGE</c> for this session to a window. False when it refused.</summary>
+    public static bool Register(nint window) => OperatingSystem.IsWindows() && WTSRegisterSessionNotification(window, 0);
+
+    public static void Unregister(nint window)
+    {
+        if (OperatingSystem.IsWindows()) WTSUnRegisterSessionNotification(window);
+    }
+
+    [LibraryImport("wtsapi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool WTSRegisterSessionNotification(nint window, int flags);
+
+    [LibraryImport("wtsapi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool WTSUnRegisterSessionNotification(nint window);
 }

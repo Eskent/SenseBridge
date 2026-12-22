@@ -37,6 +37,8 @@ public partial class App : Application, IDisposable
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // The demo is an instance of its own (names, folders): decided before anything reads AppPaths.
+        if (e.Args.Contains("--demo")) Environment.SetEnvironmentVariable(AppPaths.DemoVariable, "1");
 
         _instance = SingleInstance.TryAcquire();
         if (_instance is null)
@@ -66,6 +68,15 @@ public partial class App : Application, IDisposable
         AppLog.Masker.Enabled = settings.Current.Privacy.MaskPersonalData;
         // Interface language before any window exists; --pseudo stretches every string to find clipped text.
         Loc.Instance.SetLanguage(e.Args.Contains("--pseudo") ? "pseudo" : settings.Current.Language);
+
+        // "Run as administrator" was chosen: with those rights SenseBridge would trust files any program can write.
+        if (Elevation.Current == ElevationKind.AskedFor)
+        {
+            Log.Warning("Started with administrator rights; asking to start normally");
+            MessageBox.Show(Loc.T("App.RunNormally"), "SenseBridge", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Shutdown(1);
+            return;
+        }
 
         _client = new HostClient();
         try

@@ -112,6 +112,9 @@ public sealed record GeneralSettings
 
     /// <summary>A light haptic click for each step and press while the controller drives the window.</summary>
     public bool UiHaptics { get; set; } = true;
+
+    /// <summary>The note that Windows runs every program as administrator here was shown once.</summary>
+    public bool AdminNoticeShown { get; set; }
 }
 
 /// <summary>Where a wired controller's sound goes.</summary>

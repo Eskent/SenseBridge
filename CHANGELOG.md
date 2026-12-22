@@ -32,7 +32,16 @@ All notable changes to SenseBridge are documented here. The format follows
 - **If SenseBridge's background part stops** (a crash or "End task" in Task Manager), its changes are undone within
   seconds: by itself after a crash, or by a small helper that runs only while there is something to undo. The window
   stays open, says what happened and starts it again.
-- After sleep, SenseBridge no longer sends a burst of thousands of updates to the window.
+- **Starting a new version while an older one runs in the tray** (or a copy unpacked into another folder): the new
+  window asks the old SenseBridge to close, which undoes its changes first, and starts its own. If it does not close,
+  a message says how to close it; two never run at once.
+- **Switching Windows users** lets the controller go and undoes every change while the other user has the screen;
+  back in this session, the controller and its emulation return. Locking the screen changes nothing.
+- The demo (`--demo`) runs as an instance of its own and closes with its window, so it never stands in for your real
+  controller in a normal start.
+- Started with "Run as administrator", SenseBridge asks to be started normally. Where Windows runs every program as
+  administrator (User Account Control off, the built-in Administrator), it works and says once what that means.
+- The window could fail to start ("SenseBridge.Host sent no greeting") when an update overtook the greeting.
 - An error in one part no longer stops the logs for the rest of the run, and no longer skips the undo steps on exit.
 
 - **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken

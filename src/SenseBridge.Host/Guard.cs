@@ -113,7 +113,8 @@ internal static class Guard
 
 /// <summary>
 /// An ordinary hidden top-level window on the tray thread: Windows sends <c>WM_QUERYENDSESSION</c> and
-/// <c>WM_ENDSESSION</c> to such windows, not to message-only ones.
+/// <c>WM_ENDSESSION</c> to such windows, not to message-only ones. It also hears when this Windows session leaves the
+/// screen for another user's, and when it comes back.
 /// </summary>
 internal sealed class SessionWatcher : NativeWindow, IDisposable
 {
@@ -121,14 +122,20 @@ internal sealed class SessionWatcher : NativeWindow, IDisposable
     private const int WmEndSession = 0x0016;
     private readonly SessionEnd _sessionEnd;
     private readonly Action _ended;
+    private readonly Action<bool> _screen;
+    private readonly bool _registered;
 
     /// <param name="sessionEnd">Reverts the journal.</param>
     /// <param name="ended">Runs after the revert (the run marker goes, so the next start is not taken for a crash).</param>
-    public SessionWatcher(SessionEnd sessionEnd, Action ended)
+    /// <param name="screen">False when another Windows user took the screen, true when this session has it again.</param>
+    public SessionWatcher(SessionEnd sessionEnd, Action ended, Action<bool> screen)
     {
         _sessionEnd = sessionEnd;
         _ended = ended;
+        _screen = screen;
         CreateHandle(new CreateParams { Caption = "SenseBridge.Host session" });
+        _registered = SessionNotifications.Register(Handle);
+        if (!_registered) Log.Warning("Windows did not register session changes: switching users keeps the controller here");
     }
 
     protected override void WndProc(ref Message m)
@@ -138,6 +145,9 @@ internal sealed class SessionWatcher : NativeWindow, IDisposable
             case WmQueryEndSession:
                 m.Result = SessionEnd.OnQuery() ? 1 : 0;
                 return;
+            case SessionNotifications.WmWtsSessionChange:
+                if (SessionNotifications.Left(m.WParam) is { } left) _screen(!left);
+                break;
             case WmEndSession:
                 _sessionEnd.OnEnd(m.WParam != 0);
                 if (_sessionEnd.Ended)
@@ -151,5 +161,9 @@ internal sealed class SessionWatcher : NativeWindow, IDisposable
         base.WndProc(ref m);
     }
 
-    public void Dispose() => DestroyHandle();
+    public void Dispose()
+    {
+        if (_registered) SessionNotifications.Unregister(Handle);
+        DestroyHandle();
+    }
 }

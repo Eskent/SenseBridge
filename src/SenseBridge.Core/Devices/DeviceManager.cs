@@ -24,6 +24,7 @@ public sealed class DeviceManager : IDisposable
     private readonly HidArrivalNotifier _notifier = new();
     private int _scanning;
     private bool _disposed;
+    private bool _paused;
 
     public DeviceManager() : this([new HidApiDeviceSource()])
     {
@@ -63,8 +64,42 @@ public sealed class DeviceManager : IDisposable
     /// <summary>Lists supported real controllers without opening them.</summary>
     public static IReadOnlyList<HidDeviceInfo> EnumerateSupported() => new HidApiDeviceSource().Enumerate();
 
+    /// <summary>
+    /// Lets every controller go (another Windows user took over the screen); <see cref="Resume"/> finds them again.
+    /// Disconnected fires for each.
+    /// </summary>
+    public void Pause()
+    {
+        List<ControllerSession> all;
+        lock (_lock)
+        {
+            if (_disposed || _paused) return;
+            _paused = true;
+            all = [.. _sessions.Values];
+            _sessions.Clear();
+        }
+        _pollTimer.Change(Timeout.Infinite, Timeout.Infinite);
+        _debounceTimer.Change(Timeout.Infinite, Timeout.Infinite);
+        foreach (var s in all) Remove(s, "another Windows user has the screen");
+    }
+
+    /// <summary>After <see cref="Pause"/>: looks for controllers again.</summary>
+    public void Resume()
+    {
+        lock (_lock)
+        {
+            if (_disposed || !_paused) return;
+            _paused = false;
+        }
+        _pollTimer.Change(TimeSpan.Zero, PollInterval);
+    }
+
     public void Scan()
     {
+        lock (_lock)
+        {
+            if (_paused) return;
+        }
         if (Interlocked.Exchange(ref _scanning, 1) != 0)
         {
             // A scan is running; make sure another one follows so a late arrival is not missed.

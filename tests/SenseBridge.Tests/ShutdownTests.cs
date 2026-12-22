@@ -83,6 +83,26 @@ public sealed class ShutdownTests : IDisposable
     }
 
     [Fact]
+    public void ControllersAreLetGoForAnotherUserAndFoundAgainAfter()
+    {
+        var source = new SimulatedDeviceSource(TestSupport.DualSenseLog(), "pad-a");
+        using var manager = new DeviceManager([source]);
+        var disconnects = 0;
+        manager.Disconnected += (_, _) => Interlocked.Increment(ref disconnects);
+        manager.Scan();
+        Assert.Single(manager.Sessions);
+
+        manager.Pause();
+        Assert.Equal(1, disconnects);
+        Assert.Empty(manager.Sessions);
+        manager.Scan(); // a hotplug notice meanwhile changes nothing
+        Assert.Empty(manager.Sessions);
+
+        manager.Resume();
+        Assert.True(TestSupport.WaitUntil(() => manager.Sessions.Count == 1));
+    }
+
+    [Fact]
     public void AnErrorInADisconnectHandlerDoesNotEndTheProcess()
     {
         var source = new SimulatedDeviceSource(TestSupport.DualSenseLog(), "pad-a");

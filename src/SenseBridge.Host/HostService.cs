@@ -36,6 +36,9 @@ internal sealed class HostService : IDisposable
     private readonly ProfileService _profiles;
     private readonly SystemJournal _journal;
     private readonly HidHideService _hidHide;
+    private readonly SenseBridge.Audio.MicrophoneMute _microphone;
+    private bool _detached;
+    private bool _emulatingBeforeDetach;
     private readonly Lock _attentionLock = new();
     private readonly Dictionary<string, (NoticeKind Kind, string? Text, string? Path)> _attention = [];
     private IReadOnlyList<string> _hiddenByOthers = [];
@@ -44,6 +47,7 @@ internal sealed class HostService : IDisposable
     private readonly SettingsStore _settings;
     private readonly ProcessMetrics _metrics = new();
     private readonly FrameWriter _eventWriter = new();
+    private readonly FrameWriter _welcomeWriter = new();
     private readonly Lock _eventLock = new();
     private readonly byte[] _hex = new byte[ReportRing.SlotSize];
     private readonly float[] _spectrum = new float[Haptics.HapticsPlayer.SpectrumBands];
@@ -62,6 +66,7 @@ internal sealed class HostService : IDisposable
         _settings = settings;
         _journal = journal;
         _hidHide = hidHide;
+        _microphone = microphone;
         hidHide.RestoreBlocked += OnHidHideBlocked;
         // A guard watches while there are changes to undo (a demo host makes none).
         if (demoFile is null) journal.Recorded += OnRecorded;
@@ -103,6 +108,15 @@ internal sealed class HostService : IDisposable
     /// <summary>Raised when the UI asked the whole app to quit.</summary>
     public event Action? QuitRequested;
 
+    /// <summary>A quit was asked for, perhaps before anyone listened to <see cref="QuitRequested"/> (the tray subscribes late).</summary>
+    public bool QuitPending { get; private set; }
+
+    private void RequestQuit()
+    {
+        QuitPending = true;
+        QuitRequested?.Invoke();
+    }
+
     public IReadOnlyList<ControllerSession> Sessions => _manager.Sessions;
 
     public void Start()
@@ -128,6 +142,33 @@ internal sealed class HostService : IDisposable
         _hiddenByOthersAnswered = false; // Panic restore asks again about controllers hidden by others
         CheckSystemState();
         return result;
+    }
+
+    /// <summary>
+    /// This Windows session left the screen (another user switched in, or a remote session ended): undo every change and
+    /// let the controllers go, so the other user gets the PC as it normally is.
+    /// </summary>
+    public void DetachFromSession()
+    {
+        if (_detached) return;
+        _detached = true;
+        _emulatingBeforeDetach = _manager.Sessions.Any(s => _emulation.ModeOf(s.Id) != EmulationMode.Off);
+        _profiles.SuspendEmulation();
+        _emulation.StopAll();
+        _microphone.Release();
+        _manager.Pause();
+        var (reverted, failed) = _journal.RevertAll("another Windows user has the screen");
+        Log.Information("Another Windows user has the screen: controllers let go ({Reverted} change(s) undone, {Failed} left)", reverted, failed);
+    }
+
+    /// <summary>This session has the screen again: find the controllers and emulate as before.</summary>
+    public void AttachToSession()
+    {
+        if (!_detached) return;
+        _detached = false;
+        _manager.Resume();
+        if (_emulatingBeforeDetach) _profiles.Reload(forceEmulation: true);
+        Log.Information("This Windows session has the screen again");
     }
 
     // ── Notices that wait for the user (attention) ──────────────────────────
@@ -253,6 +294,10 @@ internal sealed class HostService : IDisposable
                 _sentVersions.Clear();
                 _sentOutputVersions.Clear();
             }
+            // Hello first, before the sender sees the client: the window reads nothing else as a greeting.
+            conn.Send(_welcomeWriter.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
+                .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
+                .Str(AppInfo.Version).Frame);
             _client = conn;
             SendWelcome();
 
@@ -270,15 +315,18 @@ internal sealed class HostService : IDisposable
 
             _client = null;
             Log.Information("UI disconnected");
+            // The demo lives as long as its window.
+            if (DemoFile is not null)
+            {
+                RequestQuit();
+                return;
+            }
             if (_probe is not null) SetProbe(false);
         }
     }
 
     private void SendWelcome()
     {
-        SendEvent(w => w.Begin(MessageType.Hello).I32(IpcProtocol.Version).I32(IpcProtocol.StateSize)
-            .I32(IpcProtocol.OutputSize).Bool(DemoFile is not null).Bool(Crashed).I32(RolledBack)
-            .Str(AppInfo.Version));
         foreach (var s in _manager.Sessions)
         {
             SendDevice(s);
@@ -378,7 +426,7 @@ internal sealed class HostService : IDisposable
                 _lighting.SetParameters(r.Struct<LightingParams>());
                 break;
             case MessageType.Quit:
-                QuitRequested?.Invoke();
+                RequestQuit();
                 break;
         }
     }

@@ -546,6 +546,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                     null, Loc.T("Shell.Dismiss"), _ => ClearAttention("settings")));
                 break;
         }
+        if (Elevation.Current == ElevationKind.AlwaysAdmin && !Settings.Current.General.AdminNoticeShown)
+        {
+            // No boundary to keep on such accounts: work, and say once what that means.
+            SetAttention(new AttentionItem("admin", Loc.T("Attention.AlwaysAdmin.Title"), Loc.T("Attention.AlwaysAdmin.Text"),
+                null, Loc.T("Shell.Dismiss"), _ => ClearAttention("admin")));
+            Settings.Update(s => s with { General = s.General with { AdminNoticeShown = true } });
+        }
         if (_profiles.Store.Unreadable is { Count: > 0 } broken)
         {
             SetAttention(new AttentionItem("profiles", Loc.T("Attention.ProfilesUnreadable.Title"),

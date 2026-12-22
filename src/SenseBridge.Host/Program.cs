@@ -9,6 +9,8 @@ using Serilog;
 // One per Windows user; a second start just exits (the window connects to the running one).
 // The same exe runs the guard that undoes the host's changes if it dies (see Guard).
 if (args.Length > 0 && args[0] is "--guard" or "--guard-launch") return SenseBridge.Host.Guard.Run(args);
+// The demo is an instance of its own (names, folders): decided before anything reads AppPaths.
+if (args.Contains("--demo")) Environment.SetEnvironmentVariable(SenseBridge.AppPaths.DemoVariable, "1");
 
 Mutex mutex;
 bool first;
@@ -24,6 +26,13 @@ using var hostMutex = mutex;
 if (!first) return 0;
 
 AppLog.Initialize("host");
+if (SenseBridge.Elevation.Current == SenseBridge.ElevationKind.AskedFor)
+{
+    // The window says why; started by hand, the host just does not run with rights the window refuses.
+    Log.Warning("Started with administrator rights; not running");
+    Console.Error.WriteLine("SenseBridge does not run with \"Run as administrator\". Start it normally.");
+    return 3;
+}
 CrashGuard.InstallGlobalHandlers();
 var crashed = CrashGuard.BeginRun("host");
 // A guard from a host that just died may still be undoing its changes: let it finish first.
@@ -60,7 +69,8 @@ try
     host.Start();
     using var tray = new TrayContext(host, demo);
     // Sign-out, restart, shutdown: undo everything while Windows waits for this window.
-    using var session = new SenseBridge.Host.SessionWatcher(new SessionEnd(journal), () => CrashGuard.EndRun("host"));
+    using var session = new SenseBridge.Host.SessionWatcher(new SessionEnd(journal), () => CrashGuard.EndRun("host"),
+        hasScreen => { if (hasScreen) host.AttachToSession(); else host.DetachFromSession(); });
     Application.Run(tray);
 }
 finally
@@ -130,6 +140,7 @@ namespace SenseBridge.Host
             };
             _icon.DoubleClick += (_, _) => OpenWindow();
             _host.QuitRequested += () => _ui.Post(_ => ExitThread(), null);
+            if (_host.QuitPending) _ui.Post(_ => ExitThread(), null); // asked before the tray listened
             _host.SettingsReloaded += () => _ui.Post(_ =>
             {
                 ApplyLanguage();
