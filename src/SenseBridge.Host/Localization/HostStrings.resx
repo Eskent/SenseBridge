@@ -20,7 +20,7 @@
     <value>Controller battery low</value>
   </data>
   <data name="Notify.EmulationText" xml:space="preserve">
-    <value>Games see the controller as it is. Open SenseBridge to see what to do.</value>
+    <value>Games see the real controller. Open SenseBridge to see what to do.</value>
   </data>
   <data name="Notify.EmulationTitle" xml:space="preserve">
     <value>Emulation did not start</value>
@@ -65,7 +65,7 @@
     <value>DualShock 4</value>
   </data>
   <data name="Tray.Menu.Mode.Off" xml:space="preserve">
-    <value>the controller as it is</value>
+    <value>the real controller</value>
   </data>
   <data name="Tray.Menu.Mode.Xbox360" xml:space="preserve">
     <value>Xbox 360</value>

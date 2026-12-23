@@ -239,28 +239,28 @@
     <value>◻ Квадрат</value>
   </data>
   <data name="Control.Touchpad" xml:space="preserve">
-    <value>Натискання тачпада</value>
+    <value>Натискання сенсорної панелі</value>
   </data>
   <data name="Control.TouchSurface" xml:space="preserve">
-    <value>Поверхня тачпада</value>
+    <value>Поверхня сенсорної панелі</value>
   </data>
   <data name="Control.TouchZone.BottomLeft" xml:space="preserve">
-    <value>Тачпад: внизу ліворуч</value>
+    <value>Сенсорна панель: внизу ліворуч</value>
   </data>
   <data name="Control.TouchZone.BottomRight" xml:space="preserve">
-    <value>Тачпад: внизу праворуч</value>
+    <value>Сенсорна панель: внизу праворуч</value>
   </data>
   <data name="Control.TouchZone.Left" xml:space="preserve">
-    <value>Тачпад: ліва половина</value>
+    <value>Сенсорна панель: ліва половина</value>
   </data>
   <data name="Control.TouchZone.Right" xml:space="preserve">
-    <value>Тачпад: права половина</value>
+    <value>Сенсорна панель: права половина</value>
   </data>
   <data name="Control.TouchZone.TopLeft" xml:space="preserve">
-    <value>Тачпад: вгорі ліворуч</value>
+    <value>Сенсорна панель: вгорі ліворуч</value>
   </data>
   <data name="Control.TouchZone.TopRight" xml:space="preserve">
-    <value>Тачпад: вгорі праворуч</value>
+    <value>Сенсорна панель: вгорі праворуч</value>
   </data>
   <data name="Control.Triangle" xml:space="preserve">
     <value>△ Трикутник</value>
@@ -353,7 +353,7 @@
     <value>SenseBridge дивиться так, як інша програма, і ви бачите те, що побачила б гра.</value>
   </data>
   <data name="Emulation.CheckMissing" xml:space="preserve">
-    <value>Інша програма не бачить віртуального контролера. Виберіть «Як є», потім знову свій режим; якщо не допоможе, перезавантажте ПК.</value>
+    <value>Інша програма не бачить віртуального контролера. Виберіть «Справжній контролер», потім знову свій режим; якщо не допоможе, перезавантажте ПК.</value>
   </data>
   <data name="Emulation.CheckOk" xml:space="preserve">
     <value>✓ Інша програма бачить віртуальний {0} і не бачить справжнього контролера. Ігри побачать так само.</value>
@@ -362,7 +362,7 @@
     <value>Перевірка</value>
   </data>
   <data name="Emulation.DemoNote" xml:space="preserve">
-    <value>Недоступно в демо-режимі: немає справжнього контролера, якого можна замінити.</value>
+    <value>Недоступно в деморежимі: немає справжнього контролера, якого можна замінити.</value>
   </data>
   <data name="Emulation.Device.DualSense" xml:space="preserve">
     <value>DualSense</value>
@@ -410,7 +410,7 @@
     <value>usbip-win2 не під’єднав віртуальний контролер вчасно. Після встановлення один раз перезавантажте ПК і спробуйте ще раз.</value>
   </data>
   <data name="Emulation.ErrorDemo" xml:space="preserve">
-    <value>Для емуляції потрібен справжній контролер, а в демо-режимі його немає.</value>
+    <value>Для емуляції потрібен справжній контролер, а в деморежимі його немає.</value>
   </data>
   <data name="Emulation.ErrorDetached" xml:space="preserve">
     <value>Windows від’єднав віртуальний контролер.</value>
@@ -455,7 +455,7 @@
     <value>DualShock 4</value>
   </data>
   <data name="Emulation.Mode.Off" xml:space="preserve">
-    <value>Як є</value>
+    <value>Справжній контролер</value>
   </data>
   <data name="Emulation.Mode.Xbox360" xml:space="preserve">
     <value>Xbox 360</value>
@@ -479,7 +479,7 @@
     <value>Зберігається в профілі «{0}»: профіль гри може мати власний вибір.</value>
   </data>
   <data name="Emulation.StatusOff" xml:space="preserve">
-    <value>Ігри бачать контролер таким, який він є.</value>
+    <value>Ігри бачать справжній контролер.</value>
   </data>
   <data name="Emulation.StatusOn" xml:space="preserve">
     <value>Ігри бачать віртуальний {0}.</value>
@@ -497,10 +497,10 @@
     <value>Баланс</value>
   </data>
   <data name="Haptics.Band" xml:space="preserve">
-    <value>Частоти, що доходять до актуаторів</value>
+    <value>Частоти, що доходять до вібромоторів</value>
   </data>
   <data name="Haptics.BandHint" xml:space="preserve">
-    <value>Межі цієї смуги задають «Зріз низьких» і «Зріз високих».</value>
+    <value>Межі цієї смуги задають «Менше басів» і «Менше високих».</value>
   </data>
   <data name="Haptics.Buffer" xml:space="preserve">
     <value>Буфер</value>
@@ -527,13 +527,13 @@
     <value>{0} (що чує)</value>
   </data>
   <data name="Haptics.Device.Plays" xml:space="preserve">
-    <value>{0} (що грає)</value>
+    <value>{0} (що відтворює)</value>
   </data>
   <data name="Haptics.File" xml:space="preserve">
     <value>Файл…</value>
   </data>
   <data name="Haptics.File.Failed" xml:space="preserve">
-    <value>Файл не вдалося програти</value>
+    <value>Файл не вдалося відтворити</value>
   </data>
   <data name="Haptics.File.Format" xml:space="preserve">
     <value>Програються лише файли WAV: PCM 8–32 біт або 32-бітний float.</value>
@@ -548,7 +548,7 @@
     <value>Файли WAV (*.wav)</value>
   </data>
   <data name="Haptics.FileHint" xml:space="preserve">
-    <value>Програє WAV-файл на актуаторах: вібровідгук, зроблений для DualSense, або будь-який звук.</value>
+    <value>Відтворює WAV-файл на вібромоторах: вібровідгук, зроблений для DualSense, або будь-який звук.</value>
   </data>
   <data name="Haptics.ForProfile" xml:space="preserve">
     <value>Вібровідгук профілю «{0}».</value>
@@ -557,7 +557,7 @@
     <value>Від самого контролера</value>
   </data>
   <data name="Haptics.FromControllerHint" xml:space="preserve">
-    <value>Відчувайте власні натискання на актуаторах, а тригери нехай вібрують разом зі звуком. Через USB-кабель, у цьому профілі.</value>
+    <value>Відчувайте власні натискання на вібромоторах, а тригери нехай вібрують разом зі звуком. Через USB-кабель, у цьому профілі.</value>
   </data>
   <data name="Haptics.GameNeedsVirtual" xml:space="preserve">
     <value>Ігри надсилають вібровідгук DualSense, який бачать: виберіть «DualSense» для цього профілю на сторінці «Емуляція».</value>
@@ -566,19 +566,19 @@
     <value>Вібрація гри</value>
   </data>
   <data name="Haptics.GameRumbleHint" xml:space="preserve">
-    <value>Звичайна вібрація з ігор грає на актуаторах, поки ними керує звук.</value>
+    <value>Звичайна вібрація з ігор відтворюється на вібромоторах, поки ними керує звук.</value>
   </data>
   <data name="Haptics.HapticsToTriggers" xml:space="preserve">
     <value>Вібровідгук на тригерах</value>
   </data>
   <data name="Haptics.HapticsToTriggersHint" xml:space="preserve">
-    <value>Тригери вібрують зі звуком, який грають актуатори: L2 з лівим, R2 з правим.</value>
+    <value>Тригери вібрують зі звуком, який відтворюють вібромотори: L2 з лівим, R2 з правим.</value>
   </data>
   <data name="Haptics.HeadsetVolume" xml:space="preserve">
     <value>Гучність навушників</value>
   </data>
   <data name="Haptics.HighCut" xml:space="preserve">
-    <value>Зріз високих</value>
+    <value>Менше високих</value>
   </data>
   <data name="Haptics.HighCutHint" xml:space="preserve">
     <value>Звук вище цієї частоти відкидається, щоб голоси й шум не дзижчали.</value>
@@ -590,22 +590,22 @@
     <value>Л</value>
   </data>
   <data name="Haptics.LeftActuator" xml:space="preserve">
-    <value>Рівень лівого актуатора</value>
+    <value>Рівень лівого вібромотора</value>
   </data>
   <data name="Haptics.LowCut" xml:space="preserve">
-    <value>Зріз низьких</value>
+    <value>Менше басів</value>
   </data>
   <data name="Haptics.LowCutHint" xml:space="preserve">
-    <value>Глибокий бас нижче цієї частоти відкидається: актуатори на ньому лише дзижчать.</value>
+    <value>Глибокий бас нижче цієї частоти відкидається: вібромотори на ньому лише дзижчать.</value>
   </data>
   <data name="Haptics.MicMuted" xml:space="preserve">
     <value>Мікрофон вимкнено.</value>
   </data>
   <data name="Haptics.MuteButton" xml:space="preserve">
-    <value>Кнопка Mute вимикає мікрофон</value>
+    <value>Кнопка мікрофона вимикає мікрофон ПК</value>
   </data>
   <data name="Haptics.MuteButtonHint" xml:space="preserve">
-    <value>Вимикає мікрофон ПК за замовчуванням, а підсвічування кнопки це показує. SenseBridge вмикає його знову, коли закривається.</value>
+    <value>Вимикає типовий мікрофон ПК, а підсвічування кнопки це показує. SenseBridge вмикає його знову, коли закривається.</value>
   </data>
   <data name="Haptics.OnYourController" xml:space="preserve">
     <value>На вашому контролері</value>
@@ -614,7 +614,7 @@
     <value>Звук ПК на контролері</value>
   </data>
   <data name="Haptics.PcSoundHint" xml:space="preserve">
-    <value>Те, що грає ПК, також грає на динаміку чи навушниках контролера.</value>
+    <value>Те, що відтворює ПК, також звучить через динамік чи навушники контролера.</value>
   </data>
   <data name="Haptics.Program" xml:space="preserve">
     <value>Програма</value>
@@ -629,7 +629,7 @@
     <value>П</value>
   </data>
   <data name="Haptics.RightActuator" xml:space="preserve">
-    <value>Рівень правого актуатора</value>
+    <value>Рівень правого вібромотора</value>
   </data>
   <data name="Haptics.RumbleToTriggers" xml:space="preserve">
     <value>Вібрація гри на тригерах</value>
@@ -644,10 +644,10 @@
     <value>Динамік і мікрофон</value>
   </data>
   <data name="Haptics.SoundNote" xml:space="preserve">
-    <value>Динамік і навушники налаштовуються через USB-кабель; кнопка Mute працює завжди. Для всіх профілів.</value>
+    <value>Динамік і навушники налаштовуються через USB-кабель; кнопка мікрофона працює завжди. Для всіх профілів.</value>
   </data>
   <data name="Haptics.SoundOutput" xml:space="preserve">
-    <value>Звук грає на</value>
+    <value>Звук відтворюється через</value>
   </data>
   <data name="Haptics.SoundOutputHint" xml:space="preserve">
     <value>Автоматично: на навушниках, коли вони під’єднані до контролера, інакше на його динаміку.</value>
@@ -659,13 +659,13 @@
     <value>Одна програма</value>
   </data>
   <data name="Haptics.Source.App.Hint" xml:space="preserve">
-    <value>Лише те, що грає одна програма: гра без музики та сповіщень поруч. Windows 11.</value>
+    <value>Лише те, що відтворює одна програма: гра без музики та сповіщень поруч. Windows 11.</value>
   </data>
   <data name="Haptics.Source.Device" xml:space="preserve">
     <value>Звуковий пристрій</value>
   </data>
   <data name="Haptics.Source.Device.Hint" xml:space="preserve">
-    <value>Те, що грає один звуковий пристрій, або те, що чує мікрофон чи віртуальний кабель.</value>
+    <value>Те, що відтворює один звуковий пристрій, або те, що чує мікрофон чи віртуальний кабель.</value>
   </data>
   <data name="Haptics.Source.Game" xml:space="preserve">
     <value>Гра</value>
@@ -683,19 +683,19 @@
     <value>Звук ПК</value>
   </data>
   <data name="Haptics.Source.System.Hint" xml:space="preserve">
-    <value>Усе, що ПК грає на звуковому пристрої за замовчуванням: музика, фільми, ігри.</value>
+    <value>Усе, що ПК відтворює на типовому звуковому пристрої: музика, фільми, ігри.</value>
   </data>
   <data name="Haptics.SpeakerVolume" xml:space="preserve">
     <value>Гучність динаміка</value>
   </data>
   <data name="Haptics.Spectrum" xml:space="preserve">
-    <value>Що грають актуатори, Гц</value>
+    <value>Що відтворюють вібромотори, Гц</value>
   </data>
   <data name="Haptics.Status.Bluetooth" xml:space="preserve">
     <value>Через Bluetooth це з’явиться в наступній версії. Під’єднайте USB-кабель.</value>
   </data>
   <data name="Haptics.Status.Channels" xml:space="preserve">
-    <value>Увімкніть 4 канали (Quadraphonic) для звукового пристрою контролера в параметрах звуку Windows: актуатори — це канали 3 і 4.</value>
+    <value>Увімкніть 4 канали (Quadraphonic) для звукового пристрою контролера в параметрах звуку Windows: вібромотори — це канали 3 і 4.</value>
   </data>
   <data name="Haptics.Status.Error.Busy" xml:space="preserve">
     <value>Інша програма монопольно тримає звуковий пристрій контролера. Закрийте її або вимкніть монопольний режим, і вібровідгук запуститься сам.</value>
@@ -725,10 +725,10 @@
     <value>Вимкнено в цьому профілі: контролер сам робить звичайну вібрацію.</value>
   </data>
   <data name="Haptics.Status.Playing" xml:space="preserve">
-    <value>Звук керує актуаторами.</value>
+    <value>Звук керує вібромоторами.</value>
   </data>
   <data name="Haptics.Status.Ready" xml:space="preserve">
-    <value>Готово: актуатори підхоплять джерело, щойно воно зазвучить.</value>
+    <value>Готово: вібромотори підхоплять джерело, щойно воно зазвучить.</value>
   </data>
   <data name="Haptics.Status.Starting" xml:space="preserve">
     <value>Запуск…</value>
@@ -740,7 +740,7 @@
     <value>Стерео</value>
   </data>
   <data name="Haptics.StereoHint" xml:space="preserve">
-    <value>Лівий і правий актуатори йдуть за своїми каналами. Вимкнено: обидва отримують суміш.</value>
+    <value>Лівий і правий вібромотори йдуть за своїми каналами. Вимкнено: обидва отримують суміш.</value>
   </data>
   <data name="Haptics.StickBumps" xml:space="preserve">
     <value>Край джойстика</value>
@@ -749,13 +749,13 @@
     <value>Сила</value>
   </data>
   <data name="Haptics.Subtitle" xml:space="preserve">
-    <value>Звук стає вібрацією в актуаторах DualSense: музика, фільми або власний вібровідгук гри.</value>
+    <value>Звук стає вібрацією у вібромоторах DualSense: музика, фільми або власний вібровідгук гри.</value>
   </data>
   <data name="Haptics.Test" xml:space="preserve">
     <value>Перевірити</value>
   </data>
   <data name="Haptics.TestHint" xml:space="preserve">
-    <value>Дві секунди тону, що росте від низького до високого, на обох актуаторах.</value>
+    <value>Дві секунди тону, що росте від низького до високого, на обох вібромоторах.</value>
   </data>
   <data name="Haptics.TriggerTicks" xml:space="preserve">
     <value>Клацання тригерів</value>
@@ -779,7 +779,7 @@
     <value>Для емуляції потрібні драйвери</value>
   </data>
   <data name="Home.Attention.SteamTitle" xml:space="preserve">
-    <value>Steam теж може взяти геймпад</value>
+    <value>Steam теж може взяти контролер</value>
   </data>
   <data name="Home.CheckAgain" xml:space="preserve">
     <value>Перевірити знову</value>
@@ -791,7 +791,7 @@
     <value>Під’єднайте контролер</value>
   </data>
   <data name="Home.ControllerOverline" xml:space="preserve">
-    <value>ГЕЙМПАД</value>
+    <value>КОНТРОЛЕР</value>
   </data>
   <data name="Home.Diagnostics" xml:space="preserve">
     <value>Діагностика</value>
@@ -815,7 +815,7 @@
     <value>Сцени підсвічування</value>
   </data>
   <data name="Home.MicMuted" xml:space="preserve">
-    <value>Мікрофон ПК вимкнено кнопкою Mute.</value>
+    <value>Мікрофон ПК вимкнено кнопкою мікрофона.</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Відкрити параметри Bluetooth</value>
@@ -842,10 +842,10 @@
     <value>Steam запущено. Якщо ігри бачать контролер двічі або світло перемикається само, вимкніть у Steam → Налаштування → Контролер увімкнення Steam Input для контролерів PlayStation або для однієї гри: Властивості → Контролер → вимкнути Steam Input.</value>
   </data>
   <data name="Home.Subtitle" xml:space="preserve">
-    <value>Геймпад, що бачать ігри і який профіль працює.</value>
+    <value>Контролер, що бачать ігри і який профіль працює.</value>
   </data>
   <data name="Home.ThisControllerAsItIs" xml:space="preserve">
-    <value>Цей контролер як є (без емуляції)</value>
+    <value>Справжній контролер (без емуляції)</value>
   </data>
   <data name="Lab.AboutThisController" xml:space="preserve">
     <value>Про цей контролер</value>
@@ -896,7 +896,7 @@
     <value>Світло</value>
   </data>
   <data name="Lab.Check.LightsText" xml:space="preserve">
-    <value>Подивіться на геймпад: світиться смуга світла й індикатори гравця під тачпадом?</value>
+    <value>Подивіться на контролер: світиться смуга світла й індикатори гравця під сенсорною панеллю?</value>
   </data>
   <data name="Lab.Check.Motion" xml:space="preserve">
     <value>Рух</value>
@@ -905,7 +905,7 @@
     <value>Не рухайте…</value>
   </data>
   <data name="Lab.Check.MotionText" xml:space="preserve">
-    <value>Покладіть геймпад на секунду, потім візьміть і швидко поверніть.</value>
+    <value>Покладіть контролер на секунду, потім візьміть і швидко поверніть.</value>
   </data>
   <data name="Lab.Check.MotionTurn" xml:space="preserve">
     <value>Тепер швидко поверніть.</value>
@@ -944,16 +944,16 @@
     <value>Поведіть обидва джойстики по колу до краю, кілька повільних кіл.</value>
   </data>
   <data name="Lab.Check.Title" xml:space="preserve">
-    <value>Перевірка геймпада · 2 хвилини</value>
+    <value>Перевірка контролера · 2 хвилини</value>
   </data>
   <data name="Lab.Check.Touchpad" xml:space="preserve">
-    <value>Тачпад</value>
+    <value>Сенсорна панель</value>
   </data>
   <data name="Lab.Check.TouchpadProgress" xml:space="preserve">
     <value>Торкнулися кутів: {0} із 4</value>
   </data>
   <data name="Lab.Check.TouchpadText" xml:space="preserve">
-    <value>Торкніться тачпада біля кожного з чотирьох кутів.</value>
+    <value>Торкніться сенсорної панелі біля кожного з чотирьох кутів.</value>
   </data>
   <data name="Lab.Check.Triggers" xml:space="preserve">
     <value>Тригери</value>
@@ -989,7 +989,7 @@
     <value>Гц</value>
   </data>
   <data name="Lab.Input" xml:space="preserve">
-    <value>Ввід</value>
+    <value>Введення</value>
   </data>
   <data name="Lab.InputRate" xml:space="preserve">
     <value>Частота вводу</value>
@@ -998,16 +998,16 @@
     <value>Інтервал</value>
   </data>
   <data name="Lab.LastInput" xml:space="preserve">
-    <value>Останній ввід</value>
+    <value>Останнє введення</value>
   </data>
   <data name="Lab.LastInputHeader" xml:space="preserve">
-    <value>Останній ввід · звіт 0x{0:X2} · байтів: {1}</value>
+    <value>Останнє введення · звіт 0x{0:X2} · байтів: {1}</value>
   </data>
   <data name="Lab.LastOutput" xml:space="preserve">
-    <value>Останній вивід</value>
+    <value>Останнє виведення</value>
   </data>
   <data name="Lab.LastOutputHeader" xml:space="preserve">
-    <value>Останній вивід · звіт 0x{0:X2} · байтів: {1}</value>
+    <value>Останнє виведення · звіт 0x{0:X2} · байтів: {1}</value>
   </data>
   <data name="Lab.LeftMotor" xml:space="preserve">
     <value>Лівий мотор</value>
@@ -1049,7 +1049,7 @@
     <value>Імпульс 0,5 с</value>
   </data>
   <data name="Lab.RawReports" xml:space="preserve">
-    <value>Сирі звіти</value>
+    <value>Необроблені звіти</value>
   </data>
   <data name="Lab.RecordHint" xml:space="preserve">
     <value>Запис зберігає кожен вхідний і вихідний звіт із мітками часу в текстовий файл, який можна надіслати для аналізу.</value>
@@ -1118,7 +1118,7 @@
     <value>зв’язок із контролерами через USB і Bluetooth</value>
   </data>
   <data name="License.Hosting" xml:space="preserve">
-    <value>запуск застосунку</value>
+    <value>запуск програми</value>
   </data>
   <data name="License.Icons" xml:space="preserve">
     <value>іконки (входять до WPF-UI)</value>
@@ -1193,7 +1193,7 @@
     <value>Індикатор мікрофона</value>
   </data>
   <data name="Lighting.MuteLEDShort" xml:space="preserve">
-    <value>Вогник Mute</value>
+    <value>Індикатор мікрофона</value>
   </data>
   <data name="Lighting.OnYourController" xml:space="preserve">
     <value>На вашому контролері</value>
@@ -1229,16 +1229,16 @@
     <value>П’ять маленьких вогників під сенсорною панеллю.</value>
   </data>
   <data name="Lighting.TheLightInTheMute" xml:space="preserve">
-    <value>Вогник у кнопці вимкнення мікрофона. Поки кнопка тримає мікрофон вимкненим, він світиться.</value>
+    <value>Вогник у кнопці мікрофона. Поки кнопка тримає мікрофон вимкненим, він світиться.</value>
   </data>
   <data name="Mapping.Action.Default" xml:space="preserve">
-    <value>Як є</value>
+    <value>Без змін</value>
   </data>
   <data name="Mapping.Action.Disabled" xml:space="preserve">
     <value>Вимкнено</value>
   </data>
   <data name="Mapping.Action.Gamepad" xml:space="preserve">
-    <value>Кнопка геймпада</value>
+    <value>Кнопка контролера</value>
   </data>
   <data name="Mapping.Action.Keys" xml:space="preserve">
     <value>Клавіатура</value>
@@ -1271,7 +1271,7 @@
     <value>Клавіша</value>
   </data>
   <data name="Mapping.AddPad" xml:space="preserve">
-    <value>Кнопка геймпада</value>
+    <value>Кнопка контролера</value>
   </data>
   <data name="Mapping.AddStepPause" xml:space="preserve">
     <value>Пауза</value>
@@ -1298,7 +1298,7 @@
     <value>Під’єднайте контролер, щоб вибирати елементи натисканням.</value>
   </data>
   <data name="Mapping.Controls" xml:space="preserve">
-    <value>Елементи керування</value>
+    <value>Кнопки й джойстики</value>
   </data>
   <data name="Mapping.Curve.Linear" xml:space="preserve">
     <value>Лінійна</value>
@@ -1331,7 +1331,7 @@
     <value>Видалити</value>
   </data>
   <data name="Mapping.EmulationOffText" xml:space="preserve">
-    <value>Заміни кнопок геймпада запрацюють, коли ігри бачитимуть віртуальний контролер. Клавіші й миша працюють уже зараз.</value>
+    <value>Заміни кнопок контролера запрацюють, коли ігри бачитимуть віртуальний контролер. Клавіші й миша працюють уже зараз.</value>
   </data>
   <data name="Mapping.EmulationOffTitle" xml:space="preserve">
     <value>Ігри бачать справжній контролер</value>
@@ -1355,7 +1355,7 @@
     <value>Кнопки</value>
   </data>
   <data name="Mapping.Group.Motion" xml:space="preserve">
-    <value>Рух і тачпад</value>
+    <value>Рух і сенсорна панель</value>
   </data>
   <data name="Mapping.Group.Shoulders" xml:space="preserve">
     <value>Бампери й тригери</value>
@@ -1505,7 +1505,7 @@
     <value>Скинути все</value>
   </data>
   <data name="Mapping.Response" xml:space="preserve">
-    <value>Відгук</value>
+    <value>Реакція</value>
   </data>
   <data name="Mapping.Shape.Axial" xml:space="preserve">
     <value>По осях</value>
@@ -1526,10 +1526,10 @@
     <value>Відпустити: {0}</value>
   </data>
   <data name="Mapping.Step.PadDown" xml:space="preserve">
-    <value>Геймпад, натиснути: {0}</value>
+    <value>Контролер, натиснути: {0}</value>
   </data>
   <data name="Mapping.Step.PadUp" xml:space="preserve">
-    <value>Геймпад, відпустити: {0}</value>
+    <value>Контролер, відпустити: {0}</value>
   </data>
   <data name="Mapping.Step.Wait" xml:space="preserve">
     <value>Пауза</value>
@@ -1544,7 +1544,7 @@
     <value>Вище</value>
   </data>
   <data name="Mapping.Stick.Default" xml:space="preserve">
-    <value>Як є</value>
+    <value>Без змін</value>
   </data>
   <data name="Mapping.Stick.Disabled" xml:space="preserve">
     <value>Вимкнено</value>
@@ -1574,7 +1574,7 @@
     <value>Профіль: {0}</value>
   </data>
   <data name="Mapping.Touch.Default" xml:space="preserve">
-    <value>Як є</value>
+    <value>Без змін</value>
   </data>
   <data name="Mapping.Touch.Mouse" xml:space="preserve">
     <value>Миша</value>
@@ -1592,7 +1592,7 @@
     <value>{0} · налаштовано</value>
   </data>
   <data name="Mapping.Unchanged" xml:space="preserve">
-    <value>Як є</value>
+    <value>Без змін</value>
   </data>
   <data name="Mapping.UnconfirmedText" xml:space="preserve">
     <value>Клавіші, миша й макроси, задані тут, вимкнені, доки ви не ввімкнете їх на сторінці «Профілі».</value>
@@ -1613,7 +1613,7 @@
     <value>Чотири кути</value>
   </data>
   <data name="Mapping.ZonesHint" xml:space="preserve">
-    <value>Що робить натискання в кожній зоні, налаштуйте у списку, у розділі «Рух і тачпад».</value>
+    <value>Що робить натискання в кожній зоні, налаштуйте у списку, у розділі «Рух і сенсорна панель».</value>
   </data>
   <data name="Mapping.ZonesTitle" xml:space="preserve">
     <value>Зони</value>
@@ -1658,7 +1658,7 @@
     <value>Підсвічування</value>
   </data>
   <data name="Nav.mapping" xml:space="preserve">
-    <value>Керування</value>
+    <value>Кнопки</value>
   </data>
   <data name="Nav.profiles" xml:space="preserve">
     <value>Профілі</value>
@@ -1676,7 +1676,7 @@
     <value>Емуляція</value>
   </data>
   <data name="Notice.CloseOtherApps" xml:space="preserve">
-    <value>{0}. Закрийте інші програми для геймпада (Steam із підтримкою PlayStation, DS4Windows тощо) і під’єднайте контролер знову.</value>
+    <value>{0}. Закрийте інші програми для контролера (Steam із підтримкою PlayStation, DS4Windows тощо) і під’єднайте контролер знову.</value>
   </data>
   <data name="Notice.DiagnosticsFailed" xml:space="preserve">
     <value>Діагностику не вдалося зберегти</value>
@@ -1703,13 +1703,25 @@
     <value>Журнал сесії збережено · звітів: {0}</value>
   </data>
   <data name="Onboarding.Autostart" xml:space="preserve">
-    <value>Запускати разом з Windows, у треї</value>
+    <value>Запускати разом з Windows, в області сповіщень</value>
   </data>
   <data name="Onboarding.AutostartHint" xml:space="preserve">
     <value>Вимкнено, поки ви не ввімкнете. Підсвічування й профіль готові одразу після входу.</value>
   </data>
   <data name="Onboarding.Back" xml:space="preserve">
     <value>Назад</value>
+  </data>
+  <data name="Onboarding.Done.DualSenseGames" xml:space="preserve">
+    <value>Ігри бачать справжній DualSense, тож тригери, вібровідгук і світло працюють у них так, як задумали розробники. Найнадійніше — через кабель.</value>
+  </data>
+  <data name="Onboarding.Done.Lights" xml:space="preserve">
+    <value>Далі відкриється «Підсвічування»: виберіть сцену. Перевірка контролера за 2 хвилини — у «Лабораторії».</value>
+  </data>
+  <data name="Onboarding.Done.Sound" xml:space="preserve">
+    <value>Далі відкриється «Вібровідгук»: виберіть джерело «Звук ПК» і ввімкніть музику чи фільм.</value>
+  </data>
+  <data name="Onboarding.Done.XboxGames" xml:space="preserve">
+    <value>Ігри бачитимуть контролер Xbox 360. Далі відкриється сторінка «Емуляція»: там видно, чи встановлені два драйвери, а «Перевірити» покаже, що бачить гра.</value>
   </data>
   <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
     <value>Драйвери для ігор (необов’язково)</value>
@@ -1751,10 +1763,10 @@
     <value>Ігри з підтримкою DualSense</value>
   </data>
   <data name="Onboarding.Purpose.DualSenseGamesText" xml:space="preserve">
-    <value>Тригери, вібровідгук і світло в грі. Через Bluetooth ігри бачать DualSense, ніби він на кабелі.</value>
+    <value>Тригери, вібровідгук і світло в грі. Тригери й вібровідгук в іграх найнадійніше працюють через кабель.</value>
   </data>
   <data name="Onboarding.Purpose.Lights" xml:space="preserve">
-    <value>Світло й перевірка геймпада</value>
+    <value>Світло й перевірка контролера</value>
   </data>
   <data name="Onboarding.Purpose.LightsText" xml:space="preserve">
     <value>Сцени підсвічування і двохвилинна перевірка в Лабораторії.</value>
@@ -1763,7 +1775,7 @@
     <value>Музика й фільми</value>
   </data>
   <data name="Onboarding.Purpose.SoundText" xml:space="preserve">
-    <value>Вібровідгук геймпада йде за звуком ПК.</value>
+    <value>Вібровідгук контролера йде за звуком ПК.</value>
   </data>
   <data name="Onboarding.Purpose.XboxGames" xml:space="preserve">
     <value>Ігри, що розуміють лише Xbox</value>
@@ -1778,13 +1790,13 @@
     <value>{0} Змінити можна на сторінці «Емуляція».</value>
   </data>
   <data name="Onboarding.PurposeTitle" xml:space="preserve">
-    <value>Для чого вам геймпад?</value>
+    <value>Для чого вам контролер?</value>
   </data>
   <data name="Onboarding.Skip" xml:space="preserve">
     <value>Пропустити</value>
   </data>
   <data name="Onboarding.TryALightingSceneOn" xml:space="preserve">
-    <value>Спробуйте сцену підсвічування на головній: увесь застосунок набуде кольору вашого контролера. Тригери, вібровідгук, керування й профілі — у меню; лабораторія показує все, що надсилає контролер.</value>
+    <value>Спробуйте сцену підсвічування на головній: уся програма набуде кольору вашого контролера. Тригери, вібровідгук, кнопки й профілі — у меню; лабораторія показує все, що надсилає контролер.</value>
   </data>
   <data name="Onboarding.UsbipWin2" xml:space="preserve">
     <value>usbip-win2</value>
@@ -1862,7 +1874,7 @@
     <value>Програми (*.exe)|*.exe</value>
   </data>
   <data name="Profiles.Export" xml:space="preserve">
-    <value>Експорт…</value>
+    <value>Експортувати…</value>
   </data>
   <data name="Profiles.Exported" xml:space="preserve">
     <value>Профіль експортовано</value>
@@ -1880,13 +1892,13 @@
     <value>Ігор: {0}</value>
   </data>
   <data name="Profiles.GamesHint" xml:space="preserve">
-    <value>Профіль вмикається сам, коли щось із цього на передньому плані: exe-файл або вся тека гри.</value>
+    <value>Профіль вмикається сам, коли щось із цього на передньому плані: exe-файл або вся папка гри.</value>
   </data>
   <data name="Profiles.GamesTitle" xml:space="preserve">
     <value>Ігри</value>
   </data>
   <data name="Profiles.Import" xml:space="preserve">
-    <value>Імпорт…</value>
+    <value>Імпортувати…</value>
   </data>
   <data name="Profiles.ImportFailed" xml:space="preserve">
     <value>Не вдалося імпортувати: {0}</value>
@@ -1919,7 +1931,7 @@
     <value>Новий профіль</value>
   </data>
   <data name="Profiles.NoChanges" xml:space="preserve">
-    <value>Кнопки як є</value>
+    <value>Кнопки без змін</value>
   </data>
   <data name="Profiles.NoInstalled" xml:space="preserve">
     <value>Ігор не знайдено. Додайте до профілю exe-файл гри.</value>
@@ -2081,7 +2093,7 @@
     <value>Вимкнено в Диспетчері завдань → Програми автозавантаження. Увімкніть там.</value>
   </data>
   <data name="Settings.AutostartHint" xml:space="preserve">
-    <value>SenseBridge запускається в треї, без вікна, тож підсвічування й профілі вже готові.</value>
+    <value>SenseBridge запускається в області сповіщень, без вікна, тож підсвічування й профілі вже готові.</value>
   </data>
   <data name="Settings.AutostartUnavailable" xml:space="preserve">
     <value>Недоступно в демо й тестовій копії.</value>
@@ -2126,7 +2138,7 @@
     <value>Час кадрів, ЦП, пам’ять і затримка каналу. Ctrl+Shift+P вмикає її будь-де.</value>
   </data>
   <data name="Settings.FreeOpenSourceDualSenseCompanion" xml:space="preserve">
-    <value>Безкоштовний застосунок із відкритим кодом для DualSense у Windows: сцени підсвічування, адаптивні тригери, вібровідгук від звуку, перепризначення кнопок, профілі та емуляція контролера. Без облікового запису, повністю офлайн.</value>
+    <value>Безкоштовна програма з відкритим кодом для DualSense у Windows: сцени підсвічування, адаптивні тригери, вібровідгук від звуку, перепризначення кнопок, профілі та емуляція контролера. Без облікового запису, повністю офлайн.</value>
   </data>
   <data name="Settings.General" xml:space="preserve">
     <value>Загальні</value>
@@ -2135,7 +2147,7 @@
     <value>Миттєві зміни замість анімацій. Налаштування анімації у Windows теж враховується.</value>
   </data>
   <data name="Settings.KeepRunningInTheTray" xml:space="preserve">
-    <value>Працювати в треї після закриття вікна</value>
+    <value>Працювати в області сповіщень після закриття вікна</value>
   </data>
   <data name="Settings.Language" xml:space="preserve">
     <value>Мова</value>
@@ -2147,10 +2159,10 @@
     <value>Як у Windows</value>
   </data>
   <data name="Settings.LightingKeepsPlayingAndThe" xml:space="preserve">
-    <value>Підсвічування не зупиняється, а контролер лишається готовим. Вийти можна через значок у треї.</value>
+    <value>Підсвічування не зупиняється, а контролер лишається готовим. Вийти можна через значок в області сповіщень.</value>
   </data>
   <data name="Settings.MACAddressesSerialNumbersYour" xml:space="preserve">
-    <value>MAC-адреси, серійні номери, ваше ім’я користувача Windows і шляхи до папок приховано в застосунку, журналах і діагностиці.</value>
+    <value>MAC-адреси, серійні номери, ваше ім’я користувача Windows і шляхи до папок приховано в програмі, журналах і діагностиці.</value>
   </data>
   <data name="Settings.MaskPersonalData" xml:space="preserve">
     <value>Приховувати особисті дані</value>
@@ -2162,16 +2174,16 @@
     <value>Сповіщення</value>
   </data>
   <data name="Settings.NotificationsHint" xml:space="preserve">
-    <value>Від значка в треї. Жодне не з’являється, поки гра чи презентація на весь екран.</value>
+    <value>Від значка в області сповіщень. Жодне не з’являється, поки гра чи презентація на весь екран.</value>
   </data>
   <data name="Settings.NotifyBattery" xml:space="preserve">
-    <value>Низький заряд геймпада (15 % і менше)</value>
+    <value>Низький заряд контролера (15 % і менше)</value>
   </data>
   <data name="Settings.NotifyEmulation" xml:space="preserve">
     <value>Емуляція не ввімкнулася, коли вікно закрите</value>
   </data>
   <data name="Settings.NotifyPrograms" xml:space="preserve">
-    <value>Запустилася інша програма для геймпада, коли вікно закрите</value>
+    <value>Запустилася інша програма для контролера, коли вікно закрите</value>
   </data>
   <data name="Settings.OffIsDarkGraphite" xml:space="preserve">
     <value>Якщо вимкнено — темний графіт.</value>

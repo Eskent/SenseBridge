@@ -353,7 +353,7 @@ The crash report could not be saved.</value>
     <value>SenseBridge looks the way another program does, so you see what a game would see.</value>
   </data>
   <data name="Emulation.CheckMissing" xml:space="preserve">
-    <value>Another program does not see the virtual controller. Choose “As it is” and back again; if that does not help, restart the PC.</value>
+    <value>Another program does not see the virtual controller. Choose “Real controller” and back again; if that does not help, restart the PC.</value>
   </data>
   <data name="Emulation.CheckOk" xml:space="preserve">
     <value>✓ Another program sees a virtual {0} and not the real controller. Games will too.</value>
@@ -455,7 +455,7 @@ The crash report could not be saved.</value>
     <value>DualShock 4</value>
   </data>
   <data name="Emulation.Mode.Off" xml:space="preserve">
-    <value>As it is</value>
+    <value>Real controller</value>
   </data>
   <data name="Emulation.Mode.Xbox360" xml:space="preserve">
     <value>Xbox 360</value>
@@ -479,7 +479,7 @@ The crash report could not be saved.</value>
     <value>Saved in the profile “{0}”: a game's profile can choose its own.</value>
   </data>
   <data name="Emulation.StatusOff" xml:space="preserve">
-    <value>Games see the controller as it is.</value>
+    <value>Games see the real controller.</value>
   </data>
   <data name="Emulation.StatusOn" xml:space="preserve">
     <value>Games see a virtual {0}.</value>
@@ -845,7 +845,7 @@ The crash report could not be saved.</value>
     <value>The controller, what games see and which profile runs.</value>
   </data>
   <data name="Home.ThisControllerAsItIs" xml:space="preserve">
-    <value>This controller as it is (no emulation)</value>
+    <value>The real controller (no emulation)</value>
   </data>
   <data name="Lab.AboutThisController" xml:space="preserve">
     <value>About this controller</value>
@@ -1711,6 +1711,18 @@ The crash report could not be saved.</value>
   <data name="Onboarding.Back" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="Onboarding.Done.DualSenseGames" xml:space="preserve">
+    <value>Games see the real DualSense, so triggers, haptics and lights work in them as their makers meant. Most reliably over the cable.</value>
+  </data>
+  <data name="Onboarding.Done.Lights" xml:space="preserve">
+    <value>The Lighting page opens next: pick a scene. The two-minute controller check is in Lab.</value>
+  </data>
+  <data name="Onboarding.Done.Sound" xml:space="preserve">
+    <value>The Haptics page opens next: choose the source “PC sound” and play music or a film.</value>
+  </data>
+  <data name="Onboarding.Done.XboxGames" xml:space="preserve">
+    <value>Games will see an Xbox 360 controller. The Emulation page opens next: it shows whether the two drivers are installed, and Check tells you what a game sees.</value>
+  </data>
   <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
     <value>Drivers for games (optional)</value>
   </data>
@@ -1751,7 +1763,7 @@ The crash report could not be saved.</value>
     <value>Games that support the DualSense</value>
   </data>
   <data name="Onboarding.Purpose.DualSenseGamesText" xml:space="preserve">
-    <value>Triggers, haptics and lights in the game. Over Bluetooth, games see a DualSense as if it were on the cable.</value>
+    <value>Triggers, haptics and lights in the game. They work most reliably over the cable.</value>
   </data>
   <data name="Onboarding.Purpose.Lights" xml:space="preserve">
     <value>Lights and checking the controller</value>
