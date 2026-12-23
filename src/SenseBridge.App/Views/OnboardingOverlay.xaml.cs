@@ -22,17 +22,36 @@ public partial class OnboardingOverlay : UserControl
         };
         IsVisibleChanged += (_, _) =>
         {
-            if (!IsVisible)
-            {
-                // An endless animation keeps WPF ticking at 60 Hz even when nothing shows it.
-                WaitingDot.BeginAnimation(OpacityProperty, null);
-                return;
-            }
+            if (!IsVisible) return;
             BuildDots();
             NextButton.Focus();
-            var pulse = new DoubleAnimation(1, 0.25, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
-            WaitingDot.BeginAnimation(OpacityProperty, Reduce ? null : pulse);
         };
+        // Only the step that waits for a controller shows the dot.
+        WaitingDot.IsVisibleChanged += (_, _) => Pulse();
+        Loaded += (_, _) =>
+        {
+            if (_window is not null) return;
+            _window = Window.GetWindow(this);
+            if (_window is not null) _window.StateChanged += (_, _) => Pulse();
+            Pulse();
+        };
+    }
+
+    private Window? _window;
+    private bool _pulsing;
+
+    /// <summary>
+    /// The waiting dot pulses only while someone can see it. An endless animation keeps WPF ticking at 60 Hz, and to WPF
+    /// everything in a minimised window is still visible.
+    /// </summary>
+    private void Pulse()
+    {
+        var on = WaitingDot.IsVisible && !Reduce && _window is { WindowState: not WindowState.Minimized };
+        if (on == _pulsing) return;
+        _pulsing = on;
+        WaitingDot.BeginAnimation(OpacityProperty, on
+            ? new DoubleAnimation(1, 0.25, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever }
+            : null);
     }
 
     private static bool Reduce => !SystemParameters.ClientAreaAnimation;

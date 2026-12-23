@@ -50,7 +50,7 @@ open; now SenseBridge waits and shows the controller again as soon as that app c
 - Look: readable L2/R2 percentages, window buttons in line with the header, an icon of its own for Triggers, fuller
   Lighting and Lab pages, larger explanations, readable disabled buttons. Ukrainian uses one word for each thing.
 - In the tray SenseBridge rests: no wake-ups 60 times a second without a window, no polling without a controller, no
-  live state for a minimised window. The window opens about a third of a second sooner.
+  live state and no animations for a minimised window. The window opens about a third of a second sooner.
 - Texts that were no longer true are gone ("Phase N", features "on the way", ViGEmBus, Mods & API).
 
 ### Fixed
