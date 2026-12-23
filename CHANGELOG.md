@@ -15,7 +15,8 @@ open; now SenseBridge waits and shows the controller again as soon as that app c
 - Home answers three questions, Emulation goes step by step with a Check, the first run asks what the controller is for.
 - Backup of all settings, Report a problem, an opt-in check for new versions, a two-minute controller check in Lab.
 - Imported profiles do nothing outside games until you confirm them.
-- Not checked on hardware yet: switching Windows users, Bluetooth.
+- Not checked on hardware yet: the undo at Windows shutdown, a long game session with emulation, how haptics from one
+  app or a WAV file feel, switching Windows users, Bluetooth.
 
 ### Added
 
