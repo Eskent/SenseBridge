@@ -42,11 +42,12 @@ public sealed class SafeFilesTests : IDisposable
     private static Task Hold(string path, int ms)
     {
         var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-        return Task.Run(async () =>
+        // A thread of its own: on a small PC the pool is busy with other tests and would let go of the file too late.
+        return Task.Factory.StartNew(() =>
         {
-            await Task.Delay(ms);
-            await stream.DisposeAsync();
-        });
+            Thread.Sleep(ms);
+            stream.Dispose();
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     // ── AtomicFile ──
