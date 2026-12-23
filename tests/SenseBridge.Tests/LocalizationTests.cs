@@ -153,8 +153,8 @@ public sealed partial class LocalizationTests
             used.Add($"Emulation.Mode.{mode}");
             if (mode != SenseBridge.Virtual.EmulationMode.Off) used.Add($"Emulation.Device.{mode}");
         }
-        used.UnionWith(DriverCard().Matches(Read("SenseBridge.App/ViewModels/VirtualDevicesViewModel.cs"))
-            .Select(m => $"Emulation.Driver.{m.Groups[1].Value}"));
+        foreach (Match m in DriverCard().Matches(Read("SenseBridge.App/ViewModels/VirtualDevicesViewModel.cs")))
+            used.UnionWith([$"Emulation.Driver.{m.Groups[1].Value}", $"Emulation.DriverNote.{m.Groups[1].Value}"]);
 
         // Mapping: control names and groups from the page's list, options from the profile enums.
         foreach (Match m in MappingControl().Matches(Read("SenseBridge.App/ViewModels/MappingViewModel.cs")))

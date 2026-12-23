@@ -272,10 +272,10 @@ The crash report could not be saved.</value>
     <value>SenseBridge did not close properly last time. {0} system change(s) were undone. A diagnostics zip helps find the cause.</value>
   </data>
   <data name="Drivers.Installed" xml:space="preserve">
-    <value>installed {0}</value>
+    <value>Installed: {0}</value>
   </data>
   <data name="Drivers.NotInstalled" xml:space="preserve">
-    <value>not installed</value>
+    <value>Not installed</value>
   </data>
   <data name="Effect.Aurora" xml:space="preserve">
     <value>Aurora</value>
@@ -379,11 +379,20 @@ The crash report could not be saved.</value>
   <data name="Emulation.Driver.UsbIp" xml:space="preserve">
     <value>Lets SenseBridge plug in a virtual controller. Needed for any emulation.</value>
   </data>
-  <data name="Emulation.Drivers" xml:space="preserve">
-    <value>Drivers</value>
+  <data name="Emulation.DriverNote.HidHide" xml:space="preserve">
+    <value>Optional: without it games see both controllers. Windows may ask for a restart after it installs.</value>
+  </data>
+  <data name="Emulation.DriverNote.UsbIp" xml:space="preserve">
+    <value>No restart needed. While it installs, every USB device stops for a moment.</value>
   </data>
   <data name="Emulation.DriversNote" xml:space="preserve">
     <value>SenseBridge never installs drivers itself. Install them from their official pages, then press Check again.</value>
+  </data>
+  <data name="Emulation.DriverUnsafe" xml:space="preserve">
+    <value>Version {0} is unsafe, its author says: install {1}.</value>
+  </data>
+  <data name="Emulation.DriverUntested" xml:space="preserve">
+    <value>Version {0} is not checked with SenseBridge yet, so emulation stays off: install {1}.</value>
   </data>
   <data name="Emulation.DualSenseNote" xml:space="preserve">
     <value>DualSense is an early test: games with native DualSense support get it with its triggers and lights, and its haptics and speaker sound reach the real controller (Haptics → source “The game”).</value>
@@ -480,6 +489,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Emulation.Switching" xml:space="preserve">
     <value>Switching…</value>
+  </data>
+  <data name="Emulation.Verified" xml:space="preserve">
+    <value>Checked with version {0}</value>
   </data>
   <data name="Haptics.Balance" xml:space="preserve">
     <value>Balance</value>

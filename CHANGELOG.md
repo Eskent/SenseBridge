@@ -90,6 +90,11 @@ All notable changes to SenseBridge are documented here. The format follows
   recent ones to switch to). A "Needs attention" block appears only when something does: another gamepad program,
   drivers missing for the emulation the profile asks for, Steam next to a virtual controller. The cards that only
   repeated the menu are gone; Diagnostics stays in Settings.
+- **The Emulation page goes step by step**: usbip-win2, HidHide, what games see, Check, each with a check mark once
+  done. Each driver says why it is needed, which version SenseBridge was checked with and what installing it involves
+  (no restart for usbip-win2, but USB devices stop for a moment; HidHide may ask for a restart and can be left out). A
+  usbip-win2 release SenseBridge does not know, or one its author calls unsafe, is named as such instead of
+  "installed".
 - **The tray menu** shows the controller and its battery, and switches what games see (saved in the running profile,
   like on the Emulation page), the profile and the microphone without opening the window.
 - **Notifications** from the tray icon: the controller's battery is at 15 % or below, emulation did not start, or

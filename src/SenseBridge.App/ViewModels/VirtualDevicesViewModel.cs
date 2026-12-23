@@ -6,6 +6,7 @@ using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Diagnostics;
 using SenseBridge.Virtual;
+using SenseBridge.Virtual.UsbIp;
 
 namespace SenseBridge.App.ViewModels;
 
@@ -16,13 +17,40 @@ public sealed class EmulationModeOption(EmulationMode mode) : LocalizedObject
     public string Name => Loc.T($"Emulation.Mode.{Mode}");
 }
 
-/// <summary>A driver emulation needs: what it does, whether it is there, and its official download page.</summary>
-public sealed class DriverCard(string key, string product, string url, DriverStatus? status) : LocalizedObject
+/// <summary>Whether SenseBridge can use an installed driver.</summary>
+public enum DriverState
+{
+    NotInstalled,
+    Ready,
+    /// <summary>A release its author calls unsafe.</summary>
+    Unsafe,
+    /// <summary>A release SenseBridge does not know yet: emulation stays off rather than guess.</summary>
+    Untested,
+}
+
+/// <summary>
+/// A driver emulation needs: what it does, the version checked with SenseBridge, what installing it involves, whether
+/// it is there, and its official download page.
+/// </summary>
+public sealed class DriverCard(string key, string product, string url, string verified, DriverState state, string? version) : LocalizedObject
 {
     public string Product { get; } = product;
     public string Purpose => Loc.T($"Emulation.Driver.{key}");
-    public bool Installed { get; } = status?.Installed == true;
-    public string Status => Installed ? Loc.F("Drivers.Installed", status!.Version ?? "") : Loc.T("Drivers.NotInstalled");
+
+    /// <summary>Restart, USB devices stopping for a moment, whether it can be left out.</summary>
+    public string Note => Loc.T($"Emulation.DriverNote.{key}");
+
+    public string VerifiedText => Loc.F("Emulation.Verified", verified);
+    public bool Installed => state != DriverState.NotInstalled;
+    public bool Ready => state == DriverState.Ready;
+    public bool Problem => state is DriverState.Unsafe or DriverState.Untested;
+    public string Status => state switch
+    {
+        DriverState.Ready => Loc.F("Drivers.Installed", version ?? ""),
+        DriverState.Unsafe => Loc.F("Emulation.DriverUnsafe", version ?? "", verified),
+        DriverState.Untested => Loc.F("Emulation.DriverUntested", version ?? "", verified),
+        _ => Loc.T("Drivers.NotInstalled"),
+    };
     public string Url { get; } = url;
 }
 
@@ -36,6 +64,10 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
 {
     private const string HidHidePage = "https://github.com/nefarius/HidHide/releases";
     private const string UsbIpPage = "https://github.com/vadimgrn/usbip-win2/releases";
+
+    // The releases SenseBridge was checked with on hardware (docs/PROTOCOL.md 12.2, 12.4: [LAB]).
+    private const string UsbIpVerified = "0.9.8.1";
+    private const string HidHideVerified = "1.5.230";
 
     private readonly ProfileLibrary _profiles;
     private bool _syncing;
@@ -73,12 +105,25 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     [ObservableProperty] private bool _busy;
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private IReadOnlyList<DriverCard> _drivers = [];
+    [ObservableProperty] private DriverCard? _usbIp;
+    [ObservableProperty] private DriverCard? _hidHide;
+
+    /// <summary>Step 3 is done: games see a virtual controller.</summary>
+    public bool ModeChosen => SelectedMode is { Mode: not EmulationMode.Off };
+
+    /// <summary>Step 4 is done: the last check found what was chosen.</summary>
+    public bool Checked => CheckText is not null && CheckOk;
+
+    partial void OnCheckTextChanged(string? value) => OnPropertyChanged(nameof(Checked));
+
+    partial void OnCheckOkChanged(bool value) => OnPropertyChanged(nameof(Checked));
 
     /// <summary>A real controller is selected (demo mode has none to stand in for).</summary>
     public bool CanEmulate => Shell.SelectedDevice is { Session.IsSimulated: false };
 
     partial void OnSelectedModeChanged(EmulationModeOption? value)
     {
+        OnPropertyChanged(nameof(ModeChosen));
         if (_syncing || value is null || Shell.Session is not { } session) return;
         if (session is RemoteController remote && remote.Emulation == value.Mode) return;
         Busy = true;
@@ -187,11 +232,21 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     private void CheckDrivers()
     {
         var found = DriverCheck.Run();
-        Drivers =
-        [
-            new("UsbIp", "usbip-win2", UsbIpPage, found.FirstOrDefault(d => d.Service == "usbip2_ude")),
-            new("HidHide", "HidHide", HidHidePage, found.FirstOrDefault(d => d.Service == "HidHide")),
-        ];
+        var hidHide = found.FirstOrDefault(d => d.Service == "HidHide");
+        // usbip-win2: the request layout depends on the release, so "installed" is not enough (UsbIpWin2.State).
+        var usbIpState = UsbIpWin2State.NotInstalled;
+        Version? usbIpVersion = null;
+        if (OperatingSystem.IsWindows()) usbIpState = UsbIpWin2.State(out usbIpVersion);
+        UsbIp = new("UsbIp", "usbip-win2", UsbIpPage, UsbIpVerified, usbIpState switch
+        {
+            UsbIpWin2State.Ready => DriverState.Ready,
+            UsbIpWin2State.Refused => DriverState.Unsafe,
+            UsbIpWin2State.UnknownRelease => DriverState.Untested,
+            _ => DriverState.NotInstalled,
+        }, usbIpVersion?.ToString());
+        HidHide = new("HidHide", "HidHide", HidHidePage, HidHideVerified,
+            hidHide?.Installed == true ? DriverState.Ready : DriverState.NotInstalled, hidHide?.Version);
+        Drivers = [UsbIp, HidHide];
     }
 
     [RelayCommand]

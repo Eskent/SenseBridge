@@ -272,10 +272,10 @@
     <value>Минулого разу SenseBridge закрився неправильно. Скасовано змін у системі: {0}. Zip-архів із діагностикою допоможе знайти причину.</value>
   </data>
   <data name="Drivers.Installed" xml:space="preserve">
-    <value>встановлено {0}</value>
+    <value>Встановлено: {0}</value>
   </data>
   <data name="Drivers.NotInstalled" xml:space="preserve">
-    <value>не встановлено</value>
+    <value>Не встановлено</value>
   </data>
   <data name="Effect.Aurora" xml:space="preserve">
     <value>Сяйво</value>
@@ -379,11 +379,20 @@
   <data name="Emulation.Driver.UsbIp" xml:space="preserve">
     <value>Дає SenseBridge під’єднати віртуальний контролер. Потрібен для будь-якої емуляції.</value>
   </data>
-  <data name="Emulation.Drivers" xml:space="preserve">
-    <value>Драйвери</value>
+  <data name="Emulation.DriverNote.HidHide" xml:space="preserve">
+    <value>Можна без нього: тоді ігри бачать обидва контролери. Після встановлення Windows може попросити перезавантаження.</value>
+  </data>
+  <data name="Emulation.DriverNote.UsbIp" xml:space="preserve">
+    <value>Перезавантаження не потрібне. Під час встановлення всі USB-пристрої на мить вимкнуться.</value>
   </data>
   <data name="Emulation.DriversNote" xml:space="preserve">
     <value>SenseBridge сам драйвери не встановлює. Встановіть їх з офіційних сторінок, а потім натисніть «Перевірити знову».</value>
+  </data>
+  <data name="Emulation.DriverUnsafe" xml:space="preserve">
+    <value>Версія {0} небезпечна, за словами автора: встановіть {1}.</value>
+  </data>
+  <data name="Emulation.DriverUntested" xml:space="preserve">
+    <value>Версію {0} ще не перевірено з SenseBridge, тому емуляція не ввімкнеться: встановіть {1}.</value>
   </data>
   <data name="Emulation.DualSenseNote" xml:space="preserve">
     <value>DualSense — ранній тест: ігри з підтримкою DualSense отримують його з тригерами й підсвічуванням, а вібровідгук і звук динаміка з гри йдуть на справжній контролер (Вібровідгук → джерело «Гра»).</value>
@@ -480,6 +489,9 @@
   </data>
   <data name="Emulation.Switching" xml:space="preserve">
     <value>Перемикаю…</value>
+  </data>
+  <data name="Emulation.Verified" xml:space="preserve">
+    <value>Перевірена версія {0}</value>
   </data>
   <data name="Haptics.Balance" xml:space="preserve">
     <value>Баланс</value>
