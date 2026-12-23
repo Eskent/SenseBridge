@@ -87,8 +87,34 @@ public static partial class Elevation
         }
     }
 
+    /// <summary>
+    /// The full path of a process's executable, or null when it cannot be read (gone, or its process object refuses a
+    /// limited query). Needs only PROCESS_QUERY_LIMITED_INFORMATION, which an ordinary process grants its own user.
+    /// </summary>
+    public static unsafe string? ImagePathOf(int processId)
+    {
+        if (!OperatingSystem.IsWindows() || processId <= 0) return null;
+        var process = OpenProcess(ProcessQueryLimitedInformation, false, (uint)processId);
+        if (process == 0) return null;
+        try
+        {
+            const int Capacity = 1024;
+            var buffer = stackalloc char[Capacity];
+            var size = Capacity;
+            return QueryFullProcessImageNameW(process, 0, buffer, ref size) ? new string(buffer, 0, size) : null;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+
     [LibraryImport("kernel32.dll")]
     private static partial nint GetCurrentProcess();
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static unsafe partial bool QueryFullProcessImageNameW(nint process, int flags, char* buffer, ref int size);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     private static partial nint OpenProcess(int access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);

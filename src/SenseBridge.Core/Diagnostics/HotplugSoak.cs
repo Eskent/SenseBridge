@@ -16,9 +16,12 @@ public static class HotplugSoak
     public sealed record Result(int Cycles, int ThreadsBefore, int ThreadsAfter, int HandlesBefore, int HandlesAfter,
         long ManagedBefore, long ManagedAfter, TimeSpan Elapsed)
     {
-        /// <summary>Growth a leak of one object per cycle would pass; the slack covers the thread pool and caches.</summary>
-        public bool Leaks => ThreadsAfter - ThreadsBefore > 10 || HandlesAfter - HandlesBefore > 100 ||
-                             ManagedAfter - ManagedBefore > 8 * 1024 * 1024;
+        /// <summary>
+        /// Growth with the cycles: one handle every second cycle, or 16 KB a cycle, already counts. A little fixed slack
+        /// covers the thread pool and caches.
+        /// </summary>
+        public bool Leaks => ThreadsAfter - ThreadsBefore > 10 || HandlesAfter - HandlesBefore > Math.Max(20, Cycles / 2) ||
+                             ManagedAfter - ManagedBefore > Math.Max(1L << 20, Cycles * 16384L);
 
         public override string ToString() =>
             $"{Cycles} cycles in {Elapsed.TotalSeconds:0.0} s: threads {ThreadsBefore} → {ThreadsAfter}, " +

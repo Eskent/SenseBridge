@@ -76,7 +76,7 @@ public static class ProfileSafety
             switch (map.Action)
             {
                 case MapAction.Keys:
-                    var keys = map.Keys ?? [];
+                    var keys = (map.Keys ?? []).Where(k => !string.IsNullOrWhiteSpace(k)).ToList();
                     list.Add(new(ProfileActionKind.Keys, control, string.Join(" + ", keys.Select(Mapping.KeyCatalog.Caption)), DangerousKeys(keys)));
                     break;
                 case MapAction.Mouse:
@@ -130,5 +130,5 @@ public static class ProfileSafety
     }
 
     /// <summary>The catalog's own name ("Win" → "LeftWin"), or the name as written.</summary>
-    private static string Canonical(string name) => Mapping.KeyCatalog.TryGet(name, out var key) ? key.Name : name;
+    private static string Canonical(string? name) => name is null ? "" : Mapping.KeyCatalog.TryGet(name, out var key) ? key.Name : name;
 }

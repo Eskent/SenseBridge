@@ -1306,6 +1306,9 @@ The crash report could not be saved.</value>
   <data name="Mapping.NoOtherProfiles" xml:space="preserve">
     <value>There are no other profiles yet. Create one on the Profiles page.</value>
   </data>
+  <data name="Mapping.OpenProfiles" xml:space="preserve">
+    <value>Open Profiles</value>
+  </data>
   <data name="Mapping.OrAddKey" xml:space="preserve">
     <value>Or add a key</value>
   </data>
@@ -1425,6 +1428,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Mapping.Unchanged" xml:space="preserve">
     <value>As it is</value>
+  </data>
+  <data name="Mapping.UnconfirmedText" xml:space="preserve">
+    <value>Keys, mouse and macros set here stay off until you turn them on on the Profiles page.</value>
   </data>
   <data name="Mapping.UnnamedMacro" xml:space="preserve">
     <value>Untitled macro</value>

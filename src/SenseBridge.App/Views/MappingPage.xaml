@@ -30,6 +30,25 @@
             </Grid>
             <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,20" />
 
+            <!-- An imported profile not confirmed yet: keys, mouse and macros wait for the Profiles page -->
+            <Border Style="{StaticResource Notice}" BorderBrush="{StaticResource Brush.Status.Warning.Stroke}" Margin="0,0,0,16"
+                    Visibility="{Binding Unconfirmed, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{l:T Profiles.Unconfirmed.Title}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="ShieldError24" FontSize="18" Foreground="{StaticResource Brush.Status.Warning}" VerticalAlignment="Top" Margin="0,2,12,0" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{l:T Profiles.Unconfirmed.Title}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
+                        <TextBlock Text="{l:T Mapping.UnconfirmedText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{l:T Mapping.OpenProfiles}" Style="{StaticResource Button.Secondary}" Margin="16,0,0,0"
+                            VerticalAlignment="Center" Command="{Binding OpenProfilesCommand}" />
+                </Grid>
+            </Border>
+
             <!-- Games see the real controller: gamepad changes wait for emulation -->
             <Border Style="{StaticResource Notice}" Margin="0,0,0,16" Visibility="{Binding EmulationOff, Converter={StaticResource BoolToVis}}">
                 <Grid>

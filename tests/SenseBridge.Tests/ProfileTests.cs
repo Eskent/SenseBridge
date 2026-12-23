@@ -191,6 +191,30 @@ public sealed class ProfileTests : IDisposable
     }
 
     [Fact]
+    public void ABlankKeyNameCannotHideWinRFromTheList()
+    {
+        var json = JsonNode.Parse(ProfileJson.Write(Shared()))!.AsObject();
+        json["buttons"]!["Triangle"]!["keys"] = new JsonArray("Win", "R", null);
+        var profile = ProfileJson.Parse(json.ToJsonString());
+        Assert.Equal(["Win", "R"], profile.Buttons["Triangle"].Keys);
+        var triangle = ProfileSafety.Actions(profile).Single(a => a.Control == "Triangle");
+        Assert.True(triangle.Dangerous);
+    }
+
+    [Fact]
+    public void OnlyTheFirstMacroWithAnIdIsKept()
+    {
+        var json = JsonNode.Parse(ProfileJson.Write(Shared()))!.AsObject();
+        var macros = json["macros"]!.AsArray();
+        macros.Insert(0, JsonNode.Parse("""{"id":"m1","name":"Run","steps":[{"kind":"Wait","ms":5}]}"""));
+        var profile = ProfileJson.Parse(json.ToJsonString());
+        // The list shows the macro that runs: the harmless first one, never the second Win + R one behind it.
+        Assert.Single(profile.Macros);
+        Assert.Equal(MacroStepKind.Wait, profile.Macros[0].Steps[0].Kind);
+        Assert.False(ProfileSafety.Actions(profile).Single(a => a.Control == "R1").Dangerous);
+    }
+
+    [Fact]
     public void ImportReadsAtMostOneMegabyte()
     {
         var file = Path.Combine(_dir, "huge.json");

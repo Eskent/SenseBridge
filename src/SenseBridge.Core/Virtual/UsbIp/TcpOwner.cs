@@ -5,40 +5,47 @@ using System.Runtime.InteropServices;
 namespace SenseBridge.Virtual.UsbIp;
 
 /// <summary>
-/// Which process owns the other end of a TCP connection on this PC (IPv4, <c>GetExtendedTcpTable</c>). For now only
-/// logged, to learn on real PCs who connects to the USB/IP server: by the usbip-win2 sources a kernel work item opens
-/// the socket, which would show as the System process (PID 4). Checking it comes later, once that is confirmed.
+/// Which process owns the other end of a TCP connection on this PC (IPv4, <c>GetExtendedTcpTable</c>). The USB/IP server
+/// answers only the usbip-win2 driver, whose kernel work item opens the socket: the System process (PID 4, measured).
 /// </summary>
 public static partial class TcpOwner
 {
-    private const int AfInet = 2, TcpTableOwnerPidAll = 5;
+    private const int AfInet = 2, TcpTableOwnerPidAll = 5, ErrorInsufficientBuffer = 122;
+    private const int RowSize = 24; // state, local addr, local port, remote addr, remote port, pid
 
     /// <summary>The owner of the connection from <paramref name="remote"/> to <paramref name="local"/>, or null when unknown.</summary>
     public static int? ProcessOf(IPEndPoint local, IPEndPoint remote)
     {
         if (!OperatingSystem.IsWindows()) return null;
-        var size = 0;
-        GetExtendedTcpTable(0, ref size, false, AfInet, TcpTableOwnerPidAll, 0);
-        var buffer = Marshal.AllocHGlobal(size);
-        try
+        // Other programs open connections all the time: a table that grew between sizing and reading is read again.
+        for (var attempt = 0; attempt < 4; attempt++)
         {
-            if (GetExtendedTcpTable(buffer, ref size, false, AfInet, TcpTableOwnerPidAll, 0) != 0) return null;
-            var count = Marshal.ReadInt32(buffer);
-            const int RowSize = 24; // state, local addr, local port, remote addr, remote port, pid
-            for (var i = 0; i < count; i++)
+            var size = 0;
+            GetExtendedTcpTable(0, ref size, false, AfInet, TcpTableOwnerPidAll, 0);
+            size += 32 * RowSize;
+            var buffer = Marshal.AllocHGlobal(size);
+            try
             {
-                var row = buffer + 4 + i * RowSize;
-                // The client's row: its local end is our remote end, its remote end is our listening end.
-                if (Address(row + 4).Equals(remote.Address) && Port(row + 8) == remote.Port
-                    && Address(row + 12).Equals(local.Address) && Port(row + 16) == local.Port)
-                    return Marshal.ReadInt32(row + 20);
+                var result = GetExtendedTcpTable(buffer, ref size, false, AfInet, TcpTableOwnerPidAll, 0);
+                if (result == ErrorInsufficientBuffer) continue;
+                if (result != 0) return null;
+                var count = Marshal.ReadInt32(buffer);
+                for (var i = 0; i < count; i++)
+                {
+                    var row = buffer + 4 + i * RowSize;
+                    // The client's row: its local end is our remote end, its remote end is our listening end.
+                    if (Address(row + 4).Equals(remote.Address) && Port(row + 8) == remote.Port
+                        && Address(row + 12).Equals(local.Address) && Port(row + 16) == local.Port)
+                        return Marshal.ReadInt32(row + 20);
+                }
+                return null;
             }
-            return null;
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
-        finally
-        {
-            Marshal.FreeHGlobal(buffer);
-        }
+        return null;
     }
 
     private static IPAddress Address(nint at) => new(BitConverter.GetBytes(Marshal.ReadInt32(at)));

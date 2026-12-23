@@ -167,22 +167,36 @@ public sealed class UsbIpServer : IDisposable
     /// <summary>The connection was opened by the System process, as usbip-win2's is. Others are logged and refused.</summary>
     private bool FromDriver(TcpClient client)
     {
-        int? pid = null;
+        var pid = OwnerOf(client);
+        if (pid is null)
+        {
+            // Not found at all (the table changed under the read): one more look before the driver is turned away.
+            Thread.Sleep(10);
+            pid = OwnerOf(client);
+        }
+        if (pid == SystemProcessId) return true;
+        // The first refusal is worth a warning (and the process's name); a program that keeps trying must not fill the
+        // log or keep this thread busy.
+        if (_refused++ == 0)
+            Log.Warning("Virtual {Device}: refused a connection from process {Pid} ({Name})", _device.Name,
+                pid?.ToString(CultureInfo.InvariantCulture) ?? "?", ProcessName(pid));
+        else Log.Debug("Virtual {Device}: refused a connection from process {Pid}", _device.Name, pid);
+        return false;
+    }
+
+    private int? OwnerOf(TcpClient client)
+    {
         try
         {
-            if (client.Client.LocalEndPoint is IPEndPoint local && client.Client.RemoteEndPoint is IPEndPoint remote)
-                pid = _ownerOf(local, remote);
+            return client.Client.LocalEndPoint is IPEndPoint local && client.Client.RemoteEndPoint is IPEndPoint remote
+                ? _ownerOf(local, remote)
+                : null;
         }
         catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Log.Debug(ex, "Virtual {Device}: connection owner unknown", _device.Name);
+            return null;
         }
-        if (pid == SystemProcessId) return true;
-        // The first refusal is worth a warning; a program that keeps trying must not fill the log.
-        Log.Write(_refused++ == 0 ? Serilog.Events.LogEventLevel.Warning : Serilog.Events.LogEventLevel.Debug,
-            "Virtual {Device}: refused a connection from process {Pid} ({Name})", _device.Name,
-            pid?.ToString(CultureInfo.InvariantCulture) ?? "?", ProcessName(pid));
-        return false;
     }
 
     private static string ProcessName(int? pid)

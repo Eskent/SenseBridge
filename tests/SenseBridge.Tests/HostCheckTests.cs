@@ -21,6 +21,18 @@ public sealed class HostCheckTests
     }
 
     [Fact]
+    public void APipePeerIsTrustedOnlyByItsImageAndIntegrity()
+    {
+        var self = Path.GetFileNameWithoutExtension(Environment.ProcessPath!);
+        Assert.True(PipePeer.IsTrusted(Environment.ProcessId, out var path, "Other", self));
+        Assert.Equal(Environment.ProcessPath, path, ignoreCase: true);
+        Assert.False(PipePeer.IsTrusted(Environment.ProcessId, out _, "SenseBridge.Host"));
+        // Nothing to read means no: a process gone, or one that made itself unreadable.
+        Assert.False(PipePeer.IsTrusted(0, out _, self));
+        Assert.False(PipePeer.IsTrusted(int.MaxValue, out _, self));
+    }
+
+    [Fact]
     public void TheWayToMeetAnyOtherVersionNeverChanges()
     {
         Assert.Equal(1, (int)MessageType.Hello);

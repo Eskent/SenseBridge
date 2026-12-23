@@ -63,20 +63,7 @@ public static class HostRequests
         }
     }
 
-    /// <summary>The pipe is served by SenseBridge.Host, or its server cannot be told (not Windows).</summary>
-    private static bool ServedByHost(NamedPipeClientStream pipe)
-    {
-        var pid = PipeOwner.ServerProcessId(pipe.SafePipeHandle);
-        if (pid == 0) return true;
-        try
-        {
-            using var process = System.Diagnostics.Process.GetProcessById(pid);
-            return process.ProcessName.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase)
-                   && Elevation.IntegrityOf(pid) is not < Elevation.MediumIntegrity;
-        }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
-        {
-            return false;
-        }
-    }
+    /// <summary>The pipe is served by SenseBridge.Host that is not sandboxed (<see cref="PipePeer"/>).</summary>
+    private static bool ServedByHost(NamedPipeClientStream pipe) =>
+        PipePeer.IsTrusted(PipeOwner.ServerProcessId(pipe.SafePipeHandle), out _, "SenseBridge.Host");
 }

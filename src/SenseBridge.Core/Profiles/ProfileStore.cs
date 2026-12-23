@@ -83,12 +83,15 @@ public static class ProfileJson
         profile.Gyro.Button ??= new GyroMapping().Button;
         profile.Touchpad ??= new TouchpadMapping();
         profile.Touchpad.Zones = WithoutNulls(profile.Touchpad.Zones);
-        profile.Macros = [.. (profile.Macros ?? []).Where(m => m is not null)];
+        // One macro per id, the first: what the window shows before an import is confirmed is what runs after it.
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        profile.Macros = [.. (profile.Macros ?? []).Where(m => m is not null && (string.IsNullOrEmpty(m.Id) || ids.Add(m.Id)))];
         foreach (var macro in profile.Macros)
         {
             macro.Id ??= "";
             macro.Name ??= "";
-            macro.Steps = [.. (macro.Steps ?? []).Where(step => step is not null)];
+            macro.Steps = [.. (macro.Steps ?? []).Where(step => step is not null &&
+                !(step.Kind is MacroStepKind.KeyDown or MacroStepKind.KeyUp && string.IsNullOrWhiteSpace(step.Key)))];
         }
         return profile;
 
@@ -100,7 +103,13 @@ public static class ProfileJson
         }
 
         static Dictionary<string, ButtonMapping> WithoutNulls(Dictionary<string, ButtonMapping>? map) =>
-            (map ?? []).Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value);
+            (map ?? []).Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => WithoutBlankKeys(kv.Value));
+
+        static ButtonMapping WithoutBlankKeys(ButtonMapping mapping)
+        {
+            if (mapping.Keys is not null) mapping.Keys = [.. mapping.Keys.Where(k => !string.IsNullOrWhiteSpace(k))];
+            return mapping;
+        }
     }
 
     /// <summary>Names stay readable in the file, Ukrainian ones too, instead of escape sequences.</summary>

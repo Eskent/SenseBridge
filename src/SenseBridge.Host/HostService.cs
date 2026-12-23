@@ -323,6 +323,7 @@ internal sealed class HostService : IDisposable
                 {
                     nameTakenTold = true;
                     Log.Error(ex, "Another program holds SenseBridge's pipe name; the window cannot connect until it lets go");
+                    Volatile.Write(ref _pipeNameTakenUntold, 1);
                     PipeNameTaken?.Invoke();
                 }
                 else if (ex is IOException)
@@ -407,35 +408,33 @@ internal sealed class HostService : IDisposable
         else _clientReady.Set();
     }
 
+    private int _refusedClients;
+
     /// <summary>
-    /// The process at the other end is SenseBridge's window or its command line (by image name), and not a sandboxed
-    /// program: a Low integrity process may open the pipe for reading.
+    /// The process at the other end is SenseBridge's window, its command line or the host's own Panic restore shortcut
+    /// (SenseBridge.Host.exe --panic-restore), and not a sandboxed program: a Low integrity process may open the pipe
+    /// for reading. Anything that cannot be read refuses it (<see cref="PipePeer"/>); never throws.
     /// </summary>
-    private static bool IsOurClient(NamedPipeServerStream pipe)
+    private bool IsOurClient(NamedPipeServerStream pipe)
     {
         var pid = PipeOwner.ClientProcessId(pipe.SafePipeHandle);
-        if (pid == 0) return true; // cannot tell (not Windows): the pipe is limited to this user anyway
-        try
-        {
-            using var process = Process.GetProcessById(pid);
-            var name = process.ProcessName;
-            var integrity = Elevation.IntegrityOf(pid);
-            // The window, the command line, and the host's own Panic restore shortcut (SenseBridge.Host.exe --panic-restore).
-            if (name is var n && (n.Equals("SenseBridge.App", StringComparison.OrdinalIgnoreCase) || n.Equals("sensebridge", StringComparison.OrdinalIgnoreCase)
-                                  || n.Equals("SenseBridge.Host", StringComparison.OrdinalIgnoreCase))
-                && integrity is not < Elevation.MediumIntegrity)
-                return true;
-            Log.Warning("Pipe client {Name} ({Pid}, integrity {Integrity}) is not SenseBridge; refused", name, pid, integrity);
-            return false;
-        }
-        catch (ArgumentException)
-        {
-            return false; // gone already
-        }
+        if (PipePeer.IsTrusted(pid, out var path, "SenseBridge.App", "sensebridge", "SenseBridge.Host")) return true;
+        // The first refusal is worth a warning; a program that keeps trying must not fill the log.
+        Log.Write(_refusedClients++ == 0 ? Serilog.Events.LogEventLevel.Warning : Serilog.Events.LogEventLevel.Debug,
+            "Pipe client {Name} ({Pid}) is not SenseBridge or is sandboxed; refused", path is null ? "?" : Path.GetFileName(path), pid);
+        return false;
     }
 
-    /// <summary>Another program holds the pipe name: the tray says so once.</summary>
+    private int _pipeNameTakenUntold;
+
+    /// <summary>Another program holds the pipe name: the tray says so once (<see cref="ClaimPipeNameTaken"/>).</summary>
     public event Action? PipeNameTaken;
+
+    /// <summary>
+    /// True once after the pipe name was found taken: the caller shows it. The tray asks both on the event and right after
+    /// it subscribed, since the host may find it taken before the tray listens.
+    /// </summary>
+    public bool ClaimPipeNameTaken() => Interlocked.Exchange(ref _pipeNameTakenUntold, 0) == 1;
 
     private void SendWelcome()
     {

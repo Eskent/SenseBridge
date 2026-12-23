@@ -344,6 +344,8 @@ public sealed partial class ProfilesViewModel : ObservableObject
         fresh.Name = keep.Name;
         fresh.Tags = [.. keep.Tags];
         fresh.Games = [.. keep.Games];
+        // The games came from the imported file: they still wait for "Turn them on".
+        fresh.Unconfirmed = keep.Unconfirmed;
         _profiles.Save(card.Id, fresh, retryEmulation: false);
     }
 

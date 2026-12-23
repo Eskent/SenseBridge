@@ -116,11 +116,20 @@ public sealed class ProfileLibrary
     public string Import(string path)
     {
         var id = Store.Import(path);
-        // Nothing in it acts outside games: there is nothing to confirm.
-        if (Store.TryLoad(id, out var imported) && ProfileSafety.Actions(imported).Count == 0)
+        try
         {
-            imported.Unconfirmed = false;
-            Store.Save(id, imported);
+            // Nothing in it acts outside games: there is nothing to confirm.
+            if (Store.TryLoad(id, out var imported) && ProfileSafety.Actions(imported).Count == 0)
+            {
+                imported.Unconfirmed = false;
+                Store.Save(id, imported);
+            }
+        }
+        catch
+        {
+            // Half imported: leave no file behind that the window could not show properly.
+            Store.Delete(id);
+            throw;
         }
         Reload();
         _host.ReloadProfiles();

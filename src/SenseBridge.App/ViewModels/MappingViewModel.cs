@@ -601,6 +601,12 @@ public sealed partial class MappingViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void OpenEmulation() => Shell.Navigate("virtual");
 
+    /// <summary>The profile was imported and not confirmed: keys, mouse and macros set here stay off in the host.</summary>
+    [ObservableProperty] private bool _unconfirmed;
+
+    [RelayCommand]
+    private void OpenProfiles() => Shell.Navigate("profiles");
+
     // ── Profile data ───────────────────────────────────────────────────────
 
     private ButtonMapping Mapping(string key)
@@ -672,6 +678,7 @@ public sealed partial class MappingViewModel : ObservableObject, IDisposable
     {
         ProfileName = ProfileLibrary.NameOf(_profileId, _working);
         Subtitle = Loc.F("Mapping.Subtitle", ProfileName);
+        Unconfirmed = _working.Unconfirmed;
         UpdateEmulationNote();
     }
 

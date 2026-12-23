@@ -1306,6 +1306,9 @@
   <data name="Mapping.NoOtherProfiles" xml:space="preserve">
     <value>Інших профілів ще немає. Створіть профіль на сторінці «Профілі».</value>
   </data>
+  <data name="Mapping.OpenProfiles" xml:space="preserve">
+    <value>Відкрити «Профілі»</value>
+  </data>
   <data name="Mapping.OrAddKey" xml:space="preserve">
     <value>Або додайте клавішу</value>
   </data>
@@ -1425,6 +1428,9 @@
   </data>
   <data name="Mapping.Unchanged" xml:space="preserve">
     <value>Як є</value>
+  </data>
+  <data name="Mapping.UnconfirmedText" xml:space="preserve">
+    <value>Клавіші, миша й макроси, задані тут, вимкнені, доки ви не ввімкнете їх на сторінці «Профілі».</value>
   </data>
   <data name="Mapping.UnnamedMacro" xml:space="preserve">
     <value>Макрос без назви</value>

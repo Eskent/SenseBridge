@@ -141,8 +141,8 @@ namespace SenseBridge.Host
             };
             _icon.DoubleClick += (_, _) => OpenWindow();
             _host.QuitRequested += () => _ui.Post(_ => ExitThread(), null);
-            _host.PipeNameTaken += () => _ui.Post(_ => _icon.ShowBalloonTip(8000, HostText.T("Tray.PipeTakenTitle"),
-                HostText.T("Tray.PipeTakenText"), ToolTipIcon.Warning), null);
+            _host.PipeNameTaken += () => _ui.Post(_ => ShowPipeNameTaken(), null);
+            _ui.Post(_ => ShowPipeNameTaken(), null); // found taken before the tray listened
             _host.TrayHintRequested += () => _ui.Post(_ => _icon.ShowBalloonTip(6000, HostText.T("Tray.StillRunningTitle"),
                 HostText.T("Tray.StillRunningText"), ToolTipIcon.Info), null);
             if (_host.QuitPending) _ui.Post(_ => ExitThread(), null); // asked before the tray listened
@@ -162,6 +162,12 @@ namespace SenseBridge.Host
         /// Tray icon per state (SPEC §9.4): none / USB / Bluetooth, with a red badge at ≤ 15 % battery.
         /// Light or dark variant follows the taskbar colour. Virtual DualSense badge arrives with Phase 4.
         /// </summary>
+        private void ShowPipeNameTaken()
+        {
+            if (_host.ClaimPipeNameTaken())
+                _icon.ShowBalloonTip(8000, HostText.T("Tray.PipeTakenTitle"), HostText.T("Tray.PipeTakenText"), ToolTipIcon.Warning);
+        }
+
         /// <summary>The taskbar may have turned light or dark.</summary>
         private void OnPreferenceChanged(object? sender, Microsoft.Win32.UserPreferenceChangedEventArgs e) => _ui.Post(_ => UpdateState(), null);
 
