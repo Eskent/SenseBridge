@@ -1699,14 +1699,17 @@ The crash report could not be saved.</value>
   <data name="Notice.SessionSaved" xml:space="preserve">
     <value>Session log saved · {0} reports</value>
   </data>
+  <data name="Onboarding.Autostart" xml:space="preserve">
+    <value>Start with Windows, in the tray</value>
+  </data>
+  <data name="Onboarding.AutostartHint" xml:space="preserve">
+    <value>Off unless you turn it on. Lighting and your profile are ready as soon as you sign in.</value>
+  </data>
   <data name="Onboarding.Back" xml:space="preserve">
     <value>Back</value>
   </data>
   <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
     <value>Drivers for games (optional)</value>
-  </data>
-  <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
-    <value>What games see by default. Xbox 360, DualShock 4 and DualSense need usbip-win2; each profile can choose its own on the Emulation page.</value>
   </data>
   <data name="Onboarding.Found" xml:space="preserve">
     <value> found · </value>
@@ -1719,9 +1722,6 @@ The crash report could not be saved.</value>
   </data>
   <data name="Onboarding.HidHide" xml:space="preserve">
     <value>HidHide</value>
-  </data>
-  <data name="Onboarding.HowGamesSeeYourController" xml:space="preserve">
-    <value>How games see your controller</value>
   </data>
   <data name="Onboarding.LetsGamesSeeAVirtual" xml:space="preserve">
     <value>lets games see a virtual Xbox, DS4 or DualSense</value>
@@ -1743,6 +1743,39 @@ The crash report could not be saved.</value>
   </data>
   <data name="Onboarding.PlugItInWithA" xml:space="preserve">
     <value>Plug it in with a USB-C cable, or pair it in Windows Settings → Bluetooth (hold Create and the PS button until the light flashes). SenseBridge notices it by itself.</value>
+  </data>
+  <data name="Onboarding.Purpose.DualSenseGames" xml:space="preserve">
+    <value>Games that support the DualSense</value>
+  </data>
+  <data name="Onboarding.Purpose.DualSenseGamesText" xml:space="preserve">
+    <value>Triggers, haptics and lights in the game. Over Bluetooth, games see a DualSense as if it were on the cable.</value>
+  </data>
+  <data name="Onboarding.Purpose.Lights" xml:space="preserve">
+    <value>Lights and checking the controller</value>
+  </data>
+  <data name="Onboarding.Purpose.LightsText" xml:space="preserve">
+    <value>Lighting scenes, and a two-minute check in Lab.</value>
+  </data>
+  <data name="Onboarding.Purpose.Sound" xml:space="preserve">
+    <value>Music and films</value>
+  </data>
+  <data name="Onboarding.Purpose.SoundText" xml:space="preserve">
+    <value>The controller's haptics follow the PC's sound.</value>
+  </data>
+  <data name="Onboarding.Purpose.XboxGames" xml:space="preserve">
+    <value>Games that know only Xbox controllers</value>
+  </data>
+  <data name="Onboarding.Purpose.XboxGamesText" xml:space="preserve">
+    <value>Games see an Xbox 360 controller. Needs two free drivers.</value>
+  </data>
+  <data name="Onboarding.PurposeHint" xml:space="preserve">
+    <value>SenseBridge sets itself up for it. You can change everything later.</value>
+  </data>
+  <data name="Onboarding.PurposeResult" xml:space="preserve">
+    <value>{0} You can change it on the Emulation page.</value>
+  </data>
+  <data name="Onboarding.PurposeTitle" xml:space="preserve">
+    <value>What is the controller for?</value>
   </data>
   <data name="Onboarding.Skip" xml:space="preserve">
     <value>Skip</value>

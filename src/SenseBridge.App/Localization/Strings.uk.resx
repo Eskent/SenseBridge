@@ -1699,14 +1699,17 @@
   <data name="Notice.SessionSaved" xml:space="preserve">
     <value>Журнал сесії збережено · звітів: {0}</value>
   </data>
+  <data name="Onboarding.Autostart" xml:space="preserve">
+    <value>Запускати разом з Windows, у треї</value>
+  </data>
+  <data name="Onboarding.AutostartHint" xml:space="preserve">
+    <value>Вимкнено, поки ви не ввімкнете. Підсвічування й профіль готові одразу після входу.</value>
+  </data>
   <data name="Onboarding.Back" xml:space="preserve">
     <value>Назад</value>
   </data>
   <data name="Onboarding.DriversForGamesOptional" xml:space="preserve">
     <value>Драйвери для ігор (необов’язково)</value>
-  </data>
-  <data name="Onboarding.ForNowGamesSeeThe" xml:space="preserve">
-    <value>Що ігри бачать типово. Для Xbox 360, DualShock 4 і DualSense потрібен usbip-win2; кожен профіль може вибрати своє на сторінці «Емуляція».</value>
   </data>
   <data name="Onboarding.Found" xml:space="preserve">
     <value> знайдено · </value>
@@ -1719,9 +1722,6 @@
   </data>
   <data name="Onboarding.HidHide" xml:space="preserve">
     <value>HidHide</value>
-  </data>
-  <data name="Onboarding.HowGamesSeeYourController" xml:space="preserve">
-    <value>Яким ігри бачать ваш контролер</value>
   </data>
   <data name="Onboarding.LetsGamesSeeAVirtual" xml:space="preserve">
     <value>дає іграм бачити віртуальний Xbox, DS4 або DualSense</value>
@@ -1743,6 +1743,39 @@
   </data>
   <data name="Onboarding.PlugItInWithA" xml:space="preserve">
     <value>Під’єднайте його кабелем USB-C або створіть пару в Параметрах Windows → Bluetooth (утримуйте Create і кнопку PS, доки світло не заблимає). SenseBridge помітить його сам.</value>
+  </data>
+  <data name="Onboarding.Purpose.DualSenseGames" xml:space="preserve">
+    <value>Ігри з підтримкою DualSense</value>
+  </data>
+  <data name="Onboarding.Purpose.DualSenseGamesText" xml:space="preserve">
+    <value>Тригери, вібровідгук і світло в грі. Через Bluetooth ігри бачать DualSense, ніби він на кабелі.</value>
+  </data>
+  <data name="Onboarding.Purpose.Lights" xml:space="preserve">
+    <value>Світло й перевірка геймпада</value>
+  </data>
+  <data name="Onboarding.Purpose.LightsText" xml:space="preserve">
+    <value>Сцени підсвічування і двохвилинна перевірка в Лабораторії.</value>
+  </data>
+  <data name="Onboarding.Purpose.Sound" xml:space="preserve">
+    <value>Музика й фільми</value>
+  </data>
+  <data name="Onboarding.Purpose.SoundText" xml:space="preserve">
+    <value>Вібровідгук геймпада йде за звуком ПК.</value>
+  </data>
+  <data name="Onboarding.Purpose.XboxGames" xml:space="preserve">
+    <value>Ігри, що розуміють лише Xbox</value>
+  </data>
+  <data name="Onboarding.Purpose.XboxGamesText" xml:space="preserve">
+    <value>Ігри бачать контролер Xbox 360. Потрібні два безкоштовні драйвери.</value>
+  </data>
+  <data name="Onboarding.PurposeHint" xml:space="preserve">
+    <value>SenseBridge налаштується під це. Усе можна змінити пізніше.</value>
+  </data>
+  <data name="Onboarding.PurposeResult" xml:space="preserve">
+    <value>{0} Змінити можна на сторінці «Емуляція».</value>
+  </data>
+  <data name="Onboarding.PurposeTitle" xml:space="preserve">
+    <value>Для чого вам геймпад?</value>
   </data>
   <data name="Onboarding.Skip" xml:space="preserve">
     <value>Пропустити</value>

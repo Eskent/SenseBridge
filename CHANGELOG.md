@@ -100,7 +100,11 @@ All notable changes to SenseBridge are documented here. The format follows
 - **Notifications** from the tray icon: the controller's battery is at 15 % or below, emulation did not start, or
   another gamepad program started while the window is closed. Each is said once (the battery again after charging)
   and can be turned off in Settings → Notifications. None shows during a full-screen game or Windows' quiet time.
-- The welcome tour lets you choose what games see by default; it is applied when the tour ends.
+- **The first run asks what the controller is for**: games that support the DualSense, games that know only Xbox
+  controllers, music and films, or lights and checking the controller. That sets what games see by default (for
+  DualSense games a virtual DualSense only over Bluetooth; over the cable games see the real one), shows the drivers
+  step only when emulation needs them, opens the fitting page at the end and offers to start with Windows (off unless
+  you turn it on).
 - **Errors say what happened and what to do**, in your language, instead of Windows' own English message: a driver
   that did not answer in time, refused the virtual controller or is blocked; another program holding the controller's
   sound; microphone access turned off. Emulation errors offer Try again.

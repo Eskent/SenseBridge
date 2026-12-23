@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:SenseBridge.App.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
-    <!-- First run (SPEC §8.8): welcome → connect → drivers → default mode → done. DataContext: OnboardingViewModel. -->
+    <!-- First run (SPEC §8.8): welcome → connect → what for → drivers (if needed) → done. DataContext: OnboardingViewModel. -->
     <Grid Background="{StaticResource Brush.Scrim}">
         <Border Style="{StaticResource Card}" Background="{StaticResource Brush.Surface.1}" Width="620" MinHeight="440"
                 VerticalAlignment="Center" HorizontalAlignment="Center" Padding="40,36,40,28">
@@ -59,8 +59,35 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- 2 Drivers -->
+                    <!-- 2 What the controller is for -->
                     <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=2}" VerticalAlignment="Center">
+                        <TextBlock Text="{l:T Onboarding.PurposeTitle}" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
+                        <TextBlock Text="{l:T Onboarding.PurposeHint}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                        <ItemsControl ItemsSource="{Binding Purposes}" Focusable="False" KeyboardNavigation.TabNavigation="Once"
+                                      KeyboardNavigation.DirectionalNavigation="Contained" AutomationProperties.Name="{l:T Onboarding.PurposeTitle}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" Margin="-4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton Style="{StaticResource Card.Button}" GroupName="onboardingPurpose" Margin="4" Padding="14,12" MinHeight="92"
+                                                 IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding ResultText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                   Visibility="{Binding ResultText, Converter={StaticResource NotNullToVis}}" />
+                    </StackPanel>
+
+                    <!-- 3 Drivers: only when the purpose needs emulation -->
+                    <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=3}" VerticalAlignment="Center">
                         <TextBlock Text="{l:T Onboarding.DriversForGamesOptional}" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,18"
                                    Text="{l:T Onboarding.LightingTriggersAndTheLab}" />
@@ -82,16 +109,6 @@
                                    Text="{l:T Onboarding.NothingIsInstalledNowYou}" />
                     </StackPanel>
 
-                    <!-- 3 Default mode -->
-                    <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=3}" VerticalAlignment="Center">
-                        <TextBlock Text="{l:T Onboarding.HowGamesSeeYourController}" Style="{StaticResource Text.Title}" Margin="0,0,0,10" />
-                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,18"
-                                   Text="{l:T Onboarding.ForNowGamesSeeThe}" />
-                        <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Modes}"
-                                 SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name"
-                                 AutomationProperties.Name="{l:T Onboarding.HowGamesSeeYourController}" />
-                    </StackPanel>
-
                     <!-- 4 Done -->
                     <StackPanel Visibility="{Binding Step, Converter={StaticResource StepToVis}, ConverterParameter=4}" VerticalAlignment="Center">
                         <Border Width="72" Height="72" CornerRadius="20" Background="{DynamicResource Brush.Accent.Soft}" HorizontalAlignment="Left">
@@ -100,6 +117,14 @@
                         <TextBlock Text="{l:T Onboarding.YouReAllSet}" Style="{StaticResource Text.Title}" Margin="0,24,0,10" />
                         <TextBlock Style="{StaticResource Text.Secondary}"
                                    Text="{l:T Onboarding.TryALightingSceneOn}" />
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}" Margin="0,24,0,0" HorizontalAlignment="Left"
+                                  AutomationProperties.Name="{l:T Onboarding.Autostart}"
+                                  Visibility="{Binding AutostartAvailable, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="{l:T Onboarding.Autostart}" Style="{StaticResource Text.Body}" />
+                                <TextBlock Text="{l:T Onboarding.AutostartHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
                     </StackPanel>
                 </Grid>
             </DockPanel>
