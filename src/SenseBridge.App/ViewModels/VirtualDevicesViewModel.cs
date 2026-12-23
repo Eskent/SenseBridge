@@ -72,6 +72,7 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     private readonly ProfileLibrary _profiles;
     private readonly bool _capture;
     private bool _syncing;
+    private bool _answered; // the host has said how this controller's emulation went
 
     public VirtualDevicesViewModel(ShellViewModel shell, ProfileLibrary profiles, StartupInfo startup)
     {
@@ -83,11 +84,16 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
         {
             if (e.PropertyName != nameof(ShellViewModel.SelectedDevice)) return;
             Busy = false;
+            _answered = false;
             Sync();
         };
         shell.EmulationChanged += (device, _) =>
         {
-            if (ReferenceEquals(shell.Session, device)) Busy = false;
+            if (ReferenceEquals(shell.Session, device))
+            {
+                Busy = false;
+                _answered = true;
+            }
             Sync();
         };
         profiles.Changed += Sync;
@@ -106,6 +112,12 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     [ObservableProperty] private EmulationModeOption? _selectedMode;
     [ObservableProperty] private bool _busy;
     [ObservableProperty] private string _status = "";
+
+    /// <summary>
+    /// Games see the real controller, but the profile still asks for a virtual one (a failed start, Panic restore), so it
+    /// comes back later. The choice already shows "Real controller", and choosing it again changes nothing: a button does.
+    /// </summary>
+    [ObservableProperty] private bool _profileWaits;
     [ObservableProperty] private IReadOnlyList<DriverCard> _drivers = [];
     [ObservableProperty] private DriverCard? _usbIp;
     [ObservableProperty] private DriverCard? _hidHide;
@@ -154,6 +166,9 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     private void UpdateStatus()
     {
         ProfileText = Loc.F("Emulation.SavedInProfile", _profiles.Active.Name);
+        var wanted = _profiles.Active.Profile.Emulation;
+        ProfileWaits = _answered && !Busy && wanted != EmulationMode.Off &&
+            Shell.Session is RemoteController { IsSimulated: false, Emulation: EmulationMode.Off };
         if (Shell.Session is not RemoteController device)
         {
             Status = Loc.T("Emulation.NoController");
@@ -166,11 +181,15 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
         }
         Status = device.Emulation switch
         {
+            EmulationMode.Off when ProfileWaits => Loc.F("Emulation.StatusWaiting", Modes.First(m => m.Mode == wanted).Name),
             EmulationMode.Off => Loc.T("Emulation.StatusOff"),
             _ => Loc.F("Emulation.StatusOn", Loc.T($"Emulation.Device.{device.Emulation}")) + " " +
                  Loc.T(device.Hidden ? "Emulation.Hidden" : "Emulation.NotHidden"),
         };
     }
+
+    [RelayCommand]
+    private void KeepReal() => _profiles.Edit(_profiles.ActiveId, p => p.Emulation = EmulationMode.Off);
 
     // ── Check: what another program sees ──
 

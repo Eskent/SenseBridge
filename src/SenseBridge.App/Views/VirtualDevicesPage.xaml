@@ -139,6 +139,8 @@
                                      SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}"
                                      IsEnabled="{Binding CanEmulate}" />
                             <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,6" />
+                            <Button Content="{l:T Emulation.KeepReal}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Margin="0,2,0,10"
+                                    Command="{Binding KeepRealCommand}" Visibility="{Binding ProfileWaits, Converter={StaticResource BoolToVis}}" />
                             <TextBlock Text="{l:T Emulation.Notes}" Style="{StaticResource Text.Hint}" />
                             <TextBlock Text="{l:T Emulation.DualSenseNote}" Style="{StaticResource Text.Hint}" Margin="0,6,0,0" />
                         </StackPanel>

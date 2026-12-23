@@ -57,7 +57,8 @@ open; now SenseBridge waits and shows the controller again as soon as that app c
 
 - **A controller could stay hidden for good while HidHide's settings app was open.** The change now stays recorded
   and the controller is shown again as soon as that app closes; emulation waits for it to close (games would see two
-  controllers) and offers Try again.
+  controllers) and offers Try again. When the profile still asks for a virtual controller after a failed start, the
+  Emulation page says so and can keep the real one.
 - **Sign-out, restart and shutdown** with emulation on show the real controller to games again and turn the microphone
   back on before Windows closes SenseBridge.
 - **A crash or "End task"** of the background part: its changes are undone within seconds and the window starts it again.

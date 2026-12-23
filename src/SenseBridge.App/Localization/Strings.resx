@@ -448,6 +448,9 @@ The crash report could not be saved.</value>
   <data name="Emulation.HowGamesSee" xml:space="preserve">
     <value>How games see it</value>
   </data>
+  <data name="Emulation.KeepReal" xml:space="preserve">
+    <value>Keep the real controller</value>
+  </data>
   <data name="Emulation.Mode.DualSense" xml:space="preserve">
     <value>DualSense (test)</value>
   </data>
@@ -483,6 +486,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Emulation.StatusOn" xml:space="preserve">
     <value>Games see a virtual {0}.</value>
+  </data>
+  <data name="Emulation.StatusWaiting" xml:space="preserve">
+    <value>Games see the real controller. The profile still asks for {0}: SenseBridge will try it again the next time it starts.</value>
   </data>
   <data name="Emulation.Subtitle" xml:space="preserve">
     <value>Show games your controller as an Xbox 360 controller or a DualShock 4. SenseBridge keeps reading the real one, so lighting and triggers keep working.</value>

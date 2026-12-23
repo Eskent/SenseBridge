@@ -448,6 +448,9 @@
   <data name="Emulation.HowGamesSee" xml:space="preserve">
     <value>Яким його бачать ігри</value>
   </data>
+  <data name="Emulation.KeepReal" xml:space="preserve">
+    <value>Залишити справжній контролер</value>
+  </data>
   <data name="Emulation.Mode.DualSense" xml:space="preserve">
     <value>DualSense (тест)</value>
   </data>
@@ -483,6 +486,9 @@
   </data>
   <data name="Emulation.StatusOn" xml:space="preserve">
     <value>Ігри бачать віртуальний {0}.</value>
+  </data>
+  <data name="Emulation.StatusWaiting" xml:space="preserve">
+    <value>Ігри бачать справжній контролер. У профілі досі вибрано «{0}»: SenseBridge спробує знову під час наступного запуску.</value>
   </data>
   <data name="Emulation.Subtitle" xml:space="preserve">
     <value>Покажіть іграм контролер як Xbox 360 або DualShock 4. SenseBridge і далі читає справжній, тож підсвічування й тригери працюють.</value>
