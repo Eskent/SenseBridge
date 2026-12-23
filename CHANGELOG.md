@@ -71,7 +71,7 @@ open; now SenseBridge waits and shows the controller again as soon as that app c
 - Smaller: a burst of updates after sleep, a start that failed with "no greeting", dozens of error boxes in a row,
   quick page switching, a stutter every 5 seconds, macro recording keys, the Mapping hover, a failed emulation choice
   staying selected, the demo standing in for the real controller, "Run as administrator", raw reports cut off in a
-  small window.
+  small window, a black light strip in Lab after coming from another page.
 
 ### Security
 

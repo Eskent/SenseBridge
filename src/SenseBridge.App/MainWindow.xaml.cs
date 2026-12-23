@@ -196,6 +196,8 @@ public partial class MainWindow : FluentWindow, IDisposable
         {
             if (!ReferenceEquals(_target, page)) return; // a newer switch took over
             _page = page;
+            // The fading page took the "changed" flags meanwhile: a steady light would never reach this one.
+            _lastStateVersion = _lastOutputVersion = -1;
             PageHost.Content = page;
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
             PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, PageIn) { EasingFunction = ease });
