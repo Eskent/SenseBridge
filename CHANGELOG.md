@@ -70,7 +70,8 @@ open; now SenseBridge waits and shows the controller again as soon as that app c
 - A controller pulled out while a game reads it can no longer crash SenseBridge.
 - Smaller: a burst of updates after sleep, a start that failed with "no greeting", dozens of error boxes in a row,
   quick page switching, a stutter every 5 seconds, macro recording keys, the Mapping hover, a failed emulation choice
-  staying selected, the demo standing in for the real controller, "Run as administrator".
+  staying selected, the demo standing in for the real controller, "Run as administrator", raw reports cut off in a
+  small window.
 
 ### Security
 

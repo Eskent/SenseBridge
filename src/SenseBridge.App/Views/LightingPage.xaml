@@ -23,8 +23,12 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid>
-                                <TextBlock Text="{l:T Lighting.OnYourController}" Style="{StaticResource Text.BodyStrong}" />
-                                <TextBlock Text="{Binding SceneTitle}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Lighting.OnYourController}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding SceneTitle}" Style="{StaticResource Text.Caption}" />
                             </Grid>
                             <Grid Margin="0,12,0,0">
                                 <controls:GamepadView x:Name="Pad" MaxHeight="260" />

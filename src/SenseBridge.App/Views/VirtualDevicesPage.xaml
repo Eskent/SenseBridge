@@ -98,9 +98,13 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <TextBlock Text="{l:T Emulation.DriversNote}" Style="{StaticResource Text.Hint}" Margin="0,0,16,0"
                                    VerticalAlignment="Center" />
-                        <Button Content="{l:T Home.CheckAgain}" Style="{StaticResource Button.Subtle}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        <Button Grid.Column="1" Content="{l:T Home.CheckAgain}" Style="{StaticResource Button.Subtle}" VerticalAlignment="Center"
                                 Command="{Binding CheckDriversCommand}" />
                     </Grid>
 
@@ -121,10 +125,14 @@
                         <ContentControl Style="{StaticResource StepBadge}" Content="3" Tag="{Binding ModeChosen}" />
                         <StackPanel>
                             <Grid Margin="0,0,0,10">
-                                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,80,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,16,0">
                                     <Run Text="{l:T Emulation.HowGamesSee}" FontWeight="SemiBold" /><Run Text=" — " /><Run Text="{Binding ProfileText, Mode=OneWay}" />
                                 </TextBlock>
-                                <TextBlock Text="{l:T Emulation.Switching}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                <TextBlock Grid.Column="1" Text="{l:T Emulation.Switching}" Style="{StaticResource Text.Caption}" VerticalAlignment="Top"
                                            Visibility="{Binding Busy, Converter={StaticResource BoolToVis}}" />
                             </Grid>
                             <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Modes}"

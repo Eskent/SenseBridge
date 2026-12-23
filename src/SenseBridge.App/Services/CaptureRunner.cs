@@ -13,13 +13,15 @@ namespace SenseBridge.App.Services;
 /// <summary>
 /// Walks the pages of the off-screen window (<see cref="CaptureOptions"/>) and saves each as a PNG drawn on the solid
 /// window colour (the Mica backdrop is Windows' own and is not in a picture). Then the window closes, and with it the
-/// demo's background process.
+/// demo's background process. <c>layout.txt</c> next to the pictures lists every text that is cut off or drawn over
+/// something (<see cref="LayoutAudit"/>).
 /// </summary>
 internal sealed class CaptureRunner(MainWindow window, ShellViewModel shell, OnboardingViewModel onboarding, CaptureOptions options)
 {
     /// <summary>Long enough for a page to be built, get its data and draw its first live frames.</summary>
     private static readonly TimeSpan PageSettle = TimeSpan.FromMilliseconds(900);
 
+    private readonly List<string> _faults = [];
     private int _saved;
 
     public async Task RunAsync()
@@ -42,6 +44,7 @@ internal sealed class CaptureRunner(MainWindow window, ShellViewModel shell, Onb
                         shell.Navigate(page);
                         await Task.Delay(PageSettle);
                         SaveAll(folder, page);
+                        Audit(window.CaptureRoot, folder, page);
                         await SaveRestAsync(folder, page);
                     }
                     // The first-run tour, step by step, over the last page.
@@ -52,12 +55,16 @@ internal sealed class CaptureRunner(MainWindow window, ShellViewModel shell, Onb
                         if (step == 2) onboarding.Purposes[(int)OnboardingPurpose.XboxGames].IsSelected = true;
                         onboarding.Step = step;
                         await Task.Delay(TimeSpan.FromMilliseconds(350));
-                        SaveAll(folder, string.Create(CultureInfo.InvariantCulture, $"onboarding-{step + 1}"));
+                        var name = string.Create(CultureInfo.InvariantCulture, $"onboarding-{step + 1}");
+                        SaveAll(folder, name);
+                        // The tour lies over the page, so it is looked at on its own.
+                        Audit(window.CaptureTour, folder, name);
                     }
                     onboarding.IsOpen = false;
                 }
             }
-            Log.Information("Capture: {Count} pictures in {Folder}", _saved, options.Directory);
+            await File.WriteAllLinesAsync(Path.Combine(options.Directory, "layout.txt"), _faults);
+            Log.Information("Capture: {Count} pictures in {Folder}, {Faults} layout faults", _saved, options.Directory, _faults.Count);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -67,6 +74,13 @@ internal sealed class CaptureRunner(MainWindow window, ShellViewModel shell, Onb
         {
             window.Close();
         }
+    }
+
+    private void Audit(FrameworkElement root, string folder, string name)
+    {
+        root.UpdateLayout();
+        var where = Path.GetRelativePath(options.Directory, Path.Combine(folder, name));
+        _faults.AddRange(LayoutAudit.Find(root).Select(fault => $"{where}: {fault}"));
     }
 
     /// <summary>A page longer than the window: one more picture per screenful further down (page-2, page-3…), then back up.</summary>

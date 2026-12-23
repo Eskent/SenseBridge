@@ -137,6 +137,9 @@ public partial class MainWindow : FluentWindow, IDisposable
     /// <summary>What capture mode draws: the window's whole content.</summary>
     internal FrameworkElement CaptureRoot => Root;
 
+    /// <summary>The first-run tour, which lies over the page.</summary>
+    internal FrameworkElement CaptureTour => Onboarding;
+
     /// <summary>The current page's scroll area, for capturing a long page in parts.</summary>
     internal ScrollViewer? CaptureScroller => _page is null ? null : FindScroller(_page);
 

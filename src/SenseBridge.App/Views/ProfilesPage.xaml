@@ -26,7 +26,8 @@
             <!-- Search and actions -->
             <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MaxWidth="360" />
+                    <!-- The search takes what the buttons leave, up to its maximum; only then the gap grows. -->
+                    <ColumnDefinition Width="1000*" MaxWidth="360" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
@@ -36,7 +37,7 @@
                         <ui:SymbolIcon Symbol="Search24" />
                     </ui:TextBox.Icon>
                 </ui:TextBox>
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0">
                     <Button Content="{l:T Profiles.Import}" Style="{StaticResource Button.Subtle}" Command="{Binding ImportCommand}" Margin="0,0,8,0" />
                     <Button Content="{l:T Profiles.FindGames}" Style="{StaticResource Button.Secondary}" Command="{Binding FindGamesCommand}" Margin="0,0,8,0" />
                     <Button Content="{l:T Profiles.New}" Style="{StaticResource Button.Primary}" Command="{Binding NewCommand}" />

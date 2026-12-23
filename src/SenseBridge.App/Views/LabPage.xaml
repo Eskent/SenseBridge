@@ -288,25 +288,21 @@
                             <CheckBox Style="{StaticResource Switch}" Content="{l:T Lab.RecordSessionLog}" HorizontalAlignment="Right" IsChecked="{Binding IsRecording}" />
                         </Grid>
                         <TextBlock Text="{Binding RecordText}" Style="{StaticResource Text.Caption}" Margin="0,2,0,12" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="16" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
+                        <!-- Side by side where 16 bytes fit twice, one below the other in a small window -->
+                        <WrapPanel Margin="0,0,-16,-12">
+                            <StackPanel MinWidth="400" Margin="0,0,16,12">
                                 <TextBlock Text="{Binding InHeader}" Style="{StaticResource Text.Caption}" Margin="0,0,0,6" />
                                 <Border Style="{StaticResource Panel.Inset}">
                                     <TextBlock Text="{Binding InHex}" Style="{StaticResource Text.Mono}" />
                                 </Border>
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
+                            <StackPanel MinWidth="400" Margin="0,0,16,12">
                                 <TextBlock Text="{Binding OutHeader}" Style="{StaticResource Text.Caption}" Margin="0,0,0,6" />
                                 <Border Style="{StaticResource Panel.Inset}">
                                     <TextBlock Text="{Binding OutHex}" Style="{StaticResource Text.Mono}" />
                                 </Border>
                             </StackPanel>
-                        </Grid>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
