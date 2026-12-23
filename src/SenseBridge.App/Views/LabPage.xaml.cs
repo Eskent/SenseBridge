@@ -23,6 +23,11 @@ public partial class LabPage : UserControl, ILivePage
         DataContext = vm;
         LightbarPreview.Content = _lightbar;
         vm.RateSampled += () => RateLine.SetData(vm.RateHistory);
+        vm.AskSaveText = name =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { FileName = name, Filter = "Text (*.txt)|*.txt", AddExtension = true };
+            return dialog.ShowDialog(System.Windows.Window.GetWindow(this)) == true ? dialog.FileName : null;
+        };
         Pad.Clear();
     }
 
@@ -37,6 +42,7 @@ public partial class LabPage : UserControl, ILivePage
         {
             Motion.Update(st);
             Touch.Update(st);
+            _vm.FeedCheck(st);
         }
         if (frame.OutputChanged)
         {

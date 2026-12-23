@@ -266,3 +266,77 @@ public class UpdateCheckTests
         Assert.Null(UpdateCheck.Parse("not a version"));
     }
 }
+
+public class ControllerCheckTests
+{
+    private static ControllerState Neutral() => new() { LeftX = 128, LeftY = 128, RightX = 128, RightY = 128 };
+
+    [Fact]
+    public void AWholeCheckWalksEveryStepAndReportsWithoutIdentity()
+    {
+        var check = new ControllerCheck(ControllerKind.DualSense, Transport.Usb);
+        long t = 0;
+        // Every button once.
+        foreach (Buttons b in Enum.GetValues<Buttons>())
+            if (b != Buttons.None && (ControllerCheck.ButtonsOf(ControllerKind.DualSense) & b) == b)
+                check.Feed(Neutral() with { Buttons = b }, t += 4);
+        Assert.Equal(CheckStep.Sticks, check.Current);
+
+        // Both sticks around the edge, from a slightly drifting rest.
+        check.Feed(Neutral() with { LeftX = 131 }, t += 4);
+        for (var a = 0; a < 64; a++)
+        {
+            var x = (byte)Math.Clamp(128 + Math.Cos(a * Math.PI / 32) * 127, 0, 255);
+            var y = (byte)Math.Clamp(128 + Math.Sin(a * Math.PI / 32) * 127, 0, 255);
+            check.Feed(Neutral() with { LeftX = x, LeftY = y, RightX = x, RightY = y }, t += 4);
+        }
+        Assert.Equal(CheckStep.Triggers, check.Current);
+        Assert.Equal(3, check.LeftRest);
+
+        check.Feed(Neutral(), t += 4);
+        check.Feed(Neutral() with { L2 = 255, R2 = 255 }, t += 4);
+        Assert.Equal(CheckStep.Touchpad, check.Current);
+
+        foreach (var (x, y) in new (ushort, ushort)[] { (100, 100), (1800, 100), (100, 1000), (1800, 1000) })
+            check.Feed(Neutral() with { Touch0 = new TouchPoint { Active = true, X = x, Y = y } }, t += 4);
+        Assert.Equal(CheckStep.Motion, check.Current);
+
+        for (var i = 0; i < 300; i++) check.Feed(Neutral() with { Gyro = new Vector3S { X = 0.5f } }, t += 4);
+        Assert.False(check.WaitingForStill);
+        check.Feed(Neutral() with { Gyro = new Vector3S { Y = 150 } }, t += 4);
+        Assert.Equal(CheckStep.Rumble, check.Current);
+
+        check.Answer(true);
+        check.Answer(false);
+        check.Skip();
+        Assert.True(check.Done);
+        var report = check.Report("0.1.0", "Windows 11 (26200)", "0110002A", "00000513", 250, 0);
+        Assert.Contains("Rumble            Passed", report);
+        Assert.Contains("AdaptiveTriggers  Failed", report);
+        Assert.Contains("Lights            Skipped", report);
+        Assert.Contains("noise at rest 0.5 deg/s", report);
+    }
+
+    [Fact]
+    public void EachKindHasItsOwnButtons()
+    {
+        Assert.False(ControllerCheck.ButtonsOf(ControllerKind.DualShock4).HasFlag(Buttons.Mute));
+        Assert.True(ControllerCheck.ButtonsOf(ControllerKind.DualSenseEdge).HasFlag(Buttons.PaddleLeft));
+        Assert.False(ControllerCheck.ButtonsOf(ControllerKind.DualSense).HasFlag(Buttons.FnLeft));
+    }
+
+    [Fact]
+    public void MovingWhileItShouldLieStillStartsTheSecondAgain()
+    {
+        var check = new ControllerCheck(ControllerKind.DualShock4, Transport.Bluetooth);
+        for (var i = 0; i < 4; i++) check.Skip();
+        Assert.Equal(CheckStep.Motion, check.Current);
+        check.Feed(Neutral() with { Gyro = new Vector3S { X = 1 } }, 0);
+        check.Feed(Neutral() with { Gyro = new Vector3S { X = 60 } }, 900); // moved: start again
+        check.Feed(Neutral() with { Gyro = new Vector3S { X = 1 } }, 1000);
+        check.Feed(Neutral() with { Gyro = new Vector3S { X = 1 } }, 1500);
+        Assert.True(check.WaitingForStill);
+        check.Feed(Neutral() with { Gyro = new Vector3S { X = 1 } }, 2100);
+        Assert.False(check.WaitingForStill);
+    }
+}

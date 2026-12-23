@@ -77,6 +77,9 @@ All notable changes to SenseBridge are documented here. The format follows
   requests at all.
 - **Check** on the Emulation page: SenseBridge looks the way another program does and says whether a game sees the
   virtual controller and not the real one, or both (then HidHide is missing).
+- **Check the controller** in Lab, in two minutes: press every button, move the sticks around, pull the triggers,
+  touch the pad's corners, hold still and turn it, then say whether you felt the rumble and the triggers and saw the
+  lights. The result file has no MAC or serial number, so it can go with a bug report.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.

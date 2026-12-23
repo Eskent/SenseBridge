@@ -853,6 +853,108 @@
   <data name="Lab.ChangesApplyAtOncePositions" xml:space="preserve">
     <value>Зміни застосовуються одразу. Позиції 0–9 — від відпущеного до повністю натиснутого. Більше ефектів — на сторінці «Тригери».</value>
   </data>
+  <data name="Lab.Check.AdaptiveTriggers" xml:space="preserve">
+    <value>Адаптивні тригери</value>
+  </data>
+  <data name="Lab.Check.AdaptiveTriggersText" xml:space="preserve">
+    <value>Натисніть L2 і R2: кожен має впертися посередині, як спусковий гачок. Відчуваєте?</value>
+  </data>
+  <data name="Lab.Check.Buttons" xml:space="preserve">
+    <value>Кнопки</value>
+  </data>
+  <data name="Lab.Check.ButtonsLeft" xml:space="preserve">
+    <value>Ще натиснути: {0}</value>
+  </data>
+  <data name="Lab.Check.ButtonsText" xml:space="preserve">
+    <value>Натисніть кожну кнопку один раз, також хрестовину й натискання джойстиків.</value>
+  </data>
+  <data name="Lab.Check.Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Lab.Check.DoneText" xml:space="preserve">
+    <value>✓ пройдено · ✗ ні · – пропущено. Збережіть результат, щоб надіслати його разом із повідомленням про проблему.</value>
+  </data>
+  <data name="Lab.Check.DoneTitle" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Lab.Check.Hint" xml:space="preserve">
+    <value>Крок за кроком: натиснути, порухати, повернути, відчути. У файлі результату немає особистих даних, його можна надіслати разом із повідомленням про проблему.</value>
+  </data>
+  <data name="Lab.Check.Lights" xml:space="preserve">
+    <value>Світло</value>
+  </data>
+  <data name="Lab.Check.LightsText" xml:space="preserve">
+    <value>Подивіться на геймпад: світиться смуга світла й індикатори гравця під тачпадом?</value>
+  </data>
+  <data name="Lab.Check.Motion" xml:space="preserve">
+    <value>Рух</value>
+  </data>
+  <data name="Lab.Check.MotionStill" xml:space="preserve">
+    <value>Не рухайте…</value>
+  </data>
+  <data name="Lab.Check.MotionText" xml:space="preserve">
+    <value>Покладіть геймпад на секунду, потім візьміть і швидко поверніть.</value>
+  </data>
+  <data name="Lab.Check.MotionTurn" xml:space="preserve">
+    <value>Тепер швидко поверніть.</value>
+  </data>
+  <data name="Lab.Check.No" xml:space="preserve">
+    <value>Ні</value>
+  </data>
+  <data name="Lab.Check.Rumble" xml:space="preserve">
+    <value>Вібрація</value>
+  </data>
+  <data name="Lab.Check.RumbleText" xml:space="preserve">
+    <value>Лівий і правий мотори працюють по черзі. Відчуваєте обидва?</value>
+  </data>
+  <data name="Lab.Check.Save" xml:space="preserve">
+    <value>Зберегти результат…</value>
+  </data>
+  <data name="Lab.Check.Saved" xml:space="preserve">
+    <value>Результат збережено.</value>
+  </data>
+  <data name="Lab.Check.Skip" xml:space="preserve">
+    <value>Пропустити</value>
+  </data>
+  <data name="Lab.Check.Start" xml:space="preserve">
+    <value>Почати</value>
+  </data>
+  <data name="Lab.Check.StepTitle" xml:space="preserve">
+    <value>Крок {0} із {1}: {2}</value>
+  </data>
+  <data name="Lab.Check.Sticks" xml:space="preserve">
+    <value>Джойстики</value>
+  </data>
+  <data name="Lab.Check.SticksProgress" xml:space="preserve">
+    <value>Досягнуто краю: лівий {0}, правий {1}</value>
+  </data>
+  <data name="Lab.Check.SticksText" xml:space="preserve">
+    <value>Поведіть обидва джойстики по колу до краю, кілька повільних кіл.</value>
+  </data>
+  <data name="Lab.Check.Title" xml:space="preserve">
+    <value>Перевірка геймпада · 2 хвилини</value>
+  </data>
+  <data name="Lab.Check.Touchpad" xml:space="preserve">
+    <value>Тачпад</value>
+  </data>
+  <data name="Lab.Check.TouchpadProgress" xml:space="preserve">
+    <value>Торкнулися кутів: {0} із 4</value>
+  </data>
+  <data name="Lab.Check.TouchpadText" xml:space="preserve">
+    <value>Торкніться тачпада біля кожного з чотирьох кутів.</value>
+  </data>
+  <data name="Lab.Check.Triggers" xml:space="preserve">
+    <value>Тригери</value>
+  </data>
+  <data name="Lab.Check.TriggersProgress" xml:space="preserve">
+    <value>Найглибше: L2 {0}, R2 {1} із 255</value>
+  </data>
+  <data name="Lab.Check.TriggersText" xml:space="preserve">
+    <value>Натисніть L2 і R2 до кінця й відпустіть.</value>
+  </data>
+  <data name="Lab.Check.Yes" xml:space="preserve">
+    <value>Так</value>
+  </data>
   <data name="Lab.Connection" xml:space="preserve">
     <value>З’єднання</value>
   </data>

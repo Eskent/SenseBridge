@@ -853,6 +853,108 @@ The crash report could not be saved.</value>
   <data name="Lab.ChangesApplyAtOncePositions" xml:space="preserve">
     <value>Changes apply at once. Positions 0–9 run from released to fully pressed. More effects are on the Triggers page.</value>
   </data>
+  <data name="Lab.Check.AdaptiveTriggers" xml:space="preserve">
+    <value>Adaptive triggers</value>
+  </data>
+  <data name="Lab.Check.AdaptiveTriggersText" xml:space="preserve">
+    <value>Pull L2 and R2: each should stop hard halfway, like a gun trigger. Do you feel it?</value>
+  </data>
+  <data name="Lab.Check.Buttons" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="Lab.Check.ButtonsLeft" xml:space="preserve">
+    <value>Still to press: {0}</value>
+  </data>
+  <data name="Lab.Check.ButtonsText" xml:space="preserve">
+    <value>Press every button once, the D-pad and the stick clicks too.</value>
+  </data>
+  <data name="Lab.Check.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Lab.Check.DoneText" xml:space="preserve">
+    <value>✓ passed · ✗ failed · – skipped. Save the result to send it with a bug report.</value>
+  </data>
+  <data name="Lab.Check.DoneTitle" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Lab.Check.Hint" xml:space="preserve">
+    <value>Step by step: press, move, turn, feel. The result file has no personal data, so you can send it with a bug report.</value>
+  </data>
+  <data name="Lab.Check.Lights" xml:space="preserve">
+    <value>Lights</value>
+  </data>
+  <data name="Lab.Check.LightsText" xml:space="preserve">
+    <value>Look at the controller: is the light bar lit, and the player lights below the touchpad?</value>
+  </data>
+  <data name="Lab.Check.Motion" xml:space="preserve">
+    <value>Motion</value>
+  </data>
+  <data name="Lab.Check.MotionStill" xml:space="preserve">
+    <value>Hold still…</value>
+  </data>
+  <data name="Lab.Check.MotionText" xml:space="preserve">
+    <value>Lay the controller down for a second, then pick it up and turn it quickly.</value>
+  </data>
+  <data name="Lab.Check.MotionTurn" xml:space="preserve">
+    <value>Now turn it quickly.</value>
+  </data>
+  <data name="Lab.Check.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Lab.Check.Rumble" xml:space="preserve">
+    <value>Rumble</value>
+  </data>
+  <data name="Lab.Check.RumbleText" xml:space="preserve">
+    <value>The left and right motors take turns. Do you feel both?</value>
+  </data>
+  <data name="Lab.Check.Save" xml:space="preserve">
+    <value>Save the result…</value>
+  </data>
+  <data name="Lab.Check.Saved" xml:space="preserve">
+    <value>Result saved.</value>
+  </data>
+  <data name="Lab.Check.Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="Lab.Check.Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Lab.Check.StepTitle" xml:space="preserve">
+    <value>Step {0} of {1}: {2}</value>
+  </data>
+  <data name="Lab.Check.Sticks" xml:space="preserve">
+    <value>Sticks</value>
+  </data>
+  <data name="Lab.Check.SticksProgress" xml:space="preserve">
+    <value>Edge reached: left {0}, right {1}</value>
+  </data>
+  <data name="Lab.Check.SticksText" xml:space="preserve">
+    <value>Move both sticks all the way round, a few slow circles.</value>
+  </data>
+  <data name="Lab.Check.Title" xml:space="preserve">
+    <value>Check the controller · 2 minutes</value>
+  </data>
+  <data name="Lab.Check.Touchpad" xml:space="preserve">
+    <value>Touchpad</value>
+  </data>
+  <data name="Lab.Check.TouchpadProgress" xml:space="preserve">
+    <value>Corners touched: {0} of 4</value>
+  </data>
+  <data name="Lab.Check.TouchpadText" xml:space="preserve">
+    <value>Touch the touchpad near each of its four corners.</value>
+  </data>
+  <data name="Lab.Check.Triggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="Lab.Check.TriggersProgress" xml:space="preserve">
+    <value>Deepest: L2 {0}, R2 {1} of 255</value>
+  </data>
+  <data name="Lab.Check.TriggersText" xml:space="preserve">
+    <value>Pull L2 and R2 all the way and let them go.</value>
+  </data>
+  <data name="Lab.Check.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
   <data name="Lab.Connection" xml:space="preserve">
     <value>Connection</value>
   </data>

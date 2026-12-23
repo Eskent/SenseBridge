@@ -129,6 +129,41 @@
                     </Border>
                 </WrapPanel>
 
+                <!-- Controller check: two minutes, step by step, a result file without personal data -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{l:T Lab.Check.Title}" Style="{StaticResource Text.BodyStrong}" />
+                                <TextBlock Text="{l:T Lab.Check.Hint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="{l:T Lab.Check.Start}" Style="{StaticResource Button.Primary}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                    Command="{Binding StartCheckCommand}" />
+                        </Grid>
+                        <StackPanel Margin="0,14,0,0" Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding CheckTitle}" Style="{StaticResource Text.Subtitle}" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock Text="{Binding CheckText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding CheckProgress}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding CheckSummary}" Style="{StaticResource Text.Body}" Margin="0,8,0,0"
+                                       Visibility="{Binding CheckDone, Converter={StaticResource BoolToVis}}" />
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="{l:T Lab.Check.Yes}" Style="{StaticResource Button.Primary}" Margin="0,0,8,8" Command="{Binding CheckYesCommand}"
+                                        Visibility="{Binding CheckIsManual, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{l:T Lab.Check.No}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding CheckNoCommand}"
+                                        Visibility="{Binding CheckIsManual, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{l:T Lab.Check.Skip}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding CheckSkipCommand}" />
+                                <Button Content="{l:T Lab.Check.Save}" Style="{StaticResource Button.Primary}" Margin="0,0,8,8" Command="{Binding SaveCheckCommand}"
+                                        Visibility="{Binding CheckDone, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{l:T Lab.Check.Close}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding CloseCheckCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <Border Style="{StaticResource Notice}" Margin="0,0,0,12" Visibility="{Binding IsSimpleMode, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource Text.Caption}"
                                Text="{l:T Lab.BluetoothSimpleModeTheController}" />

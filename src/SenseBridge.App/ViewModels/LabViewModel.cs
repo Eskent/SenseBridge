@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Devices;
+using SenseBridge.Diagnostics;
 using SenseBridge.Logging;
 using SenseBridge.Protocol;
 
@@ -202,6 +204,203 @@ public sealed partial class LabViewModel : ObservableObject, IDisposable
     }
 
     // ── Output ─────────────────────────────────────────────────────────────
+
+    // ── Controller check: two minutes, step by step ────────────────────────
+
+    private ControllerCheck? _check;
+    private CheckStep? _shownStep;
+    private long _lastCheckText;
+    private readonly DispatcherTimer _checkPulse = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    private bool _pulseLeft;
+    private bool _checkOutputOn;
+
+    [ObservableProperty] private bool _isChecking;
+    [ObservableProperty] private bool _checkDone;
+    [ObservableProperty] private bool _checkIsManual;
+    [ObservableProperty] private string _checkTitle = "";
+    [ObservableProperty] private string _checkText = "";
+    [ObservableProperty] private string _checkProgress = "";
+    [ObservableProperty] private string _checkSummary = "";
+
+    /// <summary>Saves a text file (set by the page); null when cancelled.</summary>
+    public Func<string, string?>? AskSaveText { get; set; }
+
+    [RelayCommand]
+    private void StartCheck()
+    {
+        if (Session is not { } s) return;
+        _check = new ControllerCheck(s.Kind, s.Transport);
+        _shownStep = null;
+        CheckDone = false;
+        IsChecking = true;
+        ShowCheckStep();
+    }
+
+    /// <summary>Each new controller state (up to 60 a second): the check measures; the text follows a few times a second.</summary>
+    public void FeedCheck(in ControllerState state)
+    {
+        if (_check is null || _check.Done) return;
+        _check.Feed(state, Environment.TickCount64);
+        if (_check.Current != _shownStep || _check.Done) ShowCheckStep();
+        else if (Environment.TickCount64 - _lastCheckText > 150)
+        {
+            _lastCheckText = Environment.TickCount64;
+            CheckProgress = CheckProgressText();
+        }
+    }
+
+    [RelayCommand]
+    private void CheckYes() => AnswerCheck(() => _check?.Answer(true));
+
+    [RelayCommand]
+    private void CheckNo() => AnswerCheck(() => _check?.Answer(false));
+
+    [RelayCommand]
+    private void CheckSkip() => AnswerCheck(() => _check?.Skip());
+
+    private void AnswerCheck(Action answer)
+    {
+        answer();
+        ShowCheckStep();
+    }
+
+    [RelayCommand]
+    private void CloseCheck()
+    {
+        StopCheckOutput();
+        _check = null;
+        IsChecking = false;
+    }
+
+    [RelayCommand]
+    private void SaveCheck()
+    {
+        if (_check is null || Session is not { } s) return;
+        var name = string.Create(Inv, $"SenseBridge-controller-check-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+        if (AskSaveText?.Invoke(name) is not { } path) return;
+        var report = _check.Report(AppInfo.Version, ProblemReport.WindowsVersion(), s.Info.FirmwareVersion, s.Info.HardwareVersion,
+            s.Stats.Input.Hz, s.Stats.Input.Lost);
+        try
+        {
+            File.WriteAllText(path, report);
+            _shell.ShowToast(Loc.T("Lab.Check.Saved"), path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Serilog.Log.Warning(ex, "Controller check result could not be saved");
+            _shell.ShowToast(Loc.T("Settings.BackupFailed"), null);
+        }
+    }
+
+    private void ShowCheckStep()
+    {
+        if (_check is null) return;
+        StopCheckOutput();
+        if (_check.Done)
+        {
+            CheckDone = true;
+            CheckIsManual = false;
+            CheckTitle = Loc.T("Lab.Check.DoneTitle");
+            CheckText = Loc.T("Lab.Check.DoneText");
+            CheckProgress = "";
+            CheckSummary = string.Join(Environment.NewLine, Enum.GetValues<CheckStep>().Select(step =>
+                $"{OutcomeMark(_check.OutcomeOf(step))}  {StepName(step)}"));
+            return;
+        }
+        var current = _check.Current;
+        _shownStep = current;
+        CheckIsManual = ControllerCheck.IsManual(current);
+        CheckTitle = Loc.F("Lab.Check.StepTitle", (int)current + 1, Enum.GetValues<CheckStep>().Length, StepName(current));
+        CheckText = current switch
+        {
+            CheckStep.Buttons => Loc.T("Lab.Check.ButtonsText"),
+            CheckStep.Sticks => Loc.T("Lab.Check.SticksText"),
+            CheckStep.Triggers => Loc.T("Lab.Check.TriggersText"),
+            CheckStep.Touchpad => Loc.T("Lab.Check.TouchpadText"),
+            CheckStep.Motion => Loc.T("Lab.Check.MotionText"),
+            CheckStep.Rumble => Loc.T("Lab.Check.RumbleText"),
+            CheckStep.AdaptiveTriggers => Loc.T("Lab.Check.AdaptiveTriggersText"),
+            _ => Loc.T("Lab.Check.LightsText"),
+        };
+        CheckProgress = CheckProgressText();
+        StartCheckOutput(current);
+    }
+
+    private string CheckProgressText()
+    {
+        if (_check is null) return "";
+        return _check.Current switch
+        {
+            CheckStep.Buttons => Loc.F("Lab.Check.ButtonsLeft", string.Join(", ", Enum.GetValues<Buttons>()
+                .Where(b => b != Buttons.None && _check.Missing.HasFlag(b)).Select(b => Loc.T($"Control.{b}")))),
+            CheckStep.Sticks => Loc.F("Lab.Check.SticksProgress", _check.LeftCoverage.ToString("P0", Inv), _check.RightCoverage.ToString("P0", Inv)),
+            CheckStep.Triggers => Loc.F("Lab.Check.TriggersProgress", _check.L2.Max, _check.R2.Max),
+            CheckStep.Touchpad => Loc.F("Lab.Check.TouchpadProgress", System.Numerics.BitOperations.PopCount((uint)_check.Quarters)),
+            CheckStep.Motion => Loc.T(_check.WaitingForStill ? "Lab.Check.MotionStill" : "Lab.Check.MotionTurn"),
+            _ => "",
+        };
+    }
+
+    private static string StepName(CheckStep step) => step switch
+    {
+        CheckStep.Buttons => Loc.T("Lab.Check.Buttons"),
+        CheckStep.Sticks => Loc.T("Lab.Check.Sticks"),
+        CheckStep.Triggers => Loc.T("Lab.Check.Triggers"),
+        CheckStep.Touchpad => Loc.T("Lab.Check.Touchpad"),
+        CheckStep.Motion => Loc.T("Lab.Check.Motion"),
+        CheckStep.Rumble => Loc.T("Lab.Check.Rumble"),
+        CheckStep.AdaptiveTriggers => Loc.T("Lab.Check.AdaptiveTriggers"),
+        _ => Loc.T("Lab.Check.Lights"),
+    };
+
+    private static string OutcomeMark(CheckOutcome outcome) => outcome switch
+    {
+        CheckOutcome.Passed => "✓",
+        CheckOutcome.Failed => "✗",
+        _ => "–",
+    };
+
+    /// <summary>What a step to feel needs: the motors in turn, or resistance in both triggers.</summary>
+    private void StartCheckOutput(CheckStep step)
+    {
+        if (step == CheckStep.Rumble)
+        {
+            _checkOutputOn = true;
+            _checkPulse.Tick -= OnCheckPulse;
+            _checkPulse.Tick += OnCheckPulse;
+            _checkPulse.Start();
+            OnCheckPulse(null, EventArgs.Empty);
+        }
+        else if (step == CheckStep.AdaptiveTriggers)
+        {
+            var weapon = TriggerEffect.Off;
+            if (Triggers.TriggerModes.TryBuild("weapon", [2, 6, 8], ref weapon))
+            {
+                _checkOutputOn = true;
+                _output.LeftTrigger = _output.RightTrigger = weapon;
+                Push();
+            }
+        }
+    }
+
+    private void OnCheckPulse(object? sender, EventArgs e)
+    {
+        _pulseLeft = !_pulseLeft;
+        _output.RumbleLeft = (byte)(_pulseLeft ? 200 : 0);
+        _output.RumbleRight = (byte)(_pulseLeft ? 0 : 200);
+        Push();
+    }
+
+    private void StopCheckOutput()
+    {
+        _checkPulse.Stop();
+        // Only what the check itself switched on is switched off again.
+        if (!_checkOutputOn) return;
+        _checkOutputOn = false;
+        _output.RumbleLeft = _output.RumbleRight = 0;
+        _output.LeftTrigger = _output.RightTrigger = TriggerEffect.Off;
+        Push();
+    }
 
     private void Push()
     {
