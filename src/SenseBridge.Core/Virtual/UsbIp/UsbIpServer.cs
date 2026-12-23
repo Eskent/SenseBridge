@@ -232,8 +232,10 @@ public sealed class UsbIpServer : IDisposable
                 client.Dispose();
                 continue;
             }
-            // Aside from this loop, so a connection that says nothing never holds up the next one.
-            ThreadPool.UnsafeQueueUserWorkItem(HandshakeOrClose, client, preferLocal: false);
+            // Aside from this loop, so a connection that says nothing never holds up the next one. A thread of its own: with
+            // few processors one silent connection would keep the shared pool busy and the driver waiting. Only the driver
+            // gets here, so there are never many.
+            new Thread(() => HandshakeOrClose(client)) { IsBackground = true, Name = $"SB usbip handshake {BusId}" }.Start();
         }
     }
 
@@ -300,19 +302,21 @@ public sealed class UsbIpServer : IDisposable
             _connection = client;
             _pendingHead = _pendingCount = 0;
             _fresh = _latestLength > 0;
-        }
-        Log.Information("Virtual {Device} attached as {BusId}", _device.Name, BusId);
-        _sessionThread = new Thread(() => Session(client, stream))
-        {
-            IsBackground = true,
-            Name = $"SB usbip {BusId}",
-            Priority = ThreadPriority.AboveNormal,
-        };
-        _sessionThread.Start();
-        if (_device.HasIsochronous && _clockThread is null)
-        {
-            _clockThread = new Thread(IsoClock) { IsBackground = true, Name = $"SB usbip clock {BusId}", Priority = ThreadPriority.Highest };
-            _clockThread.Start();
+            Log.Information("Virtual {Device} attached as {BusId}", _device.Name, BusId);
+            // Started inside the gate: Dispose takes it before it joins them, so it never meets a thread that has not
+            // started, and none starts after it.
+            _sessionThread = new Thread(() => Session(client, stream))
+            {
+                IsBackground = true,
+                Name = $"SB usbip {BusId}",
+                Priority = ThreadPriority.AboveNormal,
+            };
+            _sessionThread.Start();
+            if (_device.HasIsochronous && _clockThread is null)
+            {
+                _clockThread = new Thread(IsoClock) { IsBackground = true, Name = $"SB usbip clock {BusId}", Priority = ThreadPriority.Highest };
+                _clockThread.Start();
+            }
         }
         return true;
     }
@@ -702,16 +706,18 @@ public sealed class UsbIpServer : IDisposable
         _listener.Stop();
         // Closed outside the gate: a write stuck on a driver that stopped reading may hold it.
         Volatile.Read(ref _connection)?.Dispose();
+        Thread? session, clock;
         lock (_gate)
         {
             _stream?.Dispose();
             _stream = null;
+            (session, clock) = (_sessionThread, _clockThread);
         }
         // Dispose may come from a Disconnected handler on the connection thread itself.
         if (_acceptThread != Thread.CurrentThread) _acceptThread.Join(1000);
-        if (_sessionThread is { } session && session != Thread.CurrentThread) session.Join(1000);
+        if (session is not null && session != Thread.CurrentThread) session.Join(1000);
         _isoWake.Set();
-        if (_clockThread is { } clock && clock != Thread.CurrentThread) clock.Join(1000);
+        if (clock is not null && clock != Thread.CurrentThread) clock.Join(1000);
         _isoWake.Dispose();
     }
 }

@@ -72,6 +72,8 @@ open; now SenseBridge waits and shows the controller again as soon as that app c
 - The window always opens whole on the screen (also at 125–200 %) and remembers its size, place and monitor.
 - With two controllers emulated, switching one off no longer shows the other to games.
 - A controller pulled out while a game reads it can no longer crash SenseBridge.
+- Emulation switched off at the very moment Windows attaches the virtual controller no longer fails halfway, which left
+  the real controller hidden until SenseBridge closed. On a PC with few processor cores attaching no longer waits.
 - Smaller: a burst of updates after sleep, a start that failed with "no greeting", dozens of error boxes in a row,
   quick page switching, a stutter every 5 seconds, macro recording keys, the Mapping hover, a failed emulation choice
   staying selected, the demo standing in for the real controller, "Run as administrator", raw reports cut off in a

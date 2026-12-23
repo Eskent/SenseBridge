@@ -361,6 +361,69 @@ public sealed class VirtualDeviceTests
         }
     }
 
+    /// <summary>A gamepad with sound that decides when the server, in the middle of an attach, goes on to its packet clock.</summary>
+    private sealed class SlowPad(Action beforeClock) : VirtualUsbDevice
+    {
+        public override string Name => "Slow";
+        public override ushort VendorId => 1;
+        public override ushort ProductId => 1;
+        public override ushort Release => 1;
+        public override uint Speed => 3;
+        public override byte InterfaceCount => 1;
+        public override uint InputEndpoint => 4;
+        public override uint OutputEndpoint => 3;
+        public override byte[]? Control(in SetupPacket setup, ReadOnlySpan<byte> outData) => null;
+
+        public override void InterruptOut(ReadOnlySpan<byte> data)
+        {
+        }
+
+        public override bool HasIsochronous
+        {
+            get
+            {
+                beforeClock();
+                return true;
+            }
+        }
+    }
+
+    [Fact]
+    public void StoppingWaitsForAnAttachInProgress()
+    {
+        var attached = false;
+        var server = new UsbIpServer(new SlowPad(() =>
+        {
+            Thread.Sleep(200);
+            Volatile.Write(ref attached, true);
+        }), "1-1", 1, Driver);
+        using var driver = new FakeDriver(server.Port);
+        Assert.Equal(UsbIpWire.StatusOk, driver.Import("1-1", out _));
+        server.Dispose();
+        Assert.True(Volatile.Read(ref attached)); // or the clock would start on a server that is already gone
+    }
+
+    [Fact]
+    public void StoppingWhileTheClockStartsNeverFails()
+    {
+        // Each round the clock thread is created 5 µs later after the stop began, so some rounds hit the very moment.
+        for (var round = 0; round < 300; round++)
+        {
+            var delay = round * Stopwatch.Frequency / 200_000;
+            long stopping = 0;
+            var server = new UsbIpServer(new SlowPad(() =>
+            {
+                long begun;
+                while ((begun = Volatile.Read(ref stopping)) == 0 || Stopwatch.GetTimestamp() < begun + delay) Thread.SpinWait(1);
+            }), "1-1", 1, Driver);
+            using var driver = new FakeDriver(server.Port);
+            Assert.Equal(UsbIpWire.StatusOk, driver.Import("1-1", out _));
+            Volatile.Write(ref stopping, Stopwatch.GetTimestamp());
+            var error = Record.Exception(server.Dispose);
+            Assert.True(error is null, $"round {round}: {error}");
+        }
+    }
+
     [Fact]
     public void OnlyTheDriverMayConnect()
     {
