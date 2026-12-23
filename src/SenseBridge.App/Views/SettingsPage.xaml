@@ -132,6 +132,22 @@
 
             <Border Style="{StaticResource Section}">
                 <StackPanel>
+                    <TextBlock Text="{l:T Settings.Notifications}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{l:T Settings.NotificationsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding NotifyBattery}" AutomationProperties.Name="{l:T Settings.NotifyBattery}">
+                        <TextBlock Text="{l:T Settings.NotifyBattery}" Style="{StaticResource Text.Body}" />
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding NotifyEmulation}" AutomationProperties.Name="{l:T Settings.NotifyEmulation}">
+                        <TextBlock Text="{l:T Settings.NotifyEmulation}" Style="{StaticResource Text.Body}" />
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding NotifyPrograms}" AutomationProperties.Name="{l:T Settings.NotifyPrograms}">
+                        <TextBlock Text="{l:T Settings.NotifyPrograms}" Style="{StaticResource Text.Body}" />
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
                     <TextBlock Text="{l:T Settings.Backup}" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="{l:T Settings.BackupHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     <WrapPanel Margin="0,0,0,14">

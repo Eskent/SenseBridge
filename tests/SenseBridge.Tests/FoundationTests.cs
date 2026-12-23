@@ -340,3 +340,30 @@ public class ControllerCheckTests
         Assert.False(check.WaitingForStill);
     }
 }
+
+public class NotificationWatchTests
+{
+    [Fact]
+    public void LowBatteryIsToldOnceUntilCharged()
+    {
+        var watch = new NotificationWatch();
+        ControllerState At(byte percent, ChargingState charging) => new() { BatteryPercent = percent, Charging = charging };
+        Assert.False(watch.BatteryLow(1, At(40, ChargingState.Discharging)));
+        Assert.True(watch.BatteryLow(1, At(15, ChargingState.Discharging)));
+        Assert.False(watch.BatteryLow(1, At(10, ChargingState.Discharging)));
+        Assert.False(watch.BatteryLow(1, At(10, ChargingState.Charging)));
+        Assert.True(watch.BatteryLow(1, At(14, ChargingState.Discharging))); // after charging, told again
+        Assert.True(watch.BatteryLow(2, At(5, ChargingState.Discharging)));   // each controller on its own
+    }
+
+    [Fact]
+    public void AProgramIsToldWhenItStartsAndAgainOnlyAfterItClosed()
+    {
+        var watch = new NotificationWatch();
+        Assert.Equal(["DS4Windows"], watch.NewPrograms(["DS4Windows"]));
+        Assert.Empty(watch.NewPrograms(["DS4Windows"]));
+        Assert.Equal(["reWASD"], watch.NewPrograms(["DS4Windows", "reWASD"]));
+        Assert.Empty(watch.NewPrograms([]));
+        Assert.Equal(["DS4Windows"], watch.NewPrograms(["DS4Windows"]));
+    }
+}

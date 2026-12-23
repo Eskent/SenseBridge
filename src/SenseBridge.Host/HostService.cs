@@ -94,6 +94,9 @@ internal sealed class HostService : IDisposable
                 else _failedEmulation.Remove(id);
             }
             SendEvent(w => w.Begin(MessageType.Emulation).I32(id).U8((byte)mode).Bool(hidden).Str(error));
+            // Without a window to say so, the tray does (a note about HidHide missing is no failure).
+            if (_client is null && mode == EmulationMode.Off && error is not null and not "demo" and not "hidhide-missing")
+                EmulationFailed?.Invoke();
         };
         IInputInjector injector = OperatingSystem.IsWindows() ? new SendInputInjector() : new NoInput();
         _profiles = new ProfileService(profiles, _lighting, _haptics, _emulation, injector, () => _settings.Current.General.GamepadNavigation,
@@ -685,6 +688,15 @@ internal sealed class HostService : IDisposable
     }
 
     // ── Events ─────────────────────────────────────────────────────────────
+
+    /// <summary>Emulation did not start while no window was open (the tray may say so).</summary>
+    public event Action? EmulationFailed;
+
+    /// <summary>The settings as last read: the tray checks which notifications are on.</summary>
+    public AppSettings CurrentSettings => _settings.Current;
+
+    /// <summary>A window is connected and shows the user what happens itself.</summary>
+    public bool HasWindow => _client is not null;
 
     /// <summary>A controller came or went (the tray updates its icon).</summary>
     public event Action? ControllersChanged;

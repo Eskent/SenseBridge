@@ -154,6 +154,11 @@ namespace SenseBridge.Host
             // The battery changes slowly and only with a controller: no ticking without one.
             _stateTimer.Tick += (_, _) => UpdateState();
             _host.ControllersChanged += () => _ui.Post(_ => UpdateState(), null);
+            _host.EmulationFailed += () => _ui.Post(_ =>
+            {
+                if (_host.CurrentSettings.Notifications.EmulationFailed)
+                    Notify(HostText.T("Notify.EmulationTitle"), HostText.T("Notify.EmulationText"), ToolTipIcon.Warning);
+            }, null);
             Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
             UpdateState();
         }
@@ -168,6 +173,48 @@ namespace SenseBridge.Host
                 _icon.ShowBalloonTip(8000, HostText.T("Tray.PipeTakenTitle"), HostText.T("Tray.PipeTakenText"), ToolTipIcon.Warning);
         }
 
+        private readonly SenseBridge.Diagnostics.NotificationWatch _watch = new();
+        private int _stateTicks;
+        private int _scanning;
+
+        /// <summary>A notification from the tray icon, unless a game runs full screen or Windows' quiet time is on.</summary>
+        private void Notify(string title, string text, ToolTipIcon icon)
+        {
+            if (SenseBridge.Diagnostics.NotificationWatch.UserBusy()) return;
+            _icon.ShowBalloonTip(6000, title, text, icon);
+        }
+
+        /// <summary>Low battery (also with the window open) and, once a minute without a window, other gamepad programs.</summary>
+        private void CheckNotifications(IReadOnlyList<SenseBridge.Devices.ControllerSession> sessions)
+        {
+            var notifications = _host.CurrentSettings.Notifications;
+            foreach (var s in sessions)
+            {
+                var state = s.GetState();
+                if (notifications.LowBattery && !s.IsSimulated && _watch.BatteryLow(s.Id, state))
+                    Notify(HostText.T("Notify.BatteryTitle"), HostText.F("Notify.BatteryText", state.BatteryPercent), ToolTipIcon.Warning);
+            }
+            if (++_stateTicks % 30 != 0 || !notifications.OtherPrograms || _host.HasWindow) return;
+            if (Interlocked.Exchange(ref _scanning, 1) != 0) return;
+            // A snapshot of the process list, off the tray thread.
+            Task.Run(() =>
+            {
+                try
+                {
+                    var names = SenseBridge.Diagnostics.ConflictCheck.Scan().Conflicts.Select(c => c.Name).ToList();
+                    _ui.Post(_ =>
+                    {
+                        foreach (var name in _watch.NewPrograms(names))
+                            Notify(HostText.F("Notify.ProgramTitle", name), HostText.T("Notify.ProgramText"), ToolTipIcon.Warning);
+                    }, null);
+                }
+                finally
+                {
+                    Volatile.Write(ref _scanning, 0);
+                }
+            });
+        }
+
         /// <summary>The taskbar may have turned light or dark.</summary>
         private void OnPreferenceChanged(object? sender, Microsoft.Win32.UserPreferenceChangedEventArgs e) => _ui.Post(_ => UpdateState(), null);
 
@@ -175,6 +222,7 @@ namespace SenseBridge.Host
         {
             var sessions = _host.Sessions;
             _stateTimer.Enabled = sessions.Count > 0;
+            CheckNotifications(sessions);
             string state;
             var tip = "SenseBridge";
             if (sessions.Count == 0)

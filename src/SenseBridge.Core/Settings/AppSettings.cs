@@ -33,6 +33,8 @@ public sealed record AppSettings
 
     public SoundSettings Sound { get; set; } = new();
 
+    public NotificationSettings Notifications { get; set; } = new();
+
     /// <summary>
     /// Lighting from before profiles existed. Profiles own lighting since Phase 4: this only seeds the default profile
     /// when it is created, and the window drops it on its next save.
@@ -192,6 +194,14 @@ public sealed record DeveloperSettings
 {
     /// <summary>Show the performance overlay (Ctrl+Shift+P toggles it).</summary>
     public bool PerformanceOverlay { get; set; }
+}
+
+/// <summary>Notifications from the tray icon; each can be turned off, and none shows while a game runs full screen.</summary>
+public sealed record NotificationSettings
+{
+    public bool LowBattery { get; set; } = true;
+    public bool EmulationFailed { get; set; } = true;
+    public bool OtherPrograms { get; set; } = true;
 }
 
 public sealed record UpdateSettings

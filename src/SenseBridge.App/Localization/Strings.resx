@@ -2110,6 +2110,21 @@ The crash report could not be saved.</value>
   <data name="Settings.MITLicenseNotAffiliatedWith" xml:space="preserve">
     <value> · MIT License · not affiliated with Sony</value>
   </data>
+  <data name="Settings.Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Settings.NotificationsHint" xml:space="preserve">
+    <value>From the tray icon. None shows while a game or presentation runs full screen.</value>
+  </data>
+  <data name="Settings.NotifyBattery" xml:space="preserve">
+    <value>The controller's battery is low (15 % and below)</value>
+  </data>
+  <data name="Settings.NotifyEmulation" xml:space="preserve">
+    <value>Emulation did not start while the window was closed</value>
+  </data>
+  <data name="Settings.NotifyPrograms" xml:space="preserve">
+    <value>Another gamepad program started while the window was closed</value>
+  </data>
   <data name="Settings.OffIsDarkGraphite" xml:space="preserve">
     <value>Off is dark graphite.</value>
   </data>

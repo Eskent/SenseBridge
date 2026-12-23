@@ -13,6 +13,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Notify.BatteryText" xml:space="preserve">
+    <value>{0} %. Connect the cable to charge it.</value>
+  </data>
+  <data name="Notify.BatteryTitle" xml:space="preserve">
+    <value>Controller battery low</value>
+  </data>
+  <data name="Notify.EmulationText" xml:space="preserve">
+    <value>Games see the controller as it is. Open SenseBridge to see what to do.</value>
+  </data>
+  <data name="Notify.EmulationTitle" xml:space="preserve">
+    <value>Emulation did not start</value>
+  </data>
+  <data name="Notify.ProgramText" xml:space="preserve">
+    <value>It may drive the controller too: games may see it twice or the lights may fight. Close it while you use SenseBridge.</value>
+  </data>
+  <data name="Notify.ProgramTitle" xml:space="preserve">
+    <value>{0} is running</value>
+  </data>
   <data name="Tray.AppMissing" xml:space="preserve">
     <value>The window app was not found next to the host.</value>
   </data>

@@ -70,8 +70,30 @@ public sealed partial class SettingsViewModel : ObservableObject
         MaskPersonalData = s.Privacy.MaskPersonalData;
         PerformanceOverlay = s.Developer.PerformanceOverlay;
         CheckForUpdates = s.Updates.CheckForUpdates;
+        NotifyBattery = s.Notifications.LowBattery;
+        NotifyEmulation = s.Notifications.EmulationFailed;
+        NotifyPrograms = s.Notifications.OtherPrograms;
         SelectedLanguage = Languages.FirstOrDefault(l => l.Code == s.Language) ?? Languages[0];
         _loading = false;
+    }
+
+    // ── Notifications (the host shows them from the tray icon) ──
+
+    [ObservableProperty] private bool _notifyBattery;
+    [ObservableProperty] private bool _notifyEmulation;
+    [ObservableProperty] private bool _notifyPrograms;
+
+    partial void OnNotifyBatteryChanged(bool value) => SaveNotifications(n => n with { LowBattery = value });
+
+    partial void OnNotifyEmulationChanged(bool value) => SaveNotifications(n => n with { EmulationFailed = value });
+
+    partial void OnNotifyProgramsChanged(bool value) => SaveNotifications(n => n with { OtherPrograms = value });
+
+    private void SaveNotifications(Func<NotificationSettings, NotificationSettings> change)
+    {
+        if (_loading) return;
+        Save(s => s with { Notifications = change(s.Notifications) });
+        _host.ReloadSettings();
     }
 
     // ── Updates (off by default: no network requests at all) ──

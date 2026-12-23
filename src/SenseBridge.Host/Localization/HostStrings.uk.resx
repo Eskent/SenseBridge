@@ -13,6 +13,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Notify.BatteryText" xml:space="preserve">
+    <value>{0} %. Під’єднайте кабель, щоб зарядити.</value>
+  </data>
+  <data name="Notify.BatteryTitle" xml:space="preserve">
+    <value>Низький заряд геймпада</value>
+  </data>
+  <data name="Notify.EmulationText" xml:space="preserve">
+    <value>Ігри бачать контролер таким, як є. Відкрийте SenseBridge, щоб побачити, що робити.</value>
+  </data>
+  <data name="Notify.EmulationTitle" xml:space="preserve">
+    <value>Емуляція не ввімкнулася</value>
+  </data>
+  <data name="Notify.ProgramText" xml:space="preserve">
+    <value>Вона теж може керувати геймпадом: ігри побачать його двічі або світло перемикатиметься. Закрийте її, поки користуєтеся SenseBridge.</value>
+  </data>
+  <data name="Notify.ProgramTitle" xml:space="preserve">
+    <value>Запущено {0}</value>
+  </data>
   <data name="Tray.AppMissing" xml:space="preserve">
     <value>Не знайдено вікно застосунку поруч із фоновим процесом.</value>
   </data>

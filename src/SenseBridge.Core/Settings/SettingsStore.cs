@@ -328,6 +328,7 @@ public sealed class SettingsStore
         s.Developer ??= new DeveloperSettings();
         s.Updates ??= new UpdateSettings();
         s.Sound ??= new SoundSettings();
+        s.Notifications ??= new NotificationSettings();
         if (s.Lighting is not null) LightingNormalizer.Normalize(s.Lighting);
         return s;
     }

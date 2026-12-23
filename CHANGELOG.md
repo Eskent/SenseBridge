@@ -82,6 +82,9 @@ All notable changes to SenseBridge are documented here. The format follows
   lights. The result file has no MAC or serial number, so it can go with a bug report.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
+- **Notifications** from the tray icon: the controller's battery is at 15 % or below, emulation did not start, or
+  another gamepad program started while the window is closed. Each is said once (the battery again after charging)
+  and can be turned off in Settings → Notifications. None shows during a full-screen game or Windows' quiet time.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.
 - **Errors say what happened and what to do**, in your language, instead of Windows' own English message: a driver
   that did not answer in time, refused the virtual controller or is blocked; another program holding the controller's

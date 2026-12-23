@@ -2110,6 +2110,21 @@
   <data name="Settings.MITLicenseNotAffiliatedWith" xml:space="preserve">
     <value> · Ліцензія MIT · не пов’язаний із Sony</value>
   </data>
+  <data name="Settings.Notifications" xml:space="preserve">
+    <value>Сповіщення</value>
+  </data>
+  <data name="Settings.NotificationsHint" xml:space="preserve">
+    <value>Від значка в треї. Жодне не з’являється, поки гра чи презентація на весь екран.</value>
+  </data>
+  <data name="Settings.NotifyBattery" xml:space="preserve">
+    <value>Низький заряд геймпада (15 % і менше)</value>
+  </data>
+  <data name="Settings.NotifyEmulation" xml:space="preserve">
+    <value>Емуляція не ввімкнулася, коли вікно закрите</value>
+  </data>
+  <data name="Settings.NotifyPrograms" xml:space="preserve">
+    <value>Запустилася інша програма для геймпада, коли вікно закрите</value>
+  </data>
   <data name="Settings.OffIsDarkGraphite" xml:space="preserve">
     <value>Якщо вимкнено — темний графіт.</value>
   </data>
