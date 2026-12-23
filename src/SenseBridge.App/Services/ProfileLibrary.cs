@@ -42,6 +42,11 @@ public sealed class ProfileLibrary
         }
         var dispatcher = Dispatcher.CurrentDispatcher;
         host.ProfileChanged += () => dispatcher.BeginInvoke(() => Changed?.Invoke());
+        host.ProfilesEdited += () => dispatcher.BeginInvoke(() =>
+        {
+            Reload();
+            Changed?.Invoke();
+        });
         Reload();
     }
 

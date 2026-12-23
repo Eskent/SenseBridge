@@ -177,7 +177,8 @@ Controllers: DualSense ✅ (tested: V1, CFI-ZCT1) · DualSense Edge 🧪 · Dual
 > turned off in Windows Security → App & browser control, but not back on without reinstalling Windows.
 
 Closing the window keeps SenseBridge in the tray, so lighting keeps playing, and **it undoes nothing**: emulation stays
-on and the real controller stays hidden from games. Quit from the tray icon to undo everything.
+on and the real controller stays hidden from games. Quit from the tray icon to undo everything. The tray menu also
+shows the controller and its battery and switches what games see, the profile and the microphone without the window.
 
 To remove SenseBridge, first run **Panic restore** (tray menu, Settings, or `Panic restore` in its folder) so that no
 controller stays hidden, then quit it and delete its folder, `%APPDATA%\SenseBridge` (settings) and

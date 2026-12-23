@@ -43,6 +43,39 @@
   <data name="Tray.Exit" xml:space="preserve">
     <value>Вийти</value>
   </data>
+  <data name="Tray.Menu.Charging" xml:space="preserve">
+    <value>, заряджається</value>
+  </data>
+  <data name="Tray.Menu.DefaultProfile" xml:space="preserve">
+    <value>Типовий профіль</value>
+  </data>
+  <data name="Tray.Menu.GamesSee" xml:space="preserve">
+    <value>Ігри бачать: {0}</value>
+  </data>
+  <data name="Tray.Menu.MicOff" xml:space="preserve">
+    <value>Вимкнути мікрофон</value>
+  </data>
+  <data name="Tray.Menu.MicOn" xml:space="preserve">
+    <value>Увімкнути мікрофон</value>
+  </data>
+  <data name="Tray.Menu.Mode.DualSense" xml:space="preserve">
+    <value>DualSense (тест)</value>
+  </data>
+  <data name="Tray.Menu.Mode.DualShock4" xml:space="preserve">
+    <value>DualShock 4</value>
+  </data>
+  <data name="Tray.Menu.Mode.Off" xml:space="preserve">
+    <value>контролер як є</value>
+  </data>
+  <data name="Tray.Menu.Mode.Xbox360" xml:space="preserve">
+    <value>Xbox 360</value>
+  </data>
+  <data name="Tray.Menu.NoController" xml:space="preserve">
+    <value>Контролер не під’єднано</value>
+  </data>
+  <data name="Tray.Menu.Profile" xml:space="preserve">
+    <value>Профіль: {0}</value>
+  </data>
   <data name="Tray.NoController" xml:space="preserve">
     <value> · немає контролера</value>
   </data>

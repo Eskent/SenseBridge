@@ -3,6 +3,7 @@ using SenseBridge.Host;
 using SenseBridge.Logging;
 using SenseBridge.Recovery;
 using SenseBridge.Settings;
+using SenseBridge.Virtual;
 using Serilog;
 
 // SenseBridge.Host: background process with the tray icon. Started by the window (or by Windows at sign-in later).
@@ -69,6 +70,9 @@ try
 {
     host.Start();
     using var tray = new TrayContext(host, demo);
+    // Pictures of the tray menu for checks and documentation, demo only: nothing is shown on screen.
+    if (demo is not null && Array.IndexOf(args, "--capture-tray") is var at and >= 0 && at + 1 < args.Length)
+        tray.CaptureMenu(Path.GetFullPath(args[at + 1]));
     // Sign-out, restart, shutdown: undo everything while Windows waits for this window.
     using var session = new SenseBridge.Host.SessionWatcher(new SessionEnd(journal), () => CrashGuard.EndRun("host"),
         hasScreen => { if (hasScreen) host.AttachToSession(); else host.DetachFromSession(); });
@@ -118,6 +122,7 @@ namespace SenseBridge.Host
         private readonly Dictionary<string, Icon> _icons = [];
         private string? _iconKey;
         private readonly ToolStripItem _open, _panic, _exit;
+        private readonly ToolStripMenuItem _controller, _gamesSee, _profile, _mic;
 
         public TrayContext(HostService host, string? demo)
         {
@@ -126,6 +131,14 @@ namespace SenseBridge.Host
             _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
             var menu = new ContextMenuStrip();
+            _controller = new ToolStripMenuItem { Enabled = false };
+            _gamesSee = new ToolStripMenuItem();
+            _profile = new ToolStripMenuItem();
+            _mic = new ToolStripMenuItem();
+            _mic.Click += (_, _) => _host.ToggleMic();
+            menu.Items.AddRange([_controller, new ToolStripSeparator(), _gamesSee, _profile, _mic, new ToolStripSeparator()]);
+            // Built when it opens: nothing to keep up to date while nobody looks.
+            menu.Opening += (_, _) => FillMenu();
             _open = menu.Items.Add("", null, (_, _) => OpenWindow());
             _panic = menu.Items.Add("", null, (_, _) => PanicRestore());
             menu.Items.Add(new ToolStripSeparator());
@@ -211,7 +224,7 @@ namespace SenseBridge.Host
                 if (notifications.LowBattery && !s.IsSimulated && _watch.BatteryLow(s.Id, state))
                     Notify(HostText.T("Notify.BatteryTitle"), HostText.F("Notify.BatteryText", state.BatteryPercent), ToolTipIcon.Warning);
             }
-            if (++_stateTicks % 30 != 0 || !notifications.OtherPrograms || _host.HasWindow) return;
+            if (++_stateTicks % 30 != 0 || !notifications.OtherPrograms || _host.HasClient) return;
             if (Interlocked.Exchange(ref _scanning, 1) != 0) return;
             // A snapshot of the process list, off the tray thread.
             Task.Run(() =>
@@ -303,6 +316,103 @@ namespace SenseBridge.Host
                 failed == 0 ? HostText.F("Tray.Restored", reverted) : HostText.F("Tray.RestoreFailed", failed),
                 failed == 0 ? ToolTipIcon.Info : ToolTipIcon.Warning);
         }
+
+        /// <summary>
+        /// The controller and its battery, what games see (saved in the running profile), the profile, the microphone.
+        /// </summary>
+        private void FillMenu()
+        {
+            var sessions = _host.Sessions;
+            var first = sessions.Count > 0 ? sessions[0] : null;
+            if (first is null)
+            {
+                _controller.Text = HostText.T("Tray.Menu.NoController");
+            }
+            else
+            {
+                var state = first.GetState();
+                var transport = first.Transport == Protocol.Transport.Usb ? "USB" : "Bluetooth";
+                var charging = state.Charging == Protocol.ChargingState.Charging ? HostText.T("Tray.Menu.Charging") : "";
+                _controller.Text = $"{first.Kind} · {transport} · {state.BatteryPercent} %{charging}";
+            }
+
+            var real = sessions.FirstOrDefault(s => !s.IsSimulated);
+            var mode = real is null ? EmulationMode.Off : _host.EmulationOf(real);
+            _gamesSee.Text = HostText.F("Tray.Menu.GamesSee", ModeName(mode));
+            _gamesSee.DropDownItems.Clear();
+            foreach (var m in (EmulationMode[])[EmulationMode.Off, EmulationMode.Xbox360, EmulationMode.DualShock4, EmulationMode.DualSense])
+            {
+                var choice = m;
+                _gamesSee.DropDownItems.Add(new ToolStripMenuItem(ModeName(m), null, (_, _) => _host.SetEmulation(choice)) { Checked = m == mode });
+            }
+            // Nothing to stand in for without a real controller (a demo replays a recording).
+            _gamesSee.Enabled = real is not null;
+
+            var (_, active, _) = _host.CurrentProfile;
+            var names = _host.ProfileNames;
+            string NameOf(string id, string name) =>
+                !string.IsNullOrWhiteSpace(name) ? name.Trim() : id == SenseBridge.Profiles.Profile.DefaultId ? HostText.T("Tray.Menu.DefaultProfile") : id;
+            var activeName = names.FirstOrDefault(p => p.Id == active) is { Id: not null } a ? NameOf(a.Id, a.Name) : NameOf(active, "");
+            _profile.Text = HostText.F("Tray.Menu.Profile", activeName);
+            _profile.DropDownItems.Clear();
+            foreach (var (id, name) in names)
+            {
+                var choice = id;
+                _profile.DropDownItems.Add(new ToolStripMenuItem(NameOf(id, name), null, (_, _) => _host.ChooseProfile(choice)) { Checked = id == active });
+            }
+
+            _mic.Visible = _host.MicControlOn;
+            _mic.Text = _host.MicMuted ? HostText.T("Tray.Menu.MicOn") : HostText.T("Tray.Menu.MicOff");
+        }
+
+        /// <summary>
+        /// Draws the menu and its two submenus into PNG files in English and Ukrainian, without showing them, once the
+        /// demo controller is there; then the host exits.
+        /// </summary>
+        public void CaptureMenu(string dir)
+        {
+            var timer = new System.Windows.Forms.Timer { Interval = 3000 };
+            timer.Tick += (_, _) =>
+            {
+                timer.Dispose();
+                try
+                {
+                    foreach (var language in (string[])["en", "uk"])
+                    {
+                        HostText.SetLanguage(language);
+                        ApplyLanguage();
+                        FillMenu();
+                        var folder = Directory.CreateDirectory(Path.Combine(dir, language)).FullName;
+                        Draw(_icon.ContextMenuStrip!, Path.Combine(folder, "tray-menu.png"));
+                        Draw(_gamesSee.DropDown, Path.Combine(folder, "tray-games-see.png"));
+                        Draw(_profile.DropDown, Path.Combine(folder, "tray-profile.png"));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "The tray menu could not be captured");
+                }
+                ExitThread();
+            };
+            timer.Start();
+        }
+
+        private static void Draw(ToolStripDropDown menu, string path)
+        {
+            menu.PerformLayout();
+            menu.Size = menu.GetPreferredSize(Size.Empty);
+            using var bitmap = new Bitmap(menu.Width, menu.Height);
+            menu.DrawToBitmap(bitmap, new Rectangle(Point.Empty, menu.Size));
+            bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+        }
+
+        private static string ModeName(EmulationMode mode) => mode switch
+        {
+            EmulationMode.Xbox360 => HostText.T("Tray.Menu.Mode.Xbox360"),
+            EmulationMode.DualShock4 => HostText.T("Tray.Menu.Mode.DualShock4"),
+            EmulationMode.DualSense => HostText.T("Tray.Menu.Mode.DualSense"),
+            _ => HostText.T("Tray.Menu.Mode.Off"),
+        };
 
         /// <summary>Menu text in the current interface language (also after the window changed it).</summary>
         private void ApplyLanguage()

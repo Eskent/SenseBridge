@@ -103,6 +103,7 @@ internal sealed class HostService : IDisposable
             _mic.Pressed);
         _profiles.Changed += (baseId, active, game) =>
             SendEvent(w => w.Begin(MessageType.Profile).Str(baseId).Str(active).Str(game));
+        _profiles.Edited += () => SendEvent(w => w.Begin(MessageType.ProfilesEdited));
         _manager = demoFile is null ? new DeviceManager() : new DeviceManager([new SimulatedDeviceSource(demoFile)]);
         _manager.Connected += OnConnected;
         _manager.Disconnected += OnDisconnected;
@@ -695,8 +696,24 @@ internal sealed class HostService : IDisposable
     /// <summary>The settings as last read: the tray checks which notifications are on.</summary>
     public AppSettings CurrentSettings => _settings.Current;
 
-    /// <summary>A window is connected and shows the user what happens itself.</summary>
-    public bool HasWindow => _client is not null;
+    // ── The tray menu's choices (the same paths the window's requests take) ──
+
+    public IReadOnlyList<(string Id, string Name)> ProfileNames => _profiles.Names;
+
+    public (string Base, string Active, string? Game) CurrentProfile => _profiles.Current;
+
+    public void ChooseProfile(string id) => _profiles.Choose(id);
+
+    public EmulationMode EmulationOf(ControllerSession session) => _emulation.ModeOf(session.Id);
+
+    public void SetEmulation(EmulationMode mode) => _profiles.SetEmulation(mode);
+
+    public bool MicMuted => _mic.Muted;
+
+    /// <summary>The microphone follows the Mute button (a setting): only then can the tray mute it.</summary>
+    public bool MicControlOn => _settings.Current.Sound.MuteButtonMutesMic;
+
+    public void ToggleMic() => _mic.Pressed();
 
     /// <summary>A controller came or went (the tray updates its icon).</summary>
     public event Action? ControllersChanged;

@@ -82,6 +82,8 @@ All notable changes to SenseBridge are documented here. The format follows
   lights. The result file has no MAC or serial number, so it can go with a bug report.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
+- **The tray menu** shows the controller and its battery, and switches what games see (saved in the running profile,
+  like on the Emulation page), the profile and the microphone without opening the window.
 - **Notifications** from the tray icon: the controller's battery is at 15 % or below, emulation did not start, or
   another gamepad program started while the window is closed. Each is said once (the battery again after charging)
   and can be turned off in Settings → Notifications. None shows during a full-screen game or Windows' quiet time.

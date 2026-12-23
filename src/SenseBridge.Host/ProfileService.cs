@@ -72,6 +72,18 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
     /// <summary>The base profile, the active one, and the game that made it active (exe name) or null.</summary>
     public event Action<string, string, string?>? Changed;
 
+    /// <summary>The host saved a profile file itself (the tray menu): the window has to read the files again.</summary>
+    public event Action? Edited;
+
+    /// <summary>Every profile's id and name (blank when the user gave none), for the tray menu.</summary>
+    public IReadOnlyList<(string Id, string Name)> Names
+    {
+        get
+        {
+            lock (_lock) return [.. _profiles.Select(p => (p.Id, p.Profile.Name))];
+        }
+    }
+
     public (string Base, string Active, string? Game) Current
     {
         get
@@ -149,6 +161,25 @@ internal sealed class ProfileService : IProfileSwitcher, IDisposable
 
     /// <summary>The user chose a profile in the window: it becomes the base and stays until the next game takes over.</summary>
     public void Choose(string id) => Post(() => SetBase(id, "chosen"));
+
+    /// <summary>
+    /// What games see, chosen in the tray menu: saved in the running profile like on the Emulation page, and tried
+    /// again even when it is the same (after a failure or Panic restore).
+    /// </summary>
+    public void SetEmulation(EmulationMode mode) => Post(() =>
+    {
+        // The file as written, not the restricted copy the host runs: an unconfirmed profile stays unconfirmed.
+        if (!_store.TryLoad(_activeId, out var profile))
+        {
+            if (_activeId != Profile.DefaultId) return;
+            profile = new Profile();
+        }
+        profile.Emulation = mode;
+        _store.Save(_activeId, profile);
+        Load();
+        Apply(forceEmulation: true, "tray menu");
+        Edited?.Invoke();
+    });
 
     /// <summary>Profile files changed. <paramref name="forceEmulation"/> retries emulation even if its mode did not change.</summary>
     public void Reload(bool forceEmulation) => Post(() =>

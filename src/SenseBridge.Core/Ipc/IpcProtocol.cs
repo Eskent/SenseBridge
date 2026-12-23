@@ -47,6 +47,9 @@ public enum MessageType : byte
     /// <summary>The Mute button muted or unmuted the PC's microphone: Bool muted.</summary>
     Microphone = 17,
 
+    /// <summary>The host saved a profile file (a choice in the tray menu): the window reads the profiles again.</summary>
+    ProfilesEdited = 18,
+
     // App → Host
     SetOutput = 64,
     StartRecording = 65,
@@ -94,7 +97,7 @@ public enum NoticeKind : byte
 
 public static class IpcProtocol
 {
-    public const int Version = 6;
+    public const int Version = 7;
     public const int MaxFrame = 64 * 1024;
 
     public static string PipeName { get; } = $"SenseBridge.Host.{AppPaths.InstanceName}";

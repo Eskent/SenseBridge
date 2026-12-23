@@ -106,6 +106,9 @@ public sealed class HostClient : IDisposable
 
     /// <summary>The host switched profiles (on the pipe thread).</summary>
     public event Action? ProfileChanged;
+
+    /// <summary>The host saved a profile file (a choice in the tray menu).</summary>
+    public event Action? ProfilesEdited;
     public string? HostVersion { get; private set; }
 
     /// <summary>Delay between the host reading a state and the window receiving it (same-machine QPC clock).</summary>
@@ -462,6 +465,9 @@ public sealed class HostClient : IDisposable
             case MessageType.Microphone:
                 MicMuted = r.Bool();
                 MicrophoneChanged?.Invoke();
+                break;
+            case MessageType.ProfilesEdited:
+                ProfilesEdited?.Invoke();
                 break;
             case MessageType.HapticsLevels:
                 {
