@@ -1192,6 +1192,9 @@ The crash report could not be saved.</value>
   <data name="Lighting.MuteLED" xml:space="preserve">
     <value>Mute LED</value>
   </data>
+  <data name="Lighting.MuteLEDShort" xml:space="preserve">
+    <value>Mute light</value>
+  </data>
   <data name="Lighting.OnYourController" xml:space="preserve">
     <value>On your controller</value>
   </data>

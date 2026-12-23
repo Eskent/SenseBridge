@@ -18,50 +18,122 @@
                     <ColumnDefinition Width="7*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Live: the controller drawing shows what the controller really shows -->
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="{l:T Lighting.OnYourController}" Style="{StaticResource Text.BodyStrong}" />
-                            <TextBlock Text="{Binding SceneTitle}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Margin="0,12,0,0">
-                            <controls:GamepadView x:Name="Pad" MaxHeight="260" />
-                            <TextBlock x:Name="NoController" Text="{l:T Lighting.ConnectAControllerToSee}"
-                                       Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" />
-                        </Grid>
-                        <ContentControl Content="{Binding Preview}" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,4"
-                                        Focusable="False" IsTabStop="False" />
-                        <Grid Margin="0,12,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="84" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="44" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{l:T Lighting.Brightness}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-                            <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="5" Maximum="100" Value="{Binding Brightness}"
-                                    AutomationProperties.Name="{l:T Lighting.Brightness}" SmallChange="1" LargeChange="10" />
-                            <TextBlock Grid.Column="2" Text="{Binding Brightness, StringFormat={}{0:0} %}" Style="{StaticResource Text.Caption}"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </Grid>
-                        <!-- Speed -->
-                        <Grid Margin="0,10,0,0" Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVis}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="84" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="44" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{l:T Lighting.Speed}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-                            <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0.25" Maximum="3" Value="{Binding Speed}"
-                                    SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="{l:T Lighting.Speed}" />
-                            <TextBlock Grid.Column="2" Text="{Binding Speed, StringFormat={}{0:0.0#}&#215;}" Style="{StaticResource Text.Caption}"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
+                <!-- On the controller: the live drawing with brightness, speed and the mute LED; the player LEDs -->
+                <StackPanel VerticalAlignment="Top">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="{l:T Lighting.OnYourController}" Style="{StaticResource Text.BodyStrong}" />
+                                <TextBlock Text="{Binding SceneTitle}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                            </Grid>
+                            <Grid Margin="0,12,0,0">
+                                <controls:GamepadView x:Name="Pad" MaxHeight="260" />
+                                <TextBlock x:Name="NoController" Text="{l:T Lighting.ConnectAControllerToSee}"
+                                           Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                            </Grid>
+                            <ContentControl Content="{Binding Preview}" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,4"
+                                            Focusable="False" IsTabStop="False" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="84" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Lighting.Brightness}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="5" Maximum="100" Value="{Binding Brightness}"
+                                        AutomationProperties.Name="{l:T Lighting.Brightness}" SmallChange="1" LargeChange="10" />
+                                <TextBlock Grid.Column="2" Text="{Binding Brightness, StringFormat={}{0:0} %}" Style="{StaticResource Text.Caption}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <!-- Speed -->
+                            <Grid Margin="0,10,0,0" Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="84" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Lighting.Speed}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource Slider}" Minimum="0.25" Maximum="3" Value="{Binding Speed}"
+                                        SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="{l:T Lighting.Speed}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Speed, StringFormat={}{0:0.0#}&#215;}" Style="{StaticResource Text.Caption}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <!-- Mute LED -->
+                            <StackPanel Margin="0,14,0,0">
+                                <TextBlock Text="{l:T Lighting.MuteLEDShort}" Style="{StaticResource Text.Caption}" Margin="0,0,0,8"
+                                           ToolTip="{l:T Lighting.TheLightInTheMute}" />
+                                <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding MuteModes}"
+                                         SelectedItem="{Binding SelectedMuteMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Lighting.MuteLED}"
+                                         ToolTip="{l:T Lighting.TheLightInTheMute}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Lighting.PlayerLEDs}" Style="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Text="{l:T Lighting.TheFiveSmallLightsUnder}" Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
+                            <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding LedModes}"
+                                     SelectedItem="{Binding SelectedLedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Lighting.PlayerLEDMode}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <!-- Live preview of the five LEDs (same engine as the controller) -->
+                                <Border CornerRadius="18" Background="{StaticResource Brush.Bg.Base}" Padding="12,10" VerticalAlignment="Center" Margin="0,8,14,0">
+                                    <ItemsControl ItemsSource="{Binding PreviewLeds}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Width="18" Height="18" Margin="3,0">
+                                                    <Ellipse Fill="{StaticResource Brush.Led}" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0.12}" Width="7" Height="7" />
+                                                    <Ellipse Fill="{StaticResource Brush.Led.Glow}" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <!-- Pattern editor -->
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding ShowPattern, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl ItemsSource="{Binding PatternLeds}" Focusable="False" AutomationProperties.Name="{l:T Lighting.Pattern}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:LedToggle}">
+                                                <ToggleButton Width="30" Height="30" Margin="0,0,6,0" IsChecked="{Binding IsOn}" Cursor="Hand"
+                                                              FocusVisualStyle="{StaticResource Focus.Accent}" AutomationProperties.Name="{Binding Name}">
+                                                    <ToggleButton.Template>
+                                                        <ControlTemplate TargetType="ToggleButton">
+                                                            <Grid Background="Transparent">
+                                                                <Ellipse x:Name="Bd" Stroke="{StaticResource Brush.Stroke.Strong}" StrokeThickness="1" Fill="{StaticResource Brush.Surface.2}" />
+                                                                <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.5" Opacity="0" />
+                                                                <Ellipse x:Name="Dot" Width="10" Height="10" Fill="{StaticResource Brush.Text.Tertiary}" />
+                                                            </Grid>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsChecked" Value="True">
+                                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Led}" />
+                                                                    <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </ToggleButton.Template>
+                                                </ToggleButton>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
                 <!-- Scenes -->
-                <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="{l:T Lighting.Scenes}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,12" />
                         <ItemsControl ItemsSource="{Binding Scenes}" Focusable="False"
@@ -250,89 +322,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Player LEDs and mute LED -->
-            <Grid Margin="0,16,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="7*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="5*" />
-                </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="{l:T Lighting.PlayerLEDs}" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="{l:T Lighting.TheFiveSmallLightsUnder}" Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
-                        <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding LedModes}"
-                                 SelectedItem="{Binding SelectedLedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Lighting.PlayerLEDMode}" />
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <!-- Live preview of the five LEDs (same engine as the controller) -->
-                            <Border CornerRadius="18" Background="{StaticResource Brush.Bg.Base}" Padding="16,10" VerticalAlignment="Center">
-                                <ItemsControl ItemsSource="{Binding PreviewLeds}" Focusable="False">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid Width="18" Height="18" Margin="3,0">
-                                                <Ellipse Fill="{StaticResource Brush.Led}" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0.12}" Width="7" Height="7" />
-                                                <Ellipse Fill="{StaticResource Brush.Led.Glow}" Opacity="{Binding Converter={StaticResource BoolToOpacity}, ConverterParameter=0}" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Border>
-                            <!-- Pattern editor -->
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
-                                        Visibility="{Binding ShowPattern, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{l:T Lighting.Pattern}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                <ItemsControl ItemsSource="{Binding PatternLeds}" Focusable="False">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="{x:Type vm:LedToggle}">
-                                            <ToggleButton Width="30" Height="30" Margin="0,0,6,0" IsChecked="{Binding IsOn}" Cursor="Hand"
-                                                          FocusVisualStyle="{StaticResource Focus.Accent}" AutomationProperties.Name="{Binding Name}">
-                                                <ToggleButton.Template>
-                                                    <ControlTemplate TargetType="ToggleButton">
-                                                        <Grid Background="Transparent">
-                                                            <Ellipse x:Name="Bd" Stroke="{StaticResource Brush.Stroke.Strong}" StrokeThickness="1" Fill="{StaticResource Brush.Surface.2}" />
-                                                            <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.5" Opacity="0" />
-                                                            <Ellipse x:Name="Dot" Width="10" Height="10" Fill="{StaticResource Brush.Text.Tertiary}" />
-                                                        </Grid>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsChecked" Value="True">
-                                                                <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Led}" />
-                                                                <Setter TargetName="Ring" Property="Opacity" Value="1" />
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </ToggleButton.Template>
-                                            </ToggleButton>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2" Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="{l:T Lighting.MuteLED}" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="{l:T Lighting.TheLightInTheMute}" Style="{StaticResource Text.Caption}" Margin="0,2,0,14" />
-                        <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding MuteModes}"
-                                 SelectedItem="{Binding SelectedMuteMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Lighting.MuteLED}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

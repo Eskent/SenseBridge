@@ -43,6 +43,8 @@ All notable changes to SenseBridge are documented here. The format follows
   over the fill and light beside it, split at the fill's edge.
 - The window buttons sit on the same line as the profile and controller in the header.
 - Triggers has its own icon in the menu instead of a second gamepad next to Mapping.
+- Lighting: the mute light and the player LEDs sit under the controller drawing, beside the scenes, where the page
+  was empty; "Make it yours" follows below.
 - **A minimised window rests too:** the background part stops sending it the controller's state 60 times a second
   until it shows again, and the first run's "waiting for a controller" dot no longer keeps animating after it closes.
 - **The window opens about a third of a second sooner** when SenseBridge was not running: it no longer waits for a

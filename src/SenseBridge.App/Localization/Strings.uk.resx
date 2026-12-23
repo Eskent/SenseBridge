@@ -1192,6 +1192,9 @@
   <data name="Lighting.MuteLED" xml:space="preserve">
     <value>Індикатор мікрофона</value>
   </data>
+  <data name="Lighting.MuteLEDShort" xml:space="preserve">
+    <value>Вогник Mute</value>
+  </data>
   <data name="Lighting.OnYourController" xml:space="preserve">
     <value>На вашому контролері</value>
   </data>
