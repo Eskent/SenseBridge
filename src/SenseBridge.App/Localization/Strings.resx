@@ -340,6 +340,30 @@ The crash report could not be saved.</value>
   <data name="Effect.Static.Hint" xml:space="preserve">
     <value>One colour, always on.</value>
   </data>
+  <data name="Emulation.Check" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="Emulation.CheckAsItIs" xml:space="preserve">
+    <value>✓ No emulation: another program sees the real controller, as games will.</value>
+  </data>
+  <data name="Emulation.CheckBoth" xml:space="preserve">
+    <value>Another program sees a virtual {0}, but the real controller too: games may see two. Install HidHide (Drivers above).</value>
+  </data>
+  <data name="Emulation.CheckFailed" xml:space="preserve">
+    <value>The check could not run: sensebridge.exe is missing from SenseBridge's folder.</value>
+  </data>
+  <data name="Emulation.CheckHint" xml:space="preserve">
+    <value>SenseBridge looks the way another program does, so you see what a game would see.</value>
+  </data>
+  <data name="Emulation.CheckMissing" xml:space="preserve">
+    <value>Another program does not see the virtual controller. Choose “As it is” and back again; if that does not help, restart the PC.</value>
+  </data>
+  <data name="Emulation.CheckOk" xml:space="preserve">
+    <value>✓ Another program sees a virtual {0} and not the real controller. Games will too.</value>
+  </data>
+  <data name="Emulation.CheckTitle" xml:space="preserve">
+    <value>Check</value>
+  </data>
   <data name="Emulation.DemoNote" xml:space="preserve">
     <value>Not available in demo mode: there is no real controller to stand in for.</value>
   </data>

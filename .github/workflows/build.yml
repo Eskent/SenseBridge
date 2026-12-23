@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $dir = 'src/SenseBridge.App/bin/Release/net10.0-windows/win-x64'
-          foreach ($f in 'SenseBridge.Host.exe', 'SenseBridge.Host.dll', 'SenseBridge.Host.runtimeconfig.json', 'tray/tray-usb-dark.ico') {
+          foreach ($f in 'SenseBridge.Host.exe', 'SenseBridge.Host.dll', 'SenseBridge.Host.runtimeconfig.json', 'sensebridge.exe', 'sensebridge.runtimeconfig.json', 'tray/tray-usb-dark.ico') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "missing $f in $dir" }
           }
 

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SenseBridge.App.Localization;
@@ -122,6 +123,64 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
             _ => Loc.F("Emulation.StatusOn", Loc.T($"Emulation.Device.{device.Emulation}")) + " " +
                  Loc.T(device.Hidden ? "Emulation.Hidden" : "Emulation.NotHidden"),
         };
+    }
+
+    // ── Check: what another program sees ──
+
+    [ObservableProperty] private string? _checkText;
+    [ObservableProperty] private bool _checkOk;
+    [ObservableProperty] private bool _checking;
+
+    /// <summary>Runs <c>sensebridge emulation-check</c>: a separate process, not on HidHide's allow list, sees what a game sees.</summary>
+    [RelayCommand]
+    private async Task Check()
+    {
+        if (Checking) return;
+        Checking = true;
+        CheckText = null;
+        var mode = (Shell.Session as RemoteController)?.Emulation ?? EmulationMode.Off;
+        var result = await Task.Run(RunProbe).ConfigureAwait(true);
+        Checking = false;
+        if (result is null)
+        {
+            CheckOk = false;
+            CheckText = Loc.T("Emulation.CheckFailed");
+            return;
+        }
+        var device = mode == EmulationMode.Off ? "" : Loc.T($"Emulation.Device.{mode}");
+        var verdict = EmulationProbe.Judge(mode, result);
+        CheckOk = verdict is EmulationVerdict.Ok or EmulationVerdict.AsItIs;
+        CheckText = verdict switch
+        {
+            EmulationVerdict.Ok => Loc.F("Emulation.CheckOk", device),
+            EmulationVerdict.AsItIs => Loc.T("Emulation.CheckAsItIs"),
+            EmulationVerdict.BothVisible => Loc.F("Emulation.CheckBoth", device),
+            _ => Loc.T("Emulation.CheckMissing"),
+        };
+    }
+
+    private static EmulationProbeResult? RunProbe()
+    {
+        var cli = Path.Combine(AppContext.BaseDirectory, "sensebridge.exe");
+        if (!File.Exists(cli)) return null;
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(cli, "emulation-check")
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                CreateNoWindow = true,
+            });
+            if (process is null) return null;
+            var line = process.StandardOutput.ReadLine();
+            if (!process.WaitForExit(10_000)) process.Kill();
+            return line is null ? null : EmulationProbeResult.FromJson(line);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            Serilog.Log.Warning(ex, "The emulation check could not run");
+            return null;
+        }
     }
 
     [RelayCommand]

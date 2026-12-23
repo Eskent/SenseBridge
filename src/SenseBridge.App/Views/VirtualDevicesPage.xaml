@@ -96,6 +96,26 @@
                 </StackPanel>
             </Border>
 
+            <!-- Check: what another program, like a game, sees -->
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Emulation.CheckTitle}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="{l:T Emulation.CheckHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{l:T Emulation.Check}" Style="{StaticResource Button.Primary}" VerticalAlignment="Center"
+                                Margin="16,0,0,0" Command="{Binding CheckCommand}" IsEnabled="{Binding CanEmulate}" />
+                    </Grid>
+                    <TextBlock Text="{Binding CheckText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,10,0,0"
+                               Visibility="{Binding CheckText, Converter={StaticResource NotNullToVis}}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+
             <!-- Panic restore -->
             <Border Style="{StaticResource Section}">
                 <Grid>

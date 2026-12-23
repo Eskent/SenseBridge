@@ -14,6 +14,10 @@ public static partial class XInput
         (0x0001, "Up"), (0x0002, "Down"), (0x0004, "Left"), (0x0008, "Right"),
     ];
 
+    /// <summary>XInput slots (1–4) with a controller connected.</summary>
+    public static IReadOnlyList<int> ConnectedSlots() =>
+        OperatingSystem.IsWindows() ? [.. Enumerable.Range(0, 4).Where(i => XInputGetState((uint)i, out _) == 0).Select(i => i + 1)] : [];
+
     public static string Describe(int slot)
     {
         if (XInputGetState((uint)slot, out var s) != 0) return "not connected";

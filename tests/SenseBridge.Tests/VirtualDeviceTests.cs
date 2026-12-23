@@ -699,3 +699,24 @@ public sealed class VirtualDeviceTests
         }
     }
 }
+
+public sealed class EmulationProbeTests
+{
+    private static SenseBridge.Hid.HidDeviceInfo Sony(string serial) =>
+        new($@"\?\hid#{serial}", 0x054C, 0x0CE6, serial, null, null, 1, 5, 3, SenseBridge.Hid.HidBusType.Usb);
+
+    [Fact]
+    public void EachEmulationIsJudgedByWhatAnotherProgramSees()
+    {
+        var xbox = EmulationProbe.From([1], [Sony("SBX1")]);
+        Assert.Equal(EmulationVerdict.Ok, EmulationProbe.Judge(EmulationMode.Xbox360, EmulationProbe.From([1], [])));
+        Assert.Equal(EmulationVerdict.VirtualMissing, EmulationProbe.Judge(EmulationMode.Xbox360, EmulationProbe.From([], [])));
+        Assert.Equal(EmulationVerdict.BothVisible, EmulationProbe.Judge(EmulationMode.DualSense, EmulationProbe.From([], [Sony("SBV1"), Sony("a0ab51c0ffee")])));
+        Assert.Equal(EmulationVerdict.Ok, EmulationProbe.Judge(EmulationMode.DualShock4, EmulationProbe.From([], [Sony("025342000001")])));
+        Assert.Equal(EmulationVerdict.AsItIs, EmulationProbe.Judge(EmulationMode.Off, xbox));
+        var back = EmulationProbeResult.FromJson(xbox.ToJson())!;
+        Assert.Equal(xbox.XInputSlots, back.XInputSlots);
+        Assert.Equal((xbox.VirtualControllers, xbox.RealControllers), (back.VirtualControllers, back.RealControllers));
+        Assert.Null(EmulationProbeResult.FromJson("nonsense"));
+    }
+}

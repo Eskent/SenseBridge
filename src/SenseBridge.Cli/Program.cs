@@ -46,6 +46,7 @@ try
         "audio" => OperatingSystem.IsWindows() && Option(args, "--pid") is { } pid ? ProgramLevel(int.Parse(pid, CultureInfo.InvariantCulture), args) : AudioList(),
         "haptics" => OperatingSystem.IsWindows() ? Haptics(args) : 3,
         "xinput" => XInputWatch(),
+        "emulation-check" => EmulationCheck(),
         _ => Help(),
     };
 }
@@ -446,6 +447,13 @@ static int Haptics(string[] args)
 }
 
 // What Windows reports through XInput for slots 1–4, as it changes, until Ctrl+C.
+// What a game sees (not on HidHide's allow list): one line of JSON for the window's Check button.
+static int EmulationCheck()
+{
+    Console.WriteLine(EmulationProbe.Run().ToJson());
+    return 0;
+}
+
 static int XInputWatch()
 {
     Console.WriteLine("XInput slots 1-4. Press Ctrl+C to stop.");
@@ -493,6 +501,8 @@ static int Help()
                                                each second, records it with --wav, and with --haptics plays
                                                the game's haptics on the real controller (USB)
           xinput                               Watch what Windows sees through XInput (slots 1-4)
+          emulation-check                      What another program sees: XInput slots, virtual and real
+                                               Sony controllers (one line of JSON)
           haptics [system|app|test|rumble|     Haptics from sound on a wired DualSense: what the PC plays,
                    measure] [--pid N|--app X]  one program's sound,
                   [--seconds N] [--gain G]     a test sweep, or classic rumble played on the actuators.

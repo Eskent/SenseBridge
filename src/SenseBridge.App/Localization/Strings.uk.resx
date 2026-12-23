@@ -340,6 +340,30 @@
   <data name="Effect.Static.Hint" xml:space="preserve">
     <value>Один колір, світить постійно.</value>
   </data>
+  <data name="Emulation.Check" xml:space="preserve">
+    <value>Перевірити</value>
+  </data>
+  <data name="Emulation.CheckAsItIs" xml:space="preserve">
+    <value>✓ Емуляції немає: інша програма бачить справжній контролер, як і ігри.</value>
+  </data>
+  <data name="Emulation.CheckBoth" xml:space="preserve">
+    <value>Інша програма бачить віртуальний {0}, але й справжній контролер: ігри можуть побачити два. Встановіть HidHide (Драйвери вище).</value>
+  </data>
+  <data name="Emulation.CheckFailed" xml:space="preserve">
+    <value>Перевірка не запустилася: у папці SenseBridge немає sensebridge.exe.</value>
+  </data>
+  <data name="Emulation.CheckHint" xml:space="preserve">
+    <value>SenseBridge дивиться так, як інша програма, і ви бачите те, що побачила б гра.</value>
+  </data>
+  <data name="Emulation.CheckMissing" xml:space="preserve">
+    <value>Інша програма не бачить віртуального контролера. Виберіть «Як є», потім знову свій режим; якщо не допоможе, перезавантажте ПК.</value>
+  </data>
+  <data name="Emulation.CheckOk" xml:space="preserve">
+    <value>✓ Інша програма бачить віртуальний {0} і не бачить справжнього контролера. Ігри побачать так само.</value>
+  </data>
+  <data name="Emulation.CheckTitle" xml:space="preserve">
+    <value>Перевірка</value>
+  </data>
   <data name="Emulation.DemoNote" xml:space="preserve">
     <value>Недоступно в демо-режимі: немає справжнього контролера, якого можна замінити.</value>
   </data>

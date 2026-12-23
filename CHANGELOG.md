@@ -75,6 +75,8 @@ All notable changes to SenseBridge are documented here. The format follows
 - **Check for new versions** (Settings → Updates, off by default): once a day SenseBridge asks GitHub whether a newer
   release is out and offers its page. It never downloads anything; while it is off, SenseBridge makes no network
   requests at all.
+- **Check** on the Emulation page: SenseBridge looks the way another program does and says whether a game sees the
+  virtual controller and not the real one, or both (then HidHide is missing).
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.

@@ -9,6 +9,8 @@
       (ReferenceOutputAssembly="false" kept the exe but dropped the dll, and the host could not start.)
     -->
     <ProjectReference Include="..\SenseBridge.Host\SenseBridge.Host.csproj" />
+    <!-- The same for the CLI: the Emulation page's Check runs it as "another program" that HidHide does not allow. -->
+    <ProjectReference Include="..\SenseBridge.Cli\SenseBridge.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>
