@@ -56,6 +56,12 @@ jobs:
           $next = ($rest | Select-String -Pattern '^## \[' | Select-Object -First 1).LineNumber
           $body = if ($next) { $rest[0..($next - 2)] } else { $rest }
           $body = ($body | Where-Object { $_ -notmatch '^\[[^\]]+\]: https?://' }) -join "`n"
+          # The short text before the first "###" is the release text; the full lists fold under it.
+          $bodyLines = $body -split "`n"
+          $firstList = ($bodyLines | Select-String -Pattern '^### ' | Select-Object -First 1).LineNumber
+          $summary = if ($firstList -gt 1) { ($bodyLines[0..($firstList - 2)] -join "`n").Trim() } else { '' }
+          $lists = if ($firstList) { ($bodyLines[($firstList - 1)..($bodyLines.Count - 1)] -join "`n").Trim() } else { $body.Trim() }
+          $text = if ($summary) { @($summary, '', '<details><summary>All changes</summary>', '', $lists, '', '</details>') } else { @($lists) }
           $repo = "https://github.com/${{ github.repository }}"
           $rows = Get-ChildItem dist -Filter *.zip | Sort-Object Length -Descending | ForEach-Object {
             $use = if ($_.Name -like '*requires-dotnet10*') { 'Needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)' } else { 'Recommended. Runs on a clean Windows' }
@@ -64,7 +70,7 @@ jobs:
           $notes = @(
             "<img src=""$repo/blob/$env:TAG/docs/media/lighting.webp?raw=true"" width=""860"" alt=""SenseBridge lighting scenes"">"
             ''
-            $body.Trim()
+            $text
             ''
             '### Download'
             ''

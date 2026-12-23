@@ -5,164 +5,84 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+**A controller can no longer stay hidden from games for good.** In preview.3 it could, when HidHide's settings app was
+open; now SenseBridge waits and shows the controller again as soon as that app closes. Please update.
+
+- Every change is undone at sign-out, restart and shutdown, after a crash and after "End task" in Task Manager.
+- New: start with Windows, a tray menu (what games see, profile, microphone) and notifications.
+- Home answers three questions, Emulation goes step by step with a Check, the first run asks what the controller is for.
+- Backup of all settings, Report a problem, an opt-in check for new versions, a two-minute controller check in Lab.
+- Imported profiles do nothing outside games until you confirm them.
+- Not checked on hardware yet: switching Windows users, Bluetooth.
+
 ### Added
 
-- **One app as the haptics source.** The actuators follow only what one program plays, by default the game that
-  switched the profile on, without the music or notifications around it. Windows 11.
-- **Haptics files.** The Haptics page plays a WAV file on the actuators: haptic sound made for the DualSense (four
-  channels) or any sound, up to two minutes.
-- **Live spectrum.** The Haptics page shows what the actuators play in eight bands from 25 to 630 Hz.
-- CLI: `audio --pid N` shows the levels of one program's sound.
-- **Messages that need you stay until they are resolved**, at the top of the window: a damaged settings file, profiles
-  that cannot be read, a change that may be left after a damaged journal, HidHide held by its settings app.
-- After a start or a Panic restore, SenseBridge points out PlayStation controllers that HidHide hides by someone else's
-  setting (its own settings app, another program) and offers to show them to games. It never removes them by itself.
+- **Start with Windows** (Settings, off by default, also offered at the end of the first run): SenseBridge starts in
+  the tray without the window. A choice made in Task Manager → Startup apps is respected.
+- **Tray menu:** the controller and its battery; what games see, the profile and the microphone, without the window.
+- **Notifications** from the tray icon: battery at 15 % or below, emulation did not start, another gamepad program
+  started. Each can be turned off; none shows during a full-screen game.
+- **Backup** of every setting and profile in one file; reset by section, with Undo.
+- **Report a problem** saves a diagnostics zip and opens the GitHub bug form with the version and Windows filled in.
+  SenseBridge sends nothing itself.
+- **Check for new versions** (off by default): once a day, it only says that a newer release is out. While it is off,
+  SenseBridge makes no network requests at all.
+- **Check** on the Emulation page: says whether a game sees the virtual controller and not the real one.
+- **Check the controller** in Lab, in two minutes; the result file has no MAC or serial number.
+- **Haptics:** one app as the source (Windows 11), WAV files, a live spectrum.
+- Messages that need you stay at the top of the window until they are resolved. Controllers hidden by someone else's
+  HidHide setting are pointed out, never removed by SenseBridge.
+- The zip holds the command line, a `Panic restore` shortcut that works even when the window does not start, and the
+  licenses of every component.
+- CLI: `audio --pid`, `soak`, `emulation-check`. For developers: `--capture` and `--capture-tray` save every page and
+  the tray menu as pictures.
+
+### Changed
+
+- **Home** answers three questions next to the controller drawing: is the controller all right, what do games see,
+  which profile runs. The scenes sit under the drawing; "Needs attention" appears only when something does.
+- **Emulation** goes step by step: usbip-win2 and HidHide (why, the checked version, what installing involves; an
+  installed one folds to one line), what games see, Check.
+- **First run** asks what the controller is for and sets itself up for it; the drivers step shows only when needed.
+- Errors say what happened and what to do, in your language. More gamepad programs are recognised (reWASD,
+  DualSenseY, DSZ, Sony's firmware updater); with Steam next to a virtual controller, Home names the Steam setting to
+  turn off.
+- Look: readable L2/R2 percentages, window buttons in line with the header, an icon of its own for Triggers, fuller
+  Lighting and Lab pages, larger explanations, readable disabled buttons. Ukrainian uses one word for each thing.
+- In the tray SenseBridge rests: no wake-ups 60 times a second without a window, no polling without a controller, no
+  live state for a minimised window. The window opens about a third of a second sooner.
+- Texts that were no longer true are gone ("Phase N", features "on the way", ViGEmBus, Mods & API).
 
 ### Fixed
 
-- **A controller can no longer stay hidden for good when HidHide's settings app is open.** SenseBridge took a HidHide
-  held by HidHide Configuration Client for an uninstalled one and forgot what it had hidden. Now the change stays
-  recorded, the window asks to close the settings app, and the controller is shown again as soon as it closes.
-- Emulation no longer starts while HidHide's settings app is open, where the game would see two controllers: the window
-  asks to close it and offers Try again. Without HidHide installed, emulation starts and the window says that games see
-  both controllers.
-- With two controllers emulated, switching one off no longer turns hiding off for the other.
-- **Signing out, restarting or shutting down Windows** with emulation on now shows the real controller to games again
-  and turns a microphone muted by the Mute button back on, before Windows closes SenseBridge.
-- **If SenseBridge's background part stops** (a crash or "End task" in Task Manager), its changes are undone within
-  seconds: by itself after a crash, or by a small helper that runs only while there is something to undo. The window
-  stays open, says what happened and starts it again.
-- If HidHide's settings app is open while SenseBridge exits or stops, the helper keeps trying and shows the controller
-  to games as soon as the settings app closes.
-- After sleep, SenseBridge no longer sends a burst of thousands of updates to the window.
-- **In the tray SenseBridge now really rests.** Without its window it no longer wakes 60 times a second, and without a
-  controller the lighting, haptics and tray icon wait instead of checking several times a second. It looks for new
-  controllers when Windows reports one (and once a minute just in case) instead of every 5 seconds, and lets go of
-  Windows' sound devices at once instead of piling them up.
-- The L2/R2 percentages on the controller drawing stay readable while the fill passes through them: the text is dark
-  over the fill and light beside it, split at the fill's edge.
-- The window buttons sit on the same line as the profile and controller in the header.
-- Triggers has its own icon in the menu instead of a second gamepad next to Mapping.
-- Lighting: the mute light and the player LEDs sit under the controller drawing, beside the scenes, where the page
-  was empty; "Make it yours" follows below.
-- Explanations that run over a line are a size larger (13 px instead of 12) and easier to read; short labels stay small.
-- Lab: the touchpad sits under the input drawing, and motion, light bar and rumble share the other column, so the
-  input card no longer stretches empty.
-- **A minimised window rests too:** the background part stops sending it the controller's state 60 times a second
-  until it shows again, and the first run's "waiting for a controller" dot no longer keeps animating after it closes.
-- **The window opens about a third of a second sooner** when SenseBridge was not running: it no longer waits for a
-  background part that is not there yet before starting it.
-- CLI: `soak` plugs a simulated controller in and out 100 times and checks that nothing is left behind.
-- For developers: `SenseBridge.App.exe --demo --capture FOLDER` walks every page in English and Ukrainian, in several
-  window sizes (and scales with `--capture-scales`), and saves each screen as a PNG without showing the window;
-  `SenseBridge.Host.exe --demo --capture-tray FOLDER` does the same for the tray menu.
-- **The zip now holds the command line (`sensebridge.exe`) and a `Panic restore` shortcut** that undoes every system
-  change even when the window does not start, and a `licenses` folder with the license of every component inside.
-- **Starting a new version while an older one runs in the tray** (or a copy unpacked into another folder): the new
-  window asks the old SenseBridge to close, which undoes its changes first, and starts its own. If it does not close,
-  a message says how to close it; two never run at once.
-- **Switching Windows users** lets the controller go and undoes every change while the other user has the screen;
-  back in this session, the controller and its emulation return. Locking the screen changes nothing.
-- The demo (`--demo`) runs as an instance of its own and closes with its window, so it never stands in for your real
-  controller in a normal start.
-- Started with "Run as administrator", SenseBridge asks to be started normally. Where Windows runs every program as
-  administrator (User Account Control off, the built-in Administrator), it works and says once what that means.
-- The window could fail to start ("SenseBridge.Host sent no greeting") when an update overtook the greeting.
-- **The window always opens whole on the screen**, also on a laptop at 125–200 % where its top used to be cut off with
-  the close button, and it remembers its size, place, monitor and whether it was maximised.
-- The first time the window closes to the tray, the tray icon says that SenseBridge keeps running and how to exit.
-  Settings has an Exit SenseBridge button.
-- An error in the window shows one message, not dozens in a row.
-- Switching pages quickly (A → B → A) no longer leaves the menu and the page disagreeing.
-- The check for other controller programs no longer makes the window stutter every 5 seconds, and pauses while the
-  window is minimised.
-- An error in one part no longer stops the logs for the rest of the run, and no longer skips the undo steps on exit.
-- **Texts that were no longer true are gone:** no "Phase N", no features "on the way" that are already here, no
-  ViGEmBus (SenseBridge does not use it), no Mods & API in the menu before it exists, no update switch that cannot be
-  switched. The Virtual devices page is called Emulation everywhere, and Home lists only the two drivers SenseBridge
-  uses.
-- **Backup** (Settings): every setting and profile in one file, to keep or to take to another PC. Restoring saves the
-  current setup first, and profiles that press keys or use the mouse wait for your confirmation. Each settings section
-  can be reset on its own, and Undo brings back what a reset changed.
-- **Report a problem** (Settings → Diagnostics) saves a diagnostics zip and opens the bug form on GitHub with the version
-  and Windows filled in; you drag the zip into it. SenseBridge sends nothing itself.
-- **Check for new versions** (Settings → Updates, off by default): once a day SenseBridge asks GitHub whether a newer
-  release is out and offers its page. It never downloads anything; while it is off, SenseBridge makes no network
-  requests at all.
-- **Check** on the Emulation page: SenseBridge looks the way another program does and says whether a game sees the
-  virtual controller and not the real one, or both (then HidHide is missing).
-- **Check the controller** in Lab, in two minutes: press every button, move the sticks around, pull the triggers,
-  touch the pad's corners, hold still and turn it, then say whether you felt the rumble and the triggers and saw the
-  lights. The result file has no MAC or serial number, so it can go with a bug report.
-- **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
-  switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone. An entry left by a moved
-  folder or another copy shows as off; turning it on points it at this copy.
-- **Home answers three questions** next to the controller drawing: is the controller all right (battery, connection,
-  a muted microphone), what games see (with the same choice as the Emulation page) and which profile runs (with the
-  recent ones to switch to). A "Needs attention" block appears only when something does: another gamepad program,
-  drivers missing for the emulation the profile asks for, Steam next to a virtual controller. The cards that only
-  repeated the menu are gone; Diagnostics stays in Settings.
-- **The Emulation page goes step by step**: usbip-win2, HidHide, what games see, Check, each with a check mark once
-  done. Each driver says why it is needed, which version SenseBridge was checked with and what installing it involves
-  (no restart for usbip-win2, but USB devices stop for a moment; HidHide may ask for a restart and can be left out). A
-  usbip-win2 release SenseBridge does not know, or one its author calls unsafe, is named as such instead of
-  "installed".
-- **The tray menu** shows the controller and its battery, and switches what games see (saved in the running profile,
-  like on the Emulation page), the profile and the microphone without opening the window.
-- **Notifications** from the tray icon: the controller's battery is at 15 % or below, emulation did not start, or
-  another gamepad program started while the window is closed. Each is said once (the battery again after charging)
-  and can be turned off in Settings → Notifications. None shows during a full-screen game or Windows' quiet time.
-- **The first run asks what the controller is for**: games that support the DualSense, games that know only Xbox
-  controllers, music and films, or lights and checking the controller. That sets what games see by default (for
-  DualSense games a virtual DualSense only over Bluetooth; over the cable games see the real one), shows the drivers
-  step only when emulation needs them, opens the fitting page at the end and offers to start with Windows (off unless
-  you turn it on).
-- **Errors say what happened and what to do**, in your language, instead of Windows' own English message: a driver
-  that did not answer in time, refused the virtual controller or is blocked; another program holding the controller's
-  sound; microphone access turned off. Emulation errors offer Try again.
-- The check for other gamepad programs also finds reWASD, DualSenseY, DSZ and Sony's firmware updater, and says in
-  your language what to do about each. While Steam runs, Home says which Steam setting to turn off.
-- On the Emulation page, the chosen way games see the controller no longer stays selected after it failed to start.
-- Macro recording stops with Esc (not recorded), and letting go of Enter after New macro is no longer recorded.
-- The Mapping list no longer turns white under the mouse, and on the Haptics page the title no longer runs under the
-  File and Test buttons in a narrow window.
-- A controller that is pulled out while a game reads it through the virtual DualSense can no longer crash SenseBridge:
-  the controller closes only after everything using it has let go. A controller that stops answering holds up exit
-  for at most a fraction of a second.
-
-- **A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting.** A broken
-  `settings.json` is kept as a copy and the newest good backup is used; empty sections get their defaults; a broken
-  profile is skipped and left as it is.
-- A settings file that another program (antivirus, cloud sync) holds for a moment is read again instead of being taken
-  for a broken one. A settings file from a newer SenseBridge is read as far as possible and never overwritten.
-- Settings, profiles and the list of system changes to undo are now really flushed to the disk before they replace the
-  old file, so a power cut cannot leave a half-written file.
-- **The list of system changes to undo survives more.** If it is damaged, SenseBridge reads its previous copy and shows
-  hidden controllers to games again at once; a muted microphone and HidHide's own switch wait for your answer.
-- Two SenseBridge programs (the app and the command line) no longer undo each other's changes while both run.
-- `sensebridge panic-restore` asks the running SenseBridge to undo its changes instead of pulling them away under it.
+- **A controller could stay hidden for good while HidHide's settings app was open.** The change now stays recorded
+  and the controller is shown again as soon as that app closes; emulation waits for it to close (games would see two
+  controllers) and offers Try again.
+- **Sign-out, restart and shutdown** with emulation on show the real controller to games again and turn the microphone
+  back on before Windows closes SenseBridge.
+- **A crash or "End task"** of the background part: its changes are undone within seconds and the window starts it again.
+- Starting a new version while an older one runs: the old one undoes its changes and closes; two never run at once.
+- Switching Windows users lets the controller go and brings it back; locking the screen changes nothing.
+- A damaged or hand-edited settings or profile file no longer stops SenseBridge from starting; files are written safely
+  and the list of changes to undo survives damage.
+- The window always opens whole on the screen (also at 125–200 %) and remembers its size, place and monitor.
+- With two controllers emulated, switching one off no longer shows the other to games.
+- A controller pulled out while a game reads it can no longer crash SenseBridge.
+- Smaller: a burst of updates after sleep, a start that failed with "no greeting", dozens of error boxes in a row,
+  quick page switching, a stutter every 5 seconds, macro recording keys, the Mapping hover, a failed emulation choice
+  staying selected, the demo standing in for the real controller, "Run as administrator".
 
 ### Security
 
-- **An imported profile does nothing outside games until you confirm it.** Its keys, mouse, macros and switching on
-  with a game stay off; the Profiles page lists what it would do, risky combinations (the Windows key, Alt + F4, a
-  macro that types a command) first and in red, and Turn them on enables them. Profile files over 1 MB are refused.
-- SenseBridge's window and command line talk only to its own background part, and it answers only them. A program that
-  takes SenseBridge's connection name is refused, and the tray icon says so. So is a sandboxed (low integrity)
-  program, even one named like SenseBridge.
-- A malformed message to the background part ends only that connection, never SenseBridge.
-- SenseBridge loads hidapi.dll only from its own folder by full path, and other system libraries and Explorer only
-  from Windows' own folders, so a file of the same name placed elsewhere is never run.
-- Logs and diagnostics no longer show the connected controller's serial number or full MAC address, nor your user name
-  in paths like `\Device\HarddiskVolume3\Users\…`.
-- **Emulation answers only the usbip-win2 driver.** Other programs on the PC can no longer connect to the virtual
-  controller to read its input, send it rumble or sound, or read the real controller's feature reports. Its address is
-  random and is never listed.
-- Broken audio packets or a driver that stops reading end only the virtual controller's connection: they can no longer
-  stop SenseBridge, freeze the controller's input or hold up exit.
-- The virtual DualSense passes on only the feature reports games read (calibration, pairing, firmware).
-- A haptics file is opened only if it is a .wav on this PC, up to 64 MB and 8 channels; a broken or odd file shows a
-  message instead of stopping SenseBridge. Diagnostics are saved only as a .zip on this PC, and a failed save says so.
+- **An imported profile does nothing outside games until you confirm it.** The Profiles page lists what it would do,
+  risky combinations first and in red. Profile files over 1 MB are refused.
+- The window, the command line and the background part talk only to each other; a program that takes their connection
+  name, or a sandboxed one, is refused.
+- Emulation answers only the usbip-win2 driver, at a random address; broken packets end only that connection. The
+  virtual DualSense passes on only the feature reports games read.
+- hidapi.dll and system libraries load only from known folders.
+- Logs and diagnostics no longer show the controller's serial number, its full MAC address or your user name.
+- Haptics files and diagnostics are read and written only on this PC, with size limits.
 
 ## [0.1.0-preview.3] - 2026-12-22
 
