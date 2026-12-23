@@ -277,9 +277,6 @@ The crash report could not be saved.</value>
   <data name="Drivers.NotInstalled" xml:space="preserve">
     <value>not installed</value>
   </data>
-  <data name="Drivers.VirtualDevice" xml:space="preserve">
-    <value>virtual device</value>
-  </data>
   <data name="Effect.Aurora" xml:space="preserve">
     <value>Aurora</value>
   </data>
@@ -754,8 +751,23 @@ The crash report could not be saved.</value>
   <data name="Haptics.UsbOnly" xml:space="preserve">
     <value>Haptics from sound work over a USB cable for now; over Bluetooth they come in a later version.</value>
   </data>
+  <data name="Home.AllProfiles" xml:space="preserve">
+    <value>All profiles</value>
+  </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>All scenes</value>
+  </data>
+  <data name="Home.Attention" xml:space="preserve">
+    <value>NEEDS ATTENTION</value>
+  </data>
+  <data name="Home.Attention.DriversText" xml:space="preserve">
+    <value>The profile “{0}” is set to {1}, but {2} is not installed. Install it from its official page.</value>
+  </data>
+  <data name="Home.Attention.DriversTitle" xml:space="preserve">
+    <value>Emulation needs drivers</value>
+  </data>
+  <data name="Home.Attention.SteamTitle" xml:space="preserve">
+    <value>Steam can take the controller too</value>
   </data>
   <data name="Home.CheckAgain" xml:space="preserve">
     <value>Check again</value>
@@ -763,23 +775,20 @@ The crash report could not be saved.</value>
   <data name="Home.CheckThisPCSBluetooth" xml:space="preserve">
     <value>Check this PC's Bluetooth</value>
   </data>
-  <data name="Home.CONNECTED" xml:space="preserve">
-    <value>CONNECTED</value>
-  </data>
   <data name="Home.ConnectYourController" xml:space="preserve">
     <value>Connect your controller</value>
+  </data>
+  <data name="Home.ControllerOverline" xml:space="preserve">
+    <value>CONTROLLER</value>
   </data>
   <data name="Home.Diagnostics" xml:space="preserve">
     <value>Diagnostics</value>
   </data>
-  <data name="Home.DriversForVirtualControllers" xml:space="preserve">
-    <value>Drivers for virtual controllers</value>
+  <data name="Home.EmulationSetup" xml:space="preserve">
+    <value>Set up emulation</value>
   </data>
-  <data name="Home.DS4WindowsAndDSXAreChecked" xml:space="preserve">
-    <value>Other gamepad programs are checked every few seconds.</value>
-  </data>
-  <data name="Home.GamesSee" xml:space="preserve">
-    <value>Games see</value>
+  <data name="Home.GamesSeeOverline" xml:space="preserve">
+    <value>WHAT GAMES SEE</value>
   </data>
   <data name="Home.Home" xml:space="preserve">
     <value>Home</value>
@@ -793,26 +802,23 @@ The crash report could not be saved.</value>
   <data name="Home.LightingScenes" xml:space="preserve">
     <value>Lighting scenes</value>
   </data>
-  <data name="Home.LiveDataTriggersRumble" xml:space="preserve">
-    <value>Live data, triggers, rumble</value>
-  </data>
-  <data name="Home.NoOtherControllerAppsRunning" xml:space="preserve">
-    <value>No other controller apps running</value>
-  </data>
-  <data name="Home.OneZipForSupportPersonal" xml:space="preserve">
-    <value>One zip for support, personal data masked</value>
-  </data>
-  <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
-    <value>Only needed to show games a virtual Xbox 360 controller, DualShock 4 or DualSense. Install them from their official pages on the Emulation page.</value>
+  <data name="Home.MicMuted" xml:space="preserve">
+    <value>The PC microphone is muted by the Mute button.</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Open Bluetooth settings</value>
   </data>
+  <data name="Home.OpenEmulation" xml:space="preserve">
+    <value>Open Emulation</value>
+  </data>
   <data name="Home.PlugInADualSenseDualSense" xml:space="preserve">
     <value>Plug in a DualSense, DualSense Edge or DualShock 4 with a USB cable, or pair it in Windows Bluetooth settings. SenseBridge finds it by itself.</value>
   </data>
-  <data name="Home.Profile" xml:space="preserve">
-    <value>Profile</value>
+  <data name="Home.ProfileByGame" xml:space="preserve">
+    <value>Switched on by itself for {0}</value>
+  </data>
+  <data name="Home.ProfileOverline" xml:space="preserve">
+    <value>PROFILE</value>
   </data>
   <data name="Home.RecoveredFromAnUnexpectedExit" xml:space="preserve">
     <value>Recovered from an unexpected exit</value>
@@ -820,20 +826,14 @@ The crash report could not be saved.</value>
   <data name="Home.SaveDiagnostics" xml:space="preserve">
     <value>Save diagnostics…</value>
   </data>
-  <data name="Home.ScenesColoursPlayerLEDs" xml:space="preserve">
-    <value>Scenes, colours, player LEDs</value>
-  </data>
   <data name="Home.SteamIsRunningIfIts" xml:space="preserve">
     <value>Steam is running. If games see the controller twice or the lights fight, turn off Steam → Settings → Controller → “Enable Steam Input for PlayStation controllers”, or for one game: its Properties → Controller → “Disable Steam Input”.</value>
   </data>
+  <data name="Home.Subtitle" xml:space="preserve">
+    <value>The controller, what games see and which profile runs.</value>
+  </data>
   <data name="Home.ThisControllerAsItIs" xml:space="preserve">
     <value>This controller as it is (no emulation)</value>
-  </data>
-  <data name="Home.ThisPC" xml:space="preserve">
-    <value>This PC</value>
-  </data>
-  <data name="Home.YourControllerAtAGlance" xml:space="preserve">
-    <value>Your controller at a glance.</value>
   </data>
   <data name="Lab.AboutThisController" xml:space="preserve">
     <value>About this controller</value>

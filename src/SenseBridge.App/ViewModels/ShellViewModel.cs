@@ -47,6 +47,9 @@ public sealed class ProfileMenuItem(string id, string name, bool isChosen, bool 
 
     /// <summary>Running now, but because a game is in front.</summary>
     public bool IsRunningForGame { get; } = isRunning && !isChosen;
+
+    /// <summary>Running now, chosen or for a game.</summary>
+    public bool IsRunning { get; } = isRunning;
 }
 
 /// <summary>One connected controller in the header switcher and on Home.</summary>

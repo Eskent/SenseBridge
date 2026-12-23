@@ -277,9 +277,6 @@
   <data name="Drivers.NotInstalled" xml:space="preserve">
     <value>не встановлено</value>
   </data>
-  <data name="Drivers.VirtualDevice" xml:space="preserve">
-    <value>віртуальний пристрій</value>
-  </data>
   <data name="Effect.Aurora" xml:space="preserve">
     <value>Сяйво</value>
   </data>
@@ -754,8 +751,23 @@
   <data name="Haptics.UsbOnly" xml:space="preserve">
     <value>Поки що вібровідгук від звуку працює через USB-кабель; через Bluetooth — у наступній версії.</value>
   </data>
+  <data name="Home.AllProfiles" xml:space="preserve">
+    <value>Усі профілі</value>
+  </data>
   <data name="Home.AllScenes" xml:space="preserve">
     <value>Усі сцени</value>
+  </data>
+  <data name="Home.Attention" xml:space="preserve">
+    <value>ПОТРЕБУЄ УВАГИ</value>
+  </data>
+  <data name="Home.Attention.DriversText" xml:space="preserve">
+    <value>Профіль «{0}» налаштовано на {1}, але {2} не встановлено. Встановіть з офіційної сторінки.</value>
+  </data>
+  <data name="Home.Attention.DriversTitle" xml:space="preserve">
+    <value>Для емуляції потрібні драйвери</value>
+  </data>
+  <data name="Home.Attention.SteamTitle" xml:space="preserve">
+    <value>Steam теж може взяти геймпад</value>
   </data>
   <data name="Home.CheckAgain" xml:space="preserve">
     <value>Перевірити знову</value>
@@ -763,23 +775,20 @@
   <data name="Home.CheckThisPCSBluetooth" xml:space="preserve">
     <value>Перевірити Bluetooth цього ПК</value>
   </data>
-  <data name="Home.CONNECTED" xml:space="preserve">
-    <value>ПІД’ЄДНАНО</value>
-  </data>
   <data name="Home.ConnectYourController" xml:space="preserve">
     <value>Під’єднайте контролер</value>
+  </data>
+  <data name="Home.ControllerOverline" xml:space="preserve">
+    <value>ГЕЙМПАД</value>
   </data>
   <data name="Home.Diagnostics" xml:space="preserve">
     <value>Діагностика</value>
   </data>
-  <data name="Home.DriversForVirtualControllers" xml:space="preserve">
-    <value>Драйвери для віртуальних контролерів</value>
+  <data name="Home.EmulationSetup" xml:space="preserve">
+    <value>Налаштувати емуляцію</value>
   </data>
-  <data name="Home.DS4WindowsAndDSXAreChecked" xml:space="preserve">
-    <value>Інші програми для геймпада перевіряються кожні кілька секунд.</value>
-  </data>
-  <data name="Home.GamesSee" xml:space="preserve">
-    <value>Ігри бачать</value>
+  <data name="Home.GamesSeeOverline" xml:space="preserve">
+    <value>ЩО БАЧАТЬ ІГРИ</value>
   </data>
   <data name="Home.Home" xml:space="preserve">
     <value>Головна</value>
@@ -793,26 +802,23 @@
   <data name="Home.LightingScenes" xml:space="preserve">
     <value>Сцени підсвічування</value>
   </data>
-  <data name="Home.LiveDataTriggersRumble" xml:space="preserve">
-    <value>Дані наживо, тригери, вібрація</value>
-  </data>
-  <data name="Home.NoOtherControllerAppsRunning" xml:space="preserve">
-    <value>Інші програми для контролерів не запущені</value>
-  </data>
-  <data name="Home.OneZipForSupportPersonal" xml:space="preserve">
-    <value>Один zip для підтримки, особисті дані приховано</value>
-  </data>
-  <data name="Home.OnlyNeededToShowGames" xml:space="preserve">
-    <value>Потрібні лише для того, щоб ігри бачили віртуальний контролер Xbox 360, DualShock 4 або DualSense. Встановіть їх з офіційних сторінок на сторінці «Емуляція».</value>
+  <data name="Home.MicMuted" xml:space="preserve">
+    <value>Мікрофон ПК вимкнено кнопкою Mute.</value>
   </data>
   <data name="Home.OpenBluetoothSettings" xml:space="preserve">
     <value>Відкрити параметри Bluetooth</value>
   </data>
+  <data name="Home.OpenEmulation" xml:space="preserve">
+    <value>Відкрити «Емуляцію»</value>
+  </data>
   <data name="Home.PlugInADualSenseDualSense" xml:space="preserve">
     <value>Під’єднайте DualSense, DualSense Edge або DualShock 4 кабелем USB чи створіть пару в параметрах Bluetooth Windows. SenseBridge знайде його сам.</value>
   </data>
-  <data name="Home.Profile" xml:space="preserve">
-    <value>Профіль</value>
+  <data name="Home.ProfileByGame" xml:space="preserve">
+    <value>Увімкнувся сам для {0}</value>
+  </data>
+  <data name="Home.ProfileOverline" xml:space="preserve">
+    <value>ПРОФІЛЬ</value>
   </data>
   <data name="Home.RecoveredFromAnUnexpectedExit" xml:space="preserve">
     <value>Відновлено після несподіваного завершення</value>
@@ -820,20 +826,14 @@
   <data name="Home.SaveDiagnostics" xml:space="preserve">
     <value>Зберегти діагностику…</value>
   </data>
-  <data name="Home.ScenesColoursPlayerLEDs" xml:space="preserve">
-    <value>Сцени, кольори, індикатори гравця</value>
-  </data>
   <data name="Home.SteamIsRunningIfIts" xml:space="preserve">
     <value>Steam запущено. Якщо ігри бачать контролер двічі або світло перемикається само, вимкніть у Steam → Налаштування → Контролер увімкнення Steam Input для контролерів PlayStation або для однієї гри: Властивості → Контролер → вимкнути Steam Input.</value>
   </data>
+  <data name="Home.Subtitle" xml:space="preserve">
+    <value>Геймпад, що бачать ігри і який профіль працює.</value>
+  </data>
   <data name="Home.ThisControllerAsItIs" xml:space="preserve">
     <value>Цей контролер як є (без емуляції)</value>
-  </data>
-  <data name="Home.ThisPC" xml:space="preserve">
-    <value>Цей ПК</value>
-  </data>
-  <data name="Home.YourControllerAtAGlance" xml:space="preserve">
-    <value>Ваш контролер одним поглядом.</value>
   </data>
   <data name="Lab.AboutThisController" xml:space="preserve">
     <value>Про цей контролер</value>
