@@ -31,6 +31,9 @@
   <data name="Notify.ProgramTitle" xml:space="preserve">
     <value>Запущено {0}</value>
   </data>
+  <data name="Notify.SeveralTitle" xml:space="preserve">
+    <value>SenseBridge: кілька повідомлень</value>
+  </data>
   <data name="Tray.AppMissing" xml:space="preserve">
     <value>Не знайдено вікно застосунку поруч із фоновим процесом.</value>
   </data>

@@ -176,11 +176,27 @@ namespace SenseBridge.Host
         private readonly SenseBridge.Diagnostics.NotificationWatch _watch = new();
         private int _stateTicks;
         private int _scanning;
+        private readonly List<(string Title, string Text, ToolTipIcon Icon)> _waiting = [];
 
-        /// <summary>A notification from the tray icon, unless a game runs full screen or Windows' quiet time is on.</summary>
+        /// <summary>
+        /// A notification from the tray icon. While a game runs full screen or Windows' quiet time is on it waits (the
+        /// newest of each kind) and shows on a later state tick.
+        /// </summary>
         private void Notify(string title, string text, ToolTipIcon icon)
         {
-            if (SenseBridge.Diagnostics.NotificationWatch.UserBusy()) return;
+            _waiting.RemoveAll(n => n.Title == title);
+            _waiting.Add((title, text, icon));
+            ShowWaiting();
+        }
+
+        private void ShowWaiting()
+        {
+            if (_waiting.Count == 0 || SenseBridge.Diagnostics.NotificationWatch.UserBusy()) return;
+            // Windows shows one balloon at a time; several waiting ones become one.
+            var (title, text, icon) = _waiting[^1];
+            if (_waiting.Count > 1) text = string.Join("\n", _waiting.Select(n => n.Title));
+            if (_waiting.Count > 1) title = HostText.T("Notify.SeveralTitle");
+            _waiting.Clear();
             _icon.ShowBalloonTip(6000, title, text, icon);
         }
 
@@ -188,6 +204,7 @@ namespace SenseBridge.Host
         private void CheckNotifications(IReadOnlyList<SenseBridge.Devices.ControllerSession> sessions)
         {
             var notifications = _host.CurrentSettings.Notifications;
+            ShowWaiting();
             foreach (var s in sessions)
             {
                 var state = s.GetState();

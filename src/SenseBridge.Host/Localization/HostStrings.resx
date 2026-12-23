@@ -31,6 +31,9 @@
   <data name="Notify.ProgramTitle" xml:space="preserve">
     <value>{0} is running</value>
   </data>
+  <data name="Notify.SeveralTitle" xml:space="preserve">
+    <value>SenseBridge: a few things to know</value>
+  </data>
   <data name="Tray.AppMissing" xml:space="preserve">
     <value>The window app was not found next to the host.</value>
   </data>
