@@ -132,6 +132,26 @@
 
             <Border Style="{StaticResource Section}">
                 <StackPanel>
+                    <TextBlock Text="{l:T Settings.Backup}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{l:T Settings.BackupHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <WrapPanel Margin="0,0,0,14">
+                        <Button Content="{l:T Settings.SaveBackup}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding SaveBackupCommand}" />
+                        <Button Content="{l:T Settings.RestoreBackup}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding RestoreBackupCommand}" />
+                    </WrapPanel>
+                    <TextBlock Text="{l:T Settings.ResetTitle}" Style="{StaticResource Text.Body}" Margin="0,0,0,6" />
+                    <WrapPanel>
+                        <Button Content="{l:T Settings.General}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding ResetCommand}" CommandParameter="general" />
+                        <Button Content="{l:T Settings.ControllerInTheWindow}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding ResetCommand}" CommandParameter="window" />
+                        <Button Content="{l:T Settings.Appearance}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding ResetCommand}" CommandParameter="appearance" />
+                        <Button Content="{l:T Settings.Privacy}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding ResetCommand}" CommandParameter="privacy" />
+                        <Button Content="{l:T Settings.ResetAll}" Style="{StaticResource Button.Subtle}" Margin="0,0,8,8" Command="{Binding ResetCommand}" CommandParameter="all"
+                                Foreground="{StaticResource Brush.Status.Danger}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
                     <TextBlock Text="{l:T Home.Diagnostics}" Style="{StaticResource SectionTitle}" />
                     <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>

@@ -431,3 +431,63 @@ public sealed class AutostartTests
         Assert.Equal(AutostartState.On, autostart.State);
     }
 }
+
+/// <summary>Settings → Backup: one file with every setting and profile, restored safely.</summary>
+public sealed class SettingsBackupTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "sb-backup-" + Guid.NewGuid().ToString("N"));
+
+    public SettingsBackupTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    private (SettingsStore Settings, ProfileStore Profiles) Setup(string name)
+    {
+        var settings = new SettingsStore(Path.Combine(_dir, name));
+        settings.Load();
+        return (settings, new ProfileStore(settings.ProfilesDirectory));
+    }
+
+    [Fact]
+    public void ABackupComesBackWithRiskyProfilesUnconfirmed()
+    {
+        var (settings, profiles) = Setup("a");
+        settings.Update(s => s with { Language = "uk", Window = new WindowSettings { Left = 10, Right = 900, Bottom = 700 } });
+        profiles.Save("default", new Profile());
+        profiles.Save("p-keys", new Profile { Name = "Keys", Buttons = { ["Cross"] = new ButtonMapping { Action = MapAction.Keys, Keys = ["Space"] } } });
+        var zip = Path.Combine(_dir, "backup.zip");
+        SettingsBackup.Create(zip, settings.Current, profiles.LoadAll());
+
+        var (other, otherProfiles) = Setup("b");
+        otherProfiles.Save("p-old", new Profile { Name = "Only here" });
+        var content = SettingsBackup.Read(zip);
+        Assert.Null(content.Settings.Window); // a window place belongs to its own PC's screens
+        var waiting = SettingsBackup.Restore(content, other, otherProfiles, Path.Combine(_dir, "b", "backups", "before.zip"));
+
+        Assert.Equal(1, waiting);
+        Assert.Equal("uk", other.Current.Language);
+        Assert.True(otherProfiles.TryLoad("p-keys", out var keys) && keys.Unconfirmed);
+        Assert.False(otherProfiles.Exists("p-old"));
+        Assert.True(File.Exists(Path.Combine(_dir, "b", "backups", "before.zip"))); // the replaced setup is kept
+    }
+
+    [Fact]
+    public void AnythingElseIsRefused()
+    {
+        var notZip = Path.Combine(_dir, "x.zip");
+        File.WriteAllText(notZip, "not a zip");
+        Assert.Throws<InvalidDataException>(() => SettingsBackup.Read(notZip));
+
+        var noSettings = Path.Combine(_dir, "y.zip");
+        using (var zip = System.IO.Compression.ZipFile.Open(noSettings, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("profiles/p-a.json");
+        Assert.Throws<InvalidDataException>(() => SettingsBackup.Read(noSettings));
+
+        var badId = Path.Combine(_dir, "z.zip");
+        using (var zip = System.IO.Compression.ZipFile.Open(badId, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            using (var w = new StreamWriter(zip.CreateEntry("settings.json").Open())) w.Write("{}");
+            using (var w = new StreamWriter(zip.CreateEntry("profiles/../evil.json").Open())) w.Write("{}");
+        }
+        Assert.Throws<InvalidDataException>(() => SettingsBackup.Read(badId));
+    }
+}

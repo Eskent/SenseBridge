@@ -9,5 +9,10 @@ public partial class SettingsPage : UserControl
     {
         InitializeComponent();
         DataContext = vm;
+        vm.AskOpenPath = filter =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, CheckFileExists = true };
+            return dialog.ShowDialog(System.Windows.Window.GetWindow(this)) == true ? dialog.FileName : null;
+        };
     }
 }

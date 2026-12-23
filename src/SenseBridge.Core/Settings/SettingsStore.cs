@@ -290,6 +290,32 @@ public sealed class SettingsStore
     }
 
     /// <summary>Hand-edited files can hold nulls where the code expects a value: those sections get their defaults.</summary>
+    /// <summary>
+    /// Settings from text (a backup), migrated and normalized. Fails only with <see cref="InvalidDataException"/>, with a
+    /// <see cref="NewerSchemaException"/> inside for settings from a newer SenseBridge.
+    /// </summary>
+    public static AppSettings Parse(string json)
+    {
+        try
+        {
+            if (JsonNode.Parse(json) is not JsonObject doc) throw new InvalidDataException("Settings must be a JSON object.");
+            SettingsMigrations.Upgrade(doc);
+            return Normalize(doc.Deserialize(SettingsJsonContext.Default.AppSettings));
+        }
+        catch (InvalidDataException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            throw new InvalidDataException(ex.Message, ex);
+        }
+    }
+
+    /// <summary>The settings as their file holds them.</summary>
+    public static string Write(AppSettings settings) =>
+        JsonSerializer.Serialize(settings with { SchemaVersion = AppSettings.CurrentSchemaVersion }, SettingsJsonContext.Default.AppSettings);
+
     public static AppSettings Normalize(AppSettings? settings)
     {
         var s = settings ?? new AppSettings();

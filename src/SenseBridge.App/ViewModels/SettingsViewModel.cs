@@ -27,32 +27,20 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsStore _settings;
     private readonly HostClient _host;
+    private readonly ProfileLibrary _profiles;
     private readonly Autostart? _autostart;
     private bool _loading;
 
-    public SettingsViewModel(SettingsStore settings, HostClient host, ShellViewModel shell)
+    public SettingsViewModel(SettingsStore settings, HostClient host, ShellViewModel shell, ProfileLibrary profiles)
     {
         _settings = settings;
         _host = host;
+        _profiles = profiles;
         Shell = shell;
         // Starting with Windows is the real install's: the demo and a test copy (SENSEBRIDGE_HOME) leave it alone.
         if (OperatingSystem.IsWindows() && !AppPaths.IsDemo && !AppPaths.IsIsolated)
             _autostart = new Autostart(new RegistryStartEntries(), System.IO.Path.Combine(AppContext.BaseDirectory, "SenseBridge.Host.exe"));
-        _loading = true;
-        LoadAutostart();
-        var s = settings.Current;
-        CloseToTray = s.General.CloseToTray;
-        GamepadNavigation = s.General.GamepadNavigation;
-        UiHaptics = s.General.UiHaptics;
-        WhiteBody = s.Appearance.BodyColor == "white";
-        FixedAccent = s.Appearance.FixedAccent;
-        ReduceMotion = s.Appearance.ReduceMotion;
-        Transparency = s.Appearance.Transparency;
-        GyroTilt = s.Appearance.GyroTilt;
-        MaskPersonalData = s.Privacy.MaskPersonalData;
-        PerformanceOverlay = s.Developer.PerformanceOverlay;
-        SelectedLanguage = Languages.FirstOrDefault(l => l.Code == s.Language) ?? Languages[0];
-        _loading = false;
+        LoadFields();
         DataFolder = AppLog.Masker.Mask(AppLog.DataDirectory);
         SettingsFolder = AppLog.Masker.Mask(settings.Directory);
         Loc.Changed += () =>
@@ -65,7 +53,31 @@ public sealed partial class SettingsViewModel : ObservableObject
         };
     }
 
+    /// <summary>Every switch from the settings, without saving anything back.</summary>
+    private void LoadFields()
+    {
+        _loading = true;
+        LoadAutostart();
+        var s = _settings.Current;
+        CloseToTray = s.General.CloseToTray;
+        GamepadNavigation = s.General.GamepadNavigation;
+        UiHaptics = s.General.UiHaptics;
+        WhiteBody = s.Appearance.BodyColor == "white";
+        FixedAccent = s.Appearance.FixedAccent;
+        ReduceMotion = s.Appearance.ReduceMotion;
+        Transparency = s.Appearance.Transparency;
+        GyroTilt = s.Appearance.GyroTilt;
+        MaskPersonalData = s.Privacy.MaskPersonalData;
+        PerformanceOverlay = s.Developer.PerformanceOverlay;
+        SelectedLanguage = Languages.FirstOrDefault(l => l.Code == s.Language) ?? Languages[0];
+        _loading = false;
+    }
+
     public ShellViewModel Shell { get; }
+
+    /// <summary>Opens a file of one type (set by the page); null when cancelled.</summary>
+    public Func<string, string?>? AskOpenPath { get; set; }
+
     public string DataFolder { get; }
     public string SettingsFolder { get; }
     public string Version => Shell.VersionText;
@@ -208,6 +220,87 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (_loading) return;
         Save(change);
         AppearanceChanged?.Invoke();
+    }
+
+    // ── Backup and reset ──
+
+    [RelayCommand]
+    private void SaveBackup()
+    {
+        if (Shell.AskSavePath?.Invoke(SettingsBackup.DefaultFileName()) is not { } path) return;
+        try
+        {
+            SettingsBackup.Create(path, _settings.Current, _profiles.Store.LoadAll());
+            Shell.ShowToast(Loc.T("Settings.BackupSaved"), path);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Serilog.Log.Warning(ex, "Backup could not be saved");
+            Shell.ShowToast(Loc.T("Settings.BackupFailed"), null);
+        }
+    }
+
+    [RelayCommand]
+    private void RestoreBackup()
+    {
+        if (AskOpenPath?.Invoke(Loc.T("Settings.BackupFilter")) is not { } path) return;
+        try
+        {
+            var backup = SettingsBackup.Read(path);
+            var safety = System.IO.Path.Combine(_settings.Directory, "backups", "before-restore-" + SettingsBackup.DefaultFileName()["SenseBridge-backup-".Length..]);
+            var waiting = SettingsBackup.Restore(backup, _settings, _profiles.Store, safety);
+            Apply();
+            _profiles.Reload();
+            _host.ReloadProfiles();
+            Shell.ShowToast(waiting == 0 ? Loc.T("Settings.BackupRestored") : Loc.F("Settings.BackupRestoredWaiting", waiting), safety);
+        }
+        catch (Exception ex) when (ex is System.IO.InvalidDataException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            Serilog.Log.Warning(ex, "Backup could not be restored");
+            Shell.ShowToast(Loc.T("Settings.BackupUnreadable"), null);
+        }
+    }
+
+    /// <summary>One section back to how SenseBridge starts, with Undo: general, window, appearance, privacy or all.</summary>
+    [RelayCommand]
+    private void Reset(string section)
+    {
+        var before = _settings.Current;
+        var fresh = new AppSettings();
+        // What SenseBridge has learnt about this PC and user stays: the tour was seen, the window's place, notes shown once.
+        var general = fresh.General with
+        {
+            OnboardingDone = before.General.OnboardingDone,
+            TrayHintShown = before.General.TrayHintShown,
+            AdminNoticeShown = before.General.AdminNoticeShown,
+        };
+        var after = section switch
+        {
+            "general" => before with { General = before.General with { CloseToTray = general.CloseToTray } },
+            "window" => before with { General = before.General with { GamepadNavigation = general.GamepadNavigation, UiHaptics = general.UiHaptics } },
+            "appearance" => before with { Appearance = fresh.Appearance },
+            "privacy" => before with { Privacy = fresh.Privacy },
+            _ => fresh with { General = general, Window = before.Window, Lighting = before.Lighting },
+        };
+        _settings.Save(after);
+        Apply();
+        Shell.ShowToast(Loc.T(section == "all" ? "Settings.ResetAllDone" : "Settings.ResetDone"), null, Loc.T("Settings.Undo"), () =>
+        {
+            _settings.Save(before);
+            Apply();
+        });
+    }
+
+    /// <summary>The settings changed as a whole (reset, undo, restore): the page, the window and the host follow.</summary>
+    private void Apply()
+    {
+        LoadFields();
+        var s = _settings.Current;
+        Loc.Instance.SetLanguage(s.Language);
+        AppLog.Masker.Enabled = s.Privacy.MaskPersonalData;
+        AppearanceChanged?.Invoke();
+        OverlayChanged?.Invoke(s.Developer.PerformanceOverlay);
+        _host.ReloadSettings();
     }
 
     private void Save(Func<AppSettings, AppSettings> change)

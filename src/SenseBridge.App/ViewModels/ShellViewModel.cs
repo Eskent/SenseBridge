@@ -206,6 +206,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isToastOpen;
     [ObservableProperty] private string _toastText = "";
     [ObservableProperty] private string? _toastPath;
+
+    /// <summary>The toast's action button (Undo), or null for none.</summary>
+    [ObservableProperty] private string? _toastActionText;
+    private Action? _toastAction;
     [ObservableProperty] private bool _isErrorOpen;
     [ObservableProperty] private string _errorTitle = "";
     [ObservableProperty] private string _errorMessage = "";
@@ -494,13 +498,26 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void ShowToast(string text, string? path)
+    public void ShowToast(string text, string? path, string? actionText = null, Action? action = null)
     {
         ToastText = text;
         ToastPath = path;
+        _toastAction = action;
+        ToastActionText = action is null ? null : actionText;
         IsToastOpen = true;
         _toastTimer.Stop();
+        // An offer to undo stays long enough to be read and taken.
+        _toastTimer.Interval = TimeSpan.FromSeconds(action is null ? 4 : 10);
         _toastTimer.Start();
+    }
+
+    [RelayCommand]
+    private void ToastAction()
+    {
+        var action = _toastAction;
+        _toastAction = null;
+        IsToastOpen = false;
+        action?.Invoke();
     }
 
     private void ShowError(string title, string message, Action? retry = null)

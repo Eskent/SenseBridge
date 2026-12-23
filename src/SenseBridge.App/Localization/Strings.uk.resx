@@ -1912,6 +1912,30 @@
   <data name="Settings.AutostartUnavailable" xml:space="preserve">
     <value>Недоступно в демо й тестовій копії.</value>
   </data>
+  <data name="Settings.Backup" xml:space="preserve">
+    <value>Резервна копія</value>
+  </data>
+  <data name="Settings.BackupFailed" xml:space="preserve">
+    <value>Копію не вдалося зберегти. Виберіть іншу папку й спробуйте ще раз.</value>
+  </data>
+  <data name="Settings.BackupFilter" xml:space="preserve">
+    <value>Резервна копія SenseBridge (*.zip)|*.zip</value>
+  </data>
+  <data name="Settings.BackupHint" xml:space="preserve">
+    <value>Усі налаштування й профілі в одному файлі: збережіть про запас або перенесіть на інший ПК. Перед відновленням поточне налаштування зберігається окремо.</value>
+  </data>
+  <data name="Settings.BackupRestored" xml:space="preserve">
+    <value>Налаштування й профілі відновлено. Попереднє налаштування збережено поруч.</value>
+  </data>
+  <data name="Settings.BackupRestoredWaiting" xml:space="preserve">
+    <value>Налаштування й профілі відновлено. Профілів, що натискають клавіші чи керують мишею: {0}. Перевірте їх на сторінці «Профілі» й увімкніть.</value>
+  </data>
+  <data name="Settings.BackupSaved" xml:space="preserve">
+    <value>Копію збережено.</value>
+  </data>
+  <data name="Settings.BackupUnreadable" xml:space="preserve">
+    <value>Цей файл не є резервною копією SenseBridge або пошкоджений. Нічого не змінено.</value>
+  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Контролер у вікні</value>
   </data>
@@ -1984,6 +2008,24 @@
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>Зменшити рух</value>
   </data>
+  <data name="Settings.ResetAll" xml:space="preserve">
+    <value>Усе</value>
+  </data>
+  <data name="Settings.ResetAllDone" xml:space="preserve">
+    <value>Усі налаштування скинуто. Профілі не змінилися.</value>
+  </data>
+  <data name="Settings.ResetDone" xml:space="preserve">
+    <value>Розділ скинуто.</value>
+  </data>
+  <data name="Settings.ResetTitle" xml:space="preserve">
+    <value>Скинути до початкових:</value>
+  </data>
+  <data name="Settings.RestoreBackup" xml:space="preserve">
+    <value>Відновити з копії…</value>
+  </data>
+  <data name="Settings.SaveBackup" xml:space="preserve">
+    <value>Зберегти копію…</value>
+  </data>
   <data name="Settings.Settings" xml:space="preserve">
     <value>Налаштування</value>
   </data>
@@ -2007,6 +2049,9 @@
   </data>
   <data name="Settings.UiHapticsHint" xml:space="preserve">
     <value>Легкий відгук на контролері на кожен крок і натискання.</value>
+  </data>
+  <data name="Settings.Undo" xml:space="preserve">
+    <value>Скасувати</value>
   </data>
   <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
     <value>Скасовує всі зміни в системі, які зробив SenseBridge: від’єднує віртуальні контролери й знову показує іграм приховані.</value>

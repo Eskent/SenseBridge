@@ -67,6 +67,9 @@ All notable changes to SenseBridge are documented here. The format follows
   ViGEmBus (SenseBridge does not use it), no Mods & API in the menu before it exists, no update switch that cannot be
   switched. The Virtual devices page is called Emulation everywhere, and Home lists only the two drivers SenseBridge
   uses.
+- **Backup** (Settings): every setting and profile in one file, to keep or to take to another PC. Restoring saves the
+  current setup first, and profiles that press keys or use the mouse wait for your confirmation. Each settings section
+  can be reset on its own, and Undo brings back what a reset changed.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.

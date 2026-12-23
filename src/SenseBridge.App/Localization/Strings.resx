@@ -1912,6 +1912,30 @@ The crash report could not be saved.</value>
   <data name="Settings.AutostartUnavailable" xml:space="preserve">
     <value>Not in the demo or a test copy.</value>
   </data>
+  <data name="Settings.Backup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Settings.BackupFailed" xml:space="preserve">
+    <value>The backup could not be saved. Choose another folder and try again.</value>
+  </data>
+  <data name="Settings.BackupFilter" xml:space="preserve">
+    <value>SenseBridge backup (*.zip)|*.zip</value>
+  </data>
+  <data name="Settings.BackupHint" xml:space="preserve">
+    <value>Every setting and profile in one file: keep it safe or take it to another PC. Restoring keeps a copy of the current setup first.</value>
+  </data>
+  <data name="Settings.BackupRestored" xml:space="preserve">
+    <value>Settings and profiles restored. The previous setup is kept beside them.</value>
+  </data>
+  <data name="Settings.BackupRestoredWaiting" xml:space="preserve">
+    <value>Settings and profiles restored. {0} profile(s) press keys or use the mouse: check them on the Profiles page and turn them on.</value>
+  </data>
+  <data name="Settings.BackupSaved" xml:space="preserve">
+    <value>Backup saved.</value>
+  </data>
+  <data name="Settings.BackupUnreadable" xml:space="preserve">
+    <value>This file is not a SenseBridge backup or is damaged. Nothing was changed.</value>
+  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Controller in the window</value>
   </data>
@@ -1984,6 +2008,24 @@ The crash report could not be saved.</value>
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>Reduce motion</value>
   </data>
+  <data name="Settings.ResetAll" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="Settings.ResetAllDone" xml:space="preserve">
+    <value>All settings reset. Profiles stay as they are.</value>
+  </data>
+  <data name="Settings.ResetDone" xml:space="preserve">
+    <value>Section reset.</value>
+  </data>
+  <data name="Settings.ResetTitle" xml:space="preserve">
+    <value>Reset to how SenseBridge starts:</value>
+  </data>
+  <data name="Settings.RestoreBackup" xml:space="preserve">
+    <value>Restore from a backup…</value>
+  </data>
+  <data name="Settings.SaveBackup" xml:space="preserve">
+    <value>Save a backup…</value>
+  </data>
   <data name="Settings.Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
@@ -2007,6 +2049,9 @@ The crash report could not be saved.</value>
   </data>
   <data name="Settings.UiHapticsHint" xml:space="preserve">
     <value>A light tick on the controller with each step and press.</value>
+  </data>
+  <data name="Settings.Undo" xml:space="preserve">
+    <value>Undo</value>
   </data>
   <data name="Settings.UndoesEverySystemChangeSenseBridge" xml:space="preserve">
     <value>Undoes every system change SenseBridge made: unplugs virtual controllers and shows hidden ones to games again.</value>
