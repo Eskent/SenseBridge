@@ -115,8 +115,7 @@
                             <ui:SymbolIcon Symbol="Sparkle24" FontSize="34" Foreground="{DynamicResource Brush.Accent}" />
                         </Border>
                         <TextBlock Text="{l:T Onboarding.YouReAllSet}" Style="{StaticResource Text.Title}" Margin="0,24,0,10" />
-                        <TextBlock Style="{StaticResource Text.Secondary}"
-                                   Text="{l:T Onboarding.TryALightingSceneOn}" />
+                        <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Text="{Binding DoneText}" />
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}" Margin="0,24,0,0" HorizontalAlignment="Left"
                                   AutomationProperties.Name="{l:T Onboarding.Autostart}"
                                   Visibility="{Binding AutostartAvailable, Converter={StaticResource BoolToVis}}">

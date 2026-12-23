@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Profiles;
-using SenseBridge.Protocol;
 using SenseBridge.Settings;
 using SenseBridge.Virtual;
 
@@ -48,8 +47,9 @@ public sealed partial class PurposeOption(OnboardingPurpose purpose, Action<Purp
 
 /// <summary>
 /// First run (SPEC §8.8, stage 2): welcome → connect the controller (found by itself) → what it is for → the drivers,
-/// only when that needs emulation → done, with starting with Windows offered (off by default). The purpose sets what
-/// games see in the default profile and which page opens at the end. Shown once; Settings can show it again.
+/// only when that needs emulation → done, saying what was chosen and offering to start with Windows (off by default).
+/// The purpose sets what games see in the default profile and which page opens at the end; with none chosen nothing
+/// changes. Shown once; Settings can show it again.
 /// </summary>
 public sealed partial class OnboardingViewModel : ObservableObject
 {
@@ -58,9 +58,12 @@ public sealed partial class OnboardingViewModel : ObservableObject
     private readonly SettingsStore _settings;
     private readonly ProfileLibrary _profiles;
     private readonly SettingsViewModel _settingsVm;
+    private readonly bool _capture;
 
-    public OnboardingViewModel(SettingsStore settings, ShellViewModel shell, ProfileLibrary profiles, SettingsViewModel settingsVm)
+    public OnboardingViewModel(SettingsStore settings, ShellViewModel shell, ProfileLibrary profiles, SettingsViewModel settingsVm,
+        StartupInfo startup)
     {
+        _capture = startup.Capture is not null;
         _settings = settings;
         _profiles = profiles;
         _settingsVm = settingsVm;
@@ -70,12 +73,11 @@ public sealed partial class OnboardingViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(NextText));
             OnPropertyChanged(nameof(ResultText));
+            OnPropertyChanged(nameof(DoneText));
         };
         shell.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is not (nameof(ShellViewModel.HasDevice) or nameof(ShellViewModel.SelectedDevice))) return;
-            OnPropertyChanged(nameof(ControllerFound));
-            OnPropertyChanged(nameof(ResultText)); // a DualSense over Bluetooth wants the virtual one
+            if (e.PropertyName == nameof(ShellViewModel.HasDevice)) OnPropertyChanged(nameof(ControllerFound));
         };
     }
 
@@ -94,14 +96,17 @@ public sealed partial class OnboardingViewModel : ObservableObject
     public IReadOnlyList<PurposeOption> Purposes { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ResultText))]
+    [NotifyPropertyChangedFor(nameof(ResultText), nameof(DoneText))]
     private PurposeOption? _purpose;
 
     /// <summary>Starting with Windows, offered at the end: off unless the user ticks it.</summary>
     [ObservableProperty] private bool _startWithWindows;
 
-    /// <summary>Whether this copy can start with Windows (not the demo, not a test copy, not blocked in Task Manager).</summary>
-    public bool AutostartAvailable => _settingsVm.AutostartAvailable && !_settingsVm.AutostartOn;
+    /// <summary>
+    /// Whether this copy can start with Windows (not the demo, not a test copy, not blocked in Task Manager). Capture
+    /// mode shows the switch for the picture; it never finishes the tour, so nothing is written.
+    /// </summary>
+    public bool AutostartAvailable => _capture || (_settingsVm.AutostartAvailable && !_settingsVm.AutostartOn);
 
     public bool IsFirst => Step == 0;
     public bool IsLast => Step == StepCount - 1;
@@ -112,14 +117,26 @@ public sealed partial class OnboardingViewModel : ObservableObject
         _ => Loc.T("Onboarding.Next"),
     };
 
-    /// <summary>What games will see by default for the chosen purpose; null keeps what the default profile has.</summary>
+    /// <summary>
+    /// What games will see by default for the chosen purpose; null keeps what the default profile has. DualSense games
+    /// get the real controller: the virtual DualSense is a test, needs drivers and is not checked over Bluetooth, so it
+    /// stays a choice on the Emulation page.
+    /// </summary>
     public EmulationMode? Mode => Purpose?.Purpose switch
     {
-        // Over the cable a game sees the real DualSense with everything; over Bluetooth it needs the virtual one.
-        OnboardingPurpose.DualSenseGames => Shell.SelectedDevice?.Session.Transport == Transport.Bluetooth ? EmulationMode.DualSense : EmulationMode.Off,
         OnboardingPurpose.XboxGames => EmulationMode.Xbox360,
-        OnboardingPurpose.Sound or OnboardingPurpose.Lights => EmulationMode.Off,
+        OnboardingPurpose.DualSenseGames or OnboardingPurpose.Sound or OnboardingPurpose.Lights => EmulationMode.Off,
         _ => null,
+    };
+
+    /// <summary>The last step's text: what the choice did, or the general tour when nothing was chosen.</summary>
+    public string DoneText => Purpose?.Purpose switch
+    {
+        OnboardingPurpose.DualSenseGames => Loc.T("Onboarding.Done.DualSenseGames"),
+        OnboardingPurpose.XboxGames => Loc.T("Onboarding.Done.XboxGames"),
+        OnboardingPurpose.Sound => Loc.T("Onboarding.Done.Sound"),
+        OnboardingPurpose.Lights => Loc.T("Onboarding.Done.Lights"),
+        _ => Loc.T("Onboarding.TryALightingSceneOn"),
     };
 
     /// <summary>"Games see … You can change it on the Emulation page."</summary>
@@ -185,7 +202,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
         // The page for what the controller is for.
         var page = Purpose?.Purpose switch
         {
-            OnboardingPurpose.DualSenseGames or OnboardingPurpose.XboxGames when NeedsDrivers => "virtual",
+            OnboardingPurpose.XboxGames => "virtual",
             OnboardingPurpose.Sound => "haptics",
             OnboardingPurpose.Lights => "lighting",
             _ => null,

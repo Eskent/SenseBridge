@@ -104,11 +104,26 @@
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="2*" MinWidth="320" />
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}" Padding="24">
-                    <controls:GamepadView x:Name="Pad" MaxHeight="380" VerticalAlignment="Center" />
-                </Border>
+                <!-- What happens now: the drawing, and the scenes to change it with one click -->
+                <StackPanel VerticalAlignment="Top">
+                    <Border Style="{StaticResource Card}" Padding="24">
+                        <controls:GamepadView x:Name="Pad" MaxHeight="340" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid Margin="0,20,0,10">
+                        <TextBlock Text="{l:T Home.LightingScenes}" Style="{StaticResource Text.Subtitle}" />
+                        <Button Content="{l:T Home.AllScenes}" Style="{StaticResource Button.Subtle}" HorizontalAlignment="Right" Command="{Binding GoCommand}" CommandParameter="lighting" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Lighting.QuickScenes}" ItemTemplate="{StaticResource QuickScene}" Focusable="False"
+                                  KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:TileGrid MinTileWidth="96" MaxColumns="3" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
 
-                <StackPanel Grid.Column="2">
+                <StackPanel Grid.Column="2" VerticalAlignment="Top">
                     <!-- Is the controller all right? -->
                     <Border Style="{StaticResource Card}" Padding="20">
                         <StackPanel>
@@ -169,20 +184,6 @@
                     </Border>
                 </StackPanel>
             </Grid>
-
-            <!-- Quick lighting scenes -->
-            <Grid Margin="0,28,0,12">
-                <TextBlock Text="{l:T Home.LightingScenes}" Style="{StaticResource Text.Subtitle}" />
-                <Button Content="{l:T Home.AllScenes}" Style="{StaticResource Button.Subtle}" HorizontalAlignment="Right" Command="{Binding GoCommand}" CommandParameter="lighting" />
-            </Grid>
-            <ItemsControl ItemsSource="{Binding Lighting.QuickScenes}" ItemTemplate="{StaticResource QuickScene}" Focusable="False"
-                          KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <controls:TileGrid MinTileWidth="104" MaxColumns="6" Spacing="8" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

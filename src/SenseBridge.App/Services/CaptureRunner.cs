@@ -48,6 +48,8 @@ internal sealed class CaptureRunner(MainWindow window, ShellViewModel shell, Onb
                     onboarding.Open();
                     for (var step = 0; step < OnboardingViewModel.StepCount; step++)
                     {
+                        // From the purpose step on, the pictures show a choice and what it leads to.
+                        if (step == 2) onboarding.Purposes[(int)OnboardingPurpose.XboxGames].IsSelected = true;
                         onboarding.Step = step;
                         await Task.Delay(TimeSpan.FromMilliseconds(350));
                         SaveAll(folder, string.Create(CultureInfo.InvariantCulture, $"onboarding-{step + 1}"));

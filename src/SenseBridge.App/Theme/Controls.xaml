@@ -292,8 +292,10 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
+                        <!-- Disabled: grey text (4.7:1 on the button) rather than fading text and background together. -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text.Tertiary}" />
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.7" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -312,11 +314,11 @@
                         <Grid.RenderTransform>
                             <ScaleTransform x:Name="Press" />
                         </Grid.RenderTransform>
-                        <Border Background="{DynamicResource Brush.Accent}" CornerRadius="{StaticResource Radius.Control}" />
+                        <Border x:Name="Fill" Background="{DynamicResource Brush.Accent}" CornerRadius="{StaticResource Radius.Control}" />
                         <Border x:Name="Hover" Background="{StaticResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"
-                                          TextElement.Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                                          x:Name="Label" TextElement.Foreground="{DynamicResource Brush.Text.OnAccent}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -353,8 +355,10 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
+                        <!-- Disabled: a grey button with grey text (4.7:1), not a faded accent with dark text. -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource Brush.Surface.3}" />
+                            <Setter TargetName="Label" Property="TextElement.Foreground" Value="{StaticResource Brush.Text.Tertiary}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -708,7 +712,8 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text.Tertiary}" />
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.7" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

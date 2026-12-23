@@ -70,10 +70,12 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     private const string HidHideVerified = "1.5.230";
 
     private readonly ProfileLibrary _profiles;
+    private readonly bool _capture;
     private bool _syncing;
 
-    public VirtualDevicesViewModel(ShellViewModel shell, ProfileLibrary profiles)
+    public VirtualDevicesViewModel(ShellViewModel shell, ProfileLibrary profiles, StartupInfo startup)
     {
+        _capture = startup.Capture is not null;
         Shell = shell;
         _profiles = profiles;
         Modes = [new(EmulationMode.Off), new(EmulationMode.Xbox360), new(EmulationMode.DualShock4), new(EmulationMode.DualSense)];
@@ -231,6 +233,14 @@ public sealed partial class VirtualDevicesViewModel : ObservableObject
     [RelayCommand]
     private void CheckDrivers()
     {
+        if (_capture)
+        {
+            // Pictures for the README show the checked releases, not the drivers of the PC that took them.
+            UsbIp = new("UsbIp", "usbip-win2", UsbIpPage, UsbIpVerified, DriverState.Ready, UsbIpVerified);
+            HidHide = new("HidHide", "HidHide", HidHidePage, HidHideVerified, DriverState.Ready, HidHideVerified);
+            Drivers = [UsbIp, HidHide];
+            return;
+        }
         var found = DriverCheck.Run();
         var hidHide = found.FirstOrDefault(d => d.Service == "HidHide");
         // usbip-win2: the request layout depends on the release, so "installed" is not enough (UsbIpWin2.State).

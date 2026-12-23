@@ -44,40 +44,48 @@
             </Setter>
         </Style>
 
-        <!-- Steps 1 and 2: a driver. DataContext: DriverCard. -->
+        <!-- Steps 1 and 2: a driver. Installed, it folds to one line with its version; missing or unusable, it says why it
+             is needed, what installing involves, and offers the official page. DataContext: DriverCard. -->
         <DataTemplate x:Key="DriverStep" DataType="{x:Type vm:DriverCard}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap">
-                        <Run Text="{Binding Product, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" — " /><Run Text="{Binding Purpose, Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource Text.Hint}" Margin="0,4,0,0">
-                        <Run Text="{Binding VerifiedText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Note, Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Ready}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Brush.Status.Success}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Problem}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Brush.Status.Warning}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
-                <Button Grid.Column="1" Content="{l:T Emulation.OpenPage}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Top"
-                        Margin="16,0,0,0" AutomationProperties.Name="{Binding Product}"
-                        Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        CommandParameter="{Binding}" />
-            </Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Body}" VerticalAlignment="Center" Margin="0,4,0,0"
+                           Visibility="{Binding Ready, Converter={StaticResource BoolToVis}}">
+                    <Run Text="{Binding Product, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding Status, Mode=OneWay}"
+                         Foreground="{StaticResource Brush.Status.Success}" />
+                </TextBlock>
+                <Grid Visibility="{Binding Ready, Converter={StaticResource NotBoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap">
+                            <Run Text="{Binding Product, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" — " /><Run Text="{Binding Purpose, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Hint}" Margin="0,4,0,0">
+                            <Run Text="{Binding VerifiedText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Note, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Ready}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Status.Success}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Problem}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Status.Warning}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{l:T Emulation.OpenPage}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Top"
+                            Margin="16,0,0,0" AutomationProperties.Name="{Binding Product}"
+                            Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}" />
+                </Grid>
+            </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
 
