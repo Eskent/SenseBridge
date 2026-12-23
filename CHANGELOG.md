@@ -72,6 +72,9 @@ All notable changes to SenseBridge are documented here. The format follows
   can be reset on its own, and Undo brings back what a reset changed.
 - **Report a problem** (Settings → Diagnostics) saves a diagnostics zip and opens the bug form on GitHub with the version
   and Windows filled in; you drag the zip into it. SenseBridge sends nothing itself.
+- **Check for new versions** (Settings → Updates, off by default): once a day SenseBridge asks GitHub whether a newer
+  release is out and offers its page. It never downloads anything; while it is off, SenseBridge makes no network
+  requests at all.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.

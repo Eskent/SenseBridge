@@ -207,7 +207,17 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Updates}" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding CheckForUpdates}" AutomationProperties.Name="{l:T Settings.CheckForUpdates}"
+                              AutomationProperties.HelpText="{l:T Settings.OffSenseBridgeMakesNoNetwork}">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.CheckForUpdates}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding UpdateText, Converter={StaticResource NotNullToVis}}">
+                        <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Button Content="{l:T Update.Open}" Style="{StaticResource Button.Primary}" Command="{Binding OpenReleasePageCommand}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

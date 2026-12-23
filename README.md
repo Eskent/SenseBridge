@@ -264,7 +264,8 @@ the haptics have to go in a separate report that the app sends itself. That is p
 <details>
 <summary><b>Does SenseBridge send any data anywhere?</b></summary>
 <br>
-No. There's no telemetry, no account and no update check. The diagnostics zip is only saved to a file you choose, with
+No. There's no telemetry and no account. The update check is off until you turn it on (Settings → Updates); then
+SenseBridge asks GitHub once a day whether a newer release is out, and downloads nothing. The diagnostics zip is only saved to a file you choose, with
 MAC addresses, serial numbers, your user name and folder paths masked. The logs on your PC, and so the zip, do name
 the games whose profile switched on and the programs SenseBridge found in conflict with it.
 </details>

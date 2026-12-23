@@ -1936,6 +1936,9 @@ The crash report could not be saved.</value>
   <data name="Settings.BackupUnreadable" xml:space="preserve">
     <value>This file is not a SenseBridge backup or is damaged. Nothing was changed.</value>
   </data>
+  <data name="Settings.CheckForUpdates" xml:space="preserve">
+    <value>Check for new versions</value>
+  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Controller in the window</value>
   </data>
@@ -1988,7 +1991,7 @@ The crash report could not be saved.</value>
     <value>Off keeps SenseBridge blue.</value>
   </data>
   <data name="Settings.OffSenseBridgeMakesNoNetwork" xml:space="preserve">
-    <value>SenseBridge makes no network requests. New versions are published on its GitHub releases page.</value>
+    <value>Once a day SenseBridge asks GitHub whether a newer version is out and tells you; it never downloads anything. Off: SenseBridge makes no network requests at all.</value>
   </data>
   <data name="Settings.OpenDataFolder" xml:space="preserve">
     <value>Open data folder</value>
@@ -2310,6 +2313,12 @@ The crash report could not be saved.</value>
   </data>
   <data name="Triggers.Travel" xml:space="preserve">
     <value>Travel</value>
+  </data>
+  <data name="Update.Available" xml:space="preserve">
+    <value>SenseBridge {0} is out.</value>
+  </data>
+  <data name="Update.Open" xml:space="preserve">
+    <value>Open the release page</value>
   </data>
   <data name="Zone.Bow" xml:space="preserve">
     <value>Bow</value>

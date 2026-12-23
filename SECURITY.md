@@ -21,7 +21,9 @@ issue. You'll get an answer within a week, and credit in the fix's release notes
   masked.
 - Release zips and the build pipeline.
 
-SenseBridge makes no network requests. Apart from the loopback port above, it opens no network ports. Planned servers
+SenseBridge makes no network requests unless you turn on Settings → Updates; then, once a day, it asks GitHub's
+public API for the list of releases and only tells you about a newer one. Apart from the loopback port above, it opens
+no network ports. Planned servers
 for mods and the API will listen on localhost only.
 
 ## Outside SenseBridge

@@ -171,6 +171,7 @@ public partial class App : Application, IDisposable
         _windowShown = true;
         if (capture is not null)
             _ = new CaptureRunner(window, shell, _host.Services.GetRequiredService<OnboardingViewModel>(), capture).RunAsync();
+        else _ = _host.Services.GetRequiredService<SettingsViewModel>().CheckForUpdateAsync();
         _instance.Listen(() => Dispatcher.BeginInvoke(window.BringToFront));
         _client.ActivateRequested += () => Dispatcher.BeginInvoke(window.BringToFront);
         _client.Disconnected += () => Dispatcher.BeginInvoke(() =>

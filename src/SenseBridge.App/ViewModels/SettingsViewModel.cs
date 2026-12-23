@@ -69,8 +69,53 @@ public sealed partial class SettingsViewModel : ObservableObject
         GyroTilt = s.Appearance.GyroTilt;
         MaskPersonalData = s.Privacy.MaskPersonalData;
         PerformanceOverlay = s.Developer.PerformanceOverlay;
+        CheckForUpdates = s.Updates.CheckForUpdates;
         SelectedLanguage = Languages.FirstOrDefault(l => l.Code == s.Language) ?? Languages[0];
         _loading = false;
+    }
+
+    // ── Updates (off by default: no network requests at all) ──
+
+    [ObservableProperty] private bool _checkForUpdates;
+
+    /// <summary>"SenseBridge 0.1.1 is out." while a newer release is known, or null.</summary>
+    [ObservableProperty] private string? _updateText;
+    private string? _updatePage;
+
+    partial void OnCheckForUpdatesChanged(bool value)
+    {
+        if (_loading) return;
+        Save(s => s with { Updates = s.Updates with { CheckForUpdates = value } });
+        if (value) _ = CheckForUpdateAsync(force: true);
+        else UpdateText = null;
+    }
+
+    /// <summary>Asks GitHub when the user turned it on and the last answer is a day old; a newer release shows a toast.</summary>
+    public async Task CheckForUpdateAsync(bool force = false)
+    {
+        var u = _settings.Current.Updates;
+        if (!u.CheckForUpdates || AppPaths.IsDemo) return;
+        if (!force && u.LastChecked is { } last && DateTimeOffset.Now - last < UpdateCheck.Interval) return;
+        var release = await UpdateCheck.NewerThanAsync(AppInfo.Version).ConfigureAwait(true);
+        Save(s => s with { Updates = s.Updates with { LastChecked = DateTimeOffset.Now } });
+        if (release is null) return;
+        _updatePage = release.Page;
+        UpdateText = Loc.F("Update.Available", release.Version);
+        Shell.ShowToast(UpdateText, null, Loc.T("Update.Open"), OpenReleasePage);
+    }
+
+    [RelayCommand]
+    private void OpenReleasePage()
+    {
+        if (_updatePage is null || !_updatePage.StartsWith(UpdateCheck.ReleasesPage, StringComparison.Ordinal)) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_updatePage) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Serilog.Log.Warning(ex, "The browser could not be opened");
+        }
     }
 
     public ShellViewModel Shell { get; }

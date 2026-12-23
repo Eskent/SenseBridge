@@ -198,6 +198,9 @@ public sealed record UpdateSettings
 {
     /// <summary>Off by default: the app makes no network requests unless the user turns this on (SPEC §3.6).</summary>
     public bool CheckForUpdates { get; set; }
+
+    /// <summary>When GitHub was last asked; once a day is enough.</summary>
+    public DateTimeOffset? LastChecked { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

@@ -1936,6 +1936,9 @@
   <data name="Settings.BackupUnreadable" xml:space="preserve">
     <value>Цей файл не є резервною копією SenseBridge або пошкоджений. Нічого не змінено.</value>
   </data>
+  <data name="Settings.CheckForUpdates" xml:space="preserve">
+    <value>Перевіряти нові версії</value>
+  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Контролер у вікні</value>
   </data>
@@ -1988,7 +1991,7 @@
     <value>Якщо вимкнено, лишається синій SenseBridge.</value>
   </data>
   <data name="Settings.OffSenseBridgeMakesNoNetwork" xml:space="preserve">
-    <value>SenseBridge не робить жодних мережевих запитів. Нові версії публікуються на сторінці випусків на GitHub.</value>
+    <value>Раз на день SenseBridge питає GitHub, чи вийшла новіша версія, і повідомляє вам; нічого не завантажує. Вимкнено: SenseBridge не робить жодних мережевих запитів.</value>
   </data>
   <data name="Settings.OpenDataFolder" xml:space="preserve">
     <value>Відкрити папку даних</value>
@@ -2310,6 +2313,12 @@
   </data>
   <data name="Triggers.Travel" xml:space="preserve">
     <value>Хід</value>
+  </data>
+  <data name="Update.Available" xml:space="preserve">
+    <value>Вийшов SenseBridge {0}.</value>
+  </data>
+  <data name="Update.Open" xml:space="preserve">
+    <value>Відкрити сторінку випуску</value>
   </data>
   <data name="Zone.Bow" xml:space="preserve">
     <value>Лук</value>

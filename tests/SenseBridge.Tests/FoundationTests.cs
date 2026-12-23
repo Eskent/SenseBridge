@@ -235,3 +235,34 @@ public class ProblemReportTests
         Assert.StartsWith("Windows 1", ProblemReport.WindowsVersion());
     }
 }
+
+public class UpdateCheckTests
+{
+    private const string Releases = """
+        [
+          {"tag_name":"v0.1.0-preview.10","draft":true,"html_url":"https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.10"},
+          {"tag_name":"v0.1.0-preview.5","draft":false,"html_url":"https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.5"},
+          {"tag_name":"v0.1.0-preview.4","draft":false,"html_url":"https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.4"},
+          {"tag_name":"v9.9.9","draft":false,"html_url":"https://evil.example/releases/v9.9.9"}
+        ]
+        """;
+
+    [Fact]
+    public void ANewerPreviewIsFoundAndADraftOrForeignPageIsNot()
+    {
+        var newer = UpdateCheck.Newest(Releases, "0.1.0-preview.4+abc123");
+        Assert.Equal(new ReleaseInfo("0.1.0-preview.5", "https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.5"), newer);
+        Assert.Null(UpdateCheck.Newest(Releases, "0.1.0-preview.5"));
+    }
+
+    [Fact]
+    public void AReleaseRunsNoPreviewsAndOrderIsSemantic()
+    {
+        Assert.Null(UpdateCheck.Newest(Releases, "0.1.0")); // previews are not offered to a release
+        var p = (string s) => UpdateCheck.Parse(s)!.Value;
+        Assert.True(UpdateCheck.Compare(p("0.1.0-preview.10"), p("0.1.0-preview.9")) > 0);
+        Assert.True(UpdateCheck.Compare(p("0.1.0"), p("0.1.0-preview.9")) > 0);
+        Assert.True(UpdateCheck.Compare(p("0.2.0-preview.1"), p("0.1.0")) > 0);
+        Assert.Null(UpdateCheck.Parse("not a version"));
+    }
+}
