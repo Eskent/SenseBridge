@@ -83,10 +83,10 @@
     <value>Відкрити SenseBridge</value>
   </data>
   <data name="Tray.Panic" xml:space="preserve">
-    <value>Аварійне відновлення</value>
+    <value>Повернути все як було</value>
   </data>
   <data name="Tray.PanicBusy" xml:space="preserve">
-    <value>SenseBridge працює з відкритим вікном: скористайтеся аварійним відновленням там або в меню в треї.</value>
+    <value>SenseBridge працює з відкритим вікном: натисніть «Повернути все як було» там або в меню в треї.</value>
   </data>
   <data name="Tray.PipeTakenText" xml:space="preserve">
     <value>Інша програма зайняла ім'я з'єднання SenseBridge. Закрийте програми, яким не довіряєте, і запустіть SenseBridge знову.</value>
@@ -95,7 +95,7 @@
     <value>Вікно SenseBridge не може під'єднатися</value>
   </data>
   <data name="Tray.Restored" xml:space="preserve">
-    <value>Відновлено. Скасовано змін у системі: {0}.</value>
+    <value>Усе повернуто як було. Скасовано змін у системі: {0}.</value>
   </data>
   <data name="Tray.RestoreFailed" xml:space="preserve">
     <value>Не вдалося скасувати змін: {0}. Подробиці в журналі.</value>

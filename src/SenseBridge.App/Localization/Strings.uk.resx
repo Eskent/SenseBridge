@@ -203,10 +203,10 @@
     <value>L2</value>
   </data>
   <data name="Control.L3" xml:space="preserve">
-    <value>L3 (натискання лівого стика)</value>
+    <value>L3 (натискання лівого джойстика)</value>
   </data>
   <data name="Control.LeftStick" xml:space="preserve">
-    <value>Лівий стик</value>
+    <value>Лівий джойстик</value>
   </data>
   <data name="Control.Mute" xml:space="preserve">
     <value>Кнопка мікрофона</value>
@@ -230,10 +230,10 @@
     <value>R2</value>
   </data>
   <data name="Control.R3" xml:space="preserve">
-    <value>R3 (натискання правого стика)</value>
+    <value>R3 (натискання правого джойстика)</value>
   </data>
   <data name="Control.RightStick" xml:space="preserve">
-    <value>Правий стик</value>
+    <value>Правий джойстик</value>
   </data>
   <data name="Control.Square" xml:space="preserve">
     <value>◻ Квадрат</value>
@@ -734,7 +734,7 @@
     <value>Лівий і правий актуатори йдуть за своїми каналами. Вимкнено: обидва отримують суміш.</value>
   </data>
   <data name="Haptics.StickBumps" xml:space="preserve">
-    <value>Край стіка</value>
+    <value>Край джойстика</value>
   </data>
   <data name="Haptics.Strength" xml:space="preserve">
     <value>Сила</value>
@@ -1298,7 +1298,7 @@
     <value>Дуже точна</value>
   </data>
   <data name="Mapping.CurveCaption" xml:space="preserve">
-    <value>Наскільки рухається стик у грі відповідно до вашого руху.</value>
+    <value>Наскільки рухається джойстик у грі відповідно до вашого руху.</value>
   </data>
   <data name="Mapping.CurveStrength" xml:space="preserve">
     <value>Крива</value>
@@ -1322,7 +1322,7 @@
     <value>Ігри бачать справжній контролер</value>
   </data>
   <data name="Mapping.FieldCaption" xml:space="preserve">
-    <value>Порожня точка — стик. Заповнена — що отримує гра.</value>
+    <value>Порожня точка — джойстик. Заповнена — що отримує гра.</value>
   </data>
   <data name="Mapping.GamepadNote" xml:space="preserve">
     <value>Зараз ігри бачать справжній контролер, тож це запрацює з увімкненою емуляцією.</value>
@@ -1346,13 +1346,13 @@
     <value>Бампери й тригери</value>
   </data>
   <data name="Mapping.Group.Sticks" xml:space="preserve">
-    <value>Стики</value>
+    <value>Джойстики</value>
   </data>
   <data name="Mapping.Group.System" xml:space="preserve">
     <value>Системні</value>
   </data>
   <data name="Mapping.Gyro.LeftStick" xml:space="preserve">
-    <value>Лівий стик</value>
+    <value>Лівий джойстик</value>
   </data>
   <data name="Mapping.Gyro.Mouse" xml:space="preserve">
     <value>Миша</value>
@@ -1361,7 +1361,7 @@
     <value>Вимкнено</value>
   </data>
   <data name="Mapping.Gyro.RightStick" xml:space="preserve">
-    <value>Правий стик</value>
+    <value>Правий джойстик</value>
   </data>
   <data name="Mapping.GyroAcceleration" xml:space="preserve">
     <value>Прискорення</value>
@@ -1538,19 +1538,19 @@
     <value>Хрестовина</value>
   </data>
   <data name="Mapping.Stick.LeftStick" xml:space="preserve">
-    <value>Лівий стик</value>
+    <value>Лівий джойстик</value>
   </data>
   <data name="Mapping.Stick.Mouse" xml:space="preserve">
     <value>Миша</value>
   </data>
   <data name="Mapping.Stick.RightStick" xml:space="preserve">
-    <value>Правий стик</value>
+    <value>Правий джойстик</value>
   </data>
   <data name="Mapping.StickPress" xml:space="preserve">
-    <value>Натискання стика</value>
+    <value>Натискання джойстика</value>
   </data>
   <data name="Mapping.Subtitle" xml:space="preserve">
-    <value>Що робить кожна кнопка, стик і тригер у профілі «{0}». Зміни зберігаються одразу.</value>
+    <value>Що робить кожна кнопка, джойстик і тригер у профілі «{0}». Зміни зберігаються одразу.</value>
   </data>
   <data name="Mapping.ToMacro" xml:space="preserve">
     <value>Макрос: {0}</value>
@@ -1682,7 +1682,7 @@
     <value>Не вдалося відкрити {0}</value>
   </data>
   <data name="Notice.PanicRestored" xml:space="preserve">
-    <value>Аварійне відновлення виконано: усі зміни в системі, які зробив SenseBridge, скасовано.</value>
+    <value>Усе повернуто як було: зміни в системі, які зробив SenseBridge, скасовано.</value>
   </data>
   <data name="Notice.SessionSaved" xml:space="preserve">
     <value>Журнал сесії збережено · звітів: {0}</value>
@@ -1724,7 +1724,7 @@
     <value>Далі</value>
   </data>
   <data name="Onboarding.NothingIsInstalledNowYou" xml:space="preserve">
-    <value>SenseBridge сам їх не встановлює: сторінка «Емуляція» відкриває їхні офіційні сторінки. Аварійне відновлення скасовує все, що змінює SenseBridge.</value>
+    <value>SenseBridge сам їх не встановлює: сторінка «Емуляція» відкриває їхні офіційні сторінки. «Повернути все як було» скасовує все, що змінює SenseBridge.</value>
   </data>
   <data name="Onboarding.OpenApp" xml:space="preserve">
     <value>Відкрити SenseBridge</value>
@@ -2141,7 +2141,7 @@
     <value>КОМПОНЕНТИ З ВІДКРИТИМ КОДОМ</value>
   </data>
   <data name="Settings.PanicRestore" xml:space="preserve">
-    <value>Аварійне відновлення</value>
+    <value>Повернути все як було</value>
   </data>
   <data name="Settings.PerformanceOverlay" xml:space="preserve">
     <value>Панель продуктивності</value>
@@ -2216,7 +2216,7 @@
     <value>Керувати SenseBridge контролером</value>
   </data>
   <data name="Settings.UseTheControllerHint" xml:space="preserve">
-    <value>Поки це вікно попереду: хрестовина або лівий стик рухають, ✕ вибирає, ○ повертає назад, L1 і R1 перемикають сторінки, правий стик прокручує. Клавіші й миша з профілів тим часом на паузі.</value>
+    <value>Поки це вікно попереду: хрестовина або лівий джойстик рухають, ✕ вибирає, ○ повертає назад, L1 і R1 перемикають сторінки, правий джойстик прокручує. Клавіші й миша з профілів тим часом на паузі.</value>
   </data>
   <data name="Settings.WhiteControllerDrawing" xml:space="preserve">
     <value>Білий малюнок контролера</value>
