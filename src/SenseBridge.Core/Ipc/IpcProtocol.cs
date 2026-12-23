@@ -85,6 +85,12 @@ public enum MessageType : byte
 
     /// <summary>The window closes to the tray for the first time: the tray icon says SenseBridge keeps running.</summary>
     ShowTrayHint = 81,
+
+    /// <summary>
+    /// Bool shown: false while the window is minimised. The host then sends no state, output or levels (events still
+    /// go); a new connection counts as shown.
+    /// </summary>
+    WindowShown = 82,
 }
 
 /// <summary>Kinds of <see cref="MessageType.Notice"/>.</summary>
@@ -97,7 +103,7 @@ public enum NoticeKind : byte
 
 public static class IpcProtocol
 {
-    public const int Version = 7;
+    public const int Version = 8;
     public const int MaxFrame = 64 * 1024;
 
     public static string PipeName { get; } = $"SenseBridge.Host.{AppPaths.InstanceName}";

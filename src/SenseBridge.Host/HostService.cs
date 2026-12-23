@@ -60,6 +60,9 @@ internal sealed class HostService : IDisposable
 
     /// <summary>Set while a window is connected: without one the send loop sleeps instead of ticking 60 times a second.</summary>
     private readonly ManualResetEventSlim _clientReady = new(false);
+
+    /// <summary>Set unless the window said it is minimised: the send loop rests meanwhile.</summary>
+    private readonly ManualResetEventSlim _windowShown = new(true);
     private SessionRecorder? _recorder;
     private RealtimeTicker? _probe;
 
@@ -408,6 +411,7 @@ internal sealed class HostService : IDisposable
     private void SetClient(IpcConnection? conn)
     {
         _client = conn;
+        _windowShown.Set(); // a new window shows; one that left leaves nothing to wait for
         if (conn is null) _clientReady.Reset();
         else _clientReady.Set();
     }
@@ -527,6 +531,10 @@ internal sealed class HostService : IDisposable
             case MessageType.ShowTrayHint:
                 TrayHintRequested?.Invoke();
                 break;
+            case MessageType.WindowShown:
+                if (r.Bool()) _windowShown.Set();
+                else _windowShown.Reset();
+                break;
             case MessageType.ReloadSettings:
                 _settings.Load();
                 AppLog.Masker.Enabled = _settings.Current.Privacy.MaskPersonalData;
@@ -599,6 +607,12 @@ internal sealed class HostService : IDisposable
             {
                 // No window: nothing to send until one connects.
                 WaitHandle.WaitAny([_clientReady.WaitHandle, _cts.Token.WaitHandle]);
+                continue;
+            }
+            if (!_windowShown.IsSet)
+            {
+                // Minimised: nothing is drawn. The versions below send the newest state once it shows again.
+                WaitHandle.WaitAny([_windowShown.WaitHandle, _cts.Token.WaitHandle]);
                 continue;
             }
 

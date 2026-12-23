@@ -22,7 +22,12 @@ public partial class OnboardingOverlay : UserControl
         };
         IsVisibleChanged += (_, _) =>
         {
-            if (!IsVisible) return;
+            if (!IsVisible)
+            {
+                // An endless animation keeps WPF ticking at 60 Hz even when nothing shows it.
+                WaitingDot.BeginAnimation(OpacityProperty, null);
+                return;
+            }
             BuildDots();
             NextButton.Focus();
             var pulse = new DoubleAnimation(1, 0.25, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };

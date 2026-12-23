@@ -268,6 +268,8 @@ public sealed class HostClient : IDisposable
         {
             _conn = conn;
             HandleHello(payload.AsSpan(0, length));
+            // A new host counts the window as shown: say so if it is minimised (after a lost host, say).
+            if (!_windowShown) Send(w => w.Begin(MessageType.WindowShown).Bool(false));
             return true;
         }
         if (!mayReplace)
@@ -547,6 +549,16 @@ public sealed class HostClient : IDisposable
 
     /// <summary>Has the tray icon say that SenseBridge keeps running (the window closed to the tray for the first time).</summary>
     public void ShowTrayHint() => Send(w => w.Begin(MessageType.ShowTrayHint));
+
+    private volatile bool _windowShown = true;
+
+    /// <summary>The window was minimised (false) or shown again: the host sends live state only while it shows.</summary>
+    public void SetWindowShown(bool shown)
+    {
+        if (shown == _windowShown) return;
+        _windowShown = shown;
+        Send(w => w.Begin(MessageType.WindowShown).Bool(shown));
+    }
 
     /// <summary>The user answered a notice that waits for them (see <see cref="MessageType.NoticeAnswer"/>).</summary>
     public void AnswerNotice(string code, bool yes) => Send(w => w.Begin(MessageType.NoticeAnswer).Str(code).Bool(yes));

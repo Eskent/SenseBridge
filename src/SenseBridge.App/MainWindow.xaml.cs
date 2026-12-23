@@ -306,8 +306,11 @@ public partial class MainWindow : FluentWindow, IDisposable
 
     private void UpdateRenderingHook()
     {
-        if (IsVisible && WindowState != WindowState.Minimized) HookRendering();
+        var shown = IsVisible && WindowState != WindowState.Minimized;
+        if (shown) HookRendering();
         else UnhookRendering();
+        // Nothing is drawn while minimised: the host can stop sending live state meanwhile.
+        if (_startup.Capture is null) _hostClient.SetWindowShown(shown);
     }
 
     private void HookRendering()
