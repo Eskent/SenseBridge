@@ -130,7 +130,7 @@
                             <TextBlock Text="140 Hz" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
                             <TextBlock Text="2 kHz" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
                         </Grid>
-                        <TextBlock Text="{l:T Haptics.UsbOnly}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,16,0,0" />
+                        <TextBlock Text="{l:T Haptics.UsbOnly}" Style="{StaticResource Text.Hint}" Margin="0,16,0,0" />
                     </StackPanel>
                 </Border>
 
@@ -138,11 +138,11 @@
                 <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Text="{l:T Haptics.Sound}" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="{l:T Haptics.SoundNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                        <TextBlock Text="{l:T Haptics.SoundNote}" Style="{StaticResource Text.Hint}" Margin="0,2,0,12" />
                         <TextBlock Text="{l:T Haptics.SoundOutput}" Style="{StaticResource Text.Body}" Margin="0,0,0,8" />
                         <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Outputs}"
                                  SelectedItem="{Binding SelectedOutput}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Haptics.SoundOutput}" />
-                        <TextBlock Text="{l:T Haptics.SoundOutputHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Text="{l:T Haptics.SoundOutputHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,8" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="132" />
@@ -166,14 +166,14 @@
                                   AutomationProperties.Name="{l:T Haptics.PcSound}" AutomationProperties.HelpText="{l:T Haptics.PcSoundHint}">
                             <StackPanel>
                                 <TextBlock Text="{l:T Haptics.PcSound}" Style="{StaticResource Text.Body}" />
-                                <TextBlock Text="{l:T Haptics.PcSoundHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Haptics.PcSoundHint}" Style="{StaticResource Text.Hint}" />
                             </StackPanel>
                         </CheckBox>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MuteButtonMutesMic}" Margin="0,12,0,0"
                                   AutomationProperties.Name="{l:T Haptics.MuteButton}" AutomationProperties.HelpText="{l:T Haptics.MuteButtonHint}">
                             <StackPanel>
                                 <TextBlock Text="{l:T Haptics.MuteButton}" Style="{StaticResource Text.Body}" />
-                                <TextBlock Text="{l:T Haptics.MuteButtonHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Haptics.MuteButtonHint}" Style="{StaticResource Text.Hint}" />
                             </StackPanel>
                         </CheckBox>
                         <TextBlock Text="{Binding MicText}" Style="{StaticResource Text.Body}" Foreground="{StaticResource Brush.Status.Warning}"
@@ -199,7 +199,7 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <TextBlock Text="{Binding SelectedSource.Hint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding SelectedSource.Hint}" Style="{StaticResource Text.Hint}" Margin="0,4,0,0" />
 
                             <Grid Margin="0,12,0,0" Visibility="{Binding ShowDevices, Converter={StaticResource BoolToVis}}">
                                 <Grid.ColumnDefinitions>
@@ -232,7 +232,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{l:T Haptics.GameNeedsVirtual}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                                <TextBlock Text="{l:T Haptics.GameNeedsVirtual}" Style="{StaticResource Text.Hint}"
                                            VerticalAlignment="Center" />
                                 <Button Grid.Column="1" Content="{l:T Nav.virtual}" Style="{StaticResource Button.Secondary}" Margin="12,0,0,0"
                                         Command="{Binding OpenEmulationCommand}" />
@@ -291,12 +291,12 @@
                                       AutomationProperties.Name="{l:T Haptics.Stereo}" AutomationProperties.HelpText="{l:T Haptics.StereoHint}">
                                 <StackPanel>
                                     <TextBlock Text="{l:T Haptics.Stereo}" Style="{StaticResource Text.Body}" />
-                                    <TextBlock Text="{l:T Haptics.StereoHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{l:T Haptics.StereoHint}" Style="{StaticResource Text.Hint}" />
                                 </StackPanel>
                             </CheckBox>
 
                             <TextBlock Text="{l:T Haptics.Buffer}" Style="{StaticResource Text.Body}" Margin="0,16,0,2" />
-                            <TextBlock Text="{l:T Haptics.BufferHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{l:T Haptics.BufferHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,8" />
                             <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Buffers}"
                                      SelectedItem="{Binding SelectedBuffer}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Haptics.Buffer}" />
                         </StackPanel>
@@ -306,7 +306,7 @@
                     <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                         <StackPanel>
                             <TextBlock Text="{l:T Haptics.FromController}" Style="{StaticResource Text.BodyStrong}" />
-                            <TextBlock Text="{l:T Haptics.FromControllerHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                            <TextBlock Text="{l:T Haptics.FromControllerHint}" Style="{StaticResource Text.Hint}" Margin="0,2,0,12" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="132" />
@@ -335,14 +335,14 @@
                                       AutomationProperties.Name="{l:T Haptics.RumbleToTriggers}" AutomationProperties.HelpText="{l:T Haptics.RumbleToTriggersHint}">
                                 <StackPanel>
                                     <TextBlock Text="{l:T Haptics.RumbleToTriggers}" Style="{StaticResource Text.Body}" />
-                                    <TextBlock Text="{l:T Haptics.RumbleToTriggersHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{l:T Haptics.RumbleToTriggersHint}" Style="{StaticResource Text.Hint}" />
                                 </StackPanel>
                             </CheckBox>
                             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HapticsToTriggers}" Margin="0,12,0,0"
                                       AutomationProperties.Name="{l:T Haptics.HapticsToTriggers}" AutomationProperties.HelpText="{l:T Haptics.HapticsToTriggersHint}">
                                 <StackPanel>
                                     <TextBlock Text="{l:T Haptics.HapticsToTriggers}" Style="{StaticResource Text.Body}" />
-                                    <TextBlock Text="{l:T Haptics.HapticsToTriggersHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{l:T Haptics.HapticsToTriggersHint}" Style="{StaticResource Text.Hint}" />
                                 </StackPanel>
                             </CheckBox>
                         </StackPanel>

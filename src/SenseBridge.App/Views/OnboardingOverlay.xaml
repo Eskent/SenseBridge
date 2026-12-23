@@ -76,13 +76,13 @@
                                                  IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}">
                                         <StackPanel>
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Hint}" Margin="0,4,0,0" />
                                         </StackPanel>
                                     </RadioButton>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="{Binding ResultText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0"
+                        <TextBlock Text="{Binding ResultText}" Style="{StaticResource Text.Hint}" Margin="0,12,0,0"
                                    Visibility="{Binding ResultText, Converter={StaticResource NotNullToVis}}" />
                     </StackPanel>
 
@@ -122,7 +122,7 @@
                                   Visibility="{Binding AutostartAvailable, Converter={StaticResource BoolToVis}}">
                             <StackPanel Margin="8,0,0,0">
                                 <TextBlock Text="{l:T Onboarding.Autostart}" Style="{StaticResource Text.Body}" />
-                                <TextBlock Text="{l:T Onboarding.AutostartHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Onboarding.AutostartHint}" Style="{StaticResource Text.Hint}" />
                             </StackPanel>
                         </CheckBox>
                     </StackPanel>

@@ -50,7 +50,7 @@
                             </Border.RenderTransform>
                         </Border>
                     </Border>
-                    <TextBlock Text="{l:T Triggers.Legend}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,16" />
+                    <TextBlock Text="{l:T Triggers.Legend}" Style="{StaticResource Text.Hint}" Margin="0,6,0,16" />
 
                     <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Editor.Modes}"
                              SelectedItem="{Binding Editor.SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Triggers.Mode}" />
@@ -109,7 +109,7 @@
                 <ContentControl Content="{Binding L2}" Focusable="False" VerticalAlignment="Top" />
                 <ContentControl Grid.Column="2" Content="{Binding R2}" Focusable="False" VerticalAlignment="Top" />
             </Grid>
-            <TextBlock Text="{l:T Triggers.Note}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,16,0,0" />
+            <TextBlock Text="{l:T Triggers.Note}" Style="{StaticResource Text.Hint}" Margin="0,16,0,0" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

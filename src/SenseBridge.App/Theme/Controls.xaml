@@ -27,6 +27,13 @@
         <Setter Property="LineHeight" Value="{StaticResource Type.Caption.Line}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
     </Style>
+    <!-- Explanations that run over a line: a size up from captions, so longer text stays easy to read. -->
+    <Style x:Key="Text.Hint" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+        <Setter Property="FontSize" Value="{StaticResource Type.Hint.Size}" />
+        <Setter Property="LineHeight" Value="{StaticResource Type.Hint.Line}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
     <Style x:Key="Text.Overline" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Tertiary}" />

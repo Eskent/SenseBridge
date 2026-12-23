@@ -139,7 +139,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="{l:T Lab.Check.Title}" Style="{StaticResource Text.BodyStrong}" />
-                                <TextBlock Text="{l:T Lab.Check.Hint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Lab.Check.Hint}" Style="{StaticResource Text.Hint}" />
                             </StackPanel>
                             <Button Grid.Column="1" Content="{l:T Lab.Check.Start}" Style="{StaticResource Button.Primary}" VerticalAlignment="Center" Margin="16,0,0,0"
                                     Command="{Binding StartCheckCommand}" />
@@ -147,7 +147,7 @@
                         <StackPanel Margin="0,14,0,0" Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{Binding CheckTitle}" Style="{StaticResource Text.Subtitle}" AutomationProperties.LiveSetting="Polite" />
                             <TextBlock Text="{Binding CheckText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding CheckProgress}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding CheckProgress}" Style="{StaticResource Text.Hint}" Margin="0,6,0,0" />
                             <TextBlock Text="{Binding CheckSummary}" Style="{StaticResource Text.Body}" Margin="0,8,0,0"
                                        Visibility="{Binding CheckDone, Converter={StaticResource BoolToVis}}" />
                             <WrapPanel Margin="0,12,0,0">
@@ -216,7 +216,7 @@
                                 </Grid>
                                 <ContentControl x:Name="LightbarPreview" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,8"
                                                 Focusable="False" IsTabStop="False" />
-                                <TextBlock Text="{l:T Lab.LightsComeFromTheScene}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Lab.LightsComeFromTheScene}" Style="{StaticResource Text.Hint}" />
                                 <Button Content="{l:T Lab.OpenLighting}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Margin="0,10,0,0"
                                         Click="OpenLighting_Click" />
                             </StackPanel>

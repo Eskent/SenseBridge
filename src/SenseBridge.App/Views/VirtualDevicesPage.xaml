@@ -55,7 +55,7 @@
                     <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap">
                         <Run Text="{Binding Product, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" — " /><Run Text="{Binding Purpose, Mode=OneWay}" />
                     </TextBlock>
-                    <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0">
+                    <TextBlock Style="{StaticResource Text.Hint}" Margin="0,4,0,0">
                         <Run Text="{Binding VerifiedText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Note, Mode=OneWay}" />
                     </TextBlock>
                     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0">
@@ -90,7 +90,7 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
-                        <TextBlock Text="{l:T Emulation.DriversNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,16,0"
+                        <TextBlock Text="{l:T Emulation.DriversNote}" Style="{StaticResource Text.Hint}" Margin="0,0,16,0"
                                    VerticalAlignment="Center" />
                         <Button Content="{l:T Home.CheckAgain}" Style="{StaticResource Button.Subtle}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Command="{Binding CheckDriversCommand}" />
@@ -123,8 +123,8 @@
                                      SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}"
                                      IsEnabled="{Binding CanEmulate}" />
                             <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,6" />
-                            <TextBlock Text="{l:T Emulation.Notes}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-                            <TextBlock Text="{l:T Emulation.DualSenseNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{l:T Emulation.Notes}" Style="{StaticResource Text.Hint}" />
+                            <TextBlock Text="{l:T Emulation.DualSenseNote}" Style="{StaticResource Text.Hint}" Margin="0,6,0,0" />
                         </StackPanel>
                     </DockPanel>
 
@@ -159,7 +159,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{l:T Settings.PanicRestore}" Style="{StaticResource Text.Body}" />
-                        <TextBlock Text="{l:T Emulation.PanicNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        <TextBlock Text="{l:T Emulation.PanicNote}" Style="{StaticResource Text.Hint}" />
                     </StackPanel>
                     <Button Grid.Column="1" Content="{l:T Settings.PanicRestore}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center"
                             Margin="16,0,0,0" Command="{Binding Shell.PanicRestoreCommand}" />

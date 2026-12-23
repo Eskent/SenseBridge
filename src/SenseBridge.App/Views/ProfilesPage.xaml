@@ -73,7 +73,7 @@
                                                    TextTrimming="CharacterEllipsis" MaxWidth="140" />
                                     </Border>
                                 </Grid>
-                                <TextBlock Text="{Binding Details}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,6" />
+                                <TextBlock Text="{Binding Details}" Style="{StaticResource Text.Hint}" Margin="0,8,0,6" />
                                 <ItemsControl ItemsSource="{Binding Tags}" Focusable="False">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -103,7 +103,7 @@
                     <Grid>
                         <StackPanel>
                             <TextBlock Text="{l:T Profiles.InstalledTitle}" Style="{StaticResource Text.BodyStrong}" />
-                            <TextBlock Text="{l:T Profiles.InstalledHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:T Profiles.InstalledHint}" Style="{StaticResource Text.Hint}" />
                         </StackPanel>
                         <Button Style="{StaticResource Button.Icon}" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding CloseInstalledCommand}"
                                 AutomationProperties.Name="{l:T Profiles.Close}" ToolTip="{l:T Profiles.Close}">
@@ -176,7 +176,7 @@
                             <ui:SymbolIcon Symbol="ShieldError24" FontSize="20" Foreground="{StaticResource Brush.Status.Warning}" Margin="0,0,12,0" VerticalAlignment="Top" />
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{l:T Profiles.Unconfirmed.Title}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
-                                <TextBlock Text="{l:T Profiles.Unconfirmed.Text}" Style="{StaticResource Text.Caption}" Margin="0,2,0,8" TextWrapping="Wrap" />
+                                <TextBlock Text="{l:T Profiles.Unconfirmed.Text}" Style="{StaticResource Text.Hint}" Margin="0,2,0,8" />
                                 <ItemsControl ItemsSource="{Binding UnconfirmedActions}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:ProfileActionItem}">
@@ -225,7 +225,7 @@
                              SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}" />
 
                     <TextBlock Text="{l:T Profiles.GamesTitle}" Style="{StaticResource Overline}" Margin="0,12,0,4" />
-                    <TextBlock Text="{l:T Profiles.GamesHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:T Profiles.GamesHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,8" />
                     <ItemsControl ItemsSource="{Binding Games}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:GameEntry}">
@@ -260,7 +260,7 @@
                     </StackPanel>
 
                     <TextBlock Text="{l:T Profiles.ButtonsAndLighting}" Style="{StaticResource Overline}" Margin="0,20,0,4" />
-                    <TextBlock Text="{l:T Profiles.ButtonsAndLightingHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:T Profiles.ButtonsAndLightingHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,8" />
                     <StackPanel Orientation="Horizontal">
                         <Button Content="{l:T Profiles.EditButtons}" Style="{StaticResource Button.Secondary}" Command="{Binding EditButtonsCommand}" Margin="0,0,8,0" />
                         <Button Content="{l:T Profiles.EditLighting}" Style="{StaticResource Button.Secondary}" Command="{Binding EditLightingCommand}" />

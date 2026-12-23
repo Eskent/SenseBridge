@@ -34,9 +34,8 @@
                               AutomationProperties.Name="{l:T Settings.Autostart}" AutomationProperties.HelpText="{l:T Settings.AutostartHint}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.Autostart}" Style="{StaticResource Text.Body}" />
-                            <TextBlock Text="{l:T Settings.AutostartHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding AutostartNote}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Status.Warning}"
-                                       TextWrapping="Wrap" Visibility="{Binding AutostartNote, Converter={StaticResource NotNullToVis}}" />
+                            <TextBlock Text="{l:T Settings.AutostartHint}" Style="{StaticResource Text.Hint}" />
+                            <TextBlock Text="{Binding AutostartNote}" Style="{StaticResource Text.Hint}" Foreground="{StaticResource Brush.Status.Warning}" Visibility="{Binding AutostartNote, Converter={StaticResource NotNullToVis}}" />
                         </StackPanel>
                     </CheckBox>
                     <StackPanel Orientation="Horizontal">
@@ -53,14 +52,14 @@
                               AutomationProperties.HelpText="{l:T Settings.UseTheControllerHint}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.UseTheController}" Style="{StaticResource Text.Body}" />
-                            <TextBlock Text="{l:T Settings.UseTheControllerHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:T Settings.UseTheControllerHint}" Style="{StaticResource Text.Hint}" />
                         </StackPanel>
                     </CheckBox>
                     <CheckBox Style="{StaticResource Row}" IsChecked="{Binding UiHaptics}" AutomationProperties.Name="{l:T Settings.UiHaptics}"
                               AutomationProperties.HelpText="{l:T Settings.UiHapticsHint}" IsEnabled="{Binding GamepadNavigation}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.UiHaptics}" Style="{StaticResource Text.Body}" />
-                            <TextBlock Text="{l:T Settings.UiHapticsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:T Settings.UiHapticsHint}" Style="{StaticResource Text.Hint}" />
                         </StackPanel>
                     </CheckBox>
                 </StackPanel>
@@ -133,7 +132,7 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Notifications}" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="{l:T Settings.NotificationsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:T Settings.NotificationsHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,8" />
                     <CheckBox Style="{StaticResource Row}" IsChecked="{Binding NotifyBattery}" AutomationProperties.Name="{l:T Settings.NotifyBattery}">
                         <TextBlock Text="{l:T Settings.NotifyBattery}" Style="{StaticResource Text.Body}" />
                     </CheckBox>
@@ -149,7 +148,7 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="{l:T Settings.Backup}" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="{l:T Settings.BackupHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <TextBlock Text="{l:T Settings.BackupHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,10" />
                     <WrapPanel Margin="0,0,0,14">
                         <Button Content="{l:T Settings.SaveBackup}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding SaveBackupCommand}" />
                         <Button Content="{l:T Settings.RestoreBackup}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding RestoreBackupCommand}" />
@@ -189,7 +188,7 @@
                         <Button Content="{l:T Settings.ReportProblem}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding Shell.ReportProblemCommand}"
                                 ToolTip="{l:T Settings.ReportProblemHint}" AutomationProperties.HelpText="{l:T Settings.ReportProblemHint}" />
                     </WrapPanel>
-                    <TextBlock Text="{l:T Settings.ReportProblemHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <TextBlock Text="{l:T Settings.ReportProblemHint}" Style="{StaticResource Text.Hint}" Margin="0,0,0,14" />
                     <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,14">
                         <Run Text="{l:T Settings.TheZipHasLogsSettings}" />
                         <LineBreak />
@@ -227,7 +226,7 @@
                               AutomationProperties.HelpText="{l:T Settings.OffSenseBridgeMakesNoNetwork}">
                         <StackPanel>
                             <TextBlock Text="{l:T Settings.CheckForUpdates}" Style="{StaticResource Text.Body}" />
-                            <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:T Settings.OffSenseBridgeMakesNoNetwork}" Style="{StaticResource Text.Hint}" />
                         </StackPanel>
                     </CheckBox>
                     <StackPanel Orientation="Horizontal" Visibility="{Binding UpdateText, Converter={StaticResource NotNullToVis}}">

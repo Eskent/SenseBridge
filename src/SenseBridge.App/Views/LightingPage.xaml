@@ -152,7 +152,7 @@
                                             <ContentControl Content="{Binding Preview}" ContentTemplate="{StaticResource LightbarStrip}" Height="34"
                                                             Focusable="False" IsTabStop="False" />
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
-                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Hint}" TextTrimming="CharacterEllipsis"
                                                        MaxHeight="32" />
                                         </StackPanel>
                                     </RadioButton>

@@ -42,7 +42,7 @@
                     <ui:SymbolIcon Symbol="ShieldError24" FontSize="18" Foreground="{StaticResource Brush.Status.Warning}" VerticalAlignment="Top" Margin="0,2,12,0" />
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="{l:T Profiles.Unconfirmed.Title}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
-                        <TextBlock Text="{l:T Mapping.UnconfirmedText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        <TextBlock Text="{l:T Mapping.UnconfirmedText}" Style="{StaticResource Text.Hint}" />
                     </StackPanel>
                     <Button Grid.Column="2" Content="{l:T Mapping.OpenProfiles}" Style="{StaticResource Button.Secondary}" Margin="16,0,0,0"
                             VerticalAlignment="Center" Command="{Binding OpenProfilesCommand}" />
@@ -60,7 +60,7 @@
                     <ui:SymbolIcon Symbol="Info24" FontSize="18" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Top" Margin="0,2,12,0" />
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="{l:T Mapping.EmulationOffTitle}" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="{l:T Mapping.EmulationOffText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        <TextBlock Text="{l:T Mapping.EmulationOffText}" Style="{StaticResource Text.Hint}" />
                     </StackPanel>
                     <Button Grid.Column="2" Content="{l:T Mapping.ChooseHowGamesSee}" Style="{StaticResource Button.Secondary}" Margin="16,0,0,0"
                             VerticalAlignment="Center" Command="{Binding OpenEmulationCommand}" />
@@ -78,7 +78,7 @@
                 <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="{l:T Mapping.Controls}" Style="{StaticResource Text.BodyStrong}" />
-                        <TextBlock Text="{l:T Mapping.PickHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <TextBlock Text="{l:T Mapping.PickHint}" Style="{StaticResource Text.Hint}" Margin="0,2,0,0" />
                         <Grid Margin="0,12,0,8">
                             <controls:GamepadView x:Name="Pad" MaxHeight="240" Interactive="True" />
                             <TextBlock x:Name="NoController" Text="{l:T Mapping.ConnectToPress}" Style="{StaticResource Text.Caption}"
@@ -489,13 +489,13 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <controls:StickFieldView x:Name="StickField" />
-                                    <TextBlock Text="{l:T Mapping.FieldCaption}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center"
-                                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    <TextBlock Text="{l:T Mapping.FieldCaption}" Style="{StaticResource Text.Hint}" HorizontalAlignment="Center"
+                                               TextAlignment="Center" Margin="0,6,0,0" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <controls:ResponseCurveView x:Name="Curve" />
-                                    <TextBlock Text="{l:T Mapping.CurveCaption}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center"
-                                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    <TextBlock Text="{l:T Mapping.CurveCaption}" Style="{StaticResource Text.Hint}" HorizontalAlignment="Center"
+                                               TextAlignment="Center" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Grid>
 

@@ -87,6 +87,8 @@
 
     <sys:Double x:Key="Type.Caption.Size">12</sys:Double>
     <sys:Double x:Key="Type.Caption.Line">16</sys:Double>
+    <sys:Double x:Key="Type.Hint.Size">13</sys:Double>
+    <sys:Double x:Key="Type.Hint.Line">18</sys:Double>
     <sys:Double x:Key="Type.Body.Size">14</sys:Double>
     <sys:Double x:Key="Type.Body.Line">20</sys:Double>
     <sys:Double x:Key="Type.Subtitle.Size">20</sys:Double>

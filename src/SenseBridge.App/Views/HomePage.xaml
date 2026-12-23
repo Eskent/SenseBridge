@@ -63,7 +63,7 @@
                                     <ui:SymbolIcon Symbol="Warning24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{StaticResource Brush.Status.Warning}" />
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Hint}" Margin="0,2,0,0" />
                                     </StackPanel>
                                     <Button Grid.Column="2" Content="{Binding ActionText}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center"
                                             Margin="16,0,0,0" Command="{Binding Action}" CommandParameter="{Binding Parameter}"
@@ -131,10 +131,10 @@
                                         <TextBlock Text="{Binding Shell.SelectedDevice.TransportText}" Style="{StaticResource Text.Caption}" Margin="6,0,0,0" />
                                         <TextBlock x:Name="RateText" Style="{StaticResource Text.Caption}" Margin="6,0,0,0" />
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Shell.SelectedDevice.BatteryText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Shell.SelectedDevice.BatteryText}" Style="{StaticResource Text.Hint}" />
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="{Binding MicText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Status.Warning}" TextWrapping="Wrap"
+                            <TextBlock Text="{Binding MicText}" Style="{StaticResource Text.Hint}" Foreground="{StaticResource Brush.Status.Warning}"
                                        Margin="0,10,0,0" Visibility="{Binding MicText, Converter={StaticResource NotNullToVis}}" />
                         </StackPanel>
                     </Border>
@@ -144,7 +144,7 @@
                         <StackPanel>
                             <TextBlock Text="{l:T Home.GamesSeeOverline}" Style="{StaticResource Text.Overline}" />
                             <TextBlock Text="{Binding Emulation.SelectedMode.Name}" Style="{StaticResource Text.Subtitle}" Margin="0,6,0,2" />
-                            <TextBlock Text="{Binding Emulation.Status}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding Emulation.Status}" Style="{StaticResource Text.Hint}" Margin="0,0,0,10" />
                             <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding Emulation.Modes}"
                                      SelectedItem="{Binding Emulation.SelectedMode}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Emulation.HowGamesSee}"
                                      IsEnabled="{Binding Emulation.CanEmulate}" />
@@ -158,7 +158,7 @@
                         <StackPanel>
                             <TextBlock Text="{l:T Home.ProfileOverline}" Style="{StaticResource Text.Overline}" />
                             <TextBlock Text="{Binding Shell.ProfileName}" Style="{StaticResource Text.Subtitle}" TextTrimming="CharacterEllipsis" Margin="0,6,0,2" />
-                            <TextBlock Text="{Binding ProfileCaption}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                            <TextBlock Text="{Binding ProfileCaption}" Style="{StaticResource Text.Hint}"
                                        Visibility="{Binding ProfileCaption, Converter={StaticResource NotNullToVis}}" />
                             <ListBox Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ChipItem}" ItemsSource="{Binding ProfileChips}"
                                      SelectedItem="{Binding SelectedProfileChip}" DisplayMemberPath="Name" AutomationProperties.Name="{l:T Home.ProfileOverline}"
