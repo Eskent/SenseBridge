@@ -8,6 +8,7 @@ param(
     [string]$Out = 'dist'
 )
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $out = if ([IO.Path]::IsPathRooted($Out)) { $Out } else { Join-Path $root $Out }
@@ -53,8 +54,18 @@ foreach ($v in $variants) {
     Get-ChildItem $app -Filter '*.pdb' -Recurse | Remove-Item
     # API documentation files (X.xml next to X.dll) are for developers, not for running the app.
     Get-ChildItem $app -Filter '*.xml' | Where-Object { Test-Path (Join-Path $app ($_.BaseName + '.dll')) } | Remove-Item
-    # ZipFile, not Compress-Archive: Windows PowerShell 5.1's Compress-Archive writes backslash paths.
-    [IO.Compression.ZipFile]::CreateFromDirectory($app, (Join-Path $out "$($v.Name).zip"), [IO.Compression.CompressionLevel]::Optimal, $true)
+    # Entry by entry with "/" (the ZIP rule): Windows PowerShell 5.1 writes "\" with Compress-Archive and with
+    # ZipFile.CreateFromDirectory alike, which other unzip tools turn into file names. The folder is the zip's root.
+    $zip = [IO.Compression.ZipFile]::Open((Join-Path $out "$($v.Name).zip"), [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in Get-ChildItem $app -Recurse -File) {
+            $entry = 'SenseBridge/' + $file.FullName.Substring($app.Length).TrimStart('\').Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry, [IO.Compression.CompressionLevel]::Optimal)
+        }
+    }
+    finally {
+        $zip.Dispose()
+    }
     Remove-Item -Recurse -Force $stage
 }
 
