@@ -66,4 +66,12 @@ public sealed class WindowFitTests
         Assert.True(steam);
         Assert.Empty(SenseBridge.Diagnostics.ConflictCheck.Evaluate(["explorer"]).Conflicts);
     }
+
+    [Fact]
+    public void NewerControllerProgramsAreKnownOnceEach()
+    {
+        var (conflicts, _) = SenseBridge.Diagnostics.ConflictCheck.Evaluate(["reWASD", "reWASDEngine", "DualSenseY", "dsz", "FWupdater"]);
+        Assert.Equal(["DualSenseY", "DSZ", "reWASD", "PlayStation Accessories"], conflicts.Select(c => c.Name));
+        Assert.Equal(SenseBridge.Diagnostics.ConflictKind.Firmware, conflicts[^1].Kind);
+    }
 }

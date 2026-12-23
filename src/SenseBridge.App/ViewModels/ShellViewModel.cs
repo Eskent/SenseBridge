@@ -384,7 +384,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             ConflictTitle = found.Count == 1
                 ? Loc.F("Conflict.OneRunning", found[0].Name)
                 : Loc.F("Conflict.ManyRunning", string.Join(", ", found.Select(f => f.Name)));
-            ConflictText = Loc.T(found[0].Name is "DSX" or "DualSenseX" ? "Conflict.AdviceTriggers" : "Conflict.AdviceTwoControllers");
+            ConflictText = Loc.T(found[0].Kind switch
+            {
+                ConflictKind.Lights => "Conflict.AdviceTriggers",
+                ConflictKind.Firmware => "Conflict.AdviceFirmware",
+                _ => "Conflict.AdviceTwoControllers",
+            });
         }
         SteamRunning = steam;
     }

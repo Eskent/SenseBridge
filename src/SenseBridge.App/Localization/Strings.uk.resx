@@ -151,6 +151,9 @@
   <data name="Bt.ReadyTitle" xml:space="preserve">
     <value>Bluetooth {0} готовий</value>
   </data>
+  <data name="Conflict.AdviceFirmware" xml:space="preserve">
+    <value>Закрийте її, поки працює SenseBridge: оновленню прошивки контролер потрібен лише для себе.</value>
+  </data>
   <data name="Conflict.AdviceTriggers" xml:space="preserve">
     <value>Закрийте його: обидві програми надсилатимуть тригери й світло на той самий контролер.</value>
   </data>
@@ -776,7 +779,7 @@
     <value>Сцени, кольори, індикатори гравця</value>
   </data>
   <data name="Home.SteamIsRunningIfIts" xml:space="preserve">
-    <value>Steam запущено. Якщо в ньому ввімкнено підтримку контролерів PlayStation, ігри можуть бачити контролер ще й через Steam Input.</value>
+    <value>Steam запущено. Якщо ігри бачать контролер двічі або світло перемикається само, вимкніть у Steam → Налаштування → Контролер увімкнення Steam Input для контролерів PlayStation або для однієї гри: Властивості → Контролер → вимкнути Steam Input.</value>
   </data>
   <data name="Home.ThisControllerAsItIs" xml:space="preserve">
     <value>Цей контролер як є (без емуляції)</value>
