@@ -17,6 +17,12 @@
 
     <!-- A tint over Mica keeps the wallpaper from bleeding through (SPEC §8.2 item 1); solid when transparency is off. -->
     <Grid x:Name="Root" Background="{StaticResource Brush.Window}">
+        <Grid.Resources>
+            <!-- The window buttons sit on the header's middle line, with the profile and controller pills beside them. -->
+            <Style TargetType="ui:TitleBarButton" BasedOn="{StaticResource {x:Type ui:TitleBarButton}}">
+                <Setter Property="Height" Value="52" />
+            </Style>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="52" />
             <RowDefinition Height="*" />

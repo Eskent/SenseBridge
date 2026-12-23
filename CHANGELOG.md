@@ -39,6 +39,10 @@ All notable changes to SenseBridge are documented here. The format follows
   controller the lighting, haptics and tray icon wait instead of checking several times a second. It looks for new
   controllers when Windows reports one (and once a minute just in case) instead of every 5 seconds, and lets go of
   Windows' sound devices at once instead of piling them up.
+- The L2/R2 percentages on the controller drawing stay readable while the fill passes through them: the text is dark
+  over the fill and light beside it, split at the fill's edge.
+- The window buttons sit on the same line as the profile and controller in the header.
+- Triggers has its own icon in the menu instead of a second gamepad next to Mapping.
 - **A minimised window rests too:** the background part stops sending it the controller's state 60 times a second
   until it shows again, and the first run's "waiting for a controller" dot no longer keeps animating after it closes.
 - **The window opens about a third of a second sooner** when SenseBridge was not running: it no longer waits for a

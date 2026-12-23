@@ -77,6 +77,9 @@ public sealed class GamepadView : FrameworkElement
     private readonly Dictionary<string, FormattedText> _labels = new(StringComparer.Ordinal);
     private readonly FormattedText?[] _percent = new FormattedText?[2 * 101];
 
+    // Trigger text is drawn twice, clipped at the fill's edge: L2 filled, L2 empty, R2 filled, R2 empty (reused).
+    private readonly RectangleGeometry[] _triggerClips = [new(), new(), new(), new()];
+
     // Mutable brushes: colour changes reach the screen without rebuilding the drawing.
     private readonly SolidColorBrush _lightbar = new();
     private readonly RadialGradientBrush _lightbarGlow = new() { GradientStops = { new GradientStop(), new GradientStop { Offset = 1 } } };
@@ -397,8 +400,8 @@ public sealed class GamepadView : FrameworkElement
         var now = Stopwatch.GetTimestamp();
         using var dc = _live.RenderOpen();
 
-        Trigger(dc, L2Rect, _hasState ? s.L2 : (byte)0, o.LeftTrigger, "L2");
-        Trigger(dc, R2Rect, _hasState ? s.R2 : (byte)0, o.RightTrigger, "R2");
+        Trigger(dc, L2Rect, _hasState ? s.L2 : (byte)0, o.LeftTrigger, "L2", 0);
+        Trigger(dc, R2Rect, _hasState ? s.R2 : (byte)0, o.RightTrigger, "R2", 2);
 
         // Lightbar strips beside the touchpad in the controller's real colour, then the five player LEDs.
         var lit = o.LightbarR > 6 || o.LightbarG > 6 || o.LightbarB > 6;
@@ -483,7 +486,7 @@ public sealed class GamepadView : FrameworkElement
         }
     }
 
-    private void Trigger(DrawingContext dc, Rect r, byte value, in TriggerEffect effect, string label)
+    private void Trigger(DrawingContext dc, Rect r, byte value, in TriggerEffect effect, string label, int clip)
     {
         var p = _palette;
         var inner = new Rect(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6);
@@ -498,16 +501,31 @@ public sealed class GamepadView : FrameworkElement
             var fill = new Rect(inner.X, inner.Y, Math.Max(inner.Height, inner.Width * value / 255.0), inner.Height);
             dc.DrawRoundedRectangle(_accent, null, fill, 7, 7);
         }
-        // Text turns dark once the accent fill reaches its middle, so it stays readable on both surfaces.
+        // The text is dark over the accent fill and light beside it, split exactly at the fill's edge: a letter the
+        // edge passes through shows in both colours, so no part of it sinks into a surface of its own colour.
         var filled = value > 0 ? Math.Max(inner.Height, inner.Width * value / 255.0) : 0;
-        var text = Label(label, false);
-        if (filled > 10 + text.Width / 2) text = Label(label, true);
-        dc.DrawText(text, new Point(inner.X + 10, inner.Y + (inner.Height - text.Height) / 2));
         var percent = (int)Math.Round(value * 100 / 255.0);
-        var pct = Percent(percent, false);
-        var pctX = inner.Right - 10 - pct.Width;
-        if (filled > pctX - inner.X + pct.Width / 2) pct = Percent(percent, true);
-        dc.DrawText(pct, new Point(pctX, inner.Y + (inner.Height - pct.Height) / 2));
+        var split = Math.Min(inner.X + filled, inner.Right);
+        if (filled > 0)
+        {
+            _triggerClips[clip].Rect = new Rect(inner.X, inner.Y, split - inner.X, inner.Height);
+            dc.PushClip(_triggerClips[clip]);
+            TriggerText(dc, inner, Label(label, true), Percent(percent, true));
+            dc.Pop();
+        }
+        if (split < inner.Right)
+        {
+            _triggerClips[clip + 1].Rect = new Rect(split, inner.Y, inner.Right - split, inner.Height);
+            dc.PushClip(_triggerClips[clip + 1]);
+            TriggerText(dc, inner, Label(label, false), Percent(percent, false));
+            dc.Pop();
+        }
+    }
+
+    private static void TriggerText(DrawingContext dc, Rect inner, FormattedText text, FormattedText pct)
+    {
+        dc.DrawText(text, new Point(inner.X + 10, inner.Y + (inner.Height - text.Height) / 2));
+        dc.DrawText(pct, new Point(inner.Right - 10 - pct.Width, inner.Y + (inner.Height - pct.Height) / 2));
     }
 
     /// <summary>Accent fill with a soft glow at the button's current intensity.</summary>
