@@ -39,9 +39,12 @@ All notable changes to SenseBridge are documented here. The format follows
   controller the lighting, haptics and tray icon wait instead of checking several times a second. It looks for new
   controllers when Windows reports one (and once a minute just in case) instead of every 5 seconds, and lets go of
   Windows' sound devices at once instead of piling them up.
+- **The window opens about a third of a second sooner** when SenseBridge was not running: it no longer waits for a
+  background part that is not there yet before starting it.
 - CLI: `soak` plugs a simulated controller in and out 100 times and checks that nothing is left behind.
 - For developers: `SenseBridge.App.exe --demo --capture FOLDER` walks every page in English and Ukrainian, in several
-  window sizes (and scales with `--capture-scales`), and saves each screen as a PNG without showing the window.
+  window sizes (and scales with `--capture-scales`), and saves each screen as a PNG without showing the window;
+  `SenseBridge.Host.exe --demo --capture-tray FOLDER` does the same for the tray menu.
 - **The zip now holds the command line (`sensebridge.exe`) and a `Panic restore` shortcut** that undoes every system
   change even when the window does not start, and a `licenses` folder with the license of every component inside.
 - **Starting a new version while an older one runs in the tray** (or a copy unpacked into another folder): the new

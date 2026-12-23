@@ -125,3 +125,18 @@ public class IpcTests
         Assert.False(connection.Receive(new byte[IpcProtocol.MaxFrame], out _, out _));
     }
 }
+
+public class PipeExistsTests
+{
+    [Fact]
+    public void APipeExistsOnlyWhileServedAndTheAnswerIsImmediate()
+    {
+        var name = "SenseBridge.Test." + Guid.NewGuid().ToString("N");
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.False(PipeOwner.Exists(name));
+        Assert.True(watch.ElapsedMilliseconds < 100, $"took {watch.ElapsedMilliseconds} ms");
+        using (new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous))
+            Assert.True(PipeOwner.Exists(name));
+        Assert.False(PipeOwner.Exists(name));
+    }
+}

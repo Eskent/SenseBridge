@@ -83,6 +83,14 @@ needed; closing the window leaves the host in the tray (setting `general.closeTo
 | Host → window state delay | p50 0.09 ms, p99 0.15 ms |
 | Window cold start incl. host start (Release, R2R) | 1.40–1.42 s; with host already in tray 0.91 s |
 
+Stage 2 (self-contained R2R publish, demo, window started minimised, 10 runs, private memory):
+
+| Metric | Value (budget) |
+|---|---|
+| Window cold start to first frame, host started by the window | median 1.33 s, 1.33–1.47 (1.5 s); was 1.63–1.70 while the window first waited 300 ms for a host that was not there |
+| Host private memory | 33 MB (50) |
+| Window private memory, first screen / after every page | 82 MB (120) / at most 112 MB (130) |
+
 ## Output composition and lighting (Phase 3)
 
 `Host/LightingService` is the only writer of every session's output. The window (and later API and mods) only

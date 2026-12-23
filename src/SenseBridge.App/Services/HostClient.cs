@@ -181,7 +181,7 @@ public sealed class HostClient : IDisposable
     {
         _hostArgs = hostArgs;
         var payload = new byte[IpcProtocol.MaxFrame];
-        var pipe = TryConnect(300);
+        var pipe = PipeOwner.Exists(IpcProtocol.PipeName) ? TryConnect(300) : null;
         // Another version, or a copy from another folder: it quits (undoing its changes) and ours starts instead.
         if (pipe is not null && !Greet(pipe, payload, mayReplace: true)) pipe = null;
         if (pipe is null)
