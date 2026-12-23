@@ -148,7 +148,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         IsDemo = _host.IsDemo;
         VersionText = $"v{AppInfo.Version}";
 
-        IsCrashBannerOpen = startup.PreviousRunCrashed;
+        IsCrashBannerOpen = startup.PreviousRunCrashed && startup.Capture is null; // pictures show the usual state
         UpdateTexts();
         UpdateProfile();
         Navigate("home");

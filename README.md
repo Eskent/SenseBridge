@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/home.png" width="860" alt="SenseBridge Home: a live drawing of the connected DualSense with the Aurora scene, battery, connection and quick lighting scenes">
+  <img src="docs/media/home.png" width="860" alt="SenseBridge Home: a live drawing of the connected DualSense with quick lighting scenes under it, and three cards: the controller and its battery, what games see, the running profile">
 </p>
 
 > [!WARNING]
