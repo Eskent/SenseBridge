@@ -78,7 +78,7 @@ jobs:
             '|---|---:|---|'
             $rows
             ''
-            'Unzip anywhere and run `SenseBridge.App.exe`. Windows 10 (1903+) or 11, x64.'
+            'Unzip into a folder of your own and run `SenseBridge.App.exe`. Windows 10 (1903+) or 11, x64.'
             ''
             '<details><summary>SHA-256</summary>'
             ''
