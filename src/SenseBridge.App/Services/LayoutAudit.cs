@@ -49,7 +49,7 @@ internal static class LayoutAudit
         {
             var drawn = VisualTreeHelper.GetContentBounds(text);
             if (string.IsNullOrWhiteSpace(text.Text) && text.Inlines.Count == 0 || drawn.IsEmpty) return;
-            if (IsCut(text)) faults.Add($"cut: {Quote(Words(text))}");
+            if (IsCut(text) || IsCutAround(text, drawn, root)) faults.Add($"cut: {Quote(Words(text))}");
             items.Add(new Item(text, text.TransformToAncestor(root).TransformBounds(drawn), Quote(Words(text)), IsText: true, owner));
             return;
         }
@@ -77,6 +77,30 @@ internal static class LayoutAudit
         full.MaxTextWidth = text.ActualWidth + Slack;
         if (!double.IsNaN(text.LineHeight)) full.LineHeight = text.LineHeight;
         return full.Height > text.ActualHeight + Slack;
+    }
+
+    /// <summary>
+    /// Something around the text clips it, such as a button that got less room than its label. Not a scrolled list: there the
+    /// rest is one scroll away, except sideways where the list does not scroll.
+    /// </summary>
+    private static bool IsCutAround(TextBlock text, Rect drawn, FrameworkElement root)
+    {
+        for (var node = VisualTreeHelper.GetParent(text); node is Visual around && node != root; node = VisualTreeHelper.GetParent(node))
+        {
+            var scroll = node as ScrollContentPresenter;
+            if (scroll is { CanHorizontallyScroll: true }) return false;
+            if (VisualTreeHelper.GetClip(around) is not { } clip)
+            {
+                if (scroll is not null) return false;
+                continue;
+            }
+            var bounds = text.TransformToAncestor(around).TransformBounds(drawn);
+            var place = clip.Bounds;
+            if (bounds.Left < place.Left - Slack || bounds.Right > place.Right + Slack) return true;
+            if (scroll is not null) return false;
+            if (bounds.Top < place.Top - Slack || bounds.Bottom > place.Bottom + Slack) return true;
+        }
+        return false;
     }
 
     private static string Words(TextBlock text) =>
