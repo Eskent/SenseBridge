@@ -157,9 +157,11 @@ internal sealed class HostService : IDisposable
     /// <summary>Unplugs every virtual controller, then undoes whatever the journal still holds.</summary>
     public (int Reverted, int Failed) PanicRestore()
     {
-        _profiles.SuspendEmulation();
-        _emulation.StopAll();
-        var result = _journal.RevertAll("panic restore");
+        var result = _journal.StopAndRevertAll(() =>
+        {
+            _profiles.SuspendEmulation();
+            _emulation.StopAll();
+        }, "panic restore");
         _hiddenByOthersAnswered = false; // Panic restore asks again about controllers hidden by others
         CheckSystemState();
         return result;

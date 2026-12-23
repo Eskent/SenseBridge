@@ -54,6 +54,18 @@ public sealed class SystemJournalTests : IDisposable
     }
 
     [Fact]
+    public void PanicRestoreCountsWhatStoppingUndidToo()
+    {
+        var j = new SystemJournal(_path);
+        j.RegisterHandler(new FakeHandler("hide", succeed: true));
+        var emulation = j.Record("hide", "undone by stopping the emulation");
+        j.Record("hide", "undone from the journal");
+        j.Record("unknown-kind", "stays");
+        Assert.Equal((2, 1), j.StopAndRevertAll(() => j.Complete(emulation), "test"));
+        Assert.Equal((0, 1), j.StopAndRevertAll(() => { }, "again"));
+    }
+
+    [Fact]
     public void FailedOrUnknownEntriesStayForNextAttempt()
     {
         var j = new SystemJournal(_path);

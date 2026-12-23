@@ -220,6 +220,19 @@ public sealed class SystemJournal : IDisposable
         return (reverted, all.Count);
     }, (0, 1), "reverting all entries");
 
+    /// <summary>
+    /// Panic restore: <paramref name="stop"/> ends whatever uses the changes, which undoes most of them, then the rest is
+    /// reverted. Counts both, so the user reads how much was really undone. Returns (reverted, failed).
+    /// </summary>
+    public (int Reverted, int Failed) StopAndRevertAll(Action stop, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(stop);
+        var before = Entries.Count;
+        stop();
+        var failed = RevertAll(reason).Failed;
+        return (Math.Max(0, before - failed), failed);
+    }
+
     /// <summary>The user agreed to undo what the recovered entries describe. Returns (reverted, failed). Never throws.</summary>
     public (int Reverted, int Failed) RevertRecovered() => TryLocked(() =>
     {
