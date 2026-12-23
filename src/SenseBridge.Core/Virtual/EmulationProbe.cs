@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using SenseBridge.Hid;
+using SenseBridge.Protocol;
 
 namespace SenseBridge.Virtual;
 
@@ -49,8 +50,14 @@ public enum EmulationVerdict
 /// </summary>
 public static class EmulationProbe
 {
-    /// <summary>Looks now: XInput slots 1–4 and the Sony controllers this process can see.</summary>
-    public static EmulationProbeResult Run() => From(XInput.ConnectedSlots(), Devices.DeviceManager.EnumerateSupported());
+    /// <summary>
+    /// Looks now: XInput slots 1–4 and the Sony controllers this process can see. Asks hidapi itself, because
+    /// SenseBridge's own list of controllers leaves the virtual ones out.
+    /// </summary>
+    public static EmulationProbeResult Run() => Run(XInput.ConnectedSlots(), HidApi.Enumerate);
+
+    internal static EmulationProbeResult Run(IEnumerable<int> xinputSlots, Func<ushort, ushort, IReadOnlyList<HidDeviceInfo>> enumerate) =>
+        From(xinputSlots, enumerate(SonyIds.Vendor, 0).Where(d => SonyIds.KindOf(d.ProductId) is not null));
 
     public static EmulationProbeResult From(IEnumerable<int> xinputSlots, IEnumerable<HidDeviceInfo> sony)
     {

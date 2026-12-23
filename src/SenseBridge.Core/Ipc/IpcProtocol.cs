@@ -276,7 +276,8 @@ public sealed class IpcConnection(PipeStream pipe) : IDisposable
                 pipe.Write(frame);
                 return true;
             }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException
+                                           or OperationCanceledException) // closed from another thread meanwhile
             {
                 return false;
             }
@@ -310,7 +311,8 @@ public sealed class IpcConnection(PipeStream pipe) : IDisposable
             }
             return true;
         }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException
+                                           or OperationCanceledException) // closed from another thread meanwhile
         {
             return false;
         }

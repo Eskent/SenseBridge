@@ -719,4 +719,18 @@ public sealed class EmulationProbeTests
         Assert.Equal((xbox.VirtualControllers, xbox.RealControllers), (back.VirtualControllers, back.RealControllers));
         Assert.Null(EmulationProbeResult.FromJson("nonsense"));
     }
+
+    [Theory]
+    [InlineData("025342000001", (ushort)0x05C4, EmulationMode.DualShock4)]
+    [InlineData("SBV1", (ushort)0x0CE6, EmulationMode.DualSense)]
+    public void TheCheckSeesTheVirtualSonyControllers(string serial, ushort productId, EmulationMode mode)
+    {
+        var virtualOne = Sony(serial) with { ProductId = productId };
+        var somethingElse = Sony("KEYPAD") with { ProductId = 0x0268 };
+        var seen = EmulationProbe.Run([], (_, _) => [virtualOne, somethingElse]);
+        Assert.Equal((1, 0), (seen.VirtualControllers, seen.RealControllers));
+        Assert.Equal(EmulationVerdict.Ok, EmulationProbe.Judge(mode, seen));
+        Assert.Equal(EmulationVerdict.BothVisible,
+            EmulationProbe.Judge(mode, EmulationProbe.Run([], (_, _) => [virtualOne, Sony("AA:BB")])));
+    }
 }

@@ -90,6 +90,53 @@ public class IpcTests
         Assert.False(appSide.Send(new FrameWriter().Begin(MessageType.Quit).Frame));
     }
 
+    /// <summary>The host greets with many frames and only then reads; the pipe has no buffer, so somebody must read them.</summary>
+    [Fact]
+    public async Task PanicRestoreIsHeardByAHostThatIsStillGreeting()
+    {
+        var (server, client) = await ConnectedAsync();
+        var host = Task.Factory.StartNew(() =>
+        {
+            using var conn = new IpcConnection(server);
+            var w = new FrameWriter();
+            conn.Send(w.Begin(MessageType.Hello).I32(IpcProtocol.Version).Frame);
+            for (var i = 0; i < 200; i++) conn.Send(w.Begin(MessageType.State).I64(i).Frame);
+            if (!conn.Receive(new byte[IpcProtocol.MaxFrame], out var type, out _)) return MessageType.Quit;
+            conn.Send(w.Begin(MessageType.State).I64(0).Frame);
+            conn.Send(w.Begin(MessageType.Notice).U8(0).Str("panic-restore").Str("2/1").Str(null).Frame);
+            return type;
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+        var outcome = HostRequests.AskPanicRestore(client, TimeSpan.FromSeconds(5), out var reverted, out var failed);
+        Assert.Equal(HostRequests.Outcome.Done, outcome);
+        Assert.Equal((2, 1), (reverted, failed));
+        Assert.Equal(MessageType.PanicRestore, await host);
+    }
+
+    /// <summary>A host that hangs: the caller gets "no answer" after the deadline, never an exception.</summary>
+    [Fact]
+    public async Task PanicRestoreGivesUpOnAHostThatNeverReads()
+    {
+        var (server, client) = await ConnectedAsync();
+        using var conn = new IpcConnection(server);
+        var hello = Task.Run(() => conn.Send(new FrameWriter().Begin(MessageType.Hello).I32(IpcProtocol.Version).Frame));
+        var outcome = HostRequests.AskPanicRestore(client, TimeSpan.FromMilliseconds(400), out _, out _);
+        Assert.Equal(HostRequests.Outcome.NoAnswer, outcome);
+        Assert.True(await hello);
+    }
+
+    private static async Task<(NamedPipeServerStream Server, NamedPipeClientStream Client)> ConnectedAsync()
+    {
+        var name = "sb-test-" + Guid.NewGuid().ToString("N");
+        var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+            PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
+        var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
+        var accept = server.WaitForConnectionAsync();
+        await client.ConnectAsync(2000);
+        await accept;
+        return (server, client);
+    }
+
     private static int CountFrames(IpcConnection conn, int expected)
     {
         var buffer = new byte[IpcProtocol.MaxFrame];
