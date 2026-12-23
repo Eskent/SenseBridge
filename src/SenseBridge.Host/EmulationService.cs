@@ -33,7 +33,7 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
     /// <summary>
     /// A controller's emulation changed: id, mode now, whether the real one is hidden, and an error code or null:
     /// <c>demo</c>, <c>usbip-missing</c>, <c>usbip-unsafe</c>, <c>usbip-unknown</c>, <c>detached</c>,
-    /// <c>failed:</c> + the system's message.
+    /// <c>failed:</c> + a <see cref="Diagnostics.FailureCode"/> (the system's message goes to the log).
     /// </summary>
     public event Action<int, EmulationMode, bool, string?>? Changed;
 
@@ -104,7 +104,7 @@ internal sealed class EmulationService(HidHideService hidHide, LightingService o
                                        or System.ComponentModel.Win32Exception or System.Net.Sockets.SocketException)
         {
             Log.Error(ex, "Emulation for {Kind} could not start", controller.Kind);
-            Changed?.Invoke(controller.Id, EmulationMode.Off, false, "failed:" + ex.Message);
+            Changed?.Invoke(controller.Id, EmulationMode.Off, false, "failed:" + Diagnostics.FailureCode.Of(ex));
         }
         finally
         {

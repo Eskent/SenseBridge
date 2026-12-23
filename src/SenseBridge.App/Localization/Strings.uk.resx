@@ -367,6 +367,18 @@
   <data name="Emulation.DualSenseNote" xml:space="preserve">
     <value>DualSense — ранній тест: ігри з підтримкою DualSense отримують його з тригерами й підсвічуванням, а вібровідгук і звук динаміка з гри йдуть на справжній контролер (Вібровідгук → джерело «Гра»).</value>
   </data>
+  <data name="Emulation.Error.Denied" xml:space="preserve">
+    <value>Windows не дозволив SenseBridge підключити віртуальний контролер. Запустіть SenseBridge звичайно (не від адміністратора) і спробуйте ще раз.</value>
+  </data>
+  <data name="Emulation.Error.Port" xml:space="preserve">
+    <value>SenseBridge не зміг відкрити локальне з’єднання для віртуального контролера. Його може блокувати брандмауер або антивірус: дозвольте SenseBridge.Host і спробуйте ще раз.</value>
+  </data>
+  <data name="Emulation.Error.Refused" xml:space="preserve">
+    <value>usbip-win2 відмовився підключити віртуальний контролер. Перевірте на сторінці «Емуляція», що встановлено підтримувану версію, і спробуйте ще раз.</value>
+  </data>
+  <data name="Emulation.Error.Timeout" xml:space="preserve">
+    <value>usbip-win2 не під’єднав віртуальний контролер вчасно. Після встановлення один раз перезавантажте ПК і спробуйте ще раз.</value>
+  </data>
   <data name="Emulation.ErrorDemo" xml:space="preserve">
     <value>Для емуляції потрібен справжній контролер, а в демо-режимі його немає.</value>
   </data>
@@ -374,7 +386,7 @@
     <value>Windows від’єднав віртуальний контролер.</value>
   </data>
   <data name="Emulation.ErrorFailed" xml:space="preserve">
-    <value>Windows відповів: {0}</value>
+    <value>Під час підключення віртуального контролера щось пішло не так. Спробуйте ще раз; якщо повториться, збережіть діагностику (Налаштування → Діагностика) і повідомте про проблему.</value>
   </data>
   <data name="Emulation.ErrorHidHideBusy" xml:space="preserve">
     <value>HidHide відкрито в іншій програмі, найімовірніше в HidHide Configuration Client. Закрийте її й спробуйте ще раз: інакше гра бачила б два контролери.</value>
@@ -652,8 +664,17 @@
   <data name="Haptics.Status.Channels" xml:space="preserve">
     <value>Увімкніть 4 канали (Quadraphonic) для звукового пристрою контролера в параметрах звуку Windows: актуатори — це канали 3 і 4.</value>
   </data>
+  <data name="Haptics.Status.Error.Busy" xml:space="preserve">
+    <value>Інша програма монопольно тримає звуковий пристрій контролера. Закрийте її або вимкніть монопольний режим, і вібровідгук запуститься сам.</value>
+  </data>
+  <data name="Haptics.Status.Error.Denied" xml:space="preserve">
+    <value>Windows не дозволяє SenseBridge записувати звук. Дозвольте класичним програмам доступ до мікрофона (Параметри → Конфіденційність і захист → Мікрофон), і вібровідгук запуститься сам.</value>
+  </data>
+  <data name="Haptics.Status.Error.Gone" xml:space="preserve">
+    <value>Звуковий пристрій контролера зник. Під’єднайте кабель знову, і вібровідгук запуститься сам.</value>
+  </data>
   <data name="Haptics.Status.Failed" xml:space="preserve">
-    <value>Вібровідгук не запустився: {0}</value>
+    <value>Вібровідгук не запустився. SenseBridge спробує ще раз за кілька секунд; якщо не вийде, збережіть діагностику (Налаштування → Діагностика) і повідомте про проблему.</value>
   </data>
   <data name="Haptics.Status.NoApp" xml:space="preserve">
     <value>Очікую, поки програма запуститься.</value>

@@ -408,8 +408,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
         EmulationChanged?.Invoke(device, error);
         if (error is null) return;
-        // HidHide held by its settings app: closing it and trying again is all it takes.
-        Action? retry = error == "hidhide-busy" ? () => _host.ReloadProfiles(retryEmulation: true) : null;
+        // HidHide held by its settings app, or a start that failed: trying again is the button.
+        Action? retry = error == "hidhide-busy" || error.StartsWith("failed:", StringComparison.Ordinal)
+            ? () => _host.ReloadProfiles(retryEmulation: true)
+            : null;
         ShowError(Loc.T(error == "hidhide-missing" ? "Emulation.HidHideMissingTitle" : "Emulation.ErrorTitle"), EmulationError(error), retry);
     }
 
@@ -423,8 +425,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         "detached" => Loc.T("Emulation.ErrorDetached"),
         "hidhide-busy" => Loc.T("Emulation.ErrorHidHideBusy"),
         "hidhide-missing" => Loc.T("Emulation.HidHideMissing"),
-        _ when code.StartsWith("failed:", StringComparison.Ordinal) => Loc.F("Emulation.ErrorFailed", code[7..]),
-        _ => code,
+        // What to do, by why it failed; an older host's raw message falls back to the general advice.
+        "failed:" + FailureCode.Timeout => Loc.T("Emulation.Error.Timeout"),
+        "failed:" + FailureCode.Refused => Loc.T("Emulation.Error.Refused"),
+        "failed:" + FailureCode.Port => Loc.T("Emulation.Error.Port"),
+        "failed:" + FailureCode.Denied => Loc.T("Emulation.Error.Denied"),
+        _ => Loc.T("Emulation.ErrorFailed"),
     };
 
     // ── Notices ────────────────────────────────────────────────────────────

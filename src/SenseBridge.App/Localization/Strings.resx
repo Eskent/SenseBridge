@@ -367,6 +367,18 @@ The crash report could not be saved.</value>
   <data name="Emulation.DualSenseNote" xml:space="preserve">
     <value>DualSense is an early test: games with native DualSense support get it with its triggers and lights, and its haptics and speaker sound reach the real controller (Haptics → source “The game”).</value>
   </data>
+  <data name="Emulation.Error.Denied" xml:space="preserve">
+    <value>Windows did not let SenseBridge plug in the virtual controller. Start SenseBridge normally (not as administrator), then try again.</value>
+  </data>
+  <data name="Emulation.Error.Port" xml:space="preserve">
+    <value>SenseBridge could not open the local connection for the virtual controller. A firewall or security program may block it: allow SenseBridge.Host, then try again.</value>
+  </data>
+  <data name="Emulation.Error.Refused" xml:space="preserve">
+    <value>usbip-win2 refused the virtual controller. Check on the Emulation page that a supported version is installed, then try again.</value>
+  </data>
+  <data name="Emulation.Error.Timeout" xml:space="preserve">
+    <value>usbip-win2 did not connect the virtual controller in time. After installing it, restart the PC once, then try again.</value>
+  </data>
   <data name="Emulation.ErrorDemo" xml:space="preserve">
     <value>Emulation needs a real controller; demo mode has none.</value>
   </data>
@@ -374,7 +386,7 @@ The crash report could not be saved.</value>
     <value>Windows unplugged the virtual controller.</value>
   </data>
   <data name="Emulation.ErrorFailed" xml:space="preserve">
-    <value>Windows said: {0}</value>
+    <value>Something went wrong while plugging in the virtual controller. Try again; if it happens again, save diagnostics (Settings → Diagnostics) and report it.</value>
   </data>
   <data name="Emulation.ErrorHidHideBusy" xml:space="preserve">
     <value>HidHide is open in another program, most likely HidHide Configuration Client. Close it and try again: until then the game would see two controllers.</value>
@@ -652,8 +664,17 @@ The crash report could not be saved.</value>
   <data name="Haptics.Status.Channels" xml:space="preserve">
     <value>Set the controller's sound device to 4 channels (Quadraphonic) in Windows Sound settings: its actuators are channels 3 and 4.</value>
   </data>
+  <data name="Haptics.Status.Error.Busy" xml:space="preserve">
+    <value>Another program holds the controller's sound device for itself. Close it, or turn off its exclusive mode, and haptics start again by themselves.</value>
+  </data>
+  <data name="Haptics.Status.Error.Denied" xml:space="preserve">
+    <value>Windows does not let SenseBridge record sound. Allow microphone access for desktop apps (Settings → Privacy &amp; security → Microphone), and haptics start again by themselves.</value>
+  </data>
+  <data name="Haptics.Status.Error.Gone" xml:space="preserve">
+    <value>The controller's sound device went away. Reconnect the cable, and haptics start again by themselves.</value>
+  </data>
   <data name="Haptics.Status.Failed" xml:space="preserve">
-    <value>Haptics could not start: {0}</value>
+    <value>Haptics could not start. SenseBridge tries again in a few seconds; if it keeps failing, save diagnostics (Settings → Diagnostics) and report it.</value>
   </data>
   <data name="Haptics.Status.NoApp" xml:space="preserve">
     <value>Waiting for the program to start.</value>

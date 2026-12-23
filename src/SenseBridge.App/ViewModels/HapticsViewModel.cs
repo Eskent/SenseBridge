@@ -8,6 +8,7 @@ using SenseBridge.App.Localization;
 using SenseBridge.App.Services;
 using SenseBridge.Audio;
 using SenseBridge.Devices;
+using SenseBridge.Diagnostics;
 using SenseBridge.Haptics;
 using SenseBridge.Protocol;
 using SenseBridge.Settings;
@@ -382,10 +383,19 @@ public sealed partial class HapticsViewModel : ObservableObject, IDisposable
                   status is not ("no-device" or "channels" or "unsupported" or "bluetooth");
         Status = session is null ? Loc.T("Haptics.Status.NoController")
             : status is null ? Loc.T(IsSounding ? "Haptics.Status.Playing" : "Haptics.Status.Ready")
-            : status.StartsWith("failed:", StringComparison.Ordinal) ? Loc.F("Haptics.Status.Failed", status["failed:".Length..])
+            : status.StartsWith("failed:", StringComparison.Ordinal) ? FailureText(status["failed:".Length..])
             : Loc.T($"Haptics.Status.{StatusKey(status)}");
         if (!IsPlaying) LatencyText = "";
     }
+
+    /// <summary>What happened and what to do; SenseBridge tries again by itself a few seconds later.</summary>
+    private static string FailureText(string code) => code switch
+    {
+        FailureCode.AudioBusy => Loc.T("Haptics.Status.Error.Busy"),
+        FailureCode.AudioGone => Loc.T("Haptics.Status.Error.Gone"),
+        FailureCode.Denied => Loc.T("Haptics.Status.Error.Denied"),
+        _ => Loc.T("Haptics.Status.Failed"),
+    };
 
     private static string StatusKey(string status) => status switch
     {

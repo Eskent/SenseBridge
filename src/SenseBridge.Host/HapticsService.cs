@@ -61,7 +61,8 @@ internal sealed class HapticsService : IDisposable
     /// <summary>
     /// A controller's haptics changed: id and a status, null when sound plays, otherwise <c>off</c>, <c>unsupported</c>
     /// (not a DualSense), <c>bluetooth</c>, <c>no-device</c> (its sound device was not found), <c>channels</c> (not four
-    /// channels), <c>no-game</c> (the game source needs the virtual DualSense), <c>failed:</c> + the system's message.
+    /// channels), <c>no-game</c> (the game source needs the virtual DualSense), <c>failed:</c> + a
+    /// <see cref="Diagnostics.FailureCode"/> (the system's message goes to the log).
     /// </summary>
     public event Action<int, string?>? Changed;
 
@@ -243,7 +244,7 @@ internal sealed class HapticsService : IDisposable
                     Log.Warning(ex, "Haptics for {Kind} could not start", slot.Session.Kind);
                     Close(slot);
                     SetStatus(slot, ex is NotSupportedException && ex.Message.Contains("channels", StringComparison.Ordinal)
-                        ? "channels" : "failed:" + ex.Message);
+                        ? "channels" : "failed:" + Diagnostics.FailureCode.Of(ex));
                     slot.RetryAt = now + Retry;
                 }
             }

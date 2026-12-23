@@ -68,6 +68,9 @@ All notable changes to SenseBridge are documented here. The format follows
   switched. The Virtual devices page is called Emulation everywhere, and Home lists only the two drivers SenseBridge
   uses.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.
+- **Errors say what happened and what to do**, in your language, instead of Windows' own English message: a driver
+  that did not answer in time, refused the virtual controller or is blocked; another program holding the controller's
+  sound; microphone access turned off. Emulation errors offer Try again.
 - The check for other gamepad programs also finds reWASD, DualSenseY, DSZ and Sony's firmware updater, and says in
   your language what to do about each. While Steam runs, Home says which Steam setting to turn off.
 - On the Emulation page, the chosen way games see the controller no longer stays selected after it failed to start.

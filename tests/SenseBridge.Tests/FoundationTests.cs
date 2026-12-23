@@ -209,3 +209,18 @@ public class CaptureOptionsTests
     public void BadValuesSaySo(string option, string value) =>
         Assert.Throws<FormatException>(() => CaptureOptions.Parse(["--capture", "x", option, value]));
 }
+
+public class FailureCodeTests
+{
+    [Fact]
+    public void EachFailureGetsACodeTheWindowCanWord()
+    {
+        Assert.Equal(FailureCode.Timeout, FailureCode.Of(new TimeoutException()));
+        Assert.Equal(FailureCode.Port, FailureCode.Of(new System.Net.Sockets.SocketException()));
+        Assert.Equal(FailureCode.AudioBusy, FailureCode.Of(System.Runtime.InteropServices.Marshal.GetExceptionForHR(unchecked((int)0x8889000A))!));
+        Assert.Equal(FailureCode.AudioGone, FailureCode.Of(System.Runtime.InteropServices.Marshal.GetExceptionForHR(unchecked((int)0x88890004))!));
+        Assert.Equal(FailureCode.Denied, FailureCode.Of(new System.ComponentModel.Win32Exception(5)));
+        Assert.Equal(FailureCode.Refused, FailureCode.Of(new System.ComponentModel.Win32Exception(87)));
+        Assert.Equal(FailureCode.Unknown, FailureCode.Of(new InvalidOperationException("anything")));
+    }
+}
