@@ -181,7 +181,8 @@ on and the real controller stays hidden from games. Quit from the tray icon to u
 shows the controller and its battery and switches what games see, the profile and the microphone without the window.
 
 To remove SenseBridge, first run **Panic restore** (tray menu, Settings, or `Panic restore` in its folder) so that no
-controller stays hidden, then quit it and delete its folder, `%APPDATA%\SenseBridge` (settings) and
+controller stays hidden, turn off **Start with Windows** in Settings if you turned it on, then quit it and delete its
+folder, `%APPDATA%\SenseBridge` (settings) and
 `%LOCALAPPDATA%\SenseBridge` (logs). The folder also holds `sensebridge.exe`, the command line (`sensebridge help`).
 
 Run `SenseBridge.App.exe --demo` to try everything without a controller. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
@@ -212,7 +213,9 @@ process ends, Windows unplugs it. The approach and the virtual controllers' desc
 SenseBridge changes your system only while a feature needs it: it hides the real controller from games while emulation
 is on (HidHide) and mutes the PC's microphone when you press Mute. Each change is written to a journal first and undone
 on exit, at sign-out or shutdown, after a crash or with Panic restore. When a virtual DualSense's sound device becomes
-Windows' default, SenseBridge puts your default back. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+Windows' default, SenseBridge puts your default back. **Start with Windows** (off unless you turn it on) is one
+value, `SenseBridge`, under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; it stays until you turn it off.
+Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
 

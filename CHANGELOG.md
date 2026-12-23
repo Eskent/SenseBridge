@@ -84,7 +84,8 @@ All notable changes to SenseBridge are documented here. The format follows
   touch the pad's corners, hold still and turn it, then say whether you felt the rumble and the triggers and saw the
   lights. The result file has no MAC or serial number, so it can go with a bug report.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
-  switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
+  switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone. An entry left by a moved
+  folder or another copy shows as off; turning it on points it at this copy.
 - **Home answers three questions** next to the controller drawing: is the controller all right (battery, connection,
   a muted microphone), what games see (with the same choice as the Emulation page) and which profile runs (with the
   recent ones to switch to). A "Needs attention" block appears only when something does: another gamepad program,

@@ -40,7 +40,9 @@ public sealed class Autostart(IStartEntries entries, string hostExe)
     {
         get
         {
-            if (entries.RunValue(ValueName) is null) return AutostartState.Off;
+            // An entry for another folder (moved, or another copy) would not start this one: off, and turning it on
+            // points it here.
+            if (!string.Equals(entries.RunValue(ValueName), Command, StringComparison.OrdinalIgnoreCase)) return AutostartState.Off;
             // Task Manager writes 02 (or 06) for enabled and 03 (or 07) for disabled in the first byte.
             return entries.ApprovedValue(ValueName) is { Length: > 0 } approved && (approved[0] & 1) == 1
                 ? AutostartState.DisabledInTaskManager

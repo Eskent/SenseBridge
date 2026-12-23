@@ -430,6 +430,19 @@ public sealed class AutostartTests
         entries.Approved[Autostart.ValueName] = [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         Assert.Equal(AutostartState.On, autostart.State);
     }
+
+    [Fact]
+    public void AnEntryForAnotherFolderIsNotThisCopysAndTurningOnPointsItHere()
+    {
+        // The folder was moved, or another copy registered itself: Windows would not start this one.
+        var entries = new FakeEntries();
+        entries.Run[Autostart.ValueName] = @"""D:\Old place\SenseBridge.Host.exe""";
+        var autostart = new Autostart(entries, @"C:\SB\SenseBridge.Host.exe");
+        Assert.Equal(AutostartState.Off, autostart.State);
+        autostart.Set(true);
+        Assert.Equal(@"""C:\SB\SenseBridge.Host.exe""", entries.Run[Autostart.ValueName]);
+        Assert.Equal(AutostartState.On, new Autostart(entries, @"c:\sb\SenseBridge.Host.exe").State);
+    }
 }
 
 /// <summary>Settings → Backup: one file with every setting and profile, restored safely.</summary>
@@ -489,5 +502,31 @@ public sealed class SettingsBackupTests : IDisposable
             using (var w = new StreamWriter(zip.CreateEntry("profiles/../evil.json").Open())) w.Write("{}");
         }
         Assert.Throws<InvalidDataException>(() => SettingsBackup.Read(badId));
+    }
+}
+
+public sealed class BackupSizeTests : IDisposable
+{
+    private readonly string _path = Path.Combine(Path.GetTempPath(), "sb-bomb-" + Guid.NewGuid().ToString("N") + ".zip");
+
+    public void Dispose() => File.Delete(_path);
+
+    [Fact]
+    public void AnEntryIsUnpackedOnlyUpToItsDeclaredSize()
+    {
+        using (var zip = System.IO.Compression.ZipFile.Open(_path, System.IO.Compression.ZipArchiveMode.Create))
+        using (var writer = new StreamWriter(zip.CreateEntry(SenseBridge.Settings.SettingsBackup.SettingsEntry).Open()))
+            writer.Write("{\"x\":\"" + new string('a', 3 * 1024 * 1024) + "\"}");
+        // The headers now claim 1000 bytes: the local header (size at 22) and the central directory (size at 24).
+        var bytes = File.ReadAllBytes(_path);
+        for (var i = 0; i + 4 <= bytes.Length; i++)
+        {
+            var signature = BitConverter.ToUInt32(bytes, i);
+            if (signature == 0x04034b50) BitConverter.TryWriteBytes(bytes.AsSpan(i + 22, 4), 1000u);
+            else if (signature == 0x02014b50) BitConverter.TryWriteBytes(bytes.AsSpan(i + 24, 4), 1000u);
+        }
+        File.WriteAllBytes(_path, bytes);
+        // .NET stops unpacking at the declared size, so the size limits checked from the headers hold.
+        Assert.Throws<InvalidDataException>(() => SenseBridge.Settings.SettingsBackup.Read(_path));
     }
 }
