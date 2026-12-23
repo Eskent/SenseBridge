@@ -365,6 +365,12 @@ namespace SenseBridge.Host
 
             _mic.Visible = _host.MicControlOn;
             _mic.Text = _host.MicMuted ? HostText.T("Tray.Menu.MicOn") : HostText.T("Tray.Menu.MicOff");
+
+            // The submenus' windows are made here, on the tray's thread. Assistive software opens a submenu through UI
+            // Automation from another thread; a window made there has no message loop, and the tray would wait for it for
+            // ever, together with Exit and the undo at shutdown.
+            _ = _gamesSee.DropDown.Handle;
+            _ = _profile.DropDown.Handle;
         }
 
         /// <summary>
