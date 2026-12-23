@@ -169,30 +169,21 @@
                                Text="{l:T Lab.BluetoothSimpleModeTheController}" />
                 </Border>
 
-                <!-- Input + motion -->
+                <!-- Two columns that each hug their cards: what comes in (buttons, sticks, touchpad) beside motion,
+                     lights and rumble. -->
                 <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="3*" />
                         <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="2*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="{l:T Lab.Input}" Style="{StaticResource Text.BodyStrong}" />
-                            <controls:GamepadView x:Name="Pad" Margin="0,8,0,8" MaxHeight="330" />
-                            <TextBlock Text="{Binding PressedText}" Style="{StaticResource Text.Caption}" />
-                            <TextBlock Text="{Binding SticksText}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </Border>
-                    <StackPanel Grid.Column="2">
+                    <StackPanel VerticalAlignment="Top">
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="{l:T Lab.Motion}" Style="{StaticResource Text.BodyStrong}" />
-                                    <ui:SymbolIcon Symbol="Info24" FontSize="14" Margin="6,0,0,0" Foreground="{StaticResource Brush.Text.Tertiary}"
-                                                   ToolTip="{Binding CalibrationText}" />
-                                </StackPanel>
-                                <controls:MotionView x:Name="Motion" />
+                                <TextBlock Text="{l:T Lab.Input}" Style="{StaticResource Text.BodyStrong}" />
+                                <controls:GamepadView x:Name="Pad" Margin="0,8,0,8" MaxHeight="330" />
+                                <TextBlock Text="{Binding PressedText}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding SticksText}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Card}" Margin="0,16,0,0">
@@ -206,69 +197,65 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                </Grid>
-
-                <!-- Lights + rumble -->
-                <Grid Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="3*" />
-                        <ColumnDefinition Width="16" />
-                        <ColumnDefinition Width="2*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="{l:T Lab.Lightbar}" Style="{StaticResource Text.BodyStrong}" />
-                                <TextBlock Text="{Binding LightbarText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
-                            </Grid>
-                            <ContentControl x:Name="LightbarPreview" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,8"
-                                            Focusable="False" IsTabStop="False" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{l:T Lab.LightsComeFromTheScene}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
-                                           VerticalAlignment="Center" Margin="0,0,16,0" />
-                                <Button Grid.Column="1" Content="{l:T Lab.OpenLighting}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center"
-                                        Click="OpenLighting_Click" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="{l:T Lab.Rumble}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,10" />
-                            <TextBlock Text="{l:T Lab.LeftMotorStrongLowFrequency}" Style="{StaticResource Text.Caption}" />
-                            <Grid Margin="0,2,0,2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="40" />
-                                </Grid.ColumnDefinitions>
-                                <Slider Style="{StaticResource Slider}" Maximum="255" Value="{Binding RumbleLeft}" AutomationProperties.Name="{l:T Lab.LeftMotor}" />
-                                <TextBlock Grid.Column="1" Text="{Binding RumbleLeft, StringFormat=0}" Style="{StaticResource Text.Body}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                            <!-- Live motor level (SPEC §8.2 item 8): what is being sent right now -->
-                            <Border Height="4" CornerRadius="2" Background="{StaticResource Brush.Surface.3}" Margin="0,0,40,10" HorizontalAlignment="Stretch" x:Name="MotorLeftTrack">
-                                <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Brush.Status.Warning}" x:Name="MotorLeftBar" Width="0" />
-                            </Border>
-                            <TextBlock Text="{l:T Lab.RightMotorWeakHighFrequency}" Style="{StaticResource Text.Caption}" />
-                            <Grid Margin="0,2,0,2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="40" />
-                                </Grid.ColumnDefinitions>
-                                <Slider Style="{StaticResource Slider}" Maximum="255" Value="{Binding RumbleRight}" AutomationProperties.Name="{l:T Lab.RightMotor}" />
-                                <TextBlock Grid.Column="1" Text="{Binding RumbleRight, StringFormat=0}" Style="{StaticResource Text.Body}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                            <Border Height="4" CornerRadius="2" Background="{StaticResource Brush.Surface.3}" Margin="0,0,40,14" x:Name="MotorRightTrack">
-                                <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Brush.Status.Warning}" x:Name="MotorRightBar" Width="0" />
-                            </Border>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="{l:T Lab.Pulse05S}" Style="{StaticResource Button.Primary}" Command="{Binding PulseRumbleCommand}" />
-                                <Button Content="{l:T Lab.Stop}" Style="{StaticResource Button.Secondary}" Margin="8,0,0,0" Command="{Binding StopRumbleCommand}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{l:T Lab.Motion}" Style="{StaticResource Text.BodyStrong}" />
+                                    <ui:SymbolIcon Symbol="Info24" FontSize="14" Margin="6,0,0,0" Foreground="{StaticResource Brush.Text.Tertiary}"
+                                                   ToolTip="{Binding CalibrationText}" />
+                                </StackPanel>
+                                <controls:MotionView x:Name="Motion" />
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="{l:T Lab.Lightbar}" Style="{StaticResource Text.BodyStrong}" />
+                                    <TextBlock Text="{Binding LightbarText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <ContentControl x:Name="LightbarPreview" ContentTemplate="{StaticResource LightbarStrip}" Height="48" Margin="24,12,24,8"
+                                                Focusable="False" IsTabStop="False" />
+                                <TextBlock Text="{l:T Lab.LightsComeFromTheScene}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                <Button Content="{l:T Lab.OpenLighting}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                        Click="OpenLighting_Click" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Lab.Rumble}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,10" />
+                                <TextBlock Text="{l:T Lab.LeftMotorStrongLowFrequency}" Style="{StaticResource Text.Caption}" />
+                                <Grid Margin="0,2,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <Slider Style="{StaticResource Slider}" Maximum="255" Value="{Binding RumbleLeft}" AutomationProperties.Name="{l:T Lab.LeftMotor}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding RumbleLeft, StringFormat=0}" Style="{StaticResource Text.Body}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <!-- Live motor level (SPEC §8.2 item 8): what is being sent right now -->
+                                <Border Height="4" CornerRadius="2" Background="{StaticResource Brush.Surface.3}" Margin="0,0,40,10" HorizontalAlignment="Stretch" x:Name="MotorLeftTrack">
+                                    <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Brush.Status.Warning}" x:Name="MotorLeftBar" Width="0" />
+                                </Border>
+                                <TextBlock Text="{l:T Lab.RightMotorWeakHighFrequency}" Style="{StaticResource Text.Caption}" />
+                                <Grid Margin="0,2,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <Slider Style="{StaticResource Slider}" Maximum="255" Value="{Binding RumbleRight}" AutomationProperties.Name="{l:T Lab.RightMotor}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding RumbleRight, StringFormat=0}" Style="{StaticResource Text.Body}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <Border Height="4" CornerRadius="2" Background="{StaticResource Brush.Surface.3}" Margin="0,0,40,14" x:Name="MotorRightTrack">
+                                    <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Brush.Status.Warning}" x:Name="MotorRightBar" Width="0" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{l:T Lab.Pulse05S}" Style="{StaticResource Button.Primary}" Command="{Binding PulseRumbleCommand}" />
+                                    <Button Content="{l:T Lab.Stop}" Style="{StaticResource Button.Secondary}" Margin="8,0,0,0" Command="{Binding StopRumbleCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </Grid>
 
                 <!-- Adaptive triggers -->

@@ -45,6 +45,8 @@ All notable changes to SenseBridge are documented here. The format follows
 - Triggers has its own icon in the menu instead of a second gamepad next to Mapping.
 - Lighting: the mute light and the player LEDs sit under the controller drawing, beside the scenes, where the page
   was empty; "Make it yours" follows below.
+- Lab: the touchpad sits under the input drawing, and motion, light bar and rumble share the other column, so the
+  input card no longer stretches empty.
 - **A minimised window rests too:** the background part stops sending it the controller's state 60 times a second
   until it shows again, and the first run's "waiting for a controller" dot no longer keeps animating after it closes.
 - **The window opens about a third of a second sooner** when SenseBridge was not running: it no longer waits for a
