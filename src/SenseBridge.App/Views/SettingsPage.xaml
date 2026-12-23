@@ -30,6 +30,15 @@
                             <TextBlock Text="{l:T Settings.LightingKeepsPlayingAndThe}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                     </CheckBox>
+                    <CheckBox Style="{StaticResource Row}" IsChecked="{Binding AutostartOn}" IsEnabled="{Binding AutostartAvailable}"
+                              AutomationProperties.Name="{l:T Settings.Autostart}" AutomationProperties.HelpText="{l:T Settings.AutostartHint}">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Autostart}" Style="{StaticResource Text.Body}" />
+                            <TextBlock Text="{l:T Settings.AutostartHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding AutostartNote}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Status.Warning}"
+                                       TextWrapping="Wrap" Visibility="{Binding AutostartNote, Converter={StaticResource NotNullToVis}}" />
+                        </StackPanel>
+                    </CheckBox>
                     <StackPanel Orientation="Horizontal">
                         <Button Content="{l:T Settings.ShowTheWelcomeTourAgain}" Style="{StaticResource Button.Secondary}" Command="{Binding ShowOnboardingCommand}" />
                         <Button Content="{l:T Settings.ExitApp}" Style="{StaticResource Button.Subtle}" Margin="8,0,0,0" Command="{Binding ExitAppCommand}" />

@@ -389,3 +389,45 @@ public sealed class SafeFilesTests : IDisposable
         Assert.Equal(60, a.Entries.Count);
     }
 }
+
+/// <summary>Starting with Windows, against a fake registry: the real one is never touched by tests.</summary>
+public sealed class AutostartTests
+{
+    private sealed class FakeEntries : IStartEntries
+    {
+        public Dictionary<string, string> Run { get; } = [];
+        public Dictionary<string, byte[]> Approved { get; } = [];
+        public string? RunValue(string name) => Run.GetValueOrDefault(name);
+        public void SetRunValue(string name, string? value)
+        {
+            if (value is null) Run.Remove(name);
+            else Run[name] = value;
+        }
+        public byte[]? ApprovedValue(string name) => Approved.GetValueOrDefault(name);
+    }
+
+    [Fact]
+    public void OffByDefaultAndStartsTheBackgroundProcessQuoted()
+    {
+        var entries = new FakeEntries();
+        var autostart = new Autostart(entries, @"C:\Apps\Sense Bridge\SenseBridge.Host.exe");
+        Assert.Equal(AutostartState.Off, autostart.State);
+        autostart.Set(true);
+        Assert.Equal(@"""C:\Apps\Sense Bridge\SenseBridge.Host.exe""", entries.Run[Autostart.ValueName]);
+        Assert.Equal(AutostartState.On, autostart.State);
+        autostart.Set(false);
+        Assert.Equal(AutostartState.Off, autostart.State);
+    }
+
+    [Fact]
+    public void TaskManagersChoiceIsShownAndKept()
+    {
+        var entries = new FakeEntries();
+        var autostart = new Autostart(entries, @"C:\SB\SenseBridge.Host.exe");
+        autostart.Set(true);
+        entries.Approved[Autostart.ValueName] = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        Assert.Equal(AutostartState.DisabledInTaskManager, autostart.State);
+        entries.Approved[Autostart.ValueName] = [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        Assert.Equal(AutostartState.On, autostart.State);
+    }
+}

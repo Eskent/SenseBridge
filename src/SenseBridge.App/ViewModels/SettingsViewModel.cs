@@ -27,6 +27,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsStore _settings;
     private readonly HostClient _host;
+    private readonly Autostart? _autostart;
     private bool _loading;
 
     public SettingsViewModel(SettingsStore settings, HostClient host, ShellViewModel shell)
@@ -34,7 +35,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         _settings = settings;
         _host = host;
         Shell = shell;
+        // Starting with Windows is the real install's: the demo and a test copy (SENSEBRIDGE_HOME) leave it alone.
+        if (OperatingSystem.IsWindows() && !AppPaths.IsDemo && !AppPaths.IsIsolated)
+            _autostart = new Autostart(new RegistryStartEntries(), System.IO.Path.Combine(AppContext.BaseDirectory, "SenseBridge.Host.exe"));
         _loading = true;
+        LoadAutostart();
         var s = settings.Current;
         CloseToTray = s.General.CloseToTray;
         GamepadNavigation = s.General.GamepadNavigation;
@@ -50,7 +55,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         _loading = false;
         DataFolder = AppLog.Masker.Mask(AppLog.DataDirectory);
         SettingsFolder = AppLog.Masker.Mask(settings.Directory);
-        Loc.Changed += () => Licenses = LicenseList();
+        Loc.Changed += () =>
+        {
+            Licenses = LicenseList();
+            var loading = _loading;
+            _loading = true;
+            LoadAutostart(); // its note is a text in the interface language
+            _loading = loading;
+        };
     }
 
     public ShellViewModel Shell { get; }
@@ -110,6 +122,42 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _performanceOverlay;
 
     partial void OnCloseToTrayChanged(bool value) => Save(s => s with { General = s.General with { CloseToTray = value } });
+
+    // ── Starting with Windows ──
+
+    [ObservableProperty] private bool _autostartOn;
+
+    /// <summary>The switch can be used: the real install, and not switched off in Task Manager.</summary>
+    [ObservableProperty] private bool _autostartAvailable;
+
+    /// <summary>Why the switch is off and cannot be used here, or null.</summary>
+    [ObservableProperty] private string? _autostartNote;
+
+    private void LoadAutostart()
+    {
+        var state = _autostart?.State ?? AutostartState.Off;
+        AutostartOn = state == AutostartState.On;
+        AutostartAvailable = _autostart is not null && state != AutostartState.DisabledInTaskManager;
+        AutostartNote = _autostart is null ? Loc.T("Settings.AutostartUnavailable")
+            : state == AutostartState.DisabledInTaskManager ? Loc.T("Settings.AutostartDisabled")
+            : null;
+    }
+
+    partial void OnAutostartOnChanged(bool value)
+    {
+        if (_loading || _autostart is null) return;
+        try
+        {
+            _autostart.Set(value);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException or System.Security.SecurityException)
+        {
+            Serilog.Log.Warning(ex, "Starting with Windows could not be changed");
+        }
+        _loading = true;
+        LoadAutostart();
+        _loading = false;
+    }
 
     partial void OnGamepadNavigationChanged(bool value)
     {

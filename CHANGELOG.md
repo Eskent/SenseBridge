@@ -67,6 +67,8 @@ All notable changes to SenseBridge are documented here. The format follows
   ViGEmBus (SenseBridge does not use it), no Mods & API in the menu before it exists, no update switch that cannot be
   switched. The Virtual devices page is called Emulation everywhere, and Home lists only the two drivers SenseBridge
   uses.
+- **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
+  switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.
 - **Errors say what happened and what to do**, in your language, instead of Windows' own English message: a driver
   that did not answer in time, refused the virtual controller or is blocked; another program holding the controller's

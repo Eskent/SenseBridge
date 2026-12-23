@@ -1900,6 +1900,18 @@
   <data name="Settings.Appearance" xml:space="preserve">
     <value>Вигляд</value>
   </data>
+  <data name="Settings.Autostart" xml:space="preserve">
+    <value>Запускати разом із Windows</value>
+  </data>
+  <data name="Settings.AutostartDisabled" xml:space="preserve">
+    <value>Вимкнено в Диспетчері завдань → Програми автозавантаження. Увімкніть там.</value>
+  </data>
+  <data name="Settings.AutostartHint" xml:space="preserve">
+    <value>SenseBridge запускається в треї, без вікна, тож підсвічування й профілі вже готові.</value>
+  </data>
+  <data name="Settings.AutostartUnavailable" xml:space="preserve">
+    <value>Недоступно в демо й тестовій копії.</value>
+  </data>
   <data name="Settings.ControllerInTheWindow" xml:space="preserve">
     <value>Контролер у вікні</value>
   </data>
