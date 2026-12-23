@@ -2008,6 +2008,12 @@
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>Зменшити рух</value>
   </data>
+  <data name="Settings.ReportProblem" xml:space="preserve">
+    <value>Повідомити про проблему…</value>
+  </data>
+  <data name="Settings.ReportProblemHint" xml:space="preserve">
+    <value>Зберігає zip діагностики й відкриває форму помилки на GitHub із уже вписаними версією та Windows. Перетягніть zip у форму: сам SenseBridge нічого не надсилає.</value>
+  </data>
   <data name="Settings.ResetAll" xml:space="preserve">
     <value>Усе</value>
   </data>

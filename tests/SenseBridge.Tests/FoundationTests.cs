@@ -224,3 +224,14 @@ public class FailureCodeTests
         Assert.Equal(FailureCode.Unknown, FailureCode.Of(new InvalidOperationException("anything")));
     }
 }
+
+public class ProblemReportTests
+{
+    [Fact]
+    public void TheFormAddressCarriesOnlyVersionAndWindows()
+    {
+        var url = ProblemReport.Url("0.1.0-preview.4", "Windows 11 25H2 (26200)");
+        Assert.Equal("https://github.com/Eskent/SenseBridge/issues/new?template=bug_report.yml&version=0.1.0-preview.4&windows=Windows%2011%2025H2%20%2826200%29", url);
+        Assert.StartsWith("Windows 1", ProblemReport.WindowsVersion());
+    }
+}

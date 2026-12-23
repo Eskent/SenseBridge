@@ -470,8 +470,16 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             case (NoticeKind.Saved, "diagnostics"):
                 ShowToast(Loc.T("Notice.DiagnosticsSaved"), path);
                 IsCrashBannerOpen = false;
+                if (_reportAfterSave)
+                {
+                    // The zip is ready: show it, and open the form it goes into.
+                    _reportAfterSave = false;
+                    if (path is not null) Reveal?.Invoke(path);
+                    OpenProblemForm();
+                }
                 break;
             case (NoticeKind.Error, "diagnostics"):
+                _reportAfterSave = false;
                 ShowError(Loc.T("Notice.DiagnosticsFailed"), Loc.T("Notice.DiagnosticsFailedText"));
                 break;
             case (NoticeKind.Info, "panic-restore"):
@@ -626,6 +634,32 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void DismissCrashBanner() => IsCrashBannerOpen = false;
+
+    private bool _reportAfterSave;
+
+    /// <summary>Saves a diagnostics zip, then opens the bug form with the version and Windows filled in.</summary>
+    [RelayCommand]
+    private void ReportProblem()
+    {
+        var path = AskSavePath?.Invoke(DiagnosticsBundle.DefaultFileName());
+        if (path is null) return;
+        _reportAfterSave = true;
+        _host.SaveDiagnostics(path, PerfSnapshot?.Invoke());
+    }
+
+    private static void OpenProblemForm()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                ProblemReport.Url(AppInfo.Version, ProblemReport.WindowsVersion()))
+            { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Serilog.Log.Warning(ex, "The browser could not be opened");
+        }
+    }
 
     [RelayCommand]
     private void OpenToastPath()

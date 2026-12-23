@@ -70,6 +70,8 @@ All notable changes to SenseBridge are documented here. The format follows
 - **Backup** (Settings): every setting and profile in one file, to keep or to take to another PC. Restoring saves the
   current setup first, and profiles that press keys or use the mouse wait for your confirmation. Each settings section
   can be reset on its own, and Undo brings back what a reset changed.
+- **Report a problem** (Settings → Diagnostics) saves a diagnostics zip and opens the bug form on GitHub with the version
+  and Windows filled in; you drag the zip into it. SenseBridge sends nothing itself.
 - **Start with Windows** (Settings, off by default): SenseBridge starts in the tray, without the window. If it was
   switched off in Task Manager → Startup apps, Settings says so and leaves that choice alone.
 - The welcome tour lets you choose what games see by default; it is applied when the tour ends.

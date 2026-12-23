@@ -170,7 +170,10 @@
                     <WrapPanel Margin="0,0,0,14">
                         <Button Content="{l:T Home.SaveDiagnostics}" Style="{StaticResource Button.Primary}" Margin="0,0,8,8" Command="{Binding Shell.SaveDiagnosticsCommand}" />
                         <Button Content="{l:T Settings.OpenDataFolder}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding Shell.OpenLogsCommand}" />
+                        <Button Content="{l:T Settings.ReportProblem}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,8" Command="{Binding Shell.ReportProblemCommand}"
+                                ToolTip="{l:T Settings.ReportProblemHint}" AutomationProperties.HelpText="{l:T Settings.ReportProblemHint}" />
                     </WrapPanel>
+                    <TextBlock Text="{l:T Settings.ReportProblemHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,14" />
                     <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,14">
                         <Run Text="{l:T Settings.TheZipHasLogsSettings}" />
                         <LineBreak />

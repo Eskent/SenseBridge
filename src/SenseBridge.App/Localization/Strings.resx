@@ -2008,6 +2008,12 @@ The crash report could not be saved.</value>
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>Reduce motion</value>
   </data>
+  <data name="Settings.ReportProblem" xml:space="preserve">
+    <value>Report a problem…</value>
+  </data>
+  <data name="Settings.ReportProblemHint" xml:space="preserve">
+    <value>Saves a diagnostics zip and opens the bug form on GitHub with the version and Windows filled in. Drag the zip into the form: SenseBridge sends nothing itself.</value>
+  </data>
   <data name="Settings.ResetAll" xml:space="preserve">
     <value>Everything</value>
   </data>
