@@ -5,6 +5,8 @@ All notable changes to SenseBridge are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-preview.4] - 2026-12-23
+
 **A controller can no longer stay hidden from games for good.** In preview.3 it could, when HidHide's settings app was
 open; now SenseBridge waits and shows the controller again as soon as that app closes. Please update.
 
@@ -225,7 +227,8 @@ in code, but not yet on hardware.
 - Builds are not code-signed, so SmartScreen may warn. No installer yet: unzip and run.
 - HD haptics, controller emulation, Virtual DualSense and mod support are not built yet.
 
-[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.3...HEAD
+[Unreleased]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.4...HEAD
+[0.1.0-preview.4]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.3...v0.1.0-preview.4
 [0.1.0-preview.3]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.2...v0.1.0-preview.3
 [0.1.0-preview.2]: https://github.com/Eskent/SenseBridge/compare/v0.1.0-preview.1...v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/Eskent/SenseBridge/releases/tag/v0.1.0-preview.1
