@@ -176,3 +176,36 @@ public class LatencyHistogramTests
         Assert.InRange(s.MaxMs, 9.99, 10.01);
     }
 }
+
+public class CaptureOptionsTests
+{
+    [Fact]
+    public void WithoutCaptureThereIsNoCaptureMode() => Assert.Null(CaptureOptions.Parse(["--demo"]));
+
+    [Fact]
+    public void DefaultsCoverBothLanguagesAndTheUsualSizes()
+    {
+        var o = CaptureOptions.Parse(["--demo", "--capture", "shots"])!;
+        Assert.Equal(["en", "uk"], o.Languages);
+        Assert.Equal(CaptureOptions.DefaultSizes, o.Sizes);
+        Assert.Equal([1.0], o.Scales);
+        Assert.True(Path.IsPathFullyQualified(o.Directory));
+    }
+
+    [Fact]
+    public void SizesScalesAndLanguagesCanBeChosen()
+    {
+        var o = CaptureOptions.Parse(["--capture", "x", "--capture-sizes", "1360x900, 1040X660", "--capture-scales", "1,1.5", "--capture-langs", "uk,pseudo"])!;
+        Assert.Equal([(1360, 900), (1040, 660)], o.Sizes);
+        Assert.Equal([1.0, 1.5], o.Scales);
+        Assert.Equal(["uk", "pseudo"], o.Languages);
+    }
+
+    [Theory]
+    [InlineData("--capture-sizes", "1360")]
+    [InlineData("--capture-sizes", "99999x10")]
+    [InlineData("--capture-scales", "9")]
+    [InlineData("--capture-scales", "big")]
+    public void BadValuesSaySo(string option, string value) =>
+        Assert.Throws<FormatException>(() => CaptureOptions.Parse(["--capture", "x", option, value]));
+}

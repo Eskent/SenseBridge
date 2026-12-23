@@ -79,6 +79,14 @@ public partial class MainWindow : FluentWindow, IDisposable
         if (HighContrast.IsOn) WindowBackdropType = WindowBackdropType.None;
         DataContext = shell;
         Onboarding.DataContext = onboarding;
+        if (startup.Capture is not null)
+        {
+            // Capture mode: off the screen, never activated, not on the taskbar (the pictures come from CaptureRunner).
+            ShowActivated = false;
+            ShowInTaskbar = false;
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = Top = -32000;
+        }
 
         shell.AskSavePath = AskSavePath;
         shell.Reveal = Reveal;
@@ -96,10 +104,14 @@ public partial class MainWindow : FluentWindow, IDisposable
 
         // Whole on the screen at any scale, where it was last time (SourceInitialized: placed before it shows).
         var usual = new Size(Width, Height);
-        SourceInitialized += (_, _) => Services.WindowPlacement.Restore(this, settings.Current, usual);
+        SourceInitialized += (_, _) =>
+        {
+            if (_startup.Capture is null) Services.WindowPlacement.Restore(this, settings.Current, usual);
+            else Left = Top = -32000;
+        };
         Closing += (_, _) =>
         {
-            if (Services.WindowPlacement.Read(this) is { } placement) settings.Update(s => s with { Window = placement });
+            if (_startup.Capture is null && Services.WindowPlacement.Read(this) is { } placement) settings.Update(s => s with { Window = placement });
         };
 
         IsVisibleChanged += (_, _) => UpdateRenderingHook();
@@ -113,6 +125,7 @@ public partial class MainWindow : FluentWindow, IDisposable
             ApplyAppearance();
             if (shell.CurrentPage is { } page) ShowPage(page, animate: false);
             UpdateRenderingHook();
+            if (_startup.Capture is not null) return;
             if (_settings.Current.Developer.PerformanceOverlay) SetOverlay(true);
             if (!_settings.Current.General.OnboardingDone) onboarding.Open();
         };
@@ -120,6 +133,15 @@ public partial class MainWindow : FluentWindow, IDisposable
         PreviewKeyDown += OnPreviewKeyDown;
         Closed += (_, _) => Dispose();
     }
+
+    /// <summary>What capture mode draws: the window's whole content.</summary>
+    internal FrameworkElement CaptureRoot => Root;
+
+    /// <summary>The current page's scroll area, for capturing a long page in parts.</summary>
+    internal ScrollViewer? CaptureScroller => _page is null ? null : FindScroller(_page);
+
+    /// <summary>A picture gets the solid window colour: Mica is drawn by Windows behind the window, not by it.</summary>
+    internal void PrepareCapture() => Root.Background = (Brush)FindResource("Brush.Bg.Base");
 
     /// <summary>Brings the window to the front (second app start, tray "Open").</summary>
     public void BringToFront()

@@ -78,6 +78,25 @@ public partial class App : Application, IDisposable
             return;
         }
 
+        // Capture mode draws pictures of every page; only from the demo, so no real device data is in them.
+        SenseBridge.Diagnostics.CaptureOptions? capture;
+        try
+        {
+            capture = SenseBridge.Diagnostics.CaptureOptions.Parse(e.Args);
+        }
+        catch (FormatException ex)
+        {
+            Log.Error(ex, "Capture options do not parse");
+            Shutdown(2);
+            return;
+        }
+        if (capture is not null && !e.Args.Contains("--demo"))
+        {
+            Log.Error("--capture works only together with --demo");
+            Shutdown(2);
+            return;
+        }
+
         _client = new HostClient();
         try
         {
@@ -97,6 +116,7 @@ public partial class App : Application, IDisposable
             PreviousRunCrashed = windowCrashed || _client.HostCrashed,
             RolledBack = _client.RolledBack,
             DemoFile = _client.IsDemo ? "demo" : null,
+            Capture = capture,
         };
 
         var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = e.Args, DisableDefaults = true });
@@ -149,6 +169,8 @@ public partial class App : Application, IDisposable
         MainWindow = window;
         window.Show();
         _windowShown = true;
+        if (capture is not null)
+            _ = new CaptureRunner(window, shell, _host.Services.GetRequiredService<OnboardingViewModel>(), capture).RunAsync();
         _instance.Listen(() => Dispatcher.BeginInvoke(window.BringToFront));
         _client.ActivateRequested += () => Dispatcher.BeginInvoke(window.BringToFront);
         _client.Disconnected += () => Dispatcher.BeginInvoke(() =>
@@ -161,7 +183,8 @@ public partial class App : Application, IDisposable
         _client.HostLost += () => Dispatcher.BeginInvoke(shell.OnHostLost);
         window.Closing += (_, _) =>
         {
-            if (_hostGone || _reopening) return;
+            // A capture changes nothing: the demo's background process leaves with the window anyway.
+            if (_hostGone || _reopening || capture is not null) return;
             if (!settings.Current.General.CloseToTray)
             {
                 _client?.QuitHost();

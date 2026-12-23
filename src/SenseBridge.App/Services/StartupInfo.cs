@@ -12,6 +12,9 @@ public sealed class StartupInfo
     /// <summary>Session log replayed instead of real controllers (--demo).</summary>
     public string? DemoFile { get; init; }
 
+    /// <summary>Capture mode (<c>--demo --capture DIR</c>): the window stays off the screen and saves every page as a PNG.</summary>
+    public SenseBridge.Diagnostics.CaptureOptions? Capture { get; init; }
+
     /// <summary>Process start → first rendered frame, filled in by the main window.</summary>
     public double? ColdStartMs { get; set; }
 }
