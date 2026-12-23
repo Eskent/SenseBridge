@@ -197,6 +197,7 @@ namespace SenseBridge.Host
         /// </summary>
         private void Notify(string title, string text, ToolTipIcon icon)
         {
+            Log.Information("Tray notification due: {Title}", title);
             _waiting.RemoveAll(n => n.Title == title);
             _waiting.Add((title, text, icon));
             ShowWaiting();
@@ -209,6 +210,7 @@ namespace SenseBridge.Host
             var (title, text, icon) = _waiting[^1];
             if (_waiting.Count > 1) text = string.Join("\n", _waiting.Select(n => n.Title));
             if (_waiting.Count > 1) title = HostText.T("Notify.SeveralTitle");
+            Log.Information("Tray notification shown: {Title} ({Count} waiting)", title, _waiting.Count);
             _waiting.Clear();
             _icon.ShowBalloonTip(6000, title, text, icon);
         }
